@@ -8,8 +8,12 @@
 // No AI involved: this is a plain script, so it costs zero tokens to run.
 // To exclude a button that does something irreversible to real data,
 // add data-test-skip to it in your HTML.
+//
+// On every screen it reaches it also checks that pulling past an end moves
+// nothing (tests/e2e/_no-pull-gap.mjs; Starky, 29 Nov).
 import { test, expect } from '@playwright/test';
 import { cfg, freshPage, markClickables, clickIdx } from './_helpers.mjs';
+import { pullGaps } from './_no-pull-gap.mjs';
 
 // Each page is clicked through twice: as a first visit (empty storage) and as a
 // returning visitor (see returningVisitor in safety.config.json).
@@ -25,7 +29,9 @@ for (const path of cfg.pages) for (const [visit, returning] of VISITS) {
     const first = await freshPage(browser, testInfo, path, { returning });
     expect(first.problems, 'page must load cleanly before clicking anything').toEqual([]);
     const level0 = await markClickables(first.page);
+    const firstGaps = await pullGaps(first.page);
     await first.ctx.close();
+    if (firstGaps.length) failures.push({ clicked: '(the first screen)', problems: firstGaps });
     const seen = new Set(level0.map((c) => c.fp));
 
     // Each entry is a "click path": a list of indices to click in order from a fresh load.
@@ -53,6 +59,7 @@ for (const path of cfg.pages) for (const [visit, returning] of VISITS) {
                 }
               });
             }
+            problems.push(...(await pullGaps(page)));
           } catch (e) {
             problems.push(`could not click: ${e.message.split('\n')[0]}`);
           }

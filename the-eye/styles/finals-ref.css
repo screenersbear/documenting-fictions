@@ -11,7 +11,7 @@
 .finals-ref-close { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; background: none; color: #313D45; }
 .finals-ref-close svg { box-sizing: content-box; padding: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #313D45; }
 .finals-ref-line { margin: 6px 0 0; font: 400 15px/21px var(--ui); color: #5C666D; }
-.finals-ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; max-height: 296px; overflow-y: auto; padding: 3px; }
+.finals-ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; max-height: 296px; overflow-y: auto; overscroll-behavior-y: none; padding: 3px; }
 .finals-ref-pick { position: relative; display: block; aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 4px; background: #EFEFEA; }
 .finals-ref-pick img { display: block; width: 100%; height: 100%; border-radius: 4px; object-fit: cover; }
 .finals-ref-pick[aria-checked="true"] { box-shadow: 0 0 0 3px #0A4FD6; }

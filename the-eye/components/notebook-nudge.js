@@ -12,11 +12,17 @@ window.EyeParts.addBookNudge = function addBookNudge(ed, notebook) {
     // page, and it waits out a swipe or a jump to a saved place.
     let nudgeRestUntil = 0; // after a round that didn't take, touches leave it be this long
     let nudgeWaitTimer = 0;
-    // Installed, the navigator and the sun show once iOS has its height right
-    // (:root.settled in styles/new-shoot-guide-type.css), so they never show high and then drop.
-    const settle = () => document.documentElement.classList.add('settled');
-    if (!document.documentElement.classList.contains('nb-installed')) settle();
-    else setTimeout(settle, 3500); // whatever happens, they show
+    // Installed, the navigator and the sun are out of sight only while a short
+    // screen is put right (:root.fitting in styles/new-shoot-guide-type.css),
+    // so they never show high and then drop, and never for more than 1.5 s.
+    // On a screen that's right they show from the first moment (Starky, 29 Nov).
+    let fitTimer = 0;
+    const fitting = (on) => {
+      clearTimeout(fitTimer);
+      document.documentElement.classList.toggle('fitting', on);
+      if (on) fitTimer = setTimeout(() => document.documentElement.classList.remove('fitting'), 1500);
+    };
+    const settle = () => fitting(false);
     function nudgeShortScreen(tries = 3) {
       if (notebook.nudging || !tries || !ed.screenShortHeight) return;
       const field = document.activeElement;
@@ -88,18 +94,16 @@ window.EyeParts.addBookNudge = function addBookNudge(ed, notebook) {
     const settleAndNudge = () => {
       notebook.settleScreenGap();
       if (!ed.screenShortHeight) { settle(); return; }
-      // Short again (coming back): out of sight while it's put right, and
-      // back in sight soon whatever happens (a nudge can wait on a popup).
-      if (!notebook.nudging) {
-        document.documentElement.classList.remove('settled');
-        setTimeout(settle, 2500);
-      }
+      // Short (opening, or coming back): out of sight while it's put right,
+      // and back in sight soon whatever happens (a nudge can wait on a popup).
+      if (!notebook.nudging) fitting(true);
       nudgeShortScreen();
     };
     ed.onPageLetGo = settleAndNudge;
-    // A launching app can report its height late, and a reading skipped for
-    // the keyboard is due once it's gone.
-    [300, 1200].forEach(ms => setTimeout(settleAndNudge, ms));
+    // Measured as soon as the notebook is set up, and again in case a
+    // launching app reports its height late, or a reading skipped for the
+    // keyboard is due once it's gone.
+    [0, 300, 1200].forEach(ms => setTimeout(settleAndNudge, ms));
     // iOS can also put its own bottom right later with no resize event (once
     // the shut book lets go of the page, say). A gap kept from before would
     // then push the navigator off the screen, so the probes are watched. If

@@ -6,7 +6,7 @@
 .label { font: 400 19px var(--hand); color: var(--dim); }
 .small { margin: 3px 0 0; font-size: 16px; color: var(--dim); }
 .hand-input { display: block; width: 100%; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 4px 0; font: 400 26px var(--hand); background: none; outline: none; }
-.pick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 148px; overflow-y: auto; }
+.pick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 148px; overflow-y: auto; overscroll-behavior-y: none; }
 .pick { min-height: 40px; padding: 0 12px; border: 2px solid var(--ink); font: 400 18px var(--hand); }
 .pick.on { background: var(--ink); color: var(--on-ink); }
 .check { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 18px; }

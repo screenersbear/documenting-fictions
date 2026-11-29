@@ -6,7 +6,7 @@
 .sheet::before { content: ''; display: block; width: 36px; height: 5px; margin: 8px auto 14px; border-radius: 3px; background: #D6DADD; } /* the grabber */
 .sheet-dim.in .sheet { transform: none; }
 .sheet-dim.near, .sheet-dim.near.in { background: transparent; }
-.sheet.opts { max-height: calc(100% - 140px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.sheet.opts { max-height: calc(100% - 140px); overflow-y: auto; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -10px -8px 0 0; }
 .sheet-head h2 { margin: 0; }
 .opt-label { display: block; margin: 18px 0 8px; font-size: 11px; font-weight: 500; letter-spacing: .12em; line-height: 14px; text-transform: uppercase; color: var(--dim); }

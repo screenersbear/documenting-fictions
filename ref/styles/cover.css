@@ -7,7 +7,7 @@
 .nb.placing .nb-hit { display: none; }
 .nb-sun { position: absolute; left: 50%; top: calc(var(--app-h) - var(--nb-pad) - 49px); /* centred where the bar's icon is once the notebook is open */ width: 48px; height: 48px; margin-left: -24px; padding: 10px; z-index: 5; color: var(--text); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .nb-sun svg { width: 28px; height: 28px; display: block; }
-html.settled .nb.closed:not(.placing) .nb-sun { opacity: 1; pointer-events: auto; }
+html:not(.fitting) .nb.closed:not(.placing) .nb-sun { opacity: 1; pointer-events: auto; }
 .nb.placing .nb-float, .nb.placing .nb-ground::before { animation: none; }
 .nb-turn { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
 .nb.closed .nb-turn { transform: rotateX(var(--tilt, 0deg)) rotateY(var(--spin, 0deg)); }

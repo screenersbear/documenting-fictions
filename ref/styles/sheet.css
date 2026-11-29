@@ -6,7 +6,7 @@
 .sheet-header h2 { margin: 0; font: 500 26px var(--head); text-transform: uppercase; letter-spacing: .08em; }
 .close-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .x-icon { width: 18px; height: 18px; }
-.sheet-body { padding: 14px 18px calc(16px + var(--safe-b)); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.sheet-body { padding: 14px 18px calc(16px + var(--safe-b)); overflow-y: auto; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; }
 .sheet-message { margin: 0 0 14px; font-size: 19px; line-height: 1.4; }
 .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .sheet-actions.one { grid-template-columns: 1fr; }

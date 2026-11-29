@@ -19,6 +19,7 @@ built/app.css smaller
   styles/sheet-words.css
   styles/shared/connect.css
   styles/shared/backup.css
+  styles/shared/no-pull.css
   styles/shelf-connect.css
   styles/shelf-year.css
   styles/shelf-save-image.css
@@ -69,6 +70,7 @@ built/app.js smaller
   shared/data/connect.js
   shared/data/waiting.js
   shared/data/year.js
+  shared/data/edge-pull.js
   shared/data/people.js
   shared/data/people-things.js
   shared/data/asks.js

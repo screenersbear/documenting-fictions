@@ -8,7 +8,7 @@ import './components/screen-fit.js';
 import './components/no-zoom.js';
 import { closeAllSheets } from './components/sheet.js';
 import { hideToast, toast } from './components/toast.js';
-import { showSection } from './components/navbar.js';
+import { showSection, markSection } from './components/navbar.js';
 import { esc } from './components/util.js';
 import { drawSection } from './pages/sections.js';
 import { personScreen } from './pages/person.js';
@@ -26,17 +26,21 @@ import { openConflicts } from './pages/conflicts.js';
 const view = document.getElementById('view');
 const suite = window.DF_SUITE;
 const SECTION = { '/today': 0, '/people': 1, '/promises': 2 };
+// The section a route is in, or -1 for none. On its own, Rounds opens on Today.
+const sectionOf = (h) => (h in SECTION ? SECTION[h] : h.startsWith('/person/') ? 1 : h === '/' && !suite ? 0 : -1);
+const routeNow = () => (location.hash || '#/').slice(1) || '/';
 let token = 0;
 
 async function route() {
   const mine = ++token;
   closeAllSheets();
   hideToast(); // its UNDO belongs to the page it came up on
-  const h = (location.hash || '#/').slice(1) || '/';
+  const h = routeNow();
   if (h === '/') {
     if (suite) suite.home(); else location.replace('#/today');
     return;
   }
+  markSection(sectionOf(h));
   let m;
   try {
     if (h in SECTION) {
@@ -114,6 +118,7 @@ const bringIn = suite
 // Rounds tells the one list of people its people, now and after each change.
 tellPeopleFromNowOn();
 tellPeople(3000);
+markSection(sectionOf(routeNow())); // while what the other notebooks have for Rounds comes in
 bringIn().catch(console.error).finally(() => { route(); startAutoSync(onSynced); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || document.querySelector('.sheet-overlay')) return;

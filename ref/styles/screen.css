@@ -9,5 +9,5 @@
 .head-plus svg { width: 26px; height: 26px; stroke-width: 2.2; }
 .head-menu { right: auto; left: -4px; } /* inside Documenting Fictions: Options, at the top of Mood boards */
 .head-menu svg { stroke-width: 1.9; }
-.scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: none; scrollbar-width: none; }
 .scroll::-webkit-scrollbar { display: none; }

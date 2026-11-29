@@ -79,6 +79,7 @@
 .daily-report-modal {
   max-height: calc(80 * var(--vh));
   overflow-y: auto;
+  overscroll-behavior-y: none;
   background: var(--ink);
   border-color: var(--surface);
 }

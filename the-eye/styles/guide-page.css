@@ -23,7 +23,7 @@
 .guide-skip[hidden] { display: none; }
 
 .guide-scroll {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none;
   padding: 14px var(--shoot-side) 32px;
 }
 

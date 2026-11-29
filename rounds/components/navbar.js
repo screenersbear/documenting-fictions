@@ -31,12 +31,22 @@ let docked = null; // the row of every section, while a finger holds the bar (be
 // Called after each route: which section it's in, or -1 for none. list: it's
 // that section's own first screen, where swiping the page moves through the book.
 export function showSection(i, list = false) {
+  markSection(i);
   bar.hidden = i < 0;
   onList = list;
   frame.dataset.swipe = list ? '1' : '';
   if (landed) { landed(); landed = null; }
   if (i < 0) { frame.style.transform = ''; busy = false; return; }
   at = i;
+}
+
+// The bar and its marks as soon as a section starts (Starky, 29 Nov: they
+// didn't show right away when the notebook opened; as Ref has done since
+// 20 Nov): not only once its screen is drawn, which waits on what comes in
+// from the other notebooks. Nothing else changes until showSection.
+export function markSection(i) {
+  if (i < 0) return;
+  bar.hidden = false;
   links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 

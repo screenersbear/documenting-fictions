@@ -66,6 +66,16 @@ export function nudgeScreen(tries = 3, full = 0) {
 // Measured again whenever the height changes, since iOS can give the strip
 // back later (a class left on from before put the icon below everyone else's).
 let measured = false;
+// Installed, the bars at the foot are out of sight only while a short
+// screen is put right (html.fitting), so they never show high and drop, and
+// never for more than 1.5 s. On a screen that's right they show from the
+// first moment (Starky, 29 Nov: they didn't show right away on opening).
+let fitTimer = 0;
+function fitting(on) {
+  clearTimeout(fitTimer);
+  html.classList.toggle('fitting', on);
+  if (on) fitTimer = setTimeout(() => html.classList.remove('fitting'), 1500);
+}
 function markShort(gap) {
   html.classList.toggle('is-short', gap > 0);
   if (gap > 0) html.style.setProperty('--short-by', `${gap}px`);
@@ -74,8 +84,8 @@ function markShort(gap) {
 if (iPhoneApp) {
   let soonTimer = 0; // load, pageshow and coming back can all land together
   const soon = (ms) => clearTimeout(soonTimer) || (soonTimer = setTimeout(() => {
-    // Short again (coming back): the bars go out of sight while it's put right.
-    if (!nudging && screenGap() > 0) html.classList.remove('settled');
+    // Short (opening, or coming back): the bars go out of sight while it's put right.
+    if (!nudging && screenGap() > 0) fitting(true);
     nudgeScreen().then(async (gap) => {
       // This page doesn't scroll, and iOS can fall short again the moment it
       // can't. If so, leave it scrollable: everything on screen is pinned,
@@ -93,9 +103,13 @@ if (iPhoneApp) {
       measured = true;
       markShort(gap);
       setAppHeight();
-      html.classList.add('settled');
+      fitting(false);
     });
   }, ms));
+  // Measured at once, not once the page has loaded: a screen that's right
+  // shows its bars from the start, a short one is put right straight away.
+  if (screenGap() > 0) fitting(true);
+  soon(0);
   window.addEventListener('load', () => soon(120));
   window.addEventListener('pageshow', () => soon(80));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(80); });
@@ -123,8 +137,6 @@ function setAppHeight() {
   window.dispatchEvent(new Event('ref-layout'));
 }
 setAppHeight();
-// Things pinned near the bottom wait until iOS has settled its measurement.
-setTimeout(() => html.classList.add('settled'), iPhoneApp ? 3500 : 0);
 window.addEventListener('resize', setAppHeight);
 window.addEventListener('orientationchange', () => setTimeout(setAppHeight, 350));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(setAppHeight, 900); });

@@ -59,7 +59,7 @@
   /* Only ever scrolls when even the compact head + buttons + the body's
      minimum don't fit (a phone on its side); normally just the body does. */
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
 }
 
 #shootWizardCard:focus {
@@ -97,7 +97,7 @@
   min-height: 120px;
   overflow-y: auto;
   overflow-x: hidden;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   display: flex;
   flex-direction: column;
   gap: 14px;

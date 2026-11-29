@@ -11,7 +11,7 @@
 .scan { flex: none; padding: 0 0 6px; }
 .scan-btn { font: 400 18px var(--hand); color: var(--ink); text-decoration: underline; text-align: left; }
 .scan-text { font: 400 17px var(--hand); color: var(--dim); }
-.chips, .tray-head { display: flex; gap: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x; flex: none; padding: 2px 0 8px; scrollbar-width: none; }
+.chips, .tray-head { display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x; flex: none; padding: 2px 0 8px; scrollbar-width: none; }
 .chips { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent); padding-right: 26px; }
 .chips::-webkit-scrollbar, .tray-head::-webkit-scrollbar, .tray::-webkit-scrollbar { display: none; }
 .chip { font: 400 20px var(--hand); white-space: nowrap; padding: 3px 0; color: var(--dim); border-bottom: 3px solid transparent; flex: none; }

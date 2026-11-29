@@ -45,7 +45,7 @@
 #journalList .journal-entry-card:has(.journal-entry-heading.pg-off) > .journal-entry-binding { display: none; }
 
 /* The open filter row takes two whole rules, so the list stays on the lines. */
-#view-journal #journalFilters:not([hidden]) { min-height: 56px; margin: 0; align-items: center; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+#view-journal #journalFilters:not([hidden]) { min-height: 56px; margin: 0; align-items: center; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 #view-journal #journalFilters::-webkit-scrollbar { display: none; }
 
 /* The bar is white, like the navigator: laid out short, iOS leaves the strip

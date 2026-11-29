@@ -256,6 +256,13 @@ Ref's MOOD BOARDS a circle in quarters, TAGS a half circle over a dot). Inactive
 - **Label line:** 127px down, starting to the right of the mark (108px in) and running to 16px from the edge: the place in
   capitals, a 1px hairline in the partner colour, the date.
 - The page starts under the steps, 204px down.
+- **Pulling past an end moves nothing (Live, 29 Nov, Starky on his iPhone):** pulling down never pulls the band away from the
+  top of the screen or shows white behind it, and pulling up past the bottom shows no gap, on every screen, sheet and popup of
+  the shelf and all four notebooks. Every list that scrolls up and down has `overscroll-behavior-y: none` (so do the page and
+  boxes of writing, `styles/shared/no-pull.css`); a row that only scrolls sideways says `overflow-y: hidden`, so a swipe up
+  or down that starts on it still moves its list. A drag that starts where nothing can scroll that way (the band, the section
+  bar, a sheet's backdrop, a list already at its end) is held still (`shared/data/edge-pull.js`). The button clicker checks it
+  on every screen it reaches (`tests/e2e/_no-pull-gap.mjs`).
 
 ### 9.2 The notebooks button (suite only)
 
@@ -278,6 +285,12 @@ button. Used for a shoot's page, a guide, a board.
   (14 Nov)**: the page follows the finger and settles in 240ms, `cubic-bezier(.4, 0, .2, 1)`, no bounce or curl; with Reduce
   Motion, a 150ms crossfade. No page-turn animation. Holding the bar still opens the Dock-style row.
 - **Hidden when an app has only one section** (Layouts).
+- **Shows at once (Live, 29 Nov, Starky):** the bar and its marks show as soon as a section starts, before its screen is drawn
+  (Ref since 20 Nov; Rounds no longer waits for what comes in from the other notebooks), and on The Eye's launch screen too
+  (unless the notebook opens shut). Installed on an iPhone, it's out of sight only while iOS is put right on a screen it
+  opened a status bar short (`html.fitting`), so it never shows high and drops (12 Nov), and never for more than 1.5 s; on a
+  screen that's right it shows from the first moment. The shelf's bar and the shut book's sun work the same.
+  `tests/e2e/bars-at-once.spec.mjs`.
 
 ### 9.5 Parts
 

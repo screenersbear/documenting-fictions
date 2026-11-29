@@ -9,8 +9,10 @@ window.ShelfParts.addScreenFit = function addScreenFit(ed) {
   // film roll then sat that much higher than the bar's icon in the notebooks.
   // Put right the notebooks' way (ref/components/screen-fit.js): iOS is made to measure again
   // by making the page a moment taller and scrolling a pixel and back. If it
-  // stays short, the bar comes down by that much less instead. The bar waits
-  // unseen until then (html.settled), so it never shows high and drops.
+  // stays short, the bar comes down by that much less instead. The bar is out
+  // of sight only while a short screen is put right (html.fitting), so it
+  // never shows high and drops, and never for more than 1.5 s; on a screen
+  // that's right it shows from the first moment (Starky, 29 Nov).
   let probe = null;
   // How far short of the screen's real bottom iOS has its bottom edge, in px (0 when it's right).
   function screenGap() {
@@ -32,11 +34,17 @@ window.ShelfParts.addScreenFit = function addScreenFit(ed) {
     return gap > 76 && gap < 150 ? Math.round(gap / 2) : 0;
   }
   const pause = (ms) => new Promise((r) => setTimeout(r, ms)); // timers: animation frames stop while the app is put away
+  let fitTimer = 0;
+  function fitting(on) {
+    clearTimeout(fitTimer);
+    ed.root.classList.toggle('fitting', on);
+    if (on) fitTimer = setTimeout(() => ed.root.classList.remove('fitting'), 1500);
+  }
   let nudging = false;
   async function fitScreen() {
     if (nudging) return;
     nudging = true;
-    if (screenGap()) ed.root.classList.remove('settled'); // short again (coming back): out of sight while it's put right
+    if (screenGap()) fitting(true); // short (opening, or coming back): out of sight while it's put right
     for (let i = 0; i < 3 && screenGap(); i++) {
       ed.root.classList.add('ios-nudge');
       await pause(30);
@@ -68,13 +76,14 @@ window.ShelfParts.addScreenFit = function addScreenFit(ed) {
     nudging = false;
     ed.size();
     ed.render();
-    ed.root.classList.add('settled');
+    fitting(false);
   }
-  if (!ed.iPhoneApp) ed.root.classList.add('settled');
-  else setTimeout(() => ed.root.classList.add('settled'), 3500); // whatever happens, it shows
   if (ed.iPhoneApp) {
     let soonTimer = 0; // load, pageshow and coming back can all land together
     const soon = (ms) => { clearTimeout(soonTimer); soonTimer = setTimeout(fitScreen, ms); };
+    // Measured at once, not once the page has loaded.
+    if (screenGap()) fitting(true);
+    soon(0);
     window.addEventListener('load', () => soon(120));
     window.addEventListener('pageshow', () => soon(80));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(80); });

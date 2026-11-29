@@ -6,7 +6,7 @@
 .people-find { height: 44px; margin-top: 8px; box-shadow: inset 0 0 0 1px var(--line); }
 .people-find:focus-within { box-shadow: inset 0 0 0 1.5px var(--text); }
 .people-find input { font-size: 16px; }
-.people-filters { display: flex; gap: 8px; margin: 10px -16px 0; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.people-filters { display: flex; gap: 8px; margin: 10px -16px 0; padding: 0 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .people-filters::-webkit-scrollbar { display: none; }
 .people-filters .pick-chip { flex: none; white-space: nowrap; }
 .people-sort { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
