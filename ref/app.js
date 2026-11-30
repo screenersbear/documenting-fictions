@@ -94,6 +94,8 @@ if (suite && suite.get('board')) {
 else if (client || pickFor) history.replaceState(null, '', '#/boards');
 else if (suite && (location.hash || '#/') === '#/') history.replaceState(null, '', suite.at === 'tags' ? '#/folders' : '#/boards');
 else if (!suite && startPage() && (location.hash || '#/') === '#/') history.replaceState(null, '', startPage());
+// The list's rows of Ref's own: a board, Tags, or Mood boards (where the slips are).
+window.DFList?.setup({ here: 'ref', openHere: (p) => { location.hash = p.board ? `#/board/${encodeURIComponent(p.board)}` : p.at === 'tags' ? '#/folders' : '#/boards'; } });
 // Ref tells the one list of people its boards, now and after each change.
 tellPeopleFromNowOn();
 tellPeople(3000);

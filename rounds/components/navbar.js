@@ -22,7 +22,10 @@ export const SECTIONS = [
 const bar = document.getElementById('navbar');
 const frame = document.getElementById('frame');
 const suite = !!window.DF_SUITE; // on its own, Rounds has no shelf to shut onto
-bar.innerHTML = `<div class="sec-row">${SECTIONS.map((s, i) => `<a class="sec sec-${s.key}" href="${s.href}" data-sec="${i}">${s.icon}<span>${s.name}</span></a>`).join('')}</div>`;
+// In the suite, the way back to the notebooks at its left (shared/components/way-back.js, 29 Nov; app.js's [data-books]).
+const way = suite && window.DFWayBack ? window.DFWayBack.html() : '';
+bar.classList.toggle('has-way', !!way);
+bar.innerHTML = `${way}<div class="sec-row">${SECTIONS.map((s, i) => `<a class="sec sec-${s.key}" href="${s.href}" data-sec="${i}">${s.icon}<span>${s.name}</span></a>`).join('')}</div>`;
 const links = [...bar.querySelectorAll('.sec')];
 
 let at = 0, busy = false, swiped = -Infinity, onList = false, landed = null; // swiped: when a swipe last ended (none yet: taps go through from the start)
@@ -33,6 +36,7 @@ let docked = null; // the row of every section, while a finger holds the bar (be
 export function showSection(i, list = false) {
   markSection(i);
   bar.hidden = i < 0;
+  if (i >= 0 && way) setTimeout(() => window.DFWayBack.showNote('rounds'), 700); // once: the way back is down here now
   onList = list;
   frame.dataset.swipe = list ? '1' : '';
   if (landed) { landed(); landed = null; }
@@ -173,7 +177,7 @@ function openDock(h) {
   try { bar.setPointerCapture(h.id); } catch {}
 }
 bar.addEventListener('pointerdown', (e) => {
-  if (e.button || !e.isPrimary) return;
+  if (e.button || !e.isPrimary || e.target.closest('.way-back')) return;
   if (hold) clearTimeout(hold.timer);
   const h = { id: e.pointerId, x: e.clientX, y: e.clientY };
   h.timer = setTimeout(() => { if (hold === h) openDock(h); }, 380);

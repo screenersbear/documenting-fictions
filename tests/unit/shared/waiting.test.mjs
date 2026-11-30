@@ -1,5 +1,5 @@
-// shared/data/waiting.js: what's waiting in each notebook, for the shelf's
-// floating ! and its preview (window.DFWaiting).
+// shared/data/waiting.js: what's waiting in each notebook, for the list
+// (round 2, list/) (window.DFWaiting).
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { loadDFData } from './_env.mjs';
 
@@ -43,6 +43,27 @@ describe("a notebook's own items", () => {
     expect(W.publishWaiting('the-eye', 'nothing')).toEqual([]);
     expect(W.ownWaiting('the-eye')).toEqual([]);
   });
+  it("keep a deadline's day and a shoot's day, only when they are days", () => {
+    const kept = W.publishWaiting('the-eye', [
+      { title: 'Rooftop', line: 'Waiting on the selects', from: '2026-11-12', late: '2026-11-12', set: 'later' },
+      { title: 'Garden', line: 'Shoot day', from: '2026-11-14', set: '2026-11-14', late: 12 },
+    ]);
+    expect(kept).toEqual([
+      { title: 'Rooftop', line: 'Waiting on the selects', from: '2026-11-12', late: '2026-11-12' },
+      { title: 'Garden', line: 'Shoot day', from: '2026-11-14', set: '2026-11-14' },
+    ]);
+    expect(W.ownWaiting('the-eye')).toEqual(kept);
+    expect(W.ownRow('the-eye', kept[0])).toEqual({ kind: 'own', from: 'the-eye', to: 'the-eye', title: 'Rooftop', line: 'Waiting on the selects', late: '2026-11-12', set: undefined, params: null });
+  });
+  it('tell the list buttons to count again each time a notebook writes, even when storage fails', () => {
+    const heard = vi.fn();
+    window.addEventListener('df-pending', heard);
+    W.publishWaiting('rounds', [{ title: 'A', from: '2026-11-15' }]);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    W.publishWaiting('rounds', []);
+    window.removeEventListener('df-pending', heard);
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
   it('read as nothing when what is kept is broken, or storage fails', () => {
     localStorage.setItem('df-waiting-rounds', '{not json');
     expect(W.ownWaiting('rounds')).toEqual([]);
@@ -60,13 +81,15 @@ describe("a notebook's own items", () => {
 describe('hand-off rows', () => {
   it('say what came, from whom and when', () => {
     expect(W.handoffRow({ type: 'finals', fromApp: 'the-eye', toApp: 'contact-sheet', title: 'Rooftop portraits', postIds: ['a', 'b'], createdAt: new Date(NOW).toISOString() }))
-      .toEqual({ kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'Two posts from Rooftop portraits', line: 'From The Eye, today', params: null });
+      .toEqual({ kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'Two posts from Rooftop portraits', line: 'From The Eye, today', params: { at: 'contents' } });
     expect(W.handoffRow({ type: 'new-client', fromApp: 'rounds', toApp: 'ref', name: 'Dana Ortiz', createdAt: '2026-11-09T12:00:00.000Z' }))
-      .toMatchObject({ title: 'Dana Ortiz said yes', line: 'From Rounds, 9 Nov' });
+      .toMatchObject({ title: 'Dana Ortiz said yes', line: 'From Rounds, 9 Nov', params: { at: 'boards' } });
     expect(W.handoffRow({ type: 'post-people', fromApp: 'contact-sheet', toApp: 'rounds', title: ' Rooftop portraits ', createdAt: 'never' }))
-      .toMatchObject({ title: 'Rooftop portraits', line: 'From Layouts' });
+      .toMatchObject({ title: 'Rooftop portraits', line: 'From Layouts', params: { at: 'today' } });
     expect(W.handoffRow({ type: 'post-people', fromApp: 'elsewhere', toApp: 'rounds', createdAt: new Date(NOW).toISOString() }))
       .toMatchObject({ title: 'a new post from Layouts', line: 'From elsewhere, today' });
+    expect(W.handoffRow({ type: 'moodboard', fromApp: 'ref', toApp: 'the-eye', title: 'Garden' }).params).toEqual({ at: 'overview' });
+    expect(W.handoffRow({ type: 'finals', fromApp: 'the-eye', toApp: 'elsewhere', title: 'Garden' }).params).toBe(null);
   });
   it('fill in what a hand-off left out', () => {
     expect(W.handoffTitle({ type: 'finals', postIds: [] })).toBe('Two posts from the shoot');
@@ -83,8 +106,8 @@ describe("what's waiting", () => {
     await link('3', 'finals', 'contact-sheet', { title: 'Seen', openedAt: 'x' });
     W.publishWaiting('contact-sheet', [{ title: 'Holiday prints', line: 'Not finished', from: '2026-11-01', params: { at: 'contents' } }]);
     expect(await W.waitingIn('contact-sheet')).toEqual([
-      { kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'Two posts from Rooftop', line: 'From The Eye, today', params: null },
-      { kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'A post from Garden', line: 'From The Eye, 14 Nov', params: null },
+      { kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'Two posts from Rooftop', line: 'From The Eye, today', params: { at: 'contents' } },
+      { kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'A post from Garden', line: 'From The Eye, 14 Nov', params: { at: 'contents' } },
       { kind: 'own', from: 'contact-sheet', to: 'contact-sheet', title: 'Holiday prints', line: 'Not finished', params: { at: 'contents' } },
     ]);
     expect(await W.waitingIn('contact-sheet', '2026-10-31')).toHaveLength(2);
@@ -100,7 +123,7 @@ describe("what's waiting", () => {
     expect(all['the-eye']).toEqual([]);
     expect((await W.waitingAll(['rounds'], '2026-11-16')).rounds).toEqual([]);
   });
-  it('as the ! says it to a screen reader', () => {
+  it('as the ! said it to a screen reader', () => {
     expect(W.waitingLabel('Layouts', 1)).toBe('Layouts: 1 thing waiting');
     expect(W.waitingLabel('Rounds', 3)).toBe('Rounds: 3 things waiting');
   });

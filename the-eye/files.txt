@@ -20,6 +20,7 @@ built/shared-data.js smaller
   data/shared/links.js
   data/shared/connect.js
   data/shared/waiting.js
+  data/shared/pending.js
   data/shared/year.js
   data/shared/edge-pull.js
   data/shared/people.js
@@ -32,6 +33,8 @@ built/shared-data.js smaller
   data/shared/brain-notes.js
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
+  components/shared/pending-sheet.js
+  components/shared/way-back.js
   components/shared/brain-sheet.js
 
 # How it looks, in the order the rules apply.
@@ -119,6 +122,7 @@ built/app.css smaller
   styles/options-sheet.css
   styles/finals-ref.css
   styles/remind-sheet.css
+  styles/shared/pending.css
 
 # The screens and popups, in the order they sit in the page. Each piece starts
 # with a line saying what it is, which isn't joined.

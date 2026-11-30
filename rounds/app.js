@@ -106,6 +106,16 @@ if (suite && suite.get && suite.get('person')) {
   history.replaceState(null, '', `#/person/${encodeURIComponent(suite.get('person'))}`);
 }
 else if ((location.hash || '#/') === '#/') history.replaceState(null, '', suite && suite.at ? `#/${suite.at}` : '#/today');
+// The list's rows of Rounds' own: a person's move (the card for today), or a section.
+window.DFList?.setup({
+  here: 'rounds',
+  openHere: (p) => {
+    if (!p.person) { location.hash = `#/${p.at || 'today'}`; return; }
+    if (p.move) { try { sessionStorage.setItem('rounds-open-move', p.person); } catch (e) { /* the person page, then */ } }
+    const h = `#/person/${encodeURIComponent(p.person)}`;
+    if (location.hash === h) route(); else location.hash = h;
+  },
+});
 // People from The Eye's shoots, and the people in posts shared from
 // Layouts, come in first (and A year since for a shoot whose year came),
 // then the notebook's drawn; and again whenever Rounds comes back on screen.

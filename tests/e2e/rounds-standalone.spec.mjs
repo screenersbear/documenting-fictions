@@ -1,6 +1,6 @@
 // Rounds on its own (rounds/STANDALONE.md, 21 Nov): the copy that
 // tools/sync.py export makes, opened by itself, with no ../suite.js beside
-// it. No Notebooks button; nothing from or to the other notebooks (The
+// it. No way back to the notebooks (the list button, yes); nothing from or to the other notebooks (The
 // Eye's people, Layouts' post slips); no Bring in from Callback; Sync's
 // words without Claude; Back up only Just Rounds, and a backup of all four
 // says only Rounds' part goes back; the first visit offers the tour; and
@@ -77,10 +77,11 @@ test.describe('Rounds on its own', () => {
     await ctx.close();
   });
 
-  test('no Notebooks button, nothing from The Eye or Layouts, and everything kept under df-rounds', async ({ browser }, testInfo) => {
+  test('no way back to the notebooks, nothing from The Eye or Layouts, and everything kept under df-rounds', async ({ browser }, testInfo) => {
     // The Eye inside the suite, on the same website: its shoots are there, unprefixed.
     const { ctx, page, problems } = await openAlone(browser, testInfo, eyeShoot);
-    await expect(page.locator('#view [data-books]')).toBeHidden();
+    await expect(page.locator('[data-books], .way-back')).toHaveCount(0);
+    await expect(page.locator('#view .band [data-pending]')).toBeVisible();
     await expect(page.locator('#view [data-app-menu]')).toBeVisible();
     await expect(page.locator('#view .card')).toHaveCount(0); // Maya from The Eye's shoot never came in
     const id = await addSomeone(page, 'Dana Ortiz');

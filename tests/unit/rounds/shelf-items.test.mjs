@@ -6,7 +6,7 @@ import { ANY_DAY } from '../../../rounds/data/work-days.js';
 
 const T = '2026-11-14';
 const p = (id, kind, due, more = {}) => ({ id, name: `${id} name`, added: '2026-11-01', letGo: false, next: kind ? { kind, due, step: 0 } : null, ...more });
-const item = (id, line, day) => ({ title: `${id} name`, line, from: day, until: day, params: { at: 'today' } });
+const item = (id, line, day) => ({ title: `${id} name`, line, from: day, until: day, params: { person: id, move: 1 } });
 
 describe('shelfItems', () => {
   it("today's cards still to do, then each day's as things stand, two weeks ahead", () => {

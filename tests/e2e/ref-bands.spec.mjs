@@ -1,5 +1,6 @@
-// Ref's bands (Starky, 14 Nov): only Notebooks and Options in the band, no
-// +. Adding sits by the list it adds to: NEW BOARD and IMPORT over "Boards
+// Ref's bands (Starky, 14 Nov): only two buttons in the band, no + (the
+// list and Options since 29 Nov: the list took Notebooks' place, round 2
+// list/). Adding sits by the list it adds to: NEW BOARD and IMPORT over "Boards
 // N" (round 3, 17 Nov: ref/08-new-and-import), NEW TAG beside "Your tags
 // N". And the band's rising mark is the 2 x 2
 // board turned 45 degrees and cut by the band's edge, a peak 80 wide and 40
@@ -17,9 +18,9 @@ async function openRef(browser, testInfo, hash) {
 const bandButtons = (page) => page.$$eval('.band:not(.band-short) .band-btns button', (els) => els.map((b) => b.getAttribute('aria-label')));
 
 test.describe('Ref: two buttons in the band, adding beside the list, the turned mark', () => {
-  test('Mood boards: Notebooks and Options only; NEW BOARD and IMPORT over the count; NEW BOARD opens a new board', async ({ browser }, testInfo) => {
+  test('Mood boards: the list and Options only; NEW BOARD and IMPORT over the count; NEW BOARD opens a new board', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRef(browser, testInfo, '#/boards');
-    expect(await bandButtons(page)).toEqual(['Back to your notebooks', 'Options']);
+    expect(await bandButtons(page)).toEqual(['Pending: nothing', 'Options']);
     const adds = page.locator('.boards-adds .big-btn');
     await expect(adds).toHaveText(['New board', 'Importa PDF or photos']);
     await expect(page.locator('.list-head .list-act')).toHaveCount(0);
@@ -33,9 +34,9 @@ test.describe('Ref: two buttons in the band, adding beside the list, the turned 
     await ctx.close();
   });
 
-  test('Tags: Notebooks and Options only; NEW TAG beside Your tags opens New tag', async ({ browser }, testInfo) => {
+  test('Tags: the list and Options only; NEW TAG beside Your tags opens New tag', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRef(browser, testInfo, '#/folders');
-    expect(await bandButtons(page)).toEqual(['Back to your notebooks', 'Options']);
+    expect(await bandButtons(page)).toEqual(['Pending: nothing', 'Options']);
     const head = page.locator('.tag-mine-head');
     await expect(head.locator('h2')).toContainText('Your tags');
     const add = head.locator('.list-act', { hasText: 'New tag' });

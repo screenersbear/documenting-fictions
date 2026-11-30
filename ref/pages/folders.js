@@ -12,7 +12,7 @@ import { currentGuide, moveGuide } from '../components/guide-note.js';
 import { afterImport } from '../data/first-guide.js';
 import { ICONS } from '../components/icons.js';
 import { esc } from '../components/util.js';
-import { bandHtml, wireBand } from '../components/band.js';
+import { bandHtml } from '../components/band.js';
 
 const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
 const SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="20.5" y2="20.5"/></svg>';
@@ -49,7 +49,6 @@ export function foldersScreen(view) {
     </div>`;
   const rows = [...view.querySelectorAll('[data-t]')];
   const make = async () => { if (await newFolder()) foldersScreen(view); };
-  wireBand(view);
   view.querySelector('[data-new]')?.addEventListener('click', make);
   // Straight from the tap, or iOS blocks the picker.
   view.querySelector('[data-add]')?.addEventListener('click', () => pickFiles().then(async (files) => {

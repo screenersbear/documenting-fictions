@@ -5,10 +5,10 @@
 
   <!-- ============ OVERVIEW ============ -->
   <section id="view-overview" class="view">
-    <!-- The band (styles/header-band.css): the title, its buttons (the notebooks button only in the suite), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title">The Eye</h1>
-      <div class="band-btns"><button type="button" class="ring-btn band-books" id="shutBookBtn" aria-label="Back to your notebooks"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.5" y="3" width="4.5" height="16" rx="1"/><path d="M16 6.2l3.6-1 3 12.6-3.6 1z"/></svg></span></button><button type="button" class="ring-btn" id="appMenuBtn" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn" id="appMenuBtn" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>Overview</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -48,10 +48,10 @@
 
   <!-- ============ SHOOT LOG ============ -->
   <section id="view-shoots" class="view" hidden>
-    <!-- The band (styles/header-band.css): the title, its buttons (the notebooks button only in the suite), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title">Shoots</h1>
-      <div class="band-btns"><button type="button" class="ring-btn band-books" aria-label="Back to your notebooks"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.5" y="3" width="4.5" height="16" rx="1"/><path d="M16 6.2l3.6-1 3 12.6-3.6 1z"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>The Eye</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -71,10 +71,10 @@
 
   <!-- ============ ARCHIVE ============ -->
   <section id="view-archive" class="view" hidden>
-    <!-- The band (styles/header-band.css): the title, its buttons (the notebooks button only in the suite), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title">Archive</h1>
-      <div class="band-btns"><button type="button" class="ring-btn band-books" aria-label="Back to your notebooks"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.5" y="3" width="4.5" height="16" rx="1"/><path d="M16 6.2l3.6-1 3 12.6-3.6 1z"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>The Eye</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -92,10 +92,10 @@
 
   <!-- ============ JOURNAL ============ -->
   <section id="view-journal" class="view" hidden>
-    <!-- The band (styles/header-band.css): the title, its buttons (the notebooks button only in the suite), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title" id="journalTitle">Reflections</h1>
-      <div class="band-btns"><button type="button" class="ring-btn band-books" aria-label="Back to your notebooks"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.5" y="3" width="4.5" height="16" rx="1"/><path d="M16 6.2l3.6-1 3 12.6-3.6 1z"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>The Eye</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -117,10 +117,10 @@
 
   <!-- ============ STATS ============ -->
   <section id="view-stats" class="view" hidden>
-    <!-- The band (styles/header-band.css): the title, its buttons (the notebooks button only in the suite), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title">Stats</h1>
-      <div class="band-btns"><button type="button" class="ring-btn band-books" aria-label="Back to your notebooks"><span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.5" y="3" width="4.5" height="16" rx="1"/><path d="M16 6.2l3.6-1 3 12.6-3.6 1z"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>The Eye</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -137,7 +137,9 @@
   </section>
 
   <!-- ============ THE SECTION BAR (styles/tab-bar.css): a mark and a name for each section ============ -->
+  <!-- First, the way back to the notebooks (shared/components/way-back.js): seen only in the suite; on its own, The Eye's swipe right still shuts its book with it. -->
   <nav class="tabbar">
+    <button type="button" class="way-back" id="shutBookBtn" aria-label="Back to your notebooks"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.5" y="3" width="4.5" height="16" rx="1"/><path d="M16 6.2l3.6-1 3 12.6-3.6 1z"/></svg></button><span class="way-back-rule" aria-hidden="true"></span>
     <button class="tab active" data-view="overview">
       <span class="tab-icon">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="mk-line" cx="12" cy="12" r="10.5" fill="none" stroke-width="3"/><circle class="mk-b" cx="12" cy="12" r="4"/></svg>

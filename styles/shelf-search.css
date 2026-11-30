@@ -2,6 +2,9 @@
    right, and the page it opens, in the person page's look (shelf-person.css). */
 .shelf-search { position: absolute; right: 8px; top: calc(max(16px, calc(var(--safe-t) + 7px)) - 14px); z-index: 5; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; transition: opacity .3s; }
 .shelf.away .shelf-search { opacity: 0; pointer-events: none; }
+/* The list button, left of the magnifier (its look: styles/shared/pending.css). */
+.shelf > .shelf-pending { position: absolute; right: 52px; top: calc(max(16px, calc(var(--safe-t) + 7px)) - 14px); z-index: 5; transition: opacity .3s; }
+.shelf.away .shelf-pending { opacity: 0; pointer-events: none; }
 .search-box { display: flex; align-items: center; gap: 10px; max-width: 480px; height: 48px; margin: 12px auto 0; padding: 0 2px 0 14px; box-sizing: border-box; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--text); }
 .search-glass { display: flex; color: var(--dim); }
 .search-input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 17px; outline: none; -webkit-appearance: none; appearance: none; }

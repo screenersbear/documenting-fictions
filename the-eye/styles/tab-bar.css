@@ -51,6 +51,8 @@
   text-transform: uppercase;
   cursor: pointer;
 }
+/* In the suite, the way back to the notebooks comes first, at the very left. */
+html.df-suite .tabbar { padding-left: 0; }
 .tab.active { --mk-a: var(--text); --mk-b: var(--accent); color: var(--text); font-weight: 700; }
 .tab-icon svg { display: block; width: 28px; height: 28px; }
 .mk-a, .mk-b { stroke: none; }

@@ -81,12 +81,16 @@
   "settleMs": 400,
   "firstVisitWaitMs": 1500,
   "returningVisitor": {
-    "_readme": "The button clicker runs each page twice: as a first visit (empty storage, so the welcome cards come up after about 900 ms, hence firstVisitWaitMs) and as a returning visitor, with these saved so the welcome cards stay away and it reaches the notebook itself. The Eye asks for the photographer's details once, on first launch, and shows a tip the first time each tab opens, so those are marked as seen too. modalSelectors: while one of these is open the clicker only uses what's inside it (The Eye's popups are .modal-overlay without aria-modal).",
+    "_readme": "The button clicker runs each page twice: as a first visit (empty storage, so the welcome cards come up after about 900 ms, hence firstVisitWaitMs) and as a returning visitor, with these saved so the welcome cards (and the one-time note on the way back to the notebooks) stay away and it reaches the notebook itself. The Eye asks for the photographer's details once, on first launch, and shows a tip the first time each tab opens, so those are marked as seen too. modalSelectors: while one of these is open the clicker only uses what's inside it (The Eye's popups are .modal-overlay without aria-modal).",
     "localStorage": {
       "df-suite-welcomed-ref": "1",
       "df-suite-welcomed-the-eye": "1",
       "df-suite-welcomed-contact-sheet": "1",
       "df-suite-welcomed-rounds": "1",
+      "df-way-back-seen-ref": "1",
+      "df-way-back-seen-the-eye": "1",
+      "df-way-back-seen-contact-sheet": "1",
+      "df-way-back-seen-rounds": "1",
       "rounds-intro-seen": "1",
       "ref-notebook-intro-seen": "1",
       "dailies_seen_photographer_prompt_v1": "1",

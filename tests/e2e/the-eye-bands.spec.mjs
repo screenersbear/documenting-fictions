@@ -1,5 +1,5 @@
 // The Eye's bands (Starky, 14 Nov): every band carries only two ring
-// buttons, Notebooks and Options. No + and no bell in any band. Adding a
+// buttons, the list (since 29 Nov, in Notebooks' place) and Options. No + and no bell in any band. Adding a
 // shoot sits beside the list it adds to: NEW SHOOT beside the Shoots count.
 import { test, expect } from '@playwright/test';
 import { freshPage } from './_helpers.mjs';
@@ -31,14 +31,14 @@ async function openEye(browser, testInfo) {
 }
 
 test.describe('The Eye: two buttons in every band, adding beside the list', () => {
-  test('every band has only Notebooks and Options', async ({ browser }, testInfo) => {
+  test('every band has only the list and Options (the list took Notebooks\' place, 29 Nov)', async ({ browser }, testInfo) => {
     const { ctx, page } = await openEye(browser, testInfo);
     const bands = await page.$$eval('#app .view .band', (els) => els.map((band) => ({
       section: band.closest('.view').id,
       buttons: [...band.querySelectorAll('button')].map((b) => b.getAttribute('aria-label')),
     })));
     expect(bands.length).toBe(5);
-    for (const band of bands) expect(band, band.section).toEqual({ section: band.section, buttons: ['Back to your notebooks', 'Options'] });
+    for (const band of bands) expect(band, band.section).toEqual({ section: band.section, buttons: ['Pending: nothing', 'Options'] });
     // No bell and no + left anywhere on the page.
     await expect(page.locator('#notificationBellBtn')).toHaveCount(0);
     await expect(page.locator('#newShootBtn')).toHaveCount(0);

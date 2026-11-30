@@ -94,6 +94,20 @@ describe('dropLinks', () => {
   });
 });
 
+describe('the list buttons', () => {
+  it('count again once a link is saved or dropped, not when that fails', async () => {
+    const heard = vi.fn();
+    window.addEventListener('df-pending', heard);
+    await D.saveLink({ id: 'a' });
+    expect(heard).toHaveBeenCalledTimes(1);
+    await D.dropLinks(['a']);
+    expect(heard).toHaveBeenCalledTimes(2);
+    await expect(D.dropLinks([{}])).rejects.toMatchObject({ name: 'DataError' });
+    window.removeEventListener('df-pending', heard);
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('pictureUrl', () => {
   it('makes an object URL of the bytes with their type', async () => {
     const spy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');

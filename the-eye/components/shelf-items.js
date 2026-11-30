@@ -1,17 +1,34 @@
-// What The Eye tells the shelf is waiting in it (round 2, connect/16 and 17),
-// so the shelf's floating ! shows over The Eye before it's opened: the Today
-// card's items (components/today-items.js), then each ready-to-shoot shoot of
-// the next two weeks, on its day. A shoot day and Monday's look back are for
-// their day; the rest stay until they're dealt with (The Eye tells the shelf
-// again on every save, and whenever the Today card is drawn). Each opens The
-// Eye, which starts on Overview. Written with shared/data/waiting.js, only on
-// this phone.
+// What The Eye tells the list is pending in it (round 2, list/), so the list
+// knows before The Eye is opened: the Today card's items
+// (components/today-items.js), then each ready-to-shoot shoot of the next two
+// weeks, on its day. A shoot day and Monday's look back are for their day;
+// the rest stay until they're dealt with (The Eye tells the list again on
+// every save, and whenever the Today card is drawn). Each opens where it
+// lives: the shoot's page, the project's, or Overview for the look back. A
+// deadline gone by carries its day and a shoot gone by the day it was set
+// for, so the list words them on the day it's read. Written with
+// shared/data/waiting.js, only on this phone.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShelfItems = function addShelfItems(ed) {
   Object.assign(ed, { shelfItems, tellShelf });
   const byDate = (a, b) => ed.dateTimeSortKey(a).localeCompare(ed.dateTimeSortKey(b));
   const LINES = { 'shoot-day': 'Shooting today', happened: 'Did it happen?', late: 'Past its deadline' };
+  const shootOf = id => ed.state.shoots.find(s => s.id === id);
+  // A project's deadline is its days' earliest, as on the Today card.
+  function deadlineOf(x) {
+    if (x.act !== 'project') return (shootOf(x.id) || {}).deadline;
+    return ed.state.shoots.filter(s => s.projectId === x.id && s.deadline).map(s => s.deadline).sort()[0];
+  }
+  function itemFor(x, day, until) {
+    if (x.kind === 'brief') return { title: 'Last week', line: 'Your shoots and what you took from them', from: day, until, params: { at: 'overview' } };
+    const line = x.kind === 'selects' ? `Waiting on ${x.who ? `${x.who}'s` : 'the'} selects` : LINES[x.kind];
+    const item = { title: x.name, line, from: day, params: x.act === 'project' ? { project: x.id } : { shoot: x.id } };
+    if (x.kind === 'shoot-day') item.until = until;
+    if (x.kind === 'happened') item.set = (shootOf(x.id) || {}).date;
+    if (x.kind === 'late') item.late = deadlineOf(x);
+    return item;
+  }
   const pad = n => String(n).padStart(2, '0');
   function plusDays(day, n) {
     const [y, m, d] = day.split('-').map(Number);
@@ -24,15 +41,13 @@ window.EyeParts.addShelfItems = function addShelfItems(ed) {
   function shelfItems(list = ed.todayItems()) {
     const day = ed.effectiveReportDateStr();
     const until = [day, ed.todayStr()].sort()[1];
-    const items = list.map(x => (x.kind === 'brief'
-      ? { title: 'Last week', line: 'Your shoots and what you took from them', from: day, until }
-      : { title: x.name, line: LINES[x.kind], from: day, ...(x.kind === 'shoot-day' ? { until } : {}) }));
+    const items = list.map(x => itemFor(x, day, until));
     const last = plusDays(day, 14);
     ed.state.shoots.filter(s => !s.archived && s.status === 'waiting_to_shoot' && s.date > day && s.date <= last).sort(byDate)
-      .forEach(s => items.push({ title: ed.shootDisplayName(s), line: LINES['shoot-day'], from: s.date, until: s.date }));
+      .forEach(s => items.push({ title: ed.shootDisplayName(s), line: LINES['shoot-day'], from: s.date, until: s.date, params: { shoot: s.id } }));
     return items;
   }
-  // The suite's shared files give DFWaiting; a copy of The Eye on its own has a shelf only if they're there.
+  // The shared files give DFWaiting; without them there's no list to tell.
   function tellShelf(list) {
     if (window.DFWaiting) window.DFWaiting.publishWaiting('the-eye', shelfItems(list));
   }

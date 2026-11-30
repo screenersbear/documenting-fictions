@@ -103,15 +103,20 @@ window.EyeParts.addNotebook = function addNotebook(ed) {
       : ed.state.presentation.start !== 'first';
     // A link to one shoot (?shoot=<id>, from another notebook) opens it.
     const atShoot = suite && suite.get ? ed.state.shoots.find(x => x.id === suite.get('shoot')) : null;
+    // A project from the list (?project=<id>, round 2 list/).
+    const atProject = suite && suite.get && !atShoot ? ed.findProject(suite.get('project')) : null;
     // Ref's + New shoot from this board (?newShootFromBoard=<link id>).
     const fromBoard = suite && suite.get ? suite.get('newShootFromBoard') : null;
-    ed.resumePlace = resuming && !startShut && !suiteAt && !atShoot && !fromBoard && place ? place : null;
+    ed.resumePlace = resuming && !startShut && !suiteAt && !atShoot && !atProject && !fromBoard && place ? place : null;
     if (startShut) notebook.show('closed');
     if (suiteAt) document.querySelector(`.tabbar .tab[data-view="${suiteAt}"]`).click();
     // Back from Ref's Open in Ref: on the page it was on (components/ref-return.js).
     if (atShoot) setTimeout(() => { ed.shootOpenAt = ed.refReturnPage(atShoot.id); ed.openShootModal(atShoot.id); }, 120);
+    else if (atProject) setTimeout(() => ed.openProjectPopup(atProject.id), 120);
     else if (fromBoard) setTimeout(() => ed.openShootFromBoard(fromBoard), 120);
     notebook.remember(startShut ? 'shut' : 'open');
     if (suite && suite.firstVisit) setTimeout(() => ed.eyeWelcome(ed.launchPopups), 400);
+    // Once: the way back to the notebooks is down in the section bar now.
+    if (suite && window.DFWayBack) setTimeout(() => window.DFWayBack.showNote('the-eye'), 1400);
   })();
 };

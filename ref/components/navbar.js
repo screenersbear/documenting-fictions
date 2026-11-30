@@ -2,7 +2,8 @@
 // name, Mood boards first, then Tags. Tap one, or swipe along the bar, and
 // the notebook slides over to it (14 Nov: a plain slide, the page under the
 // finger); swiping right on Mood boards shuts the notebook. A swipe on the
-// page does the same as one on the bar.
+// page does the same as one on the bar. In the suite, the way back to the
+// notebooks sits at its left (shared/components/way-back.js, 29 Nov).
 import { dragFrame, settleFrame, turnTo, isTurning, drawBeside, slideOffset } from './spread.js';
 
 // The marks: a board in quarters, and a half circle over a dot (styles/section-bar.css colours them).
@@ -18,8 +19,11 @@ const SECTIONS = [
 
 const bar = document.getElementById('navbar');
 const frame = document.getElementById('frame');
-bar.innerHTML = `<div class="sec-row">${SECTIONS.map((s, i) => `<a class="sec sec-${s.key}" href="${s.href}" data-sec="${i}">${s.icon}<span>${s.name}</span></a>`).join('')}</div>`;
+const way = window.DF_SUITE && window.DFWayBack ? window.DFWayBack.html() : '';
+bar.classList.toggle('has-way', !!way);
+bar.innerHTML = `${way}<div class="sec-row">${SECTIONS.map((s, i) => `<a class="sec sec-${s.key}" href="${s.href}" data-sec="${i}">${s.icon}<span>${s.name}</span></a>`).join('')}</div>`;
 const links = [...bar.querySelectorAll('.sec')];
+bar.querySelector('.way-back')?.addEventListener('click', () => { location.hash = '#/'; });
 
 // swiped: when a swipe last ended (never, to start: a tap just after the
 // notebook opens isn't one to swallow).
@@ -32,6 +36,7 @@ export const setPuller = (p) => { puller = p; };
 export function showSection(i, list = false) {
   markSection(i);
   bar.hidden = i < 0;
+  if (i >= 0 && way) setTimeout(() => window.DFWayBack.showNote('ref'), 700); // once: the way back is down here now
   onList = list;
   frame.dataset.swipe = list ? '1' : '';
   if (landed) { landed(); landed = null; }
@@ -171,7 +176,7 @@ function openDock(h) {
   try { bar.setPointerCapture(h.id); } catch {}
 }
 bar.addEventListener('pointerdown', (e) => {
-  if (e.button || !e.isPrimary) return;
+  if (e.button || !e.isPrimary || e.target.closest('.way-back')) return;
   if (hold) clearTimeout(hold.timer);
   const h = { id: e.pointerId, x: e.clientX, y: e.clientY };
   h.timer = setTimeout(() => { if (hold === h) openDock(h); }, 380);

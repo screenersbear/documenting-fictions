@@ -20,6 +20,7 @@ built/app.css smaller
   styles/shared/connect.css
   styles/shared/backup.css
   styles/shared/no-pull.css
+  styles/shared/pending.css
   styles/shelf-connect.css
   styles/shelf-year.css
   styles/shelf-save-image.css
@@ -55,6 +56,7 @@ built/app.js smaller
   pages/shelf-person.js
   pages/shelf-person-edit.js
   pages/shelf-search.js
+  pages/shelf-list.js
   components/toast.js
   pages/shelf-open.js
   components/screen-fit.js
@@ -69,6 +71,7 @@ built/app.js smaller
   shared/data/links.js
   shared/data/connect.js
   shared/data/waiting.js
+  shared/data/pending.js
   shared/data/year.js
   shared/data/edge-pull.js
   shared/data/people.js
@@ -81,3 +84,4 @@ built/app.js smaller
   shared/data/backups.js
   shared/components/backup-sheet.js
   shared/components/restore-sheet.js
+  shared/components/pending-sheet.js
