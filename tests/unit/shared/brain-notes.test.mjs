@@ -248,3 +248,28 @@ describe('Ref', () => {
     expect(JSON.parse(file.text).app.kinds.find((k) => k.id === 'exports').on).toBe(false);
   });
 });
+
+describe('Layouts', () => {
+  it('has its four kinds, all on, under the name Layouts', () => {
+    expect(N.kinds('contact-sheet').map((k) => [k.id, k.on])).toEqual([['layouts', true], ['grids', true], ['exports', true], ['colors', true]]);
+    expect(N.appJson('contact-sheet')).toMatchObject({ id: 'contact-sheet', name: 'Layouts', popups: 'none', blurb: 'Your layouts: the sizes you make, the grids you pick, how you export them.' });
+    for (const k of N.kinds('contact-sheet')) expect(k.name && k.says).toBeTruthy();
+  });
+  it('writes its own kinds, and keeps them apart from Ref\'s lines of the same kind', () => {
+    expect(N.note('contact-sheet', 'grids', 'pick', 'Grid of 4', { size: 'Feed post 4:5' }, AT)).toEqual({ v: 1, at: STAMP, app: 'contact-sheet', kind: 'grids', action: 'pick', item: 'Grid of 4', context: { size: 'Feed post 4:5' } });
+    expect(N.note('contact-sheet', 'boards', 'add', 'Varied mosaic')).toBeNull();
+    expect(N.note('ref', 'grids', 'pick', 'Grid of 4')).toBeNull();
+    expect(N.note('contact-sheet', 'layouts', 'add', 'Feed post 3:4')).not.toBeNull();
+    expect(N.recent('contact-sheet')).toHaveLength(2);
+    expect(N.recent('ref')).toEqual([]);
+  });
+  it('writes nothing of a kind switched off, and saves its file as contact-sheet.brain.json', () => {
+    expect(N.flip('contact-sheet', 'grids', false)).toBe('Saved. Slide grids: off, nothing of it is written.');
+    expect(N.note('contact-sheet', 'grids', 'pick', 'Full')).toBeNull();
+    expect(N.note('contact-sheet', 'colors', 'pick', 'Fern')).not.toBeNull();
+    const file = N.brainFile('contact-sheet', AT);
+    expect(file.name).toBe('contact-sheet.brain.json');
+    expect(JSON.parse(file.text).app.kinds.find((k) => k.id === 'grids').on).toBe(false);
+  });
+});
+

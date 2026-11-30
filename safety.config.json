@@ -27,7 +27,7 @@
     "contact-sheet/components/frame.js",
     "contact-sheet/data/zip.js",
     "contact-sheet/data/pdf.js",
-    "contact-sheet/data/backup.js", "contact-sheet/data/people-out.js",
+    "contact-sheet/data/backup.js", "contact-sheet/data/people-out.js", "contact-sheet/data/brain-lines.js",
     "rounds/data/dates.js",
     "rounds/data/kinds.js",
     "rounds/data/match.js",
