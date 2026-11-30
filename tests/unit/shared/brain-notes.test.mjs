@@ -50,7 +50,7 @@ describe('line', () => {
     expect(N.line(EYE, 'frameworks', 'pick', 'x').at).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
   });
   it('gives null for a notebook, kind, action or item it cannot take', () => {
-    expect(N.line('rounds', 'status', 'change', 'booked')).toBeNull();
+    expect(N.line('shelf', 'status', 'change', 'booked')).toBeNull();
     expect(N.line(EYE, 'footage', 'change', 'booked')).toBeNull();
     expect(N.line(EYE, 'status', null, 'booked')).toBeNull();
     expect(N.line(EYE, 'status', '', 'booked')).toBeNull();
@@ -89,8 +89,8 @@ describe('kinds and isOn', () => {
   });
   it('is never on for a kind or notebook that has none', () => {
     expect(N.isOn(EYE, 'footage')).toBe(false);
-    expect(N.isOn('rounds', 'status')).toBe(false);
-    expect(N.kinds('rounds')).toEqual([]);
+    expect(N.isOn('shelf', 'status')).toBe(false);
+    expect(N.kinds('shelf')).toEqual([]);
   });
   it('reads only a real off as off', () => {
     localStorage.setItem(N.key(EYE), JSON.stringify({ off: { status: 'yes', selects: true } }));
@@ -146,7 +146,7 @@ describe('flip', () => {
   });
   it('says so when it could not be saved, or the kind is not The Eye’s', () => {
     expect(N.flip(EYE, 'footage', false)).toBe('That couldn’t be saved. Try again.');
-    expect(N.flip('rounds', 'status', false)).toBe('That couldn’t be saved. Try again.');
+    expect(N.flip('shelf', 'status', false)).toBe('That couldn’t be saved. Try again.');
     breakSaving();
     expect(N.flip(EYE, 'status', false)).toBe('That couldn’t be saved. Try again.');
   });
@@ -221,7 +221,7 @@ describe('brainFile and markSaved', () => {
     expect(N.markSaved(EYE, 1)).toBe(false);
   });
   it('gives no file for a notebook that tells the brain nothing, or with nothing new', () => {
-    expect(N.brainFile('rounds')).toBeNull();
+    expect(N.brainFile('shelf')).toBeNull();
     expect(N.brainFile(EYE)).toBeNull();
   });
 });
@@ -270,6 +270,29 @@ describe('Layouts', () => {
     const file = N.brainFile('contact-sheet', AT);
     expect(file.name).toBe('contact-sheet.brain.json');
     expect(JSON.parse(file.text).app.kinds.find((k) => k.id === 'grids').on).toBe(false);
+  });
+});
+
+describe('Rounds', () => {
+  it('has its three kinds, all on, under its own name', () => {
+    expect(N.kinds('rounds').map((k) => [k.id, k.on])).toEqual([['moves', true], ['later', true], ['pace', true]]);
+    expect(N.appJson('rounds')).toMatchObject({ id: 'rounds', name: 'Rounds', popups: 'none', blurb: 'Keeping in touch: the moves you make, the ones you put off, how many a day.' });
+    for (const k of N.kinds('rounds')) expect(k.name && k.says).toBeTruthy();
+  });
+  it('writes its own kinds and no other notebook\'s', () => {
+    expect(N.note('rounds', 'moves', 'send', 'Check in', { how: 'Text', due: true }, AT)).toEqual({ v: 1, at: STAMP, app: 'rounds', kind: 'moves', action: 'send', item: 'Check in', context: { how: 'Text', due: true } });
+    expect(N.note('rounds', 'status', 'change', 'booked')).toBeNull();
+    expect(N.note('rounds', 'layouts', 'add', 'Feed post 3:4')).toBeNull();
+    expect(N.note(EYE, 'moves', 'send', 'Check in')).toBeNull();
+    expect(N.recent('rounds')).toHaveLength(1);
+  });
+  it('writes nothing of a kind switched off, and saves its file as rounds.brain.json', () => {
+    expect(N.flip('rounds', 'later', false)).toBe('Saved. Moves put off: off, nothing of it is written.');
+    expect(N.note('rounds', 'later', 'move', 'Pitch')).toBeNull();
+    expect(N.note('rounds', 'pace', 'change', '4 a day')).not.toBeNull();
+    const file = N.brainFile('rounds', AT);
+    expect(file.name).toBe('rounds.brain.json');
+    expect(JSON.parse(file.text).app.kinds.find((k) => k.id === 'later').on).toBe(false);
   });
 });
 

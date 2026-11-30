@@ -22,7 +22,12 @@ export const CLICKABLE = [
 export function watch(page, origin) {
   const problems = [];
   const ignored = (text) => cfg.ignoreConsoleErrors.some((s) => text.includes(s));
-  page.on('pageerror', (e) => problems.push(`JS crash: ${e.message}`));
+  // A notebook's offline worker (sw.js) still being fetched when the page moves on: the shelf registers each
+  // notebook's 3 s after it loads, and leaving the shelf then cancels them, which WebKit reports as a crash
+  // ("... sw.js due to access control checks") or a failed request. Harmless: the next visit registers them
+  // again. Only this is passed over (Starky's yes, 30 Nov); any other trouble with sw.js still counts.
+  const workerCut = (text) => /\/sw\.js due to access control checks\.?$/.test(text);
+  page.on('pageerror', (e) => { if (!workerCut(e.message)) problems.push(`JS crash: ${e.message}`); });
   page.on('console', (m) => {
     // "Failed to load resource" is reported below with its URL, so skip the URL-less duplicate.
     if (m.type() === 'error' && !m.text().startsWith('Failed to load resource') && !ignored(m.text())) {
@@ -35,7 +40,8 @@ export function watch(page, origin) {
     }
   });
   page.on('requestfailed', (r) => {
-    if (r.url().startsWith(origin) && !ignored(r.url())) {
+    const cut = r.url().endsWith('/sw.js') && r.failure()?.errorText === 'cancelled';
+    if (r.url().startsWith(origin) && !ignored(r.url()) && !cut) {
       problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`);
     }
   });

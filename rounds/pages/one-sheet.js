@@ -36,6 +36,7 @@ import { dayOf, longDay } from '../data/dates.js';
 import { finalHtml, showFinal } from './move-final.js';
 import { saveMessageHtml, wireSaveMessage } from './save-message.js';
 import { onePromiseHtml, wireOnePromise, keepsHtml } from './one-promise.js';
+import { moveLine, tell } from '../data/brain-lines.js';
 
 const chipHtml = (attr, k, label, on) => `<button type="button" class="pick-chip${on ? ' on' : ''}" ${attr}="${esc(k)}" aria-pressed="${on}">${esc(label)}</button>`;
 const setOn = (root, attr, k) => root.querySelectorAll(`[${attr}]`).forEach((c) => {
@@ -130,6 +131,7 @@ export async function openOneMove(person, { chip, line = null, after = () => {},
       if (save.wanted()) await saveMessage(save.kind(), unfill(box.value, values, yours(save.kind())));
       const result = line ? await saveHowNote(line, fields) : await saveOneMove(person, pick, fields, { promise: promised.read(), keeps });
       const changed = line ? await saveLinePromise(person, line, promised.read()) : null;
+      if (!line) tell(moveLine({ kind: result.line?.kind, how, due: !result.line?.extra, promised: result.promised, kept: result.kept }));
       s.close();
       await after(result);
       if (changed?.gone) toast('Promise taken off.', { action: { label: 'Undo', run: () => undoChange(changed.undo).then(() => after(result)) } });

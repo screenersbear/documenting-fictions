@@ -15,6 +15,7 @@ import { fillPhotos } from '../components/photo.js';
 import { esc } from '../components/util.js';
 import { PLUS } from '../components/icons.js';
 import { loadToday, loadDone, laterMove } from '../data/moves.js';
+import { laterLine, tell } from '../data/brain-lines.js';
 import { waiting, countWords } from '../data/today.js';
 import { whenDue } from '../data/work-days.js';
 import { dayOf, dueWords } from '../data/dates.js';
@@ -107,6 +108,7 @@ export async function todayScreen(view, { beside = false, again = false } = {}) 
   };
   const later = async () => {
     await Promise.all([laterMove(top), cardAway(holder, 0)]);
+    tell(laterLine(top.next?.kind));
     await redraw();
   };
   // Their due move done on the sheet: the card goes off to the side.

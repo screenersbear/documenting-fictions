@@ -10,6 +10,7 @@ import { CHEV } from '../components/icons.js';
 import { saveFile } from '../components/files.js';
 import { getSetting, setSetting, listPeople } from '../data/db.js';
 import { PER_DAY, MOST, perDayOf } from '../data/today.js';
+import { paceLine, tell } from '../data/brain-lines.js';
 import { WEEK, workDaysOf, daysOffOf, toggleDay, toggleOff } from '../data/work-days.js';
 import { listRows } from '../data/lists.js';
 import { toCsv } from '../data/csv.js';
@@ -47,6 +48,7 @@ export async function openOptions(onChange, autoHandler) {
         ${window.DF_SUITE ? row('data-callback', 'Bring in from Callback', 'From a Callback backup') : ''}
         ${row('data-list="email"', 'Export the email list', `${people1(count('email'))}, for your newsletter tool`)}
         ${row('data-list="mail"', 'Export the mail list', `${people1(count('mail'))}, names and addresses`)}
+        ${row('data-brain', 'For the brain', 'What Rounds writes down for it, and your switches')}
         ${row('data-backup', 'Back up')}
         ${row('data-restore', 'Restore a backup')}
         ${row('data-intro', 'How it works')}
@@ -72,12 +74,14 @@ export async function openOptions(onChange, autoHandler) {
       n = to;
       out.textContent = String(n);
       await setSetting('perDay', n);
+      tell(paceLine(n));
       onChange();
     } else if (b.matches('[data-messages]')) { s.close(); location.hash = '#/messages'; }
     else if (b.matches('[data-import]')) { s.close(); openImport(onChange); }
     else if (b.matches('[data-callback]')) { s.close(); openFromCallback(onChange); } // ONE-TIME, with its row above
     else if (b.matches('[data-sync]')) { s.close(); openSync(onChange, autoHandler); }
     else if (b.matches('[data-intro]')) { s.close(); openIntro(); }
+    else if (b.matches('[data-brain]')) { s.close(); window.DFBrainSheet?.open({ here: 'rounds' }); }
     else if (b.matches('[data-backup]')) backUp();
     else if (b.matches('[data-restore]')) restoreBackup(() => s.close());
     else if (b.dataset.list) {
