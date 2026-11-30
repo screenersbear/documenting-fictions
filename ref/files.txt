@@ -26,8 +26,10 @@ built/shared-data.js smaller
   data/shared/backup-books.js
   data/shared/backup-json.js
   data/shared/backups.js
+  data/shared/brain-notes.js
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
+  components/shared/brain-sheet.js
 
 # How it looks, in the order the rules apply.
 built/app.css smaller
@@ -35,6 +37,7 @@ built/app.css smaller
   styles/shared/connect.css
   styles/shared/backup.css
   styles/shared/no-pull.css
+  styles/shared/brain.css
   styles/spread.css
   styles/cover.css
   styles/screen.css

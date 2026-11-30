@@ -31,6 +31,7 @@ import { takeImport } from './import.js';
 import { baseName } from '../data/import-board.js';
 import { OWN, ownPages } from '../data/page-size.js';
 import { withNewFonts } from '../data/board-fonts.js';
+import { newBoardLine, tell } from '../data/brain-lines.js';
 
 const SHAPE_INFO = {
   'letter-portrait': { name: 'Tall', blurb: 'For printing and bringing to a shoot.' },
@@ -242,6 +243,7 @@ export function newBoardScreen(view) {
     const fromImport = imported ? { style: OWN, ...(imported.pdf ? { fromPdf: true } : {}) } : {};
     const b = await db.saveBoard(withNewFonts({ name, shape: W.shape, style: W.style, pages, ...client, ...fromImport }));
     location.hash = `#/board/${b.id}`;
+    tell(newBoardLine({ style: imported ? 'As imported' : STYLES.find((st) => st.id === W.style)?.name, shape: W.shape, cover: W.cover, pages: pages.length }));
     if (attach) {
       const first = (W.who.name || `@${W.who.instagram || W.who.tiktok}`).split(/\s+/)[0];
       placeBoard(b, W.shoot).then((shoot) => toast(shoot ? `On ${window.DFData.eyeShootName(shoot, 'title')} in The Eye` : `It goes on ${first}'s next shoot in The Eye`)).catch(console.error);

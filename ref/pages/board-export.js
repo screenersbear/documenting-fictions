@@ -9,6 +9,7 @@ import { openSheet } from '../components/sheet.js';
 import { choiceSheet } from '../components/dialogs.js';
 import { toast, hideToast } from '../components/toast.js';
 import { slug, canvasToBlob, downloadBlob } from '../components/util.js';
+import { exportLine, tell } from '../data/brain-lines.js';
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const shareable = (files) => { try { return !!navigator.canShare?.({ files }); } catch { return false; } };
@@ -26,6 +27,7 @@ export function addExport(ed) {
     await ed.persist.flush?.();
     const made = await drawPages(key === 'pdf' ? 0.88 : 0.92, key === 'pdf' ? 'PDF' : 'images');
     if (!made) return;
+    tell(exportLine(key, n));
     if (key === 'pdf') ready(pdfFile(made), 'Your PDF is ready');
     else ready(made.map((m, i) => m.file(i)), 'Your images are ready');
   }

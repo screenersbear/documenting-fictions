@@ -4,7 +4,8 @@
 // help. On its own (not in the suite) also where it starts and the stickers.
 // A yes from Rounds whose board isn't started yet (its slip tucked away)
 // waits under Boards as Start a board for <name>.
-// Backups are in options-backup.js, stickers in options-stickers.js.
+// Backups are in options-backup.js, stickers in options-stickers.js. For the
+// brain opens what Ref writes down for his brain (components/shared/brain-sheet.js).
 import { openSheet } from '../components/sheet.js';
 import { choiceSheet } from '../components/dialogs.js';
 import { tagsOn, turnOnTags, turnOffTags } from '../data/tagger.js';
@@ -13,6 +14,7 @@ import { backUp, restoreBackup } from './options-backup.js';
 import { stickerSheet } from './options-stickers.js';
 import { clientOffers, startClientBoard } from './client-slip.js';
 import { esc } from '../components/util.js';
+import { colorLine, tell } from '../data/brain-lines.js';
 
 const BOOK_KEY = 'ref-notebook-book'; // also read in index.html, before the first paint
 const START_KEY = 'ref-notebook-start';
@@ -69,12 +71,14 @@ export function openOptions() {
       ${alone ? `<span class="opt-label opt-gap">Cover</span><div class="opt-rows">${row('data-stickers', 'Stickers')}</div>` : ''}
       <span class="opt-label opt-gap">Backups</span>
       <div class="opt-rows">${row('data-backup', 'Back up')}${row('data-restore-backup', 'Restore a backup')}</div>
+      <span class="opt-label opt-gap">Your brain</span>
+      <div class="opt-rows">${row('data-brain', 'For the brain', 'What Ref writes down for it, and your switches')}</div>
       <span class="opt-label opt-gap">Help</span>
       <div class="opt-rows">${row('data-intro', 'How it works')}</div>`,
   });
   s.body.addEventListener('click', async (e) => {
     const c = e.target.closest('[data-color]');
-    if (c) { useBook(c.dataset.color); s.body.querySelector('[data-colors]').innerHTML = colorsHtml(); return; }
+    if (c) { useBook(c.dataset.color); tell(colorLine(COLORS.find(([k]) => k === c.dataset.color)?.[1])); s.body.querySelector('[data-colors]').innerHTML = colorsHtml(); return; }
     const st = e.target.closest('[data-start]');
     if (st) {
       write(START_KEY, st.dataset.start);
@@ -88,6 +92,7 @@ export function openOptions() {
     if (offer) { s.close(); startClientBoard(offer.dataset.offer, defaultShape()); }
     if (e.target.closest('[data-stickers]')) stickerSheet(s);
     if (e.target.closest('[data-intro]')) { s.close(); openIntro(); }
+    if (e.target.closest('[data-brain]')) { s.close(); window.DFBrainSheet?.open({ here: 'ref' }); }
     if (e.target.closest('[data-backup]')) backUp();
     if (e.target.closest('[data-restore-backup]')) restoreBackup(() => s.close(), BOOK_KEY);
   });

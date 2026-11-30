@@ -225,3 +225,26 @@ describe('brainFile and markSaved', () => {
     expect(N.brainFile(EYE)).toBeNull();
   });
 });
+
+describe('Ref', () => {
+  it('has its four kinds, all on, under its own name', () => {
+    expect(N.kinds('ref').map((k) => [k.id, k.on])).toEqual([['boards', true], ['layouts', true], ['exports', true], ['colors', true]]);
+    expect(N.appJson('ref')).toMatchObject({ id: 'ref', name: 'Ref', popups: 'none', blurb: 'Your mood boards: how you set them up, the layouts you pick, how you export them.' });
+    for (const k of N.kinds('ref')) expect(k.name && k.says).toBeTruthy();
+  });
+  it('writes its own kinds, never The Eye\'s, and keeps them apart from The Eye\'s lines', () => {
+    expect(N.note('ref', 'layouts', 'pick', 'Grid of 4', { size: 'Tall' }, AT)).toEqual({ v: 1, at: STAMP, app: 'ref', kind: 'layouts', action: 'pick', item: 'Grid of 4', context: { size: 'Tall' } });
+    expect(N.note('ref', 'status', 'change', 'booked')).toBeNull();
+    expect(N.note(EYE, 'layouts', 'pick', 'Grid of 4')).toBeNull();
+    expect(N.recent('ref')).toHaveLength(1);
+    expect(N.recent(EYE)).toEqual([]);
+  });
+  it('writes nothing of a kind switched off, and saves its file as ref.brain.json', () => {
+    expect(N.flip('ref', 'exports', false)).toBe('Saved. Exports: off, nothing of it is written.');
+    expect(N.note('ref', 'exports', 'pick', 'PDF')).toBeNull();
+    expect(N.note('ref', 'colors', 'pick', 'Mango')).not.toBeNull();
+    const file = N.brainFile('ref', AT);
+    expect(file.name).toBe('ref.brain.json');
+    expect(JSON.parse(file.text).app.kinds.find((k) => k.id === 'exports').on).toBe(false);
+  });
+});

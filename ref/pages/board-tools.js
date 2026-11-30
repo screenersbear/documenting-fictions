@@ -10,6 +10,7 @@ import { choiceSheet, confirmSheet } from '../components/dialogs.js';
 import { esc, clone } from '../components/util.js';
 import { cardHtml } from '../components/option-card.js';
 import { sendToShoot } from '../data/sendshoot.js';
+import { layoutLine, tell } from '../data/brain-lines.js';
 
 // Send to shoot is left out while Mood boards is switched off (the shelf's HOW THEY CONNECT), as on Mood boards.
 const sending = () => !window.DFConnect || window.DFConnect.connectOn('moodboards');
@@ -42,6 +43,7 @@ export function addTools(ed) {
       ed.page().template = b.dataset.tpl;
       ed.sel = -1;
       ed.persist(); sh.close(); ed.drawPage();
+      tell(layoutLine({ name: layoutsFor(ed.board, ed.page()).find((t) => t.id === b.dataset.tpl)?.name, shape: ed.board.shape }));
     });
   }
   // ADD A PAGE: which layout first (like this page, or any), then the page,
@@ -61,6 +63,7 @@ export function addTools(ed) {
       ed.board.pages.splice(n, 0, page);
       ed.persist(); sh.close();
       ed.goTo(n, 1);
+      tell(layoutLine({ name: layoutsFor(ed.board, probe).find((t) => t.id === b.dataset.tpl)?.name, shape: ed.board.shape, added: true }));
     });
   }
   // The page's x (or More, Delete page): asks first, and Undo brings it back.
