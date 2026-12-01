@@ -1,16 +1,19 @@
-// The concept fields, which differ for story and for commercial shoots.
+// The concept fields, which differ by kind of shoot.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootConceptFields = function addShootConceptFields(ed) {
   Object.assign(ed, { categoryHasConcept, directionFieldApplies, updateCategoryTierUI, updateVideoCategoryUI, onShootSectionRevealed });
-  // ---------- Tiered concept fields (narrative vs commercial categories) ----------
+  // ---------- Concept fields by kind of shoot ----------
+  // Commercial-style kinds call the Concept "Concept (if applicable)".
   const COMMERCIAL_TIER_CATEGORIES = ['commercial', 'video', 'lighting_test', 'headshot', 'event'];
   // Events don't plan a concept or an elevator pitch at all.
   const NO_CONCEPT_CATEGORIES = ['event'];
-
-  function categoryHasStoryFields(category) {
-    return !COMMERCIAL_TIER_CATEGORIES.includes(category || '');
-  }
+  // The story boxes (Character, World-building) and their names come from
+  // each kind's own list (components/story-boxes.js, Starky 1 Dec).
+  const STORY_BOX_PARTS = {
+    character: { field: 'shootCharacterField', text: 'shootCharacterLabelText', box: 'shootCharacter' },
+    worldNotes: { field: 'shootWorldNotesField', text: 'shootWorldNotesLabelText', box: 'shootWorldNotes' },
+  };
 
   function categoryHasConcept(category) {
     return !NO_CONCEPT_CATEGORIES.includes(category || '');
@@ -21,7 +24,7 @@ window.EyeParts.addShootConceptFields = function addShootConceptFields(ed) {
   // from the saved shoot instead: Shoot mode's Direction review and the PDFs.
   function directionFieldApplies(shoot, key) {
     if (key === 'premise' || key === 'elevatorPitch') return categoryHasConcept(shoot.category);
-    if (key === 'character' || key === 'worldNotes') return categoryHasStoryFields(shoot.category);
+    if (ed.STORY_BOX_KEYS.includes(key)) return ed.storyBoxApplies(shoot.category, key);
     // Hidden on a "Just me" shoot (see updateTeamRequiredUI); still shown
     // while the team question hasn't been answered.
     if (key === 'teamDirections') return shoot.teamRequired !== 'no';
@@ -30,8 +33,8 @@ window.EyeParts.addShootConceptFields = function addShootConceptFields(ed) {
 
   function updateCategoryTierUI() {
     const category = document.getElementById('shootCategory').value;
-    const isCommercialTier = !categoryHasStoryFields(category);
-    document.getElementById('narrativeFieldsBlock').hidden = isCommercialTier;
+    const isCommercialTier = COMMERCIAL_TIER_CATEGORIES.includes(category || '');
+    updateStoryBoxes(category);
     document.getElementById('shootPremiseLabelText').textContent = isCommercialTier ? 'Concept (if applicable)' : 'Concept';
     // No Concept, Elevator pitch or concept helper (which only writes
     // those) for events. Hiding never clears them, same as the rest.
@@ -47,6 +50,20 @@ window.EyeParts.addShootConceptFields = function addShootConceptFields(ed) {
     deliverablesBlock.hidden = !isVideo;
     document.getElementById('videoCallTimesRow').hidden = !isVideo;
     if (isVideo) deliverablesBlock.querySelectorAll('input, textarea').forEach(ed.syncFieldFilledState);
+  }
+
+  // Shows only this kind's story boxes, under its names, and hides the
+  // block when it has none. Hiding never clears them.
+  function updateStoryBoxes(category) {
+    const boxes = ed.storyBoxes(category);
+    Object.entries(STORY_BOX_PARTS).forEach(([key, part]) => {
+      const box = boxes[key];
+      document.getElementById(part.field).hidden = !box;
+      if (!box) return;
+      document.getElementById(part.text).textContent = box.label;
+      document.getElementById(part.box).placeholder = box.hint;
+    });
+    document.getElementById('narrativeFieldsBlock').hidden = !Object.keys(boxes).length;
   }
 
   document.getElementById('shootCategory').addEventListener('change', updateCategoryTierUI);

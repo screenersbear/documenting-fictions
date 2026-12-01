@@ -98,8 +98,8 @@ window.EyeParts.addArchivePdfShoots = async function addArchivePdfShoots(ed, pdf
       const directionFields = [
         ['Concept: ', s.premise, 'premise'],
         ['Elevator pitch: ', s.elevatorPitch, 'elevatorPitch'],
-        ['Character/Personality: ', s.character, 'character'],
-        ['World-building notes: ', s.worldNotes, 'worldNotes'],
+        [`${ed.storyBoxLabel(s.category, 'character')}: `, s.character, 'character'],
+        [`${ed.storyBoxLabel(s.category, 'worldNotes')}: `, s.worldNotes, 'worldNotes'],
         ['Shoot goals: ', s.shootGoals, 'shootGoals'],
       ].filter(([, value]) => ed.hasText(value));
       if (directionFields.length) {

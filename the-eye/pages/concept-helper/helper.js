@@ -2,7 +2,7 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addConceptHelperHelper = function addConceptHelperHelper(ed) {
-  Object.assign(ed, { conceptHelperCategory, conceptHelperCategoryLabel, conceptFlowFor, conceptHelperNode, conceptHelperDeeperStart, conceptHelperShownOutputs, fillConceptHelperOutputs, updateConceptHelperCount });
+  Object.assign(ed, { conceptHelperCategory, conceptHelperCategoryLabel, conceptHelperLabel, conceptFlowFor, conceptHelperNode, conceptHelperDeeperStart, conceptHelperShownOutputs, fillConceptHelperOutputs, updateConceptHelperCount });
   // Lands on the shoot page with everything so far, then says where the
   // switch lives so the guide isn't gone for good by accident.
   // ---------- Concept helper ("Need to think it through?") ----------
@@ -37,8 +37,8 @@ window.EyeParts.addConceptHelperHelper = function addConceptHelperHelper(ed) {
   // than cut off by the field.
   const CONCEPT_HELPER_OUTPUTS = [
     { key: 'concept', boxId: 'conceptHelperSummary', countId: 'conceptHelperCount', fieldId: 'shootPremise', label: 'Concept', fallbackMax: 300 },
-    { key: 'character', boxId: 'conceptHelperCharacter', countId: 'conceptHelperCharacterCount', fieldId: 'shootCharacter', label: 'Character/Personality', fallbackMax: 1000 },
-    { key: 'world', boxId: 'conceptHelperWorld', countId: 'conceptHelperWorldCount', fieldId: 'shootWorldNotes', label: 'World-building notes', fallbackMax: 1000 },
+    { key: 'character', boxId: 'conceptHelperCharacter', countId: 'conceptHelperCharacterCount', fieldId: 'shootCharacter', label: 'Character/Personality', storyKey: 'character', fallbackMax: 1000 },
+    { key: 'world', boxId: 'conceptHelperWorld', countId: 'conceptHelperWorldCount', fieldId: 'shootWorldNotes', label: 'World-building notes', storyKey: 'worldNotes', fallbackMax: 1000 },
     { key: 'pitch', boxId: 'conceptHelperPitch', countId: 'conceptHelperPitchCount', fieldId: 'shootElevatorPitch', label: 'Elevator pitch', fallbackMax: 150 },
   ]; ed.CONCEPT_HELPER_OUTPUTS = CONCEPT_HELPER_OUTPUTS;
   const conceptHelperMax = (out) => document.getElementById(out.fieldId).maxLength || out.fallbackMax; ed.conceptHelperMax = conceptHelperMax;
@@ -209,7 +209,10 @@ window.EyeParts.addConceptHelperHelper = function addConceptHelperHelper(ed) {
       let text = '';
       if (summary && out.key === 'concept') text = conceptHelperFill(summary.template, answers);
       else if (summary && out.key === 'pitch') text = conceptHelperPick(summary.pitch, answers, conceptHelperMax(out));
-      else if (summary && withStory) text = conceptHelperPick(summary[out.key], answers, conceptHelperMax(out), deeperKeys);
+      // A story box only if this kind of shoot has it, under its own name
+      // (components/story-boxes.js): a headshot never gets world-building.
+      else if (summary && withStory && ed.storyBoxApplies(conceptHelperCategory(), out.storyKey)) text = conceptHelperPick(summary[out.key], answers, conceptHelperMax(out), deeperKeys);
+      if (out.storyKey) conceptHelperOutputEl(out).querySelector('.concept-helper-label').textContent = conceptHelperLabel(out);
       document.getElementById(out.boxId).value = text;
       conceptHelperOutputEl(out).hidden = out.key !== 'concept' && !text;
       // On a shoot that already has its own text there, say so — and that
@@ -217,6 +220,11 @@ window.EyeParts.addConceptHelperHelper = function addConceptHelperHelper(ed) {
       const field = document.getElementById(out.fieldId);
       conceptHelperOutputEl(out).querySelector('.concept-helper-keep').hidden = !(text && ed.hasText(field.value) && field.value.trim() !== text);
     });
+  }
+
+  // A box's name: a story box's is this kind of shoot's own.
+  function conceptHelperLabel(out) {
+    return out.storyKey ? ed.storyBoxLabel(conceptHelperCategory(), out.storyKey) : out.label;
   }
 
   function updateConceptHelperCount() {
@@ -227,7 +235,7 @@ window.EyeParts.addConceptHelperHelper = function addConceptHelperHelper(ed) {
       const max = conceptHelperMax(out);
       const count = document.getElementById(out.countId);
       const outOver = len > max;
-      count.textContent = outOver ? `${len}/${max}: trim a little to fit the ${out.label} box` : `${len}/${max}`;
+      count.textContent = outOver ? `${len}/${max}: trim a little to fit the ${conceptHelperLabel(out)} box` : `${len}/${max}`;
       count.classList.toggle('over', outOver);
       over = over || outOver;
       any = any || len > 0;

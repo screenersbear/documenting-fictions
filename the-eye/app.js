@@ -60,6 +60,7 @@
   window.EyeParts.addImageResize(ed);
   window.EyeParts.addPageTurn(ed);
   window.EyeParts.addSlideSteps(ed);
+  window.EyeParts.addStoryBoxes(ed);
   window.EyeParts.addSectionSlide(ed);
   window.EyeParts.addLastPlace(ed);
   window.EyeParts.addScreenSize(ed);

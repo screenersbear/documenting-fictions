@@ -46,8 +46,8 @@ window.EyeParts.addPdfDetails = function addPdfDetails(ed, pdf) {
     const directionFields = [
       ['Concept: ', pdf.s.premise, 'premise'],
       ['Elevator pitch: ', pdf.s.elevatorPitch, 'elevatorPitch'],
-      ['Character/Personality: ', pdf.s.character, 'character'],
-      ['World-building notes: ', pdf.s.worldNotes, 'worldNotes'],
+      [`${ed.storyBoxLabel(pdf.s.category, 'character')}: `, pdf.s.character, 'character'],
+      [`${ed.storyBoxLabel(pdf.s.category, 'worldNotes')}: `, pdf.s.worldNotes, 'worldNotes'],
       ['Shoot goals: ', pdf.s.shootGoals, 'shootGoals'],
     ].filter(([, value, key]) => ed.hasText(value) && ed.directionFieldApplies(pdf.s, key));
     if (directionFields.length && pdf.sections.direction) {

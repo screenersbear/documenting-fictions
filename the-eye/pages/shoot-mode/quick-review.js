@@ -7,6 +7,7 @@ window.EyeParts.addShootModeQuickReview = function addShootModeQuickReview(ed) {
     // Concept's limit comes from the field itself (raised to 300 so the
     // concept helper's summaries fit), so the two can't drift apart.
     ['premise', 'Concept', () => document.getElementById('shootPremise').maxLength || 300],
+    // The story boxes are named by the kind of shoot (storyBoxLabel).
     ['character', 'Character/Personality', 1000],
     ['worldNotes', 'World-building notes', 1000],
     ['shootGoals', 'Shoot goals', 1000],
@@ -73,7 +74,8 @@ window.EyeParts.addShootModeQuickReview = function addShootModeQuickReview(ed) {
     if (kind === 'direction') {
       document.getElementById('shootModeReviewTitle').textContent = 'Direction';
       // Only the fields this kind of shoot has on its page.
-      SHOOT_MODE_DIRECTION_FIELDS.filter(([key]) => ed.directionFieldApplies(shoot, key)).forEach(([key, label, maxLength]) => {
+      SHOOT_MODE_DIRECTION_FIELDS.filter(([key]) => ed.directionFieldApplies(shoot, key)).forEach(([key, storyLabel, maxLength]) => {
+        const label = ed.storyBoxLabel(shoot.category, key) || storyLabel;
         const limit = typeof maxLength === 'function' ? maxLength() : maxLength;
         body.appendChild(renderShootModeReviewField(label, shoot[key] || '', limit, (newValue) => {
           shoot[key] = newValue;
