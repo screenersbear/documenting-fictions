@@ -2,7 +2,7 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addProjectsProjectPopup = function addProjectsProjectPopup(ed) {
-  Object.assign(ed, { openProjectPopup, refreshOpenProjectPopup, closeProjectPopup });
+  Object.assign(ed, { openProjectPopup, refreshOpenProjectPopup, closeProjectPopup, openProjectId: () => activeProjectId });
   // ---------- Project popup ----------
   // A project's own page: every member shoot (archived included) as the
   // same compact rows the stat box popup uses, plus the project-level

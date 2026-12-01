@@ -297,6 +297,13 @@ box-shadow: 0 1px 0 #E1E1DC, 0 10px 24px rgba(49, 61, 69, .10); }
 .done-today-chev { flex: none; padding-top: 3px; color: var(--off-1); }
 .today-leads { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0 0 4px; border-bottom: 1px solid var(--line); font: 400 15px/20px var(--ui); }
 .today-leads .text-btn { margin-right: -10px; color: var(--text); }
+.today-proms { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 14px; }
+.today-prom { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 8px; background: var(--card); color: var(--text); text-align: left;
+box-shadow: 0 1px 0 #E1E1DC, 0 10px 24px rgba(49, 61, 69, .10); }
+.today-prom .ph { width: 40px; height: 50px; flex: none; }
+.today-prom-tag { font: 700 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.today-prom-tag.is-late { color: var(--crimson); }
+.today-prom .prom-what { margin-top: 3px; }
 
 /* ---- styles/one-sheet.css ---- */
 .one-sheet { min-height: min(774px, calc(var(--vv-height, 100svh) * .92)); }
@@ -458,6 +465,10 @@ font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase;
 .person-rest { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--text); }
 .person-everything { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 14px 0 24px; font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--text); text-decoration: none; }
 .person-everything svg { width: 12px; height: 12px; }
+.person-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.person-act { height: 36px; padding: 0 14px; border-radius: 18px; background: #EFEFEA; font: 400 14px/18px var(--ui); color: var(--text); white-space: nowrap; }
+.person-act-add { display: inline-flex; align-items: center; gap: 6px; }
+.person-act-add svg { width: 14px; height: 14px; stroke-width: 2.5; }
 
 /* ---- styles/crop.css ---- */
 .crop-box { position: relative; width: min(100%, 280px); aspect-ratio: 4 / 5; margin: 4px auto 0; overflow: hidden; border-radius: 6px; background: var(--off-2); touch-action: none; cursor: grab; }

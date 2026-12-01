@@ -26,6 +26,9 @@ window.EyeParts.addProjectsPhotoCrop = function addProjectsPhotoCrop(ed) {
   // crop then writes straight to state.shoots by id instead of going through
   // pendingProjectPhoto/scheduleShootAutosave.
   ed.cropTargetShootId = null;
+  // Set when the crop is opened from a project's popup (CHANGE COVER PHOTO,
+  // pages/projects/project-photo.js): the cover goes on every day in it.
+  ed.cropTargetProjectId = null;
 
   // Keeps the image covering the full crop rectangle at all times — the
   // user can zoom in and reposition, but never past an edge into empty space.
@@ -82,6 +85,7 @@ window.EyeParts.addProjectsPhotoCrop = function addProjectsPhotoCrop(ed) {
   function closeProjectPhotoCrop() {
     cropOverlay.hidden = true;
     ed.cropTargetShootId = null;
+    ed.cropTargetProjectId = null;
   }
 
   cropZoomSlider.addEventListener('input', () => {
@@ -184,6 +188,13 @@ window.EyeParts.addProjectsPhotoCrop = function addProjectsPhotoCrop(ed) {
         ed.talentModalDraft.photo = dataUrl;
         ed.renderTalentModalPhoto();
       }
+      closeProjectPhotoCrop();
+    } else if (ed.cropTargetProjectId) {
+      const { shoots, ids } = ed.withProjectCover(ed.state.shoots, ed.cropTargetProjectId, dataUrl);
+      ed.state.shoots = shoots;
+      ed.saveState();
+      ids.forEach(id => ed.savePhotoToIdb(ed.projectPhotoKey(id), dataUrl).catch(ed.noteStorageFull));
+      ed.renderAll();
       closeProjectPhotoCrop();
     } else if (targetId) {
       const idx = ed.state.shoots.findIndex(x => x.id === targetId);

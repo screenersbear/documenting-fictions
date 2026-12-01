@@ -1,6 +1,6 @@
 // rounds/data/pitch.js: HOW DID THE PITCH GO? (connect/05), its answers and what a yes passes to Ref.
 import { describe, it, expect } from 'vitest';
-import { ANSWERS, pitchedOn, saidYes, asksAboutPitch, answerPitch, yesLine, clientFor } from '../../../rounds/data/pitch.js';
+import { ANSWERS, pitchedOn, saidYes, asksAboutPitch, offersYes, answerPitch, yesLine, clientFor } from '../../../rounds/data/pitch.js';
 import { newPerson } from '../../../rounds/data/person.js';
 import { move } from '../../../rounds/data/plan.js';
 
@@ -141,5 +141,27 @@ describe('clientFor', () => {
   it('leaves out what they do not have', () => {
     expect(clientFor({ name: 'Ana', instagram: '' }, '')).toEqual({ name: 'Ana', handle: '', pitched: '' });
     expect(clientFor({ name: 'Ana' })).toEqual({ name: 'Ana', handle: '', pitched: '' });
+  });
+});
+
+describe('offersYes (YES, LET\'S SHOOT on their page)', () => {
+  it('is there for anyone still here who has not said yes', () => {
+    expect(offersYes(dana)).toBe(true);
+    expect(offersYes({ ...dana, group: 'client', pitched: '' })).toBe(true);
+    expect(offersYes(answerPitch(dana, 'no', T))).toBe(true);
+    expect(offersYes(answerPitch(dana, 'waiting', T))).toBe(true);
+  });
+  it('is not there once they said yes, or for someone let go', () => {
+    expect(offersYes(answerPitch(dana, 'yes', T))).toBe(false);
+    expect(offersYes({ ...answerPitch(dana, 'yes', T), next: null })).toBe(false);
+    expect(offersYes({ ...dana, letGo: true })).toBe(false);
+  });
+  it('is not there while the page already asks how the pitch went', () => {
+    expect(offersYes(dana, true)).toBe(false);
+    expect(offersYes(dana, false)).toBe(true);
+  });
+  it('nothing for no one', () => {
+    expect(offersYes(null)).toBe(false);
+    expect(offersYes(undefined)).toBe(false);
   });
 });

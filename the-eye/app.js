@@ -16,6 +16,7 @@
   window.EyeParts.addLessonsToRef(ed);
   window.EyeParts.addFinalsTags(ed);
   window.EyeParts.addStatusSteps(ed);
+  window.EyeParts.addProjectCover(ed);
   window.EyeParts.addHelpers(ed);
   // iOS Safari only computes :active styles on elements it thinks have a
   // touch listener — this no-op unlocks tap-flash feedback app-wide.
@@ -126,6 +127,7 @@
   window.EyeParts.addMoodboardShare(ed);
   window.EyeParts.addImageViewer(ed);
   window.EyeParts.addProjectsPhotoCrop(ed);
+  window.EyeParts.addProjectsProjectPhoto(ed);
   window.EyeParts.addImageViewerTouch(ed);
   window.EyeParts.addShootFinalImages(ed);
   window.EyeParts.addShootPassedOn(ed);

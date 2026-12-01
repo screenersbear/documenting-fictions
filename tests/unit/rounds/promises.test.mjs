@@ -1,6 +1,7 @@
 // rounds/data/promises.js: promises (user, 20 Nov), as Callback's open loops.
 import { describe, it, expect } from 'vitest';
 import {
+  dueBy,
   WHAT_MOST, newPromise, promisesOf, openOf, withPromise, changePromise, keepPromise, letGoPromise, openAgain, dueOn,
   anotherWeek, isLate, promiseWhen, promiseList, bothPromises, promiseCount,
 } from '../../../rounds/data/promises.js';
@@ -164,4 +165,46 @@ describe('promiseCount', () => {
   it('says one', () => { expect(promiseCount(1)).toBe('1 promise'); });
   it('says more', () => { expect(promiseCount(3)).toBe('3 promises'); });
   it('says none', () => { expect(promiseCount(0)).toBe('0 promises'); });
+});
+
+describe('dueBy (the promise cards on Today)', () => {
+  const dana = (promises, o) => ({ id: 'd', name: 'Dana Ortiz', promises, ...o });
+  it('shows open ones due today, yours and theirs', () => {
+    const out = dueBy([june({ promises: [pr({ due: TODAY }), pr({ id: 'b', mine: false, due: TODAY })] })], TODAY);
+    expect(out.map((x) => x.promise.id)).toEqual(['a', 'b']);
+    expect(out[0].person.name).toBe('June Park');
+  });
+  it('keeps late ones, the longest late first', () => {
+    const out = dueBy([june({ promises: [pr({ id: 'today', due: TODAY }), pr({ id: 'old', due: '2026-11-01' })] }), dana([pr({ id: 'last-month', due: '2026-10-31' })])], TODAY);
+    expect(out.map((x) => x.promise.id)).toEqual(['last-month', 'old', 'today']);
+  });
+  it('puts yours before theirs on the same day, whoever comes first in the list', () => {
+    const out = dueBy([june({ promises: [pr({ id: 'theirs', mine: false, due: TODAY })] }), dana([pr({ id: 'yours', due: TODAY })])], TODAY);
+    expect(out.map((x) => x.promise.id)).toEqual(['yours', 'theirs']);
+  });
+  it('leaves out ones due later, with no day, closed, or with someone let go', () => {
+    const out = dueBy([
+      june({ promises: [pr({ id: 'tomorrow', due: '2026-11-17' }), pr({ id: 'none', due: '' }), pr({ id: 'kept', due: TODAY, open: false, outcome: 'kept' })] }),
+      dana([pr({ id: 'gone', due: TODAY })], { letGo: true }),
+    ], TODAY);
+    expect(out).toEqual([]);
+  });
+  it('just after midnight, yesterday\'s is a day late and today\'s is new', () => {
+    const out = dueBy([june({ promises: [pr({ id: 'y', due: '2026-11-30' }), pr({ id: 't', due: '2026-12-01' })] })], '2026-12-01');
+    expect(out.map((x) => x.promise.id)).toEqual(['y', 't']);
+  });
+  it('nothing for no people, one with none, or a bad day', () => {
+    expect(dueBy([], TODAY)).toEqual([]);
+    expect(dueBy([june()], TODAY)).toEqual([]);
+    expect(dueBy(undefined, TODAY)).toEqual([]);
+    expect(dueBy([null, june({ promises: [pr({ due: TODAY })] })], TODAY)).toHaveLength(1);
+    expect(dueBy([june({ promises: [pr({ due: TODAY })] })], '')).toEqual([]);
+    expect(dueBy([june({ promises: [pr({ due: TODAY })] })], 'Monday')).toEqual([]);
+  });
+  it('a long list stays in order', () => {
+    const many = Array.from({ length: 200 }, (_, i) => pr({ id: `p${i}`, due: `2026-11-${String((i % 16) + 1).padStart(2, '0')}` }));
+    const out = dueBy([june({ promises: many })], TODAY);
+    expect(out).toHaveLength(200);
+    expect(out.map((x) => x.promise.due)).toEqual([...out.map((x) => x.promise.due)].sort());
+  });
 });

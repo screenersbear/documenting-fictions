@@ -209,6 +209,7 @@ built/app.js smaller
   components/lessons-to-ref.js
   components/finals-tags.js
   components/status-steps.js
+  components/project-cover.js
   components/helpers.js
   components/held-upright.js
   components/shoot-kinds.js
@@ -296,6 +297,7 @@ built/app.js smaller
   pages/shoot/moodboard-share.js
   components/image-viewer.js
   pages/projects/photo-crop.js
+  pages/projects/project-photo.js
   components/image-viewer-touch.js
   pages/shoot/final-images.js
   pages/shoot/passed-on.js

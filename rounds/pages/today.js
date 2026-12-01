@@ -9,7 +9,8 @@
 // the count says ALL 3 DONE, then a calm "That's today." and who's next.
 // DONE TODAY (pages/done-today.js, rounds/12) lists what's done under the
 // cards, and is the page once the day is done. A post from Layouts that tags
-// people here shows as a slip at the top, once.
+// people here shows as a slip at the top, once. Promises due today (or
+// late) show as cards above the moves (pages/today-promises.js, 1 Dec).
 import { bandHtml } from '../components/band.js';
 import { fillPhotos } from '../components/photo.js';
 import { esc } from '../components/util.js';
@@ -29,6 +30,7 @@ import { openAddPerson } from './add-person.js';
 import { doneTodayHtml, wireDoneToday } from './done-today.js';
 import { leadsHtml, openLeads } from './leads.js';
 import { postSlipsHtml, wirePostSlips } from './post-slip.js';
+import { todayPromisesHtml, wireTodayPromises } from './today-promises.js';
 
 // The count, + CONNECTION beside it (rounds/06; a filled pill since 20 Nov), and the arc.
 const head = (count, arc) => `<div class="today-head"><span class="today-count-row">${count ? `<span class="today-count">${count}</span>` : ''}<button type="button" class="today-reach" data-reach>${PLUS}Connection</button></span>${arc}</div>`;
@@ -77,12 +79,13 @@ export async function todayScreen(view, { beside = false, again = false } = {}) 
   const left = waiting(pick).map((id) => byId.get(id));
   const ids = left.map((p) => p.id);
   const at = frontAt(ids, flip, today);
-  view.innerHTML = `<div class="screen"><div class="scroll">${bandHtml({ title: 'Rounds', place: 'Today' })}${slips}${leads}${left.length ? stackHtml(pick, left, today, at) : calmHtml(people, pick, today, week)}${doneTodayHtml(doneToday)}</div></div>`;
+  view.innerHTML = `<div class="screen"><div class="scroll">${bandHtml({ title: 'Rounds', place: 'Today' })}${slips}${leads}${todayPromisesHtml(people, today)}${left.length ? stackHtml(pick, left, today, at) : calmHtml(people, pick, today, week)}${doneTodayHtml(doneToday)}</div></div>`;
   fillPhotos(view, people);
   if (beside) return;
   const redraw = () => todayScreen(view, { again: true }).then(() => view.querySelector('.screen')?.classList.add('still'));
   view.querySelector('[data-add]')?.addEventListener('click', () => openAddPerson(() => todayScreen(view)));
   wireDoneToday(view, doneToday, redraw);
+  wireTodayPromises(view, people, today, redraw);
   view.querySelector('[data-leads]')?.addEventListener('click', () => openLeads(redraw));
   view.querySelector('[data-reach]')?.addEventListener('click', () => openReachOut(redraw));
   // Someone's move, from a slip: as from their card.
