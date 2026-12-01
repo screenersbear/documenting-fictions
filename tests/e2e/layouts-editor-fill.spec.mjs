@@ -28,22 +28,26 @@ test('Layouts editor: on a phone one slide fills the width, in the middle', asyn
   // Most of the 390px screen, with the same room on each side.
   expect(fr.width).toBeGreaterThan(280);
   expect(Math.abs(fr.x - (390 - fr.x - fr.width))).toBeLessThan(3);
-  // The name and Add a slide share one line under it.
-  const name = await page.locator('.ed-name-btn').boundingBox();
-  const add = await page.locator('.ed-add').boundingBox();
-  expect(Math.abs(name.y + name.height / 2 - (add.y + add.height / 2))).toBeLessThan(3);
+  // Only the name sits under it: Add a slide is in SLIDES (Starky, 1 Dec).
+  await expect(page.locator('.ed-name-btn')).toBeVisible();
+  await expect(page.locator('[data-act="add-slide"], .ed-add')).toHaveCount(0);
   expect(problems).toEqual([]);
   await ctx.close();
 });
 
 test('Layouts editor: going to another spread has no page-turn effect', async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await newLayout(browser, testInfo);
+  // Slides are added from the SLIDES sheet.
+  await page.locator('.ed-tools .tool[data-act="slides"]').click();
+  await page.waitForTimeout(500);
   for (let n = 0; n < 2; n++) {
-    await page.locator('[data-act="add-slide"]').click();
+    await page.locator('[data-add]').click();
     await page.waitForTimeout(500);
     await page.locator('.layout-opt').first().click();
     await page.waitForTimeout(300);
   }
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sheet-overlay')).toHaveCount(0);
   await expect(page.locator('.ed-line [data-where]')).toHaveText(/of 3/);
   // The third slide is on the next spread: it's there at once, nothing moving.
   const now = await page.evaluate(() => {
@@ -85,9 +89,9 @@ test('Layouts editor: a picked box moves with the finger and keeps its size', as
   await page.locator('[data-act="add-frame"]').click();
   const sizeOf = () => page.evaluate(() => window.__editor.p.frames.at(-1)).then((f) => ({ x: f.x, y: f.y, w: f.w, h: f.h }));
   const before = await sizeOf();
-  // No handles to resize it by.
+  // No handles to resize it by, and no x on it (Empty this box is in Swap).
   await expect(page.locator('.sel')).toBeVisible();
-  await expect(page.locator('.sel .handle, [data-h]')).toHaveCount(0);
+  await expect(page.locator('.sel .handle, [data-h], .sel-x, [data-act="take-out"]')).toHaveCount(0);
   const r = await page.locator('.strip-frames .fr').last().boundingBox();
   await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await page.mouse.down();

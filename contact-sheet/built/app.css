@@ -934,27 +934,6 @@ color: var(--canvas-label);
 .ws-label.has-del { display: flex; align-items: center; justify-content: center; gap: 4px; padding-left: 30px; overflow: visible; }
 .sel { position: absolute; pointer-events: none; outline: 2px solid #fff; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45); }
 .sel.is-photo { outline-style: dashed; }
-.sel-x {
-display: none;
-position: absolute;
-right: -13px;
-top: -13px;
-width: 26px;
-height: 26px;
-border-radius: 50%;
-border: 1px solid rgba(0, 0, 0, 0.6);
-background: #fff;
-color: #222;
-padding: 0;
-align-items: center;
-justify-content: center;
-pointer-events: auto;
-touch-action: manipulation;
-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-}
-.sel-x::before { content: ''; position: absolute; inset: -9px; }
-.sel-x svg { width: 14px; height: 14px; stroke-width: 3; }
-.sel.has-photo .sel-x { display: flex; }
 .ed-adjust {
 flex-shrink: 0;
 display: flex;
@@ -1944,16 +1923,13 @@ border-bottom: 2px solid var(--ink); font: 500 11px/14px var(--ui); letter-spaci
 .fr-hint { font: 400 11px/14px var(--ui); letter-spacing: 0; text-transform: none; }
 .ed-under { position: absolute; z-index: 3; left: 16px; right: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; }
 .ed-under > button { pointer-events: auto; touch-action: manipulation; }
-.ed-name-btn { min-width: 0; max-width: 60%; padding: 10px 6px; border: 0; border-radius: 8px; background: none; color: var(--text); font: 300 17px/24px var(--ui); letter-spacing: 0; text-transform: none; }
+.ed-name-btn { min-width: 0; max-width: 80%; padding: 10px 6px; border: 0; border-radius: 8px; background: none; color: var(--text); font: 300 17px/24px var(--ui); letter-spacing: 0; text-transform: none; }
 .ed-name-btn span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ed-under.is-over .ed-name-btn { background: var(--paper); }
 .ed-dots { flex: none; display: flex; gap: 6px; }
 .ed-dots:empty { display: none; }
 .ed-dots i { width: 6px; height: 6px; border-radius: 3px; background: #D6DADD; }
 .ed-dots i.on { width: 18px; background: var(--text); }
-.ed-add { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 44px; padding: 0 6px; border: 0; background: none; font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--band-on-paper, var(--ink)); }
-.ed-add svg { width: 14px; height: 14px; stroke-width: 2.4; }
-.ed-add[hidden] { display: none; }
 .tray { gap: 6px; margin: 0; padding: 10px 16px 12px; border-top: 1px solid #E1E1DC; background: var(--paper); }
 .tray-add { width: 52px; height: 52px; gap: 2px; border: 0; border-radius: 4px; background: none; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--band-on-paper, var(--ink)); font: 700 10px/12px var(--ui); letter-spacing: .06em; text-transform: uppercase; }
 .tray-add svg { width: 18px; height: 18px; }
@@ -1973,8 +1949,6 @@ border-bottom: 2px solid var(--ink); font: 500 11px/14px var(--ui); letter-spaci
 .ed-tools .tool.is-on::before { top: -4px; left: 25%; right: 25%; height: 2px; background: var(--ink); }
 .sel { outline: 0; box-shadow: 0 0 0 2px var(--ink); }
 .sel.is-photo { box-shadow: none; outline: 2px dashed var(--ink); outline-offset: 0; }
-.sel-x { top: -28px; width: 28px; height: 28px; border: 0; background: var(--ink); color: var(--on-ink); box-shadow: none; }
-.sel-x svg { width: 12px; height: 12px; stroke-width: 2.6; }
 
 /* ---- styles/export.css ---- */
 .progress { height: 4px; margin: 8px 0 0; border: 0; border-radius: 2px; background: #E1E1DC; overflow: hidden; }

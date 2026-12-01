@@ -8,14 +8,13 @@
 // and everything drawn over the photos stays grey, white or black, so the
 // colours of the photos are never thrown off by the app's own.
 // Its parts are in the editor-*.js files beside this one.
-import { slideH, pageWord } from '../data/formats.js';
+import { slideH } from '../data/formats.js';
 import { defaultCrop } from '../data/templates.js';
 import { clampedCrop } from '../components/placement.js';
 import { keepInSpreads } from '../data/spreads.js';
 import { getProject, saveProject, saveProjectThumb, photosForProject, deleteUnlistedPhotos } from '../data/db.js';
 import { previewCanvas } from '../components/render.js';
 import { toast } from '../components/toast.js';
-import { ICONS } from '../components/icons.js';
 import { esc, debounce, canvasToBlob, loadImage } from '../components/util.js';
 import { OUT } from '../components/frame.js';
 import { SNAP_KEYS } from './editor-sizes.js';
@@ -188,14 +187,12 @@ export async function mountEditor(view, id) {
             <div class="strip-guides" data-guides></div>
           </div>
           <div class="sel" data-sel hidden>
-            <button type="button" class="sel-x" data-act="take-out" aria-label="Take the photo out">${ICONS.x}</button>
           </div>
         </div>
       </div>
       <div class="ed-under" data-name>
         <button type="button" class="ed-name-btn" data-act="rename" aria-label="Rename this layout"><span>${esc(p.name)}</span></button>
         <span class="ed-dots" data-dots aria-hidden="true"></span>
-        <button type="button" class="ed-add" data-act="add-slide">${ICONS.plus}Add a ${esc(pageWord(p))}</button>
       </div>
       <div class="ed-adjust" data-adjust hidden>
         <span class="ed-adjust-label">Zoom</span>
@@ -221,7 +218,6 @@ export async function mountEditor(view, id) {
   const selEl = $('[data-sel]'); ed.selEl = selEl;
   const adjustEl = $('[data-adjust]'); ed.adjustEl = adjustEl;
   const zoomInput = $('[data-zoom]'); ed.zoomInput = zoomInput;
-  const addBtn = $('.ed-add'); ed.addBtn = addBtn;
   ed.whereEl = $('[data-where]');
   ed.dotsEl = $('[data-dots]');
   ed.shadowEl = $('[data-shadow]');
@@ -231,7 +227,6 @@ export async function mountEditor(view, id) {
   ws.addEventListener('scroll', () => {
     ed.placeBook();
     ed.placeWhere();
-    if (ed.sel) ed.placeX();
   }, { passive: true });
   addLayout(ed);
   addStrip(ed);

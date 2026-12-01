@@ -1,6 +1,6 @@
 // The editor's zoom and layout: how big the notebook is, where its pages sit,
 // and going from one spread to the next (no page turn or slide: it just changes).
-import { SLIDE_W, MAX_SLIDES, pageWord } from '../data/formats.js';
+import { SLIDE_W, pageWord } from '../data/formats.js';
 import { spreadOf, spreadCount } from '../data/spreads.js';
 import { clamp } from '../components/util.js';
 import { OUT, RIM, GAP, PEEK, bookSize, bookLeft } from '../components/frame.js';
@@ -19,7 +19,7 @@ export function addLayout(ed) {
     const { h } = wsSize();
     const g = sizes();
     const room = (mode === 'all' ? g.both : g.one) - RIM - GAP;
-    // Room above for the labels, and below for the name, dots and Add a slide.
+    // Room above for the labels, and below for the name and dots.
     return Math.max(0.02, Math.min(room / SLIDE_W, (h - ROOM - (ed.nameEl.offsetHeight || 110)) / ed.H()));
   }
   // One notebook page, from the spine out.
@@ -51,7 +51,7 @@ export function addLayout(ed) {
     ed.pageLeft = ed.bookX + pw - sw; // the two pages meet at the spine
     ed.margX = ed.pageLeft - ed.spread * both;
     // The photos sit in the middle, with room above for their labels and
-    // below for the name, the dots and Add a slide.
+    // below for the name and the dots.
     const room = Math.max(ROOM, (h - sh - (ed.nameEl.offsetHeight || 110)) / 2);
     ed.margY = Math.max(lineH(), Math.round(room));
     ed.inner.style.width = `${2 * pw + 2 * ed.bookX}px`;
@@ -71,7 +71,6 @@ export function addLayout(ed) {
     // Everything below the photos stays inside the notebook's edges.
     ed.editorEl.style.setProperty('--ed-in', `${2 * pw + 2 * OUT <= w + 1 ? ed.bookX + RIM + GAP : PEEK}px`);
     placeBook();
-    placeAdd();
     placeName();
     placeWhere();
   }
@@ -82,7 +81,7 @@ export function addLayout(ed) {
     ed.nbEl.style.transform = t;
   }
 
-  // The layout's name, the spread dots and Add a slide sit just under the
+  // The layout's name and the spread dots sit just under the
   // photos (round 2, 04-editor), kept above the tray.
   function placeName() {
     const { h } = wsSize();
@@ -91,11 +90,6 @@ export function addLayout(ed) {
     ed.nameEl.style.top = `${top}px`;
     // Zoomed in, the photos reach behind it and it needs a backing.
     ed.nameEl.classList.toggle('is-over', ed.ws.offsetTop + under > top);
-  }
-
-  // Add a slide goes once there are as many as there can be.
-  function placeAdd() {
-    ed.addBtn.hidden = ed.p.slides >= MAX_SLIDES;
   }
 
   // Which slides are showing, on the slim line at the top ("Slides 1 and 2
