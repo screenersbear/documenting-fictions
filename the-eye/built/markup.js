@@ -427,11 +427,11 @@
           </label>
 
           <div id="narrativeFieldsBlock">
-            <label>Character/<wbr>Personality
+            <label id="shootCharacterField"><span id="shootCharacterLabelText">Character/<wbr>Personality</span>
               <textarea id="shootCharacter" rows="6" maxlength="1000" placeholder="Who the talent is being, even loosely" readonly></textarea>
             </label>
 
-            <label>World-building notes
+            <label id="shootWorldNotesField"><span id="shootWorldNotesLabelText">World-building notes</span>
               <textarea id="shootWorldNotes" rows="6" maxlength="1000" placeholder="Setting, implied time or backstory, what's just happened or about to" readonly></textarea>
             </label>
           </div>

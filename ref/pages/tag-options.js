@@ -1,10 +1,12 @@
-// A tag page's options: Rename (your own tags) and Delete tag, which asks
+// A tag page's options: Make a PDF (every tag with photos in it, Starky,
+// 1 Dec: pages/tag-pdf.js), Rename (your own tags) and Delete tag, which asks
 // what goes (Starky, 21 Nov): just the tag, its photos staying in the
 // notebook, or the tag and every photo in it. A found tag (what Ref found in
 // the photos, data/found-tags.js) is taken off its photos and not found again.
 // Both can be undone.
 import * as db from '../data/db.js';
-import { refresh, photosIn } from '../data/library.js';
+import { refresh, photosIn, isSpecial } from '../data/library.js';
+import { tagPdf } from './tag-pdf.js';
 import { withoutLabel } from '../data/found-tags.js';
 import { choiceSheet, promptSheet } from '../components/dialogs.js';
 import { remember, undoLast } from '../components/undo.js';
@@ -14,9 +16,13 @@ const photosWord = (n) => `${n} ${n === 1 ? 'photo' : 'photos'}`;
 
 // renamed(name): the page shows the new name.
 export async function tagOptions(folder, renamed) {
-  const options = [...(folder.found ? [] : [{ key: 'rename', label: 'Rename' }]), { key: 'delete', label: 'Delete tag', danger: true }];
+  const options = [
+    ...(photosIn(folder.id).length ? [{ key: 'pdf', label: 'Make a PDF', detail: 'Every photo in it, one to a page. Take out any you don\'t want first' }] : []),
+    ...(isSpecial(folder.id) ? [] : [...(folder.found ? [] : [{ key: 'rename', label: 'Rename' }]), { key: 'delete', label: 'Delete tag', danger: true }]),
+  ];
   const key = await choiceSheet({ title: folder.name, options });
-  if (key === 'rename') {
+  if (key === 'pdf') tagPdf(folder);
+  else if (key === 'rename') {
     const name = await promptSheet({ title: 'Rename tag', value: folder.name });
     if (name) { await db.saveFolder({ ...folder, name }); await refresh(); renamed(name); }
   } else if (key === 'delete') await deleteTag(folder);

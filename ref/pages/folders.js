@@ -13,6 +13,7 @@ import { afterImport } from '../data/first-guide.js';
 import { ICONS } from '../components/icons.js';
 import { esc } from '../components/util.js';
 import { bandHtml } from '../components/band.js';
+import { watchTopEdge } from '../components/top-edge.js';
 
 const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
 const SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="20.5" y2="20.5"/></svg>';
@@ -47,6 +48,7 @@ export function foldersScreen(view) {
         ${found.map((f) => row(f, 'found')).join('')}` : ''}
       </div>
     </div>`;
+  watchTopEdge(view);
   const rows = [...view.querySelectorAll('[data-t]')];
   const make = async () => { if (await newFolder()) foldersScreen(view); };
   view.querySelector('[data-new]')?.addEventListener('click', make);

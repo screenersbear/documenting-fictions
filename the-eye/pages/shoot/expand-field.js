@@ -7,8 +7,6 @@ window.EyeParts.addShootExpandField = function addShootExpandField(ed) {
   // These fields are readonly on the small form; tapping one opens a bigger
   // writing surface in a modal instead of typing directly in the compressed box.
   const EXPAND_FIELD_LABELS = {
-    shootCharacter: 'Character/Personality',
-    shootWorldNotes: 'World-building notes',
     shootGoals: 'Shoot goals',
     shootElevatorPitch: 'Elevator pitch',
     shootWentRight: 'What went right',
@@ -23,7 +21,10 @@ window.EyeParts.addShootExpandField = function addShootExpandField(ed) {
   let expandFieldOnSave = null;
 
   function expandFieldLabel(fieldId) {
-    if (fieldId === 'shootPremise') return document.getElementById('shootPremiseLabelText').textContent;
+    // These three are named by the kind of shoot (concept-fields.js), so
+    // the big box takes its name from the page.
+    const named = { shootPremise: 'shootPremiseLabelText', shootCharacter: 'shootCharacterLabelText', shootWorldNotes: 'shootWorldNotesLabelText' }[fieldId];
+    if (named) return document.getElementById(named).textContent;
     return EXPAND_FIELD_LABELS[fieldId] || '';
   }
 

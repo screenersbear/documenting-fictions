@@ -50,7 +50,7 @@ window.EyeParts.addConceptHelperHelperOutput = function addConceptHelperHelperOu
     let keepExisting = false;
     if (replacing.length) {
       h.asking = true;
-      keepExisting = !(await askHelperReplace(replacing.map(pick => pick.out.label), picks.length > replacing.length));
+      keepExisting = !(await askHelperReplace(replacing.map(pick => ed.conceptHelperLabel(pick.out)), picks.length > replacing.length));
       h.asking = false;
       // Closed some other way while it asked: nothing to fill from.
       if (ed.conceptHelper !== h) return;

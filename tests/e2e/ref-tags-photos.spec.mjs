@@ -90,7 +90,7 @@ test('Tags: ADD PHOTOS, the tags Ref found, and deleting a tag asks what goes', 
   // A found tag: no Rename; Just the tag takes it off the photos, for good.
   await page.locator('[data-band-more]').click();
   await settle(page);
-  await expect(page.locator('.sheet .choice-label')).toHaveText(['Delete tag']);
+  await expect(page.locator('.sheet .choice-label')).toHaveText(['Make a PDF', 'Delete tag']);
   await page.locator('.sheet .choice', { hasText: 'Delete tag' }).click();
   await settle(page);
   await expect(page.locator('.sheet .choice-label')).toHaveText(['Just the tag', 'The tag and its 2 photos']);
@@ -105,7 +105,7 @@ test('Tags: ADD PHOTOS, the tags Ref found, and deleting a tag asks what goes', 
   await page.goto('/ref/#/folder/f1');
   await page.locator('[data-band-more]').click();
   await settle(page);
-  await expect(page.locator('.sheet .choice-label')).toHaveText(['Rename', 'Delete tag']);
+  await expect(page.locator('.sheet .choice-label')).toHaveText(['Make a PDF', 'Rename', 'Delete tag']);
   await page.locator('.sheet .choice', { hasText: 'Delete tag' }).click();
   await settle(page);
   await expect(sheetCalled(page, 'Delete Beach?')).toBeVisible();

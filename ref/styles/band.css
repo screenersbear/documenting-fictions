@@ -55,3 +55,10 @@ html, body, .paper { background: var(--paper); }
 .band-short .band-line { left: 64px; right: 64px; top: 21px; }
 .screen.in-tag { padding: 0 16px; }
 .screen.in-tag > .band-short { flex: none; margin: 0 -16px 26px; }
+
+/* Once the band has scrolled away (components/top-edge.js), its foot stays
+   at the top: the compact band's two steps, so the page slides under the
+   band's edge, not flat under the clock (Starky, 1 Dec). */
+.screen.has-band > .band-edge { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 18px; pointer-events: none;
+  background: linear-gradient(var(--step1) 0 10px, var(--step3) 10px); opacity: 0; transition: opacity .12s ease-out; }
+.screen.has-band.band-gone > .band-edge { opacity: 1; }

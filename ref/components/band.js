@@ -34,7 +34,7 @@ const MORE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
 // The short band on a page inside a section (a tag, a board, the new board
 // guide): back, the name on the hairline, and a ring at the right.
 //   back: where Back goes (a link), or backAttr: Back is a button with it;
-//   more: the ... menu's name (none for Incoming, Favorites and All photos);
+//   more: the ... menu's name (none for an empty Incoming, Favorites or All photos);
 //   end: another ring at the right instead, { label, attr, svg }.
 export function shortBandHtml({ name, back = '', backAttr = '', backLabel = 'Back', more = '', end = null }) {
   const left = backAttr ? ring(backLabel, backAttr, BACK) : `<a class="ring-btn" href="${back}" aria-label="${esc(backLabel)}"><span>${BACK}</span></a>`;

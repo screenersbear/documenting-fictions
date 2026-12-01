@@ -45,7 +45,7 @@ window.EyeParts.addShootReportCards = function addShootReportCards(ed) {
 
   // What it was about: the Direction boxes this kind of shoot has.
   function idea(s) {
-    const fields = [['premise', 'Concept'], ['elevatorPitch', 'Elevator pitch'], ['character', 'Character/Personality'], ['worldNotes', 'World-building notes']]
+    const fields = [['premise', 'Concept'], ['elevatorPitch', 'Elevator pitch'], ['character', ed.storyBoxLabel(s.category, 'character')], ['worldNotes', ed.storyBoxLabel(s.category, 'worldNotes')]]
       .filter(([key]) => ed.directionFieldApplies(s, key) && has(s[key])).map(([key, label]) => [label, s[key]]);
     return fields.length ? ed.frontTitle('The idea') + fieldsCard('directionHeading', fields) : '';
   }
