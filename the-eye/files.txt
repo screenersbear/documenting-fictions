@@ -230,6 +230,7 @@ built/app.js smaller
   components/image-resize.js
   components/page-turn.js
   components/slide-steps.js
+  components/story-boxes.js
   components/section-slide.js
   components/last-place.js
   components/screen-size.js
