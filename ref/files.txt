@@ -77,6 +77,7 @@ built/app.css smaller
   styles/client-slip.css
   styles/newboard-who.css
   styles/big-buttons.css
+  styles/tag-pdf.css
   styles/shared/pending.css
 
 # The scripts: app.js and every ES module it imports (and those import), joined

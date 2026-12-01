@@ -5,14 +5,13 @@
 import { pageToCanvas } from '../components/board-page.js';
 import { pageSize, exportWidth } from '../data/page-size.js';
 import { makePdf } from '../data/pdf.js';
-import { openSheet } from '../components/sheet.js';
+import { handOver } from '../components/hand-over.js';
 import { choiceSheet } from '../components/dialogs.js';
 import { toast, hideToast } from '../components/toast.js';
-import { slug, canvasToBlob, downloadBlob } from '../components/util.js';
+import { slug, canvasToBlob } from '../components/util.js';
 import { exportLine, tell } from '../data/brain-lines.js';
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const shareable = (files) => { try { return !!navigator.canShare?.({ files }); } catch { return false; } };
 
 export function addExport(ed) {
   Object.assign(ed, { exportBoard });
@@ -55,27 +54,5 @@ export function addExport(ed) {
   }
   const pdfFile = (made) => [new File([makePdf(made.map((m) => ({ w: m.w, h: m.h, pxW: m.pxW, pxH: m.pxH, jpeg: m.blob })))], `${slug(ed.board.name)}.pdf`, { type: 'application/pdf' })];
 
-  // A new tap to hand them over, because iOS won't open the share sheet after a long wait.
-  function ready(files, title) {
-    const mb = (files.reduce((t, f) => t + f.size, 0) / 1048576).toFixed(1);
-    const pdf = files[0].type === 'application/pdf';
-    const what = pdf ? count(ed.board.pages.length, 'page', 'pages') : count(files.length, 'image', 'images');
-    const share = shareable(files);
-    const label = share ? (pdf ? 'Save or share' : `Save ${files.length === 1 ? 'it' : `all ${files.length}`} or share`) : files.length > 1 ? `Download ${files.length} as ZIP` : 'Download';
-    const sh = openSheet({ title, className: 'sheet-small', body: `<p class="sheet-message">${what}, ${mb} MB.</p><div class="sheet-actions one"><button type="button" class="btn primary" data-send>${label}</button></div>` });
-    sh.body.querySelector('[data-send]').addEventListener('click', async () => {
-      if (share) {
-        try { await navigator.share({ files, title: ed.board.name }); } catch {}
-      } else if (files.length === 1) downloadBlob(files[0], files[0].name);
-      else downloadBlob(await zipFile(files), `${slug(ed.board.name)}.zip`);
-      sh.close();
-    });
-  }
-  // Several images as one ZIP, with the zip writer the backups use.
-  async function zipFile(files) {
-    const P = window.DFDataParts;
-    const entries = [];
-    for (const f of files) entries.push({ name: f.name, blob: f, crc: await P.crcOf(f) });
-    return P.zipOf(entries);
-  }
+  const ready = (files, title) => handOver(files, { title, name: ed.board.name, pages: ed.board.pages.length });
 }
