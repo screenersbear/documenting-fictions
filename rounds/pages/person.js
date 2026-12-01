@@ -1,7 +1,9 @@
 // A person (04-person): photo (a tap changes it, cropped first: 20 Nov), name, handle (opens their profile), one line
 // (their group, and where you met or why they're a fit), then their next
 // move, which opens the one sheet (pages/one-sheet.js), then their open
-// PROMISES (pages/person-promises.js, 21 Nov). After a pitch, HOW DID THE PITCH GO? comes between
+// PROMISES (pages/person-promises.js, 21 Nov). Under the name (1 Dec,
+// Starky: "not in the options only"), YES, LET'S SHOOT and + PROMISE as
+// chips, the same as in the ... menu. After a pitch, HOW DID THE PITCH GO? comes between
 // (pages/person-pitch.js). Under it ADD A MOMENT (pages/moment-sheet.js)
 // and SO FAR, everything done with them (pages/so-far.js, thanks/06). In
 // the suite, EVERYTHING WITH <NAME>, IN ALL FOUR at the bottom opens their
@@ -14,7 +16,7 @@ import { moveLook } from '../data/kinds.js';
 import { esc } from '../components/util.js';
 import { CHEV_SMALL } from '../components/icons.js';
 import { getPerson, listMoves } from '../data/db.js';
-import { pitchedOn, asksAboutPitch, saidYes, yesLine } from '../data/pitch.js';
+import { pitchedOn, asksAboutPitch, saidYes, yesLine, offersYes } from '../data/pitch.js';
 import { GROUPS, groupWords } from '../data/plan.js';
 import { phrase } from '../data/reasons.js';
 import { handleText, profileUrl } from '../data/contact.js';
@@ -33,6 +35,12 @@ import { openSaid } from './what-you-said.js';
 import { doneSoFar } from '../data/so-far.js';
 import { eyeShoots } from '../data/eye.js';
 import { personPromisesHtml, wirePersonPromises } from './person-promises.js';
+import { answer } from './person-pitch.js';
+import { openAddPromise } from './promise-add.js';
+import { PLUS } from '../components/icons.js';
+
+// YES, LET'S SHOOT (when it's not already asked) and + PROMISE.
+const actsHtml = (p, asks) => `<div class="person-acts">${offersYes(p, asks) ? '<button type="button" class="person-act" data-yes>Yes, let\'s shoot</button>' : ''}<button type="button" class="person-act person-act-add" data-add-promise>${PLUS}Promise</button></div>`;
 
 function restHtml(p) {
   if (p.letGo) return 'Let go. Everything about them is kept, and the menu can bring them back.';
@@ -60,6 +68,7 @@ export async function personScreen(view, id) {
       <!-- The handle opens their profile on Instagram (or TikTok, or their website): the button clicker leaves it alone. -->
       <p class="person-line">${esc(line.endsWith('.') ? line : `${line}.`)}</p>
     </div>
+    ${actsHtml(p, asks)}
     ${asks ? await pitchHtml(p, pitched) : ''}
     ${next ? `<button type="button" class="person-next" data-move>${miniHtml(moveLook(p.next))}<span class="person-next-what">${esc(phrase(p.next.kind, p.name, p.next.year))}</span><span class="person-next-when">${esc(dueWords(whenDue(p.next, week, dayOf()), dayOf()))} ${CHEV_SMALL}</span></button>`
       : `<p class="person-rest note">${esc(restHtml(p))}</p>`}
@@ -77,6 +86,8 @@ export async function personScreen(view, id) {
   view.querySelector('[data-band-more]').addEventListener('click', () => openPersonMenu(p, redraw, { asks, pitched }));
   view.querySelector('[data-photo]').addEventListener('click', () => changePhoto(p, redraw));
   wirePitch(view, p, pitched, redraw);
+  view.querySelector('[data-yes]')?.addEventListener('click', async () => { await answer(p, 'yes', pitched); redraw(); });
+  view.querySelector('[data-add-promise]').addEventListener('click', () => openAddPromise(p, redraw));
   view.querySelector('[data-moment]').addEventListener('click', () => openMoment(p, { after: redraw }));
   wireSoFar(view, p, rows, lines, redraw);
   wirePersonPromises(view, p, redraw);

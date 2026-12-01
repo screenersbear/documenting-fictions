@@ -71,6 +71,17 @@ export function promiseList(people) {
   };
 }
 
+// The promise cards on Today (Starky, 1 Dec: "promises show up as a card on
+// the main page as well on the day they're due"): open ones due today, and
+// late ones still open so they don't slip away: the longest late first,
+// then today's, yours before theirs on the same day. Anyone let go is left out.
+export function dueBy(people, today) {
+  if (!isDay(today)) return [];
+  const { mine, theirs } = promiseList((Array.isArray(people) ? people : []).filter((p) => p && !p.letGo));
+  return [...mine, ...theirs].filter((x) => isDay(x.promise.due) && x.promise.due <= today)
+    .sort((a, b) => a.promise.due.localeCompare(b.promise.due) || (a.promise.mine === false) - (b.promise.mine === false));
+}
+
 // Two lists of promises as one (two people merged, or Callback's brought in): by id, the first's kept.
 export function bothPromises(a, b) {
   const out = [...(Array.isArray(a) ? a : [])].filter(valid);

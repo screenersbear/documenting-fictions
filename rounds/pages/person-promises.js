@@ -1,7 +1,7 @@
 // PROMISES on a person's page (21 Nov): the open ones with them, yours
 // first, each a row (components/promise-row.js) that opens what to do with
-// it (pages/promise-sheet.js). None open, nothing shows: the ... menu has
-// Add a promise.
+// it (pages/promise-sheet.js). None open, nothing shows: + PROMISE under
+// their name (and the ... menu) adds one.
 import { promiseRowHtml } from '../components/promise-row.js';
 import { promiseList } from '../data/promises.js';
 import { dayOf } from '../data/dates.js';

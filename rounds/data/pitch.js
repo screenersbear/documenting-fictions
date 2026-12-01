@@ -40,6 +40,11 @@ export function asksAboutPitch(person, pitched) {
   return !person.pitch || person.pitch.answer === 'waiting';
 }
 
+// YES, LET'S SHOOT on their page itself (Starky, 1 Dec: "not in the options
+// only"): for anyone still here who hasn't said yes, unless the page is
+// already asking how the pitch went (its chips have the Yes).
+export const offersYes = (person, asks = false) => !!person && !person.letGo && !asks && !(person.pitch && person.pitch.answer === 'yes');
+
 // The person after their answer (as they were, for one Rounds doesn't know).
 export function answerPitch(person, answer, today) {
   if (!KEYS.includes(answer)) return person;

@@ -60,3 +60,13 @@
 /* Leads from Claude: one quiet line above the cards, with REVIEW. */
 .today-leads { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0 0 4px; border-bottom: 1px solid var(--line); font: 400 15px/20px var(--ui); }
 .today-leads .text-btn { margin-right: -10px; color: var(--text); }
+/* Promises due today, or late (1 Dec): a white card each above the moves, as
+   the passed-to-Ref card: their photo (40 x 50), who promised and when in
+   small capitals (late in crimson), what in 17px, their name dim, a chevron. */
+.today-proms { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 14px; }
+.today-prom { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 8px; background: var(--card); color: var(--text); text-align: left;
+  box-shadow: 0 1px 0 #E1E1DC, 0 10px 24px rgba(49, 61, 69, .10); }
+.today-prom .ph { width: 40px; height: 50px; flex: none; }
+.today-prom-tag { font: 700 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.today-prom-tag.is-late { color: var(--crimson); }
+.today-prom .prom-what { margin-top: 3px; }
