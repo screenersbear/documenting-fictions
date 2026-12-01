@@ -15,6 +15,7 @@ import { toast } from '../components/toast.js';
 import { ICONS } from '../components/icons.js';
 import { esc, shortDate } from '../components/util.js';
 import { bandHtml } from '../components/band.js';
+import { watchTopEdge } from '../components/top-edge.js';
 import { clientSlipsHtml, wireClientSlips } from './client-slip.js';
 import { defaultShape } from './options.js';
 import { importBoard } from './import.js';
@@ -65,6 +66,7 @@ export async function boardsScreen(view) {
         ${!lib.photos.length ? '<p class="note">Start in <a href="#/folder/incoming">Incoming</a>: bring in the photos you want to work with, then make a board from them.</p>' : ''}
       </div>
     </div>`;
+  watchTopEdge(view);
   view.querySelector('[data-import]').addEventListener('click', () => { importBoard().catch((e) => { console.error(e); toast("Those couldn't be brought in"); }); });
   wireClientSlips(view, () => boardsScreen(view), defaultShape());
   view.querySelectorAll('[data-more]').forEach((btn) => btn.addEventListener('click', async () => {

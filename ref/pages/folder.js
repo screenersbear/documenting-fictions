@@ -94,7 +94,7 @@ export function folderScreen(view, id) {
     const empty = !photosIn(id).length;
     view.innerHTML = `
       <div class="screen in-tag${stay ? ' still' : ''}" data-folder="${esc(id)}">
-        ${shortBandHtml({ name: folder.name, back: '#/folders', backLabel: 'Back to tags', more: isSpecial(id) ? '' : 'Tag options' })}
+        ${shortBandHtml({ name: folder.name, back: '#/folders', backLabel: 'Back to tags', more: isSpecial(id) && empty ? '' : 'Tag options' })}
         ${empty ? '' : `
           <div class="bar">
             <span class="count">${countText()}</span>
