@@ -188,7 +188,6 @@ export async function mountEditor(view, id) {
             <div class="strip-guides" data-guides></div>
           </div>
           <div class="sel" data-sel hidden>
-            ${['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((h) => `<span class="handle h-${h}" data-h="${h}"></span>`).join('')}
             <button type="button" class="sel-x" data-act="take-out" aria-label="Take the photo out">${ICONS.x}</button>
           </div>
         </div>
@@ -257,8 +256,9 @@ export async function mountEditor(view, id) {
   ro.observe(ws);
 
   ed.render();
-  // Round 2 (04-editor): it opens on the first two slides side by side.
-  ed.fitTo('all', 0);
+  // Round 2 (04-editor) opened on two slides side by side; on a phone it now
+  // opens on one, as big as it goes (Starky, 1 Dec).
+  ed.fitTo(ed.startMode(), 0);
   ed.render();
   if (!p.thumb) thumbSoon();
 

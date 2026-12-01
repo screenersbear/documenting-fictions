@@ -160,7 +160,6 @@ export function addStrip(ed) {
     ed.selEl.style.height = `${f.h * ed.z}px`;
     ed.selEl.classList.toggle('is-photo', ed.photoMode);
     ed.selEl.classList.toggle('has-photo', !!f.photoId);
-    ed.selEl.classList.toggle('is-small', f.w * ed.z < 70 || f.h * ed.z < 70);
     placeX();
   }
 
