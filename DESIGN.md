@@ -4,7 +4,7 @@ STKY is Starky's private name for his app suite: Documenting Fictions, which is 
 Contact Sheet) and Rounds (in Overthoughts' place on the shelf since 14 Nov; Overthoughts was taken out of the suite on 15 Nov). This file is how every one of them should look. Read it before any change you can see.
 **Never show "STKY" in the apps.**
 
-**Status, 2026-11-14, round 2 and its 14 Nov additions.** The round-2 mockups (`../STKY mockup handoff/round-2/`, README first, then each folder's
+**Status, 2026-11-14, round 2 and its 14 Nov additions.** The round-2 mockups (`mockups/round-2/`, README first, then each folder's
 NOTES.md, latest round wins) settled most of what was open. Where this file and a mockup disagree, the mockup wins. Each rule
 is marked:
 
