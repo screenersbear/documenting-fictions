@@ -5,9 +5,11 @@
 --text: #313d45;
 --paper: #FAFAF7;
 --dim: #5C666D;
---safe-t: env(safe-area-inset-top, 0px);
+--status-bar: var(--test-safe-top, env(safe-area-inset-top, 0px));
+--safe-t: var(--status-bar);
 --safe-b: env(safe-area-inset-bottom, 0px);
 }
+html.ios-app { --safe-t: calc(var(--status-bar) + min(52px, var(--status-bar) * 100)); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--paper); color: var(--text); overflow: hidden; overscroll-behavior: none; }
 body { font-family: "Figtree", "Helvetica Neue", Arial, sans-serif; }

@@ -15,6 +15,8 @@
   // The notebook's own shut book never shows in here, not even for the moment
   // before its script runs (it used to flash up as the notebook opened).
   document.documentElement.classList.add('df-suite');
+  // On an iPhone's home screen the top starts below iOS 26's blurred strip (each notebook's styles).
+  if (/iPhone|iPod/.test(navigator.userAgent) && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ios-app');
   var hide = document.createElement('style');
   hide.textContent = 'html.df-suite body > #book { display: none !important; }';
   document.head.appendChild(hide);

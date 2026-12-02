@@ -16,7 +16,8 @@
 --hand: "Klee One", "Bradley Hand", "Noteworthy", cursive;
 --head: "Kaisei Decol", "Klee One", Georgia, serif;
 --mono: "Courier New", Courier, monospace;
---safe-t: env(safe-area-inset-top, 0px);
+--status-bar: var(--test-safe-top, env(safe-area-inset-top, 0px));
+--safe-t: var(--status-bar);
 --safe-b: env(safe-area-inset-bottom, 0px);
 --nb-top: max(var(--safe-t), 10px);
 --nb-rim: 10px;
@@ -42,6 +43,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 button:disabled { opacity: .35; cursor: default; }
 a { color: inherit; text-decoration: none; }
 svg { display: block; }
+html.ios-app { --safe-t: calc(var(--status-bar) + min(52px, var(--status-bar) * 100)); }
 
 /* ---- styles/shared/connect.css ---- */
 .df-pair { flex: none; display: inline-flex; align-items: center; gap: 4px; color: #313D45; }
