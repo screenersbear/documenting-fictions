@@ -5,9 +5,14 @@
   --text: #313d45; /* berry blade black */
   --paper: #FAFAF7;
   --dim: #5C666D;
-  --safe-t: env(safe-area-inset-top, 0px);
+  --status-bar: var(--test-safe-top, env(safe-area-inset-top, 0px)); /* (tests stand in for iOS's with --test-safe-top) */
+  --safe-t: var(--status-bar);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
+/* Since iOS 26 the home-screen app blurs a strip under the clock, about 43pt
+   past the status bar, so on an iPhone app the top of the shelf starts below
+   it (app.js sets ios-app). Turned sideways there's no status bar: no strip. */
+html.ios-app { --safe-t: calc(var(--status-bar) + min(52px, var(--status-bar) * 100)); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--paper); color: var(--text); overflow: hidden; overscroll-behavior: none; }
 body { font-family: "Figtree", "Helvetica Neue", Arial, sans-serif; }

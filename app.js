@@ -56,6 +56,7 @@
   // don't jump when it does.
   const root = document.documentElement; ed.root = root;
   const iPhoneApp = /iPhone|iPod/.test(navigator.userAgent) && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches); ed.iPhoneApp = iPhoneApp;
+  root.classList.toggle('ios-app', iPhoneApp); // the top starts below iOS 26's blurred strip (styles/shelf.css)
   const screenH = () => {
     if (!iPhoneApp) return window.innerHeight;
     return Math.abs(window.innerWidth - screen.width) < 2 ? screen.height : screen.width;

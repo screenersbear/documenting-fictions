@@ -66,7 +66,10 @@
    screen-sized length goes through these, so a page turned back upright is
    laid out exactly as it is upright: the body is the upright screen, turned
    to face the way the phone does, and everything fixed lays out inside it. */
-:root { --vw: 1vw; --vh: 1vh; --svh: 1svh; --dvh: 1dvh; --sa-top: env(safe-area-inset-top); --sa-bottom: env(safe-area-inset-bottom); }
+:root { --vw: 1vw; --vh: 1vh; --svh: 1svh; --dvh: 1dvh; --status-bar: var(--test-safe-top, env(safe-area-inset-top, 0px)); --sa-top: var(--status-bar); --sa-bottom: env(safe-area-inset-bottom); }
+/* Since iOS 26 the home-screen app blurs a strip under the clock, about 43pt past
+   the status bar: on an iPhone app (../suite.js sets ios-app) the top starts below it. */
+:root.ios-app:not(.nb-turned) { --sa-top: calc(var(--status-bar) + min(52px, var(--status-bar) * 100)); }
 :root.nb-turned {
   --vw: calc(var(--turn-w) / 100); --vh: calc(var(--turn-h) / 100); --svh: calc(var(--turn-h) / 100); --dvh: calc(var(--turn-h) / 100);
   --sa-top: var(--turn-sa-top, max(env(safe-area-inset-left), env(safe-area-inset-right)));

@@ -1208,7 +1208,8 @@ color-scheme: light;
 :root[data-book="leaf"] { --book-cover: url(../art/leaf-cover.webp); --book-block: url(../art/leaf-block.webp); --book-back: #249073; --book-rim: #28a583; --book-pale: #d4ede7; }
 :root[data-book="ink"] { --book-cover: url(../art/ink-cover.webp); --book-block: url(../art/ink-block.webp); --book-back: #2a353c; --book-rim: #303d44; --book-pale: #d6d8da; }
 :root {
---sa-t: env(safe-area-inset-top);
+--status-bar: var(--test-safe-top, env(safe-area-inset-top, 0px));
+--sa-t: var(--status-bar);
 --sa-b: env(safe-area-inset-bottom);
 --nb-t: max(var(--sa-t), 10px);
 --nb-b: max(calc(var(--sa-b) + 2px), 10px);
@@ -1220,6 +1221,7 @@ color-scheme: light;
 html.is-short { --nb-b: 10px; }
 html { background: var(--bg); font-synthesis: none; -webkit-font-synthesis: none; }
 html.ios-nudge body { min-height: calc(var(--screen-h, 100vh) + 160px); overflow: visible; }
+html.ios-app:not(.is-turned) { --sa-t: calc(var(--status-bar) + min(52px, var(--status-bar) * 100)); }
 html.is-turned {
 --sa-t: max(env(safe-area-inset-left), env(safe-area-inset-right));
 --sa-b: min(max(env(safe-area-inset-left), env(safe-area-inset-right)), 34px);
