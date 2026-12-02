@@ -31,6 +31,10 @@ built/shared-data.js smaller
   data/shared/backup-json.js
   data/shared/backups.js
   data/shared/brain-notes.js
+  data/shared/sync-merge.js
+  data/shared/sync-github.js
+  data/shared/sync-key.js
+  data/shared/sync-run.js
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
   components/shared/pending-sheet.js
@@ -220,6 +224,7 @@ built/app.js smaller
   data/migrate.js
   data/load.js
   data/save.js
+  data/sync.js
   components/shoot-row.js
   components/project-groups.js
   data/image-store.js
@@ -361,6 +366,7 @@ built/app.js smaller
   pages/stats/regions-map.js
   pages/stats/stats-pages.js
   components/render-all.js
+  components/sync-shape.js
   pages/notices/report-day.js
   pages/shoot-mode/shot-list.js
   pages/shoot-mode/shoot-mode.js

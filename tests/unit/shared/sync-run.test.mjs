@@ -1,0 +1,338 @@
+// shared/data/sync-run.js: one sync of a notebook's file, and when it runs.
+// GitHub is stood in for by a small in-memory repository behind fetch.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+
+let S;
+let D;
+const NOW = () => '2026-12-02T15:00:00.000Z';
+beforeEach(async () => {
+  globalThis.indexedDB = new IDBFactory();
+  globalThis.IDBKeyRange = IDBKeyRange;
+  delete window.DFSyncParts;
+  delete window.DFSync;
+  vi.resetModules();
+  for (const f of ['sync-merge', 'sync-github', 'sync-key', 'sync-run']) await import(`../../../shared/data/${f}.js`);
+  S = window.DFSyncParts;
+  D = window.DFSync;
+});
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+// A repository with one file in it; `race` writes that many times first as
+// another device would, so a write on the old version is turned down.
+function repo({ text = null, race = 0, fail = null } = {}) {
+  const r = { text, sha: text == null ? null : 'v0', n: 0, writes: [] };
+  const reply = (status, body) => ({ status, ok: status < 300, headers: { get: () => null }, json: async () => body, text: async () => body });
+  vi.stubGlobal('fetch', vi.fn(async (url, opts) => {
+    if (fail) return reply(fail, {});
+    if (!/\/contents\//.test(url)) return reply(200, {});
+    if (opts.method !== 'PUT') {
+      if (r.text == null) return reply(404, {});
+      return reply(200, { sha: r.sha, encoding: 'base64', content: S.toBase64(r.text) });
+    }
+    const body = JSON.parse(opts.body);
+    if (race > 0) {
+      race -= 1;
+      r.text = window.DFSync.fileText('the-eye', { shoots: [{ id: `other${race}` }], settings: [] }, 'iPhone', 'T');
+      r.sha = `other${race}`;
+      return reply(409, {});
+    }
+    if ((body.sha || null) !== r.sha) return reply(409, {});
+    r.text = S.fromBase64(body.content);
+    r.n += 1;
+    r.sha = `v${r.n}`;
+    r.writes.push(r.text);
+    return reply(200, { content: { sha: r.sha } });
+  }));
+  return r;
+}
+
+// A notebook with lists, as a notebook hands itself over.
+function notebook(data) {
+  const nb = { data, applied: [] };
+  nb.source = {
+    app: 'the-eye',
+    file: 'the-eye/the-eye.json',
+    stores: ['shoots', 'settings'],
+    read: () => JSON.parse(JSON.stringify(nb.data)),
+    apply: (d) => { nb.data = d; nb.applied.push(d); },
+  };
+  return nb;
+}
+const withKey = () => S.setSyncKey('me/data', 'tok');
+
+describe('fileText / readText', () => {
+  it('writes the file for people to read, and reads it back', () => {
+    const t = D.fileText('the-eye', { shoots: [{ id: 'a' }] }, 'Mac', 'T');
+    expect(t.endsWith('}\n')).toBe(true);
+    expect(JSON.parse(t)).toEqual({ app: 'the-eye', version: 1, savedAt: 'T', from: 'Mac', data: { shoots: [{ id: 'a' }] } });
+    expect(D.readText(t, 'the-eye')).toEqual({ shoots: [{ id: 'a' }] });
+  });
+  it("turns down another notebook's file", () => {
+    const t = D.fileText('ref', {}, 'Mac', 'T');
+    expect(() => D.readText(t, 'the-eye')).toThrow("The synced file for the-eye isn't one this notebook can read. Nothing was changed.");
+  });
+  it('turns down a file that is not JSON, or has no data', () => {
+    expect(() => D.readText('{nope', 'the-eye')).toThrow(S.SyncError);
+    expect(() => D.readText('null', 'the-eye')).toThrow(S.SyncError);
+    expect(() => D.readText('{"app":"the-eye","data":"x"}', 'the-eye')).toThrow(S.SyncError);
+    expect(() => D.readText('{"app":"the-eye"}', 'the-eye')).toThrow(S.SyncError);
+  });
+});
+
+describe('syncNow', () => {
+  it('with no key, does nothing at all', async () => {
+    const f = vi.fn();
+    vi.stubGlobal('fetch', f);
+    const nb = notebook({ shoots: [], settings: [] });
+    expect(await D.syncNow(nb.source, NOW)).toEqual({ off: true });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it('the first sync sends everything, and keeps the agreed copy and how it went', async () => {
+    await withKey();
+    const r = repo();
+    const nb = notebook({ shoots: [{ id: 'a', t: 1 }], settings: [] });
+    expect(await D.syncNow(nb.source, NOW)).toEqual({ changedHere: false, sent: true, clashes: 0 });
+    expect(JSON.parse(r.text)).toMatchObject({ app: 'the-eye', from: S.deviceLabel(navigator.userAgent), savedAt: NOW(), data: nb.data });
+    expect(await S.getBase('the-eye')).toEqual({ shoots: { a: { id: 'a', t: 1 } }, settings: {} });
+    expect(await S.getStatus('the-eye')).toEqual({ at: NOW(), ok: true, error: null, repo: 'me/data' });
+    expect(nb.applied).toEqual([]);
+  });
+  it('a second device takes it in, and sends nothing back', async () => {
+    await withKey();
+    const r = repo({ text: D.fileText('the-eye', { shoots: [{ id: 'a' }], settings: [] }, 'iPhone', 'T') });
+    const nb = notebook({ shoots: [], settings: [] });
+    expect(await D.syncNow(nb.source, NOW)).toEqual({ changedHere: true, sent: false, clashes: 0 });
+    expect(nb.data).toEqual({ shoots: [{ id: 'a' }], settings: [] });
+    expect(r.writes).toEqual([]);
+  });
+  it('a new device with nothing of his yet takes the synced copy whole, starters and all', async () => {
+    await withKey();
+    const r = repo({ text: D.fileText('the-eye', { shoots: [{ id: 'a' }], settings: [{ id: 'k', value: 'phone' }] }, 'iPhone', 'T') });
+    const nb = notebook({ shoots: [{ id: 'starter' }], settings: [{ id: 'k', value: 'mac' }] });
+    nb.source.fresh = () => true;
+    expect(await D.syncNow(nb.source, NOW)).toEqual({ changedHere: true, sent: false, clashes: 0 });
+    expect(nb.data).toEqual({ shoots: [{ id: 'a' }], settings: [{ id: 'k', value: 'phone' }] });
+    expect(r.writes).toEqual([]);
+  });
+  it('a device with his work in it puts both together when joining', async () => {
+    await withKey();
+    const r = repo({ text: D.fileText('the-eye', { shoots: [{ id: 'a' }], settings: [] }, 'iPhone', 'T') });
+    const nb = notebook({ shoots: [{ id: 'b' }], settings: [] });
+    nb.source.fresh = () => false;
+    await D.syncNow(nb.source, NOW);
+    expect(nb.data.shoots.map((s) => s.id)).toEqual(['b', 'a']);
+    expect(JSON.parse(r.text).data.shoots.map((s) => s.id)).toEqual(['b', 'a']);
+  });
+  it('once joined, fresh() is no longer asked', async () => {
+    await withKey();
+    repo({ text: D.fileText('the-eye', { shoots: [{ id: 'a' }], settings: [] }, 'iPhone', 'T') });
+    const nb = notebook({ shoots: [], settings: [] });
+    nb.source.fresh = vi.fn(() => true);
+    await D.syncNow(nb.source, NOW);
+    await D.syncNow(nb.source, NOW);
+    expect(nb.source.fresh).toHaveBeenCalledTimes(1);
+  });
+  it('another device writing at the same moment: reads again and tries again', async () => {
+    await withKey();
+    const r = repo({ race: 2 });
+    const nb = notebook({ shoots: [{ id: 'a' }], settings: [] });
+    await D.syncNow(nb.source, NOW);
+    expect(r.writes).toHaveLength(1);
+    // What came in on the way is kept, never lost.
+    expect(JSON.parse(r.text).data.shoots.map((s) => s.id)).toEqual(['a', 'other1', 'other0']);
+    expect(nb.data.shoots.map((s) => s.id)).toEqual(['a', 'other1', 'other0']);
+  });
+  it('gives up after 4 tries, says so, and keeps no new agreed copy', async () => {
+    await withKey();
+    repo({ race: 10 });
+    const nb = notebook({ shoots: [{ id: 'a' }], settings: [] });
+    await expect(D.syncNow(nb.source, NOW)).rejects.toMatchObject({ kind: 'busy', message: 'Another device kept syncing at the same moment. It tries again shortly.' });
+    expect(await S.getBase('the-eye')).toBeNull();
+    expect(await S.getStatus('the-eye')).toMatchObject({ ok: false, error: expect.stringContaining('Another device') });
+  });
+  it('a GitHub error is kept for the Sync row and thrown', async () => {
+    await withKey();
+    repo({ fail: 401 });
+    const nb = notebook({ shoots: [], settings: [] });
+    await expect(D.syncNow(nb.source, NOW)).rejects.toMatchObject({ kind: 'auth' });
+    expect(await S.getStatus('the-eye')).toMatchObject({ at: NOW(), ok: false, repo: 'me/data' });
+  });
+  it('anything else that goes wrong is said plainly', async () => {
+    await withKey();
+    repo();
+    const nb = notebook({ shoots: [], settings: [] });
+    nb.source.read = () => { throw new Error('boom'); };
+    await expect(D.syncNow(nb.source, NOW)).rejects.toMatchObject({ kind: 'server', message: 'Sync stopped partway. It tries again shortly.' });
+  });
+  it('the time comes from the clock when not given', async () => {
+    await withKey();
+    repo();
+    const nb = notebook({ shoots: [], settings: [] });
+    await D.syncNow(nb.source);
+    expect((await S.getStatus('the-eye')).at).toMatch(/^\d{4}-\d\d-\d\dT/);
+  });
+  it('a phone and a Mac editing different shoots both end up with both', async () => {
+    await withKey();
+    const r = repo();
+    const phone = notebook({ shoots: [{ id: 'a', t: 'phone' }], settings: [] });
+    await D.syncNow(phone.source, NOW);
+    // The Mac joins (its own database), adds a shoot.
+    const phoneDb = globalThis.indexedDB;
+    globalThis.indexedDB = new IDBFactory();
+    vi.resetModules();
+    delete window.DFSyncParts;
+    for (const f of ['sync-merge', 'sync-github', 'sync-key', 'sync-run']) await import(`../../../shared/data/${f}.js`);
+    await window.DFSyncParts.setSyncKey('me/data', 'tok');
+    const mac = notebook({ shoots: [], settings: [] });
+    await window.DFSync.syncNow(mac.source, NOW);
+    mac.data.shoots.push({ id: 'b', t: 'mac' });
+    await window.DFSync.syncNow(mac.source, NOW);
+    expect(JSON.parse(r.text).data.shoots.map((s) => s.id)).toEqual(['a', 'b']);
+    // Back on the phone.
+    globalThis.indexedDB = phoneDb;
+    vi.resetModules();
+    delete window.DFSyncParts;
+    for (const f of ['sync-merge', 'sync-github', 'sync-key', 'sync-run']) await import(`../../../shared/data/${f}.js`);
+    await window.DFSync.syncNow(phone.source, NOW);
+    expect(phone.data.shoots.map((s) => s.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('autoSync', () => {
+  // A page stood in for: listeners kept so tests can fire them.
+  function page() {
+    const on = {};
+    const target = () => ({ addEventListener: (t, f) => { on[t] = f; }, removeEventListener: vi.fn((t) => { delete on[t]; }) });
+    return { on, win: target(), doc: { ...target(), visibilityState: 'visible' } };
+  }
+  const flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+
+  it('syncs when it starts, and a few seconds after a save', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const run = vi.fn(async () => ({ changedHere: false }));
+    const results = [];
+    const a = D.autoSync(run, (r) => results.push(r), { win: p.win, doc: p.doc });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(1);
+    a.soon();
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(run).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(results).toEqual([{ changedHere: false }, { changedHere: false }]);
+    a.stop();
+  });
+  it('looks every 15 s while in front, not while hidden', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const run = vi.fn(async () => ({}));
+    const a = D.autoSync(run, () => {}, { win: p.win, doc: p.doc });
+    await vi.advanceTimersByTimeAsync(15001);
+    expect(run).toHaveBeenCalledTimes(2);
+    p.doc.visibilityState = 'hidden';
+    await vi.advanceTimersByTimeAsync(30000);
+    expect(run).toHaveBeenCalledTimes(2);
+    a.stop();
+  });
+  it('coming back to the front or into focus looks again, unless it just did', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const run = vi.fn(async () => ({}));
+    const a = D.autoSync(run, () => {}, { win: p.win, doc: p.doc, every: 1e9 });
+    await vi.advanceTimersByTimeAsync(0);
+    p.on.focus();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(10001);
+    p.on.focus();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(2);
+    p.on.visibilitychange();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(10001);
+    p.on.visibilitychange();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(3);
+    a.stop();
+  });
+  it('leaving with a save unsent sends it at once; leaving with nothing waiting does nothing', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const run = vi.fn(async () => ({}));
+    const a = D.autoSync(run, () => {}, { win: p.win, doc: p.doc, every: 1e9 });
+    await vi.advanceTimersByTimeAsync(0);
+    p.doc.visibilityState = 'hidden';
+    p.on.visibilitychange();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(1);
+    a.soon();
+    p.on.visibilitychange();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(2);
+    a.stop();
+  });
+  it('the connection coming back syncs at once', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const run = vi.fn(async () => ({}));
+    const a = D.autoSync(run, () => {}, { win: p.win, doc: p.doc, every: 1e9 });
+    await vi.advanceTimersByTimeAsync(0);
+    p.on.online();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(2);
+    a.stop();
+  });
+  it('hands on errors, and says nothing when sync is off', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const err = new Error('x');
+    const run = vi.fn().mockResolvedValueOnce({ off: true }).mockRejectedValueOnce(err).mockResolvedValueOnce(undefined);
+    const results = [];
+    const a = D.autoSync(run, (r) => results.push(r), { win: p.win, doc: p.doc, every: 1e9 });
+    await vi.advanceTimersByTimeAsync(0);
+    a.soon();
+    await vi.advanceTimersByTimeAsync(4000);
+    a.soon();
+    await vi.advanceTimersByTimeAsync(4000);
+    await flush();
+    expect(results).toEqual([{ error: err }, undefined]);
+    a.stop();
+  });
+  it('runs one at a time, never two at once', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    let running = 0;
+    let most = 0;
+    const run = vi.fn(async () => { running += 1; most = Math.max(most, running); await new Promise((ok) => setTimeout(ok, 1000)); running -= 1; return {}; });
+    const a = D.autoSync(run, () => {}, { win: p.win, doc: p.doc, every: 1e9 });
+    await vi.advanceTimersByTimeAsync(0);
+    p.on.online();
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(most).toBe(1);
+    a.stop();
+  });
+  it('stop() takes every listener and timer away', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const run = vi.fn(async () => ({}));
+    const a = D.autoSync(run, () => {}, { win: p.win, doc: p.doc });
+    a.soon();
+    a.stop();
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(run).not.toHaveBeenCalled();
+    expect(p.on).toEqual({});
+  });
+  it('uses the real window and page when not given', async () => {
+    vi.useFakeTimers();
+    const add = vi.spyOn(window, 'addEventListener');
+    const a = D.autoSync(async () => ({}), () => {});
+    expect(add).toHaveBeenCalledWith('online', expect.any(Function));
+    a.stop();
+    add.mockRestore();
+  });
+});

@@ -212,8 +212,11 @@
   window.EyeParts.addSwipeTabs(ed);
   window.EyeParts.addNavigator(ed);
   window.EyeParts.addBand(ed);
+  window.EyeParts.addSyncShape(ed);
+  window.EyeParts.addSync(ed);
   if (selectsStamped) ed.saveState();
   // The one list of people: a name changed on its page comes in first, then
   // The Eye tells the list its shoots (components/people-out.js).
   ed.takePeopleEdits().catch(() => 0).then(() => ed.tellPeople(3000));
+  ed.startSync(); // the same on every device (data/sync.js)
 })();
