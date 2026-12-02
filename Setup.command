@@ -11,7 +11,7 @@ APP_URL="https://screenersbear.github.io/documenting-fictions/"
 COPY="$HOME/Library/Application Support/starky-sync"
 LABEL="com.starky.starky-sync"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH" # gh can live in ~/.local/bin (his Mac)
 say() { printf "\n\033[1m%s\033[0m\n" "$1"; }
 
 say "[1 of 3] Checking the tools"
@@ -40,7 +40,7 @@ cat > "$PLIST" <<PLIST
     <string>/bin/bash</string><string>-c</string>
     <string>cd "\$HOME/Library/Application Support/starky-sync" &amp;&amp; "$GIT" fetch -q origin &amp;&amp; "$GIT" reset -q --hard origin/HEAD</string>
   </array>
-  <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
   <key>StartInterval</key><integer>60</integer>
   <key>RunAtLoad</key><true/>
   <key>StandardErrorPath</key><string>$HOME/Library/Application Support/starky-sync-logs/pull.log</string>
