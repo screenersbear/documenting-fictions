@@ -32,5 +32,12 @@ a box has the cursor).
 
 ## Mother
 
-Mother (shakusky's mother brain, her own repo) never touches the internet. On the Mac a copy of the repository is kept
-current, and she reads The Eye's reflections from it into her debriefs.
+Mother (shakusky's mother brain, her own repo) never touches the internet. `Setup.command` (double-click once on the
+Mac) keeps a read-only copy of the repository in `~/Library/Application Support/starky-sync`, pulled every minute by a
+small background job (`com.starky.starky-sync`). Mother reads `the-eye/the-eye.json` there every hour and adds each
+shoot's reflection to her debriefs (her `engine/learn-eye-reflections.mjs`).
+
+## The Mac app
+
+The Mac app is the same web app, installed from Chrome (or Safari's File > Add to Dock); `Setup.command` opens it.
+Once, in Rounds > Options > Sync, give it the repository and the key; The Eye uses the same key.
