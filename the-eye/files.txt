@@ -125,6 +125,7 @@ built/app.css smaller
   styles/shoot-mode-dark-popups.css
   styles/options-sheet.css
   styles/finals-ref.css
+  styles/profile-photos.css
   styles/remind-sheet.css
   styles/shared/pending.css
 
@@ -138,6 +139,7 @@ built/markup.js
   pages/shoot/shoot-more.html
   pages/shoot/status-sheet.html
   pages/shoot/finals-ref.html
+  pages/shoot/profile-photos.html
   pages/app-menu/photographer.html
   pages/shoot/people.html
   pages/shoot/location.html
@@ -214,6 +216,7 @@ built/app.js smaller
   components/finals-tags.js
   components/status-steps.js
   components/project-cover.js
+  components/profile-photos.js
   components/helpers.js
   components/held-upright.js
   components/shoot-kinds.js
@@ -325,6 +328,7 @@ built/app.js smaller
   pages/shoot/next-step.js
   pages/shoot/status-sheet.js
   pages/shoot/finals-ref.js
+  pages/shoot/profile-photos.js
   pages/shoot/status-card.js
   pages/selects/selects-acts.js
   pages/selects/remind-sheet.js

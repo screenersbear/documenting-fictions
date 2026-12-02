@@ -6020,6 +6020,13 @@ box-shadow: inset 0 0 0 1.5px var(--text); background: none; font: 400 17px/22px
 .finals-ref-send { flex: 1; height: 50px; padding: 0 18px; border: 0; border-radius: 8px; background: #0A4FD6; font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: #fff; }
 .finals-ref-send:disabled { opacity: .4; }
 
+/* ---- styles/profile-photos.css ---- */
+#profilePhotosOverlay .finals-ref-title { flex: 1; margin: 0; font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: #313D45; }
+.profile-photos-people { margin-top: 10px; }
+.profile-photos-person img { width: 24px; height: 24px; margin-left: -8px; border-radius: 50%; object-fit: cover; }
+.profile-photos-person svg { margin-left: -4px; }
+.profile-photos-done { flex: 1; background: #fff; box-shadow: inset 0 0 0 1.5px #313D45; color: #313D45; }
+
 /* ---- styles/remind-sheet.css ---- */
 .remind-label { display: block; margin: 10px 0 6px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
 .remind-text {
