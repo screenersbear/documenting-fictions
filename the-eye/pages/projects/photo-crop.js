@@ -52,13 +52,17 @@ window.EyeParts.addProjectsPhotoCrop = function addProjectsPhotoCrop(ed) {
   // math below measures the live box, so switching modes is just a class
   // swap plus the matching output canvas size.
   let cropMode = 'project';
+  // Set when the crop is opened with somewhere of its own to put the photo
+  // (New profile photo?, pages/shoot/profile-photos.js): Save hands it over.
+  let cropDone = null;
   const CROP_OUTPUT = {
     project: { width: 192, height: 240 },
     talent: { width: 240, height: 300 },
   };
 
-  function openProjectPhotoCrop(src, mode) {
+  function openProjectPhotoCrop(src, mode, done) {
     cropMode = mode === 'talent' ? 'talent' : 'project';
+    cropDone = typeof done === 'function' ? done : null;
     cropStage.classList.toggle('crop-stage-talent', cropMode === 'talent');
     document.getElementById('cropModalTitle').textContent =
       cropMode === 'talent' ? 'Crop talent photo' : 'Set cover photo';
@@ -84,6 +88,7 @@ window.EyeParts.addProjectsPhotoCrop = function addProjectsPhotoCrop(ed) {
 
   function closeProjectPhotoCrop() {
     cropOverlay.hidden = true;
+    cropDone = null;
     ed.cropTargetShootId = null;
     ed.cropTargetProjectId = null;
   }
@@ -180,7 +185,11 @@ window.EyeParts.addProjectsPhotoCrop = function addProjectsPhotoCrop(ed) {
     canvas.getContext('2d').drawImage(cropImg, sx, sy, sWidth, sHeight, 0, 0, outputWidth, outputHeight);
     const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
     const targetId = ed.cropTargetShootId;
-    if (cropMode === 'talent') {
+    if (cropDone) {
+      const done = cropDone;
+      closeProjectPhotoCrop();
+      done(dataUrl);
+    } else if (cropMode === 'talent') {
       // Held on the draft only — nothing persists (IndexedDB write, cover-
       // photo claim) until the talent popup's own Save commits it, same as
       // every other field in that popup.

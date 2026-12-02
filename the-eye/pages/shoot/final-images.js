@@ -65,8 +65,12 @@ window.EyeParts.addShootFinalImages = function addShootFinalImages(ed) {
         renderFinalImages();
         return ed.passFinalsOn(ed.currentShootId).then(ed.renderPassedOn);
       })
-      // Then, in the suite: send any of the new ones to Ref? (finals-ref.js)
-      .then(() => ed.offerFinalsToRef(shootId, added.map(src => ({ src }))))
+      // Then, in the suite: send any of the new ones to Ref? (finals-ref.js);
+      // once that's done, one of them as a person's new photo? (profile-photos.js)
+      .then(() => {
+        const imgs = added.map(src => ({ src }));
+        ed.offerFinalsToRef(shootId, imgs, tagsOn => ed.offerProfilePhotos(shootId, imgs, tagsOn));
+      })
       .catch(ed.noteStorageFull);
   });
 };

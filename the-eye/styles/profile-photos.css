@@ -1,0 +1,6 @@
+/* New profile photo? (pages/shoot/profile-photos.html): the Send finals to Ref? sheet's look (finals-ref.css), with the people as chips over the finals. */
+#profilePhotosOverlay .finals-ref-title { flex: 1; margin: 0; font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: #313D45; } /* over .modal-overlay h2 */
+.profile-photos-people { margin-top: 10px; }
+.profile-photos-person img { width: 24px; height: 24px; margin-left: -8px; border-radius: 50%; object-fit: cover; }
+.profile-photos-person svg { margin-left: -4px; }
+.profile-photos-done { flex: 1; background: #fff; box-shadow: inset 0 0 0 1.5px #313D45; color: #313D45; }

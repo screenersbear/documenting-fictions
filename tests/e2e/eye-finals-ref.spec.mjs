@@ -70,6 +70,10 @@ test("finals added in The Eye: pick, tag and send them to Ref, where they come i
   const [l] = await finalsLinks(page);
   expect(l).toMatchObject({ fromApp: 'the-eye', fromId: 'p1', title: 'Rooftop portraits', count: 1, tags: ['My work', 'June Park', 'Golden hour', 'Winter'], importedAt: null });
   expect((await page.evaluate((id) => window.DFData.linkPictures(id), l.id)).photos).toHaveLength(1);
+  // Then New profile photo? for June Park, whose tag went with them (tests/e2e/eye-profile-photos).
+  await expect(page.locator('#profilePhotosOverlay')).toBeVisible();
+  await page.locator('#profilePhotosDone').click();
+  await expect(page.locator('#profilePhotosOverlay')).toBeHidden();
 
   // The shoot's More keeps Send finals to Ref, for all its finals.
   await page.locator('#shootBandMore').click();
@@ -112,6 +116,7 @@ test("NOT NOW sends nothing; outside the suite the sheet never shows", async ({ 
   await sheet.locator('#finalsRefLater').click();
   await expect(sheet).toBeHidden();
   expect(await finalsLinks(page)).toEqual([]);
+  await page.locator('#profilePhotosClose').click(); // New profile photo? follows (tests/e2e/eye-profile-photos)
   // The Eye on its own (no shelf around it): no Ref to send to.
   await page.evaluate(() => { window.DF_SUITE = null; });
   await page.locator('#finalImagesFileInput').setInputFiles((await photos(page)).slice(1));
