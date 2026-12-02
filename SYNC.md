@@ -1,0 +1,36 @@
+# How the notebooks stay the same on the phone and the Mac
+
+Starky's pick (2026-12-02): **one private repository for all his syncing.** It is the one Rounds already used,
+`screenersbear/rounds-data` (the name can change in GitHub's settings any time; the keys keep working). Each app keeps
+its own file or folder in it:
+
+| Path in the repository | Whose | Written by |
+|---|---|---|
+| `rounds.json`, `inbox.json` | Rounds | `rounds/data/sync.js` (as before) |
+| `the-eye/the-eye.json` | The Eye | `the-eye/data/sync.js` over `shared/data/sync-*.js` |
+| (next) `ref/`, `layouts/` | Ref, Layouts | the same shared sync |
+| (later) `stkrs/scraps/` | STKRS | moved from `bandwagon-scraps` once the rest is proven |
+
+## The shared sync (`shared/data/sync-*.js`, `window.DFSync`)
+
+1. `sync-merge.js` puts two copies together, record by record against the copy both sides last agreed on. A change on
+   one side is taken; changes on both in different fields are both kept; the same field changed on both keeps this
+   device's (a device joining for the first time takes the synced copy's instead). Nothing changed on one side and
+   gone on the other goes; changed on one side and gone on the other stays.
+2. `sync-github.js` reads and writes one file through GitHub's contents API. A look at a file that hasn't changed is
+   answered "not modified", which costs nothing against GitHub's limits.
+3. `sync-key.js` keeps the key, the agreed copy and how the last sync went in the device's own `df-sync` database,
+   never in a backup. Until a key is given there, Rounds' key is used, so a phone that syncs Rounds syncs The Eye too.
+4. `sync-run.js`: one sync (read, put together, take in, write back on the version read, up to 4 tries), run when the
+   notebook opens, 4 s after a save, every 15 s while it's in front, coming back to the front and when the connection
+   returns.
+
+A notebook hands over `{ app, file, stores, read(), apply(data), fresh() }`. The Eye's are in
+`the-eye/components/sync-shape.js` (its shoots, projects, Reflections entries, frameworks and single settings; never
+photos) and `the-eye/data/sync.js` (takes changes in the way a pull to refresh does, and waits while a popup is open or
+a box has the cursor).
+
+## Mother
+
+Mother (shakusky's mother brain, her own repo) never touches the internet. On the Mac a copy of the repository is kept
+current, and she reads The Eye's reflections from it into her debriefs.
