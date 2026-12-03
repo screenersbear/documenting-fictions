@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Mac app's card: its name, id and version. mac/build.sh fills in VERSION and BUILD. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Documenting Fictions</string>
+  <key>CFBundleDisplayName</key><string>Documenting Fictions</string>
+  <key>CFBundleIdentifier</key><string>com.starky.documenting-fictions</string>
+  <key>CFBundleVersion</key><string>BUILD</string>
+  <key>CFBundleShortVersionString</key><string>VERSION</string>
+  <key>CFBundleExecutable</key><string>DocumentingFictions</string>
+  <key>CFBundleIconFile</key><string>DocumentingFictions</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.photography</string>
+  <key>NSHumanReadableCopyright</key><string>The notebooks: Ref, The Eye, Layouts, Rounds.</string>
+</dict>
+</plist>

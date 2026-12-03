@@ -1,0 +1,27 @@
+# What mac/build.sh leaves out of the Mac app's copy of the notebooks (rsync patterns): only what the web page serves
+# goes in.
+.git
+.github
+.claude
+.DS_Store
+/node_modules
+/tests
+/tools
+/reports
+/test-results
+.stryker-tmp*
+.lighthouseci
+/mockups
+/mac
+*.md
+*.command
+package.json
+package-lock.json
+*.config.mjs
+*.config.cjs
+lighthouserc.cjs
+kit.config.mjs
+safety.config.json
+files.txt
+hub.json
+.gitignore

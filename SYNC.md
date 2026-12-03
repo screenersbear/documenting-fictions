@@ -39,5 +39,12 @@ shoot's reflection to her debriefs (her `engine/learn-eye-reflections.mjs`).
 
 ## The Mac app
 
-The Mac app is the same web app, installed from Chrome (or Safari's File > Add to Dock); `Setup.command` opens it.
-Once, in Rounds > Options > Sync, give it the repository and the key; The Eye uses the same key.
+`~/Applications/Documenting Fictions.app` (Starky, 2026-12-03: "I want it to be a standalone app"): the phone's
+notebooks in a Mac window of their own, no Chrome. It's a small Swift app (`mac/`) that keeps a copy of the web files
+inside it and shows them at `df://app/` on WebKit, the engine Safari uses on the iPhone, so the notebooks look and work
+as they do on the phone. What they save stays in the app's own WebKit store (under its id,
+`com.starky.documenting-fictions`). Links to the web open in the browser, downloads land in Downloads, and the share
+sheet, file pickers and dialogs are the Mac's. `Setup.command` builds it (`mac/build.sh`) and App Hub runs it again
+after each merged change. Once, in Rounds > Options > Sync, give it the repository and the key; The Eye uses the same
+key. `npm run test:mac` builds it into a temp folder and runs its self-test (every notebook opens with no script
+error or missing file); it needs a Mac, so GitHub doesn't run it.

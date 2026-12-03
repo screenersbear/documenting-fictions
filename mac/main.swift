@@ -1,0 +1,104 @@
+// Documenting Fictions for the Mac: the phone's notebooks (Ref, The Eye, Layouts, Rounds) in a window of their own,
+// on WebKit, the engine Safari uses on the iPhone, so they look and work the same. mac/build.sh builds it into
+// ~/Applications/Documenting Fictions.app (Setup.command runs it). With DF_SELFTEST=<folder> it checks itself and
+// quits instead (mac/selftest.swift).
+import AppKit
+import WebKit
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+  var window: NSWindow!
+  var web: WKWebView!
+  var page: Page!
+  var server: FileServer!
+  private var titleWatch: NSKeyValueObservation?
+  let selftest = ProcessInfo.processInfo.environment["DF_SELFTEST"]
+
+  // Where the notebooks' files are: inside the app, or DF_WEB_ROOT while working on it.
+  var webRoot: URL {
+    if let dev = ProcessInfo.processInfo.environment["DF_WEB_ROOT"] { return URL(fileURLWithPath: dev) }
+    return Bundle.main.resourceURL!.appendingPathComponent("web")
+  }
+
+  func applicationDidFinishLaunching(_ note: Notification) {
+    server = FileServer(root: webRoot)
+    let saveTo = selftest.map { URL(fileURLWithPath: $0).appendingPathComponent("downloads") }
+      ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+    page = Page(downloads: Downloads(folder: saveTo))
+    web = makeWebView()
+    makeWindow()
+    NSApp.mainMenu = Menus.make(target: self)
+    if let dir = selftest {
+      SelfTest(app: self, folder: URL(fileURLWithPath: dir)).run()
+    } else {
+      web.load(URLRequest(url: Files.home))
+      NSApp.activate(ignoringOtherApps: true)
+    }
+  }
+
+  func makeWebView() -> WKWebView {
+    let config = WKWebViewConfiguration()
+    config.setURLSchemeHandler(server, forURLScheme: Files.scheme)
+    // The self-test keeps nothing: it never touches what you've saved.
+    config.websiteDataStore = selftest == nil ? .default() : .nonPersistent()
+    config.preferences.javaScriptCanOpenWindowsAutomatically = true
+    config.applicationNameForUserAgent = "Version/26.0 Safari/605.1.15"
+    if selftest != nil { config.userContentController.addUserScript(SelfTest.errorCatcher) }
+    let view = WKWebView(frame: NSRect(x: 0, y: 0, width: 1200, height: 820), configuration: config)
+    view.navigationDelegate = page
+    view.uiDelegate = page
+    view.allowsBackForwardNavigationGestures = true
+    view.allowsMagnification = true
+    view.pageZoom = CGFloat(max(0.5, min(3, UserDefaults.standard.double(forKey: "zoom").nonZero ?? 1)))
+    if #available(macOS 13.3, *) { view.isInspectable = true }
+    return view
+  }
+
+  func makeWindow() {
+    let offscreen = selftest != nil
+    window = NSWindow(contentRect: NSRect(x: offscreen ? -6000 : 0, y: offscreen ? -6000 : 0, width: 1200, height: 820),
+                      styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+    window.title = "Documenting Fictions"
+    window.minSize = NSSize(width: 360, height: 560)
+    window.contentView = web
+    window.delegate = self
+    window.tabbingMode = .disallowed
+    window.backgroundColor = NSColor(red: 0.976, green: 0.973, blue: 0.961, alpha: 1)
+    if offscreen { window.orderBack(nil); return }
+    if !window.setFrameUsingName("main") { window.center() }
+    window.setFrameAutosaveName("main")
+    window.makeKeyAndOrderFront(nil)
+    titleWatch = web.observe(\.title, options: [.new]) { [weak self] view, _ in
+      let name = view.title ?? ""
+      self?.window.title = name.isEmpty ? "Documenting Fictions" : name
+    }
+  }
+
+  // MARK: menu commands
+  @objc func goHome(_ sender: Any?) { web.load(URLRequest(url: Files.home)) }
+  @objc func goNotebook(_ sender: NSMenuItem) {
+    guard let id = sender.representedObject as? String, let url = URL(string: "df://app/\(id)/") else { return }
+    web.load(URLRequest(url: url))
+  }
+  @objc func goBack(_ sender: Any?) { web.goBack() }
+  @objc func goForward(_ sender: Any?) { web.goForward() }
+  @objc func reloadPage(_ sender: Any?) { web.reload() }
+  @objc func zoomIn(_ sender: Any?) { setZoom(web.pageZoom + 0.1) }
+  @objc func zoomOut(_ sender: Any?) { setZoom(web.pageZoom - 0.1) }
+  @objc func zoomReset(_ sender: Any?) { setZoom(1) }
+  func setZoom(_ value: CGFloat) {
+    web.pageZoom = max(0.5, min(3, (value * 10).rounded() / 10))
+    UserDefaults.standard.set(Double(web.pageZoom), forKey: "zoom")
+  }
+
+  func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
+}
+
+extension Double {
+  var nonZero: Double? { self == 0 ? nil : self }
+}
+
+let app = NSApplication.shared
+let delegate = AppDelegate()
+app.delegate = delegate
+app.setActivationPolicy(delegate.selftest == nil ? .regular : .accessory)
+app.run()

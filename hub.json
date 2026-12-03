@@ -4,11 +4,11 @@
   "name": "Documenting Fictions",
   "code": "DF",
   "color": "#331D3A",
-  "kind": "web",
+  "kind": "mac",
   "blurb": "The notebooks: Ref, The Eye, Layouts, Rounds.",
-  "app": null,
+  "app": "~/Applications/Documenting Fictions.app",
   "web": "https://screenersbear.github.io/documenting-fictions/",
-  "install": null,
+  "install": "./Setup.command",
   "version": {
     "from": "sw",
     "file": "sw.js"
@@ -39,14 +39,27 @@
   "handoffs": [],
   "scripts": [],
   "runs": [
-    "web",
-    "phone"
+    "mac",
+    "phone",
+    "web"
   ],
   "phone": {
     "how": "Open the notebooks’ page on the phone and add it to the Home Screen.",
     "moves": [
       {
-        "what": "The notebooks (a Back up file)",
+        "what": "Rounds and The Eye (everything but photos)",
+        "way": "both",
+        "how": "On their own, seconds after each save, through your sync repository (rounds-data)",
+        "last": {
+          "git": "~/Library/Application Support/starky-sync"
+        },
+        "settings": {
+          "open": null,
+          "where": "Rounds > Options > Sync"
+        }
+      },
+      {
+        "what": "Ref and Layouts (a Back up file)",
         "way": "both",
         "how": "By hand: Back up on one, Restore on the other",
         "last": null,
