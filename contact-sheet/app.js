@@ -17,6 +17,7 @@ import { newLayout } from './pages/new-layout.js';
 import { makePostsFromEye } from './data/from-eye.js';
 import { openPosts } from './pages/posts.js';
 import { tellPeople, tellPeopleFromNowOn } from './data/people-out.js';
+import { startSync } from './data/sync.js';
 
 const view = document.getElementById('view');
 let destroyCurrent = null;
@@ -71,6 +72,9 @@ route();
 // Layouts tells the one list of people its layouts, now and after each change.
 tellPeopleFromNowOn();
 tellPeople(3000);
+// The drafts, the same on the phone and the Mac (data/sync.js): the home page
+// drawn again when the other side's come in (a layout open waits until it's shut).
+startSync(() => { if (view.dataset.route !== 'edit') { if (book) book.destroy(); book = null; route(); } });
 // From The Eye's record of a shoot (?posts=<the hand-off>): its posts, once made.
 if (suite && suite.get('posts')) makePostsFromEye().catch(() => 0).then(() => openPosts(suite.get('posts')));
 else if (suite && suite.at === 'new') setTimeout(newLayout, 400);

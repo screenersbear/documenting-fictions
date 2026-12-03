@@ -1,4 +1,4 @@
-// Sync between devices, part 4 of 4: one sync, and when it runs. Each
+// Sync between devices, part 4 of 5: one sync, and when it runs. Each
 // notebook hands over a source: { app, file, stores, read(), apply(data), fresh() }.
 // read() gives its data cut into lists of records; apply(data) takes the lists
 // both sides now agree on; fresh() is true while the notebook has nothing of

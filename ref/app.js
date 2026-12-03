@@ -31,6 +31,7 @@ import { takePeopleEdits } from './data/people-in.js';
 import { toast } from './components/toast.js';
 import { noteReturn, keepReturn } from './data/eye-return.js';
 import './components/pull-shut.js';
+import { startSync } from './data/sync.js';
 
 const view = document.getElementById('view');
 const frame = document.getElementById('frame');
@@ -122,6 +123,8 @@ route().then(() => {
   setTimeout(() => keepUp(), 4000);
   // Then boards waiting on someone go on, once that person has a shoot.
   setTimeout(() => attachWaiting().catch(console.error), 4500);
+  // The boards, the same on the phone and the Mac (data/sync.js): drawn again when the other side's come in.
+  startSync(() => refresh().then(route).catch(console.error));
 });
 // The first launch: the cards on how it works. Inside Documenting Fictions,
 // first how to get back to the shelf, and the cards only if they're wanted.

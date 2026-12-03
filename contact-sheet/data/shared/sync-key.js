@@ -1,4 +1,4 @@
-// Sync between devices, part 3 of 4: what this device keeps for itself. The
+// Sync between devices, part 3 of 5: what this device keeps for itself. The
 // key and the repository (given once, for every notebook), which device this
 // is, the copy both sides last agreed on, and how the last sync went. Kept in
 // a database of its own, df-sync, so none of it is ever in a backup or in the

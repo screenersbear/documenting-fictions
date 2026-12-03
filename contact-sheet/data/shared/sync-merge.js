@@ -1,4 +1,4 @@
-// Sync between devices, part 1 of 4: putting two copies together. Plain
+// Sync between devices, part 1 of 5: putting two copies together. Plain
 // functions, no storage and no network, so it's unit tested
 // (tests/unit/shared/sync-merge.test.mjs).
 //

@@ -1,4 +1,4 @@
-// Sync between devices, part 2 of 4: the one file that talks to GitHub
+// Sync between devices, part 2 of 5: the one file that talks to GitHub
 // (Rounds' data/github.js, for every notebook). Reads and writes one file in
 // the private sync repository through GitHub's contents API, with the key
 // given once (cfg: { repo, token, device }). A file that hasn't changed since
@@ -36,17 +36,17 @@
     return new SyncError(`GitHub answered with an error (${res.status}). It tries again by itself.`, 'server');
   }
 
-  // Base64 of the UTF-8 text, as GitHub wants it (names can have accents).
-  function toBase64(text) {
-    const bytes = new TextEncoder().encode(text);
+  // Base64 of bytes (a picture) or of UTF-8 text, as GitHub wants it (names
+  // can have accents), and back.
+  function bytesToBase64(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     let bin = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000));
     return btoa(bin);
   }
-  function fromBase64(b64) {
-    const bin = atob(b64.replace(/\s/g, ''));
-    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
-  }
+  const base64ToBytes = (b64) => Uint8Array.from(atob(String(b64).replace(/\s/g, '')), (c) => c.charCodeAt(0));
+  const toBase64 = (text) => bytesToBase64(new TextEncoder().encode(text));
+  const fromBase64 = (b64) => new TextDecoder().decode(base64ToBytes(b64));
 
   // The last answer for each file, kept while the page is open, for "not modified".
   const seen = new Map();
@@ -91,5 +91,23 @@
     return (await res.json()).content.sha;
   }
 
-  Object.assign(S, { SyncError, toBase64, fromBase64, readFile, writeFile, forget });
+  // A picture, written once and never changed after (sync-photos.js): true
+  // when it's in the repository (written now, or there already), false when
+  // another write landed at the same moment (it's tried again next turn).
+  async function putBytes(cfg, name, bytes) {
+    const body = { message: `Photo from ${cfg.device || 'a device'}`, content: bytesToBase64(bytes) };
+    const res = await call(cfg, `/repos/${cfg.repo}/contents/${name}`, { method: 'PUT', body: JSON.stringify(body) });
+    if (res.status === 409) return false;
+    if (res.ok || res.status === 422) return true; // 422: a file of that name is there already
+    throw explain(res, cfg);
+  }
+  // A picture's bytes, or null while no device has sent it yet.
+  async function getBytes(cfg, name) {
+    const res = await call(cfg, `/repos/${cfg.repo}/contents/${name}`, { accept: 'application/vnd.github.raw' });
+    if (res.status === 404) return null;
+    if (!res.ok) throw explain(res, cfg);
+    return new Uint8Array(await res.arrayBuffer());
+  }
+
+  Object.assign(S, { SyncError, toBase64, fromBase64, bytesToBase64, base64ToBytes, readFile, writeFile, putBytes, getBytes, forget });
 })();
