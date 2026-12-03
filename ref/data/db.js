@@ -35,12 +35,18 @@ function openDb() {
   return dbPromise;
 }
 
+// Anything that hears of a save (sync, data/sync.js, sends it on). Writes made
+// by sync itself are quiet, so taking changes in doesn't send them back.
+const savedWatchers = [];
+export const onSaved = (fn) => { savedWatchers.push(fn); };
+let quiet = false;
+
 async function tx(stores, mode, fn) {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const t = db.transaction(stores, mode);
     let out;
-    t.oncomplete = () => resolve(out);
+    t.oncomplete = () => { resolve(out); if (mode === 'readwrite' && !quiet) savedWatchers.forEach((fn) => fn()); };
     // A failed write aborts the transaction, which then carries that write's error.
     t.onabort = () => reject(t.error || new Error('Could not save. Your phone may be out of space.'));
     Promise.resolve(fn(t, (v) => { out = v; })).catch(reject);
@@ -172,3 +178,45 @@ export function saveSticker(s) {
 }
 export const deleteSticker = (id) => tx(['stickers'], 'readwrite', (t) => { t.objectStore('stickers').delete(id); });
 export const deleteBoard = (id) => tx(['boards'], 'readwrite', (t) => { t.objectStore('boards').delete(id); }).then(boardsChanged);
+
+// For sync (data/sync.js): every record in the stores that travel, which
+// photos have their big picture here, a photo's big picture as bytes, one
+// fetched from another device kept with its small picture, and the changes
+// from the other side written in one go (a photo that went takes its pictures).
+export async function listForSync(stores) {
+  const out = {};
+  for (const s of stores) out[s] = await all(s);
+  return out;
+}
+export const fileIds = () => tx(['files'], 'readonly', (t, set) => { t.objectStore('files').getAllKeys().onsuccess = (e) => set(e.target.result); });
+export async function getFullBytes(id) {
+  const full = (await one('files', id))?.full;
+  if (!full) return null;
+  return new Uint8Array(full instanceof Blob ? await full.arrayBuffer() : full);
+}
+export async function keepFetched(id, full, thumb) {
+  quiet = true;
+  try {
+    await tx(['files', 'thumbs'], 'readwrite', (t) => {
+      t.objectStore('files').put({ id, full });
+      if (thumb) t.objectStore('thumbs').put({ id, bytes: thumb });
+    });
+  } finally { quiet = false; }
+}
+export async function applySynced({ put, gone }) {
+  const stores = Object.keys(put);
+  const touched = [...new Set([...stores, 'thumbs', 'files'])];
+  quiet = true;
+  try {
+    await tx(touched, 'readwrite', (t) => {
+      for (const s of stores) {
+        for (const r of put[s]) t.objectStore(s).put(r);
+        for (const id of gone[s]) {
+          t.objectStore(s).delete(id);
+          if (s === 'photos') { t.objectStore('thumbs').delete(id); t.objectStore('files').delete(id); }
+        }
+      }
+    });
+  } finally { quiet = false; }
+  if (put.boards.length || gone.boards.length) boardsChanged();
+}

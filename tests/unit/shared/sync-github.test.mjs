@@ -22,6 +22,7 @@ function answers(...list) {
       headers: { get: (k) => headers[k.toLowerCase()] ?? null },
       json: async () => body,
       text: async () => body,
+      arrayBuffer: async () => body,
     };
   });
   vi.stubGlobal('fetch', f);
@@ -145,5 +146,66 @@ describe('writeFile', () => {
     await S.writeFile(cfg, 'x.json', 'two', 's1');
     expect(await S.readFile(cfg, 'x.json')).toEqual({ sha: 's2', text: 'two' });
     expect(f.mock.calls[2][1].headers['If-None-Match']).toBeUndefined();
+  });
+});
+
+describe('bytesToBase64 / base64ToBytes', () => {
+  it('round-trips bytes of every value', () => {
+    const b = Uint8Array.from({ length: 256 }, (_, i) => i);
+    expect([...S.base64ToBytes(S.bytesToBase64(b))]).toEqual([...b]);
+  });
+  it('takes an ArrayBuffer too, and gives plain base64', () => {
+    expect(S.bytesToBase64(new Uint8Array([104, 105]).buffer)).toBe('aGk=');
+    expect([...S.base64ToBytes('aG\nk=')]).toEqual([104, 105]);
+  });
+  it('empty and very large', () => {
+    expect(S.bytesToBase64(new Uint8Array(0))).toBe('');
+    expect(S.base64ToBytes('').length).toBe(0);
+    const big = new Uint8Array(200000).fill(7);
+    expect(S.base64ToBytes(S.bytesToBase64(big)).length).toBe(200000);
+  });
+});
+
+describe('putBytes', () => {
+  it('writes a picture once, as base64, with no version', async () => {
+    const f = answers([201, {}]);
+    expect(await S.putBytes(cfg, 'ref/photos/p.jpg', new Uint8Array([104, 105]))).toBe(true);
+    const [url, opts] = f.mock.calls[0];
+    expect(url).toBe('https://api.github.com/repos/me/data/contents/ref/photos/p.jpg');
+    expect(opts.method).toBe('PUT');
+    expect(JSON.parse(opts.body)).toEqual({ message: 'Photo from Mac', content: 'aGk=' });
+  });
+  it('a picture already there counts as sent', async () => {
+    answers([422, {}]);
+    expect(await S.putBytes({ ...cfg, device: '' }, 'x.jpg', new Uint8Array(1))).toBe(true);
+  });
+  it('another write at the same moment: not sent yet', async () => {
+    answers([409, {}]);
+    expect(await S.putBytes(cfg, 'x.jpg', new Uint8Array(1))).toBe(false);
+  });
+  it('a key turned down throws', async () => {
+    answers([401, {}]);
+    await expect(S.putBytes(cfg, 'x.jpg', new Uint8Array(1))).rejects.toMatchObject({ kind: 'auth' });
+  });
+  it('names a device it does not know', async () => {
+    const f = answers([200, {}]);
+    await S.putBytes({ repo: 'me/data', token: 't' }, 'x.jpg', new Uint8Array(1));
+    expect(JSON.parse(f.mock.calls[0][1].body).message).toBe('Photo from a device');
+  });
+});
+
+describe('getBytes', () => {
+  it('fetches the picture itself', async () => {
+    const f = answers([200, new Uint8Array([1, 2]).buffer]);
+    expect([...(await S.getBytes(cfg, 'ref/photos/p.jpg'))]).toEqual([1, 2]);
+    expect(f.mock.calls[0][1].headers.Accept).toBe('application/vnd.github.raw');
+  });
+  it('null while no device has sent it', async () => {
+    answers([404, {}]);
+    expect(await S.getBytes(cfg, 'x.jpg')).toBeNull();
+  });
+  it('any other error throws', async () => {
+    answers([500, {}]);
+    await expect(S.getBytes(cfg, 'x.jpg')).rejects.toMatchObject({ kind: 'server' });
   });
 });

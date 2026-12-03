@@ -1,0 +1,139 @@
+// contact-sheet/data/sync-shape.js: what of Layouts travels between devices
+// (the drafts and the photos placed in them, not the rest of each tray).
+import { describe, it, expect } from 'vitest';
+import {
+  SYNC_STORES, isBinary, placedIds, draftToSynced, photoToSynced, draftFromSynced, photoFromSynced,
+  syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy,
+} from '../../../contact-sheet/data/sync-shape.js';
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const blob = new Blob(['x']);
+const draft = (id, placed = [], more = {}) => ({ id, name: id, frames: placed.map((p) => ({ photoId: p })), photoIds: [...placed, 'tray'], thumb: blob, ...more });
+const photo = (id, projectId, more = {}) => ({ id, projectId, name: id, width: 4000, height: 3000, previewW: 1600, previewH: 1200, type: 'image/heic', original: blob, preview: blob, thumb: blob, ...more });
+
+describe('SYNC_STORES', () => {
+  it('is the drafts and their photos', () => { expect(SYNC_STORES).toEqual(['projects', 'photos']); });
+});
+
+describe('isBinary', () => {
+  it('knows pictures and bytes', () => {
+    expect(isBinary(blob)).toBe(true);
+    expect(isBinary(new ArrayBuffer(2))).toBe(true);
+    expect(isBinary(new Uint8Array(2))).toBe(true);
+  });
+  it('words, numbers, lists and nothing are not', () => {
+    for (const v of ['a', 3, [], {}, null, undefined, { arrayBuffer: 'no' }]) expect(isBinary(v)).toBe(false);
+  });
+});
+
+describe('placedIds', () => {
+  it('the photos in frames, once each, as text', () => {
+    expect(placedIds({ frames: [{ photoId: 'a' }, { photoId: null }, { photoId: 'a' }, { photoId: 2 }, null, {}] })).toEqual(['a', '2']);
+  });
+  it('none for a draft with no frames or bad input', () => {
+    expect(placedIds({ frames: [] })).toEqual([]);
+    expect(placedIds({})).toEqual([]);
+    expect(placedIds(null)).toEqual([]);
+  });
+});
+
+describe('to and from the synced copy', () => {
+  it('a draft travels without its tray, small picture or any picture', () => {
+    expect(draftToSynced(draft('d', ['p'], { cover: blob }))).toEqual({ id: 'd', name: 'd', frames: [{ photoId: 'p' }] });
+  });
+  it('a photo travels without its pictures and sizes', () => {
+    expect(photoToSynced(photo('p', 'd'))).toEqual({ id: 'p', projectId: 'd', name: 'p' });
+  });
+  it('a draft back keeps this device\'s tray and pictures, and adds newly placed photos to the tray', () => {
+    const had = draft('d', ['p1'], { cover: blob });
+    const back = draftFromSynced({ id: 'd', name: 'new', frames: [{ photoId: 'p1' }, { photoId: 'p2' }] }, had);
+    expect(back.photoIds).toEqual(['p1', 'tray', 'p2']);
+    expect(back.thumb).toBe(blob);
+    expect(back.cover).toBe(blob);
+    expect(back.name).toBe('new');
+  });
+  it('a new draft gets its placed photos as its tray and no small picture yet', () => {
+    expect(draftFromSynced({ id: 'd', frames: [{ photoId: 'p' }] }, undefined)).toEqual({ id: 'd', frames: [{ photoId: 'p' }], photoIds: ['p'], thumb: null });
+    expect(draftFromSynced({ id: 'd', frames: [] }, { id: 'd', photoIds: 'odd', thumb: null })).toEqual({ id: 'd', frames: [], photoIds: [], thumb: null });
+  });
+  it('a photo back keeps this device\'s pictures; a new one is just its details', () => {
+    expect(photoFromSynced({ id: 'p', name: 'n' }, photo('p', 'd')).preview).toBe(blob);
+    expect(photoFromSynced({ id: 'p', name: 'n' }, photo('p', 'd')).name).toBe('n');
+    expect(photoFromSynced({ id: 'p' }, undefined)).toEqual({ id: 'p' });
+  });
+});
+
+describe('syncLists', () => {
+  it('the drafts, and only photos placed in them, never videos', () => {
+    const out = syncLists({ projects: [draft('d', ['p1', 'v'])], photos: [photo('p1', 'd'), photo('p2', 'd'), photo('v', 'd', { kind: 'video' })] });
+    expect(out.projects).toEqual([{ id: 'd', name: 'd', frames: [{ photoId: 'p1' }, { photoId: 'v' }] }]);
+    expect(out.photos.map((p) => p.id)).toEqual(['p1']);
+  });
+  it('empty or bad lists give empty ones', () => {
+    expect(syncLists({})).toEqual({ projects: [], photos: [] });
+    expect(syncLists({ projects: 'x', photos: 1 })).toEqual({ projects: [], photos: [] });
+  });
+});
+
+describe('syncFresh', () => {
+  it('true with no drafts', () => { expect(syncFresh({ projects: [] })).toBe(true); expect(syncFresh({})).toBe(true); });
+  it('false with one', () => { expect(syncFresh({ projects: [draft('d')] })).toBe(false); });
+});
+
+describe('syncChanges', () => {
+  const here = { projects: [draft('d1', ['p1']), draft('d2', ['p2'])], photos: [photo('p1', 'd1'), photo('p2', 'd2'), photo('t', 'd2')] };
+  const synced = syncLists(here);
+  it('nothing to write when both hold the same', () => {
+    expect(nothingToWrite(syncChanges(here, synced, same))).toBe(true);
+  });
+  it('a draft gone there goes here with all its photos', () => {
+    const c = syncChanges(here, { projects: [synced.projects[0]], photos: [synced.photos[0]] }, same);
+    expect(c.gone.projects).toEqual(['d2']);
+    expect(c.gone.photos).toEqual(['p2', 't']);
+  });
+  it('a changed draft is written with this device\'s tray', () => {
+    const c = syncChanges(here, { ...synced, projects: [{ ...synced.projects[0], name: 'new' }, synced.projects[1]] }, same);
+    expect(c.put.projects).toHaveLength(1);
+    expect(c.put.projects[0].photoIds).toEqual(['p1', 'tray']);
+  });
+  it('new and changed photos are written; unchanged are not', () => {
+    const c = syncChanges(here, { ...synced, photos: [{ ...synced.photos[0], name: 'x' }, synced.photos[1], { id: 'p3', projectId: 'd1' }] }, same);
+    expect(c.put.photos.map((p) => p.id)).toEqual(['p1', 'p3']);
+    expect(c.put.photos[0].preview).toBe(blob);
+  });
+  it('nothing here yet: all of theirs is written', () => {
+    const c = syncChanges({}, synced, same);
+    expect(c.put.projects).toHaveLength(2);
+    expect(c.gone).toEqual({ projects: [], photos: [] });
+  });
+  it('a bad synced copy takes every draft away', () => {
+    const c = syncChanges(here, {}, same);
+    expect(c.gone.projects).toEqual(['d1', 'd2']);
+  });
+});
+
+describe('nothingToWrite', () => {
+  const none = { put: { projects: [], photos: [] }, gone: { projects: [], photos: [] } };
+  it('true when nothing changes, false otherwise', () => {
+    expect(nothingToWrite(none)).toBe(true);
+    expect(nothingToWrite({ ...none, put: { projects: [], photos: [1] } })).toBe(false);
+    expect(nothingToWrite({ ...none, gone: { projects: ['d'], photos: [] } })).toBe(false);
+  });
+});
+
+describe('syncBusy', () => {
+  const doc = (sel, active) => ({ querySelector: (q) => (sel && q.includes(sel) ? {} : null), activeElement: active });
+  it('waits while a layout or a sheet is open', () => {
+    expect(syncBusy(doc('[data-route="edit"]'))).toBe(true);
+    expect(syncBusy(doc('.sheet-overlay'))).toBe(true);
+  });
+  it('waits while a box has the cursor', () => {
+    for (const tagName of ['INPUT', 'TEXTAREA', 'SELECT']) expect(syncBusy(doc(null, { tagName }))).toBe(true);
+    expect(syncBusy(doc(null, { tagName: 'P', isContentEditable: true }))).toBe(true);
+  });
+  it('goes ahead otherwise', () => {
+    expect(syncBusy(doc(null, { tagName: 'BUTTON' }))).toBe(false);
+    expect(syncBusy(doc(null, null))).toBe(false);
+    expect(syncBusy(doc(null, { tagName: 'INPUTS' }))).toBe(false);
+  });
+});

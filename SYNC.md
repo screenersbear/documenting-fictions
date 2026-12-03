@@ -8,7 +8,8 @@ its own file or folder in it:
 |---|---|---|
 | `rounds.json`, `inbox.json` | Rounds | `rounds/data/sync.js` (as before) |
 | `the-eye/the-eye.json` | The Eye | `the-eye/data/sync.js` over `shared/data/sync-*.js` |
-| (next) `ref/`, `layouts/` | Ref, Layouts | the same shared sync |
+| `ref/ref.json`, `ref/photos/<id>.jpg` | Ref: the mood boards and the photos on them | `ref/data/sync.js` |
+| `layouts/layouts.json`, `layouts/photos/<id>.jpg` | Layouts: the drafts and the photos placed in them | `contact-sheet/data/sync.js` |
 | (later) `stkrs/scraps/` | STKRS | moved from `bandwagon-scraps` once the rest is proven |
 
 ## The shared sync (`shared/data/sync-*.js`, `window.DFSync`)
@@ -24,6 +25,13 @@ its own file or folder in it:
 4. `sync-run.js`: one sync (read, put together, take in, write back on the version read, up to 4 tries), run when the
    notebook opens, 4 s after a save, every 15 s while it's in front, coming back to the front and when the connection
    returns.
+5. `sync-photos.js`: pictures, each as its own file, sent once and fetched once, six each way per turn
+   (Ref and Layouts). A photo is never changed after it's added, so it's never sent twice.
+
+Starky's pick for Ref and Layouts (2026-12-03): **the boards and drafts with the photos in them, never the library.**
+A Ref photo travels only while it's on a board, without its folders or favorite; sync never takes a photo out of a
+library. A Layouts photo travels only while it's in a frame, at its editing size (1600 px), and the rest of each tray
+stays on its device; full-size exports are best made where the photos were added. Videos don't travel.
 
 A notebook hands over `{ app, file, stores, read(), apply(data), fresh() }`. The Eye's are in
 `the-eye/components/sync-shape.js` (its shoots, projects, Reflections entries, frameworks and single settings; never

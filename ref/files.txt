@@ -29,6 +29,11 @@ built/shared-data.js smaller
   data/shared/backup-json.js
   data/shared/backups.js
   data/shared/brain-notes.js
+  data/shared/sync-merge.js
+  data/shared/sync-github.js
+  data/shared/sync-key.js
+  data/shared/sync-run.js
+  data/shared/sync-photos.js
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
   components/shared/brain-sheet.js
