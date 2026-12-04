@@ -197,8 +197,8 @@ test("The Eye's FROM REF: pick a board in Ref, and it's live on the shoot and in
   // Ref kept for offline first (its service worker), as it would be by the
   // time a person goes on: leaving sooner cuts off what it's still saving.
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => null));
-  // And the board's fonts in: leaving sooner cancels them too.
-  await page.evaluate(() => document.fonts.ready.then(() => null));
+  // And Ref's hand-drawn font in (the board asks for it a moment after it shows): leaving sooner cancels it.
+  await page.evaluate(() => document.fonts.load('1em "Klee One"').then(() => document.fonts.ready).then(() => null));
   await page.goto('/the-eye/?shoot=s1');
   await expect(page.locator('#shootFront')).toBeVisible();
   await page.locator('#shootFront [data-page="visualsHeading"]').first().click();
