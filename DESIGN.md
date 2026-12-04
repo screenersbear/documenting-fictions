@@ -595,7 +595,7 @@ hand are as above. The same pages, parts, words and colours.
 - **The section bar is a rail down the left (104px):** the way back to the notebooks on top, a 36px hairline, then each
   section's mark over its name, on paper with a 1px `line` rule at its right. Layouts' rail holds only the way back.
 - **The band runs the width of the window** beside the rail, the title and mark 48px in.
-- **The page has 48px sides and a measure:** lists up to 1280px; reading pages (Reflections, Stats, Archive, Rounds) 880px.
+- **The page has 48px sides and fills the window (Starky, 4 Dec: "so much space"):** lists are tiles in as many columns as fit (shoots, the Overview's lists, Reflections' weeks, the Archive, mood boards, Rounds' people); Stats and Rounds' Today and promises keep a measure (1100px, 880px).
 - **Lists become tiles side by side:** The Eye's shoots (each status group its own grid), Ref's mood boards, Layouts'
   drafts. The Eye's Overview is two columns: Today, New shoot and the next shoot; then the lists of shoots.
 - **Popups are cards in the middle of the window** (radius 14) instead of rising from the foot.

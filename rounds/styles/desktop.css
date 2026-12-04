@@ -1,7 +1,7 @@
 /* Rounds on a computer monitor (Starky, 2026-12-04). The rail and popups as
    cards are every notebook's (styles/shared/desktop.css); here the page
-   fills the window beside the rail, the band runs its width, and the lists
-   keep a measure a monitor can read. Only on a wide window with a mouse; a
+   fills the window beside the rail, the band runs its width, Today and the promises keep a
+   measure a monitor can read, and the people fill the width as tiles. Only on a wide window with a mouse; a
    phone and an iPad are as they were. */
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
   .frame { left: var(--rail); right: 0; }
@@ -10,5 +10,9 @@
   .band { margin: 0 calc(-1 * var(--desk-side)) 53px; padding-left: var(--desk-side); padding-right: 40px; }
   .band-mark { left: var(--desk-side); }
   .band-line { left: calc(var(--desk-side) + 92px); right: var(--desk-side); }
+  /* Today's cards and the promises keep a width the eye can follow; the
+     people are tiles in as many columns as fit. */
   .scroll > :not(.band) { max-width: 880px; }
+  .scroll > :is([data-people], .list-head, .people-find, [data-sort-row], .look-alike) { max-width: none; }
+  .people-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 24px; }
 }

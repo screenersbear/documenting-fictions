@@ -706,4 +706,6 @@ body:has(> .nav-bar[hidden]) .frame { left: 0; }
 .band-mark { left: var(--desk-side); }
 .band-line { left: calc(var(--desk-side) + 92px); right: var(--desk-side); }
 .scroll > :not(.band) { max-width: 880px; }
+.scroll > :is([data-people], .list-head, .people-find, [data-sort-row], .look-alike) { max-width: none; }
+.people-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 24px; }
 }
