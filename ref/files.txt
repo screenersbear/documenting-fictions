@@ -83,6 +83,7 @@ built/app.css smaller
   styles/newboard-who.css
   styles/big-buttons.css
   styles/tag-pdf.css
+  styles/new-batch.css
   styles/shared/pending.css
   styles/shared/desktop.css
   styles/desktop.css

@@ -148,7 +148,7 @@ test.describe('the way back to the notebooks', () => {
 
   test('the one-time note: once per notebook, put away by any tap, never with the first visit', async ({ browser }, testInfo) => {
     const { ctx, page, problems } = await open(browser, testInfo, '/', { returning: false });
-    await page.evaluate(() => localStorage.setItem('df-suite-welcomed-ref', '1'));
+    await page.evaluate(() => { localStorage.setItem('df-suite-welcomed-ref', '1'); localStorage.setItem('ref-ask-new-photos', 'off'); });
     await page.goto('/ref/#/boards');
     const note = page.locator('.way-back-note');
     await expect(note).toBeVisible();

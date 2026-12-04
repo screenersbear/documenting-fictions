@@ -15,6 +15,7 @@ import { stickerSheet } from './options-stickers.js';
 import { clientOffers, startClientBoard } from './client-slip.js';
 import { esc } from '../components/util.js';
 import { colorLine, tell } from '../data/brain-lines.js';
+import { asksOnOpen, setAsksOnOpen } from '../components/new-batch.js';
 
 const BOOK_KEY = 'ref-notebook-book'; // also read in index.html, before the first paint
 const START_KEY = 'ref-notebook-start';
@@ -30,6 +31,7 @@ export const defaultShape = () => (SHAPES.some(([k]) => k === read(SHAPE_KEY)) ?
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>';
 const CHEVRON = '<svg class="opt-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
 const recognizeLine = () => (tagsOn() ? 'On. Runs on this phone, nothing is uploaded' : 'Off. New photos are not looked at');
+const askLine = () => (asksOnOpen() ? 'On. Pick a batch and tag it each time Ref opens' : 'Off. Add photos from Tags');
 
 function useBook(name) {
   document.documentElement.dataset.book = name;
@@ -68,6 +70,11 @@ export function openOptions() {
         <label class="opt-row opt-switch-row"><span class="opt-row-words"><span class="opt-row-name">Recognize what's in new photos</span><span class="opt-row-sub" data-recognize-line>${recognizeLine()}</span></span>
           <input type="checkbox" class="switch" role="switch" data-recognize${tagsOn() ? ' checked' : ''} /></label>
       </div>
+      <span class="opt-label opt-gap">Photos</span>
+      <div class="opt-rows">
+        <label class="opt-row opt-switch-row"><span class="opt-row-words"><span class="opt-row-name">Ask for new photos when Ref opens</span><span class="opt-row-sub" data-ask-line>${askLine()}</span></span>
+          <input type="checkbox" class="switch" role="switch" data-ask-new${asksOnOpen() ? ' checked' : ''} /></label>
+      </div>
       ${alone ? `<span class="opt-label opt-gap">Cover</span><div class="opt-rows">${row('data-stickers', 'Stickers')}</div>` : ''}
       <span class="opt-label opt-gap">Backups</span>
       <div class="opt-rows">${row('data-backup', 'Back up')}${row('data-restore-backup', 'Restore a backup')}</div>
@@ -103,5 +110,9 @@ export function openOptions() {
   s.body.querySelector('[data-recognize]').addEventListener('change', (e) => {
     if (e.target.checked) turnOnTags(); else turnOffTags();
     s.body.querySelector('[data-recognize-line]').textContent = recognizeLine();
+  });
+  s.body.querySelector('[data-ask-new]').addEventListener('change', (e) => {
+    setAsksOnOpen(e.target.checked);
+    s.body.querySelector('[data-ask-line]').textContent = askLine();
   });
 }

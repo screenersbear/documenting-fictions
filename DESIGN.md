@@ -379,6 +379,13 @@ opened. Under Your tags, "Found in your photos N": what Ref found in the photos,
 Deleting a tag asks what goes: JUST THE TAG (its photos stay; a found tag is taken off them and not found again) or THE TAG
 AND ITS N PHOTOS (red). Both can be undone.
 
+**Ref asks for new photos as it opens (Live, 4 Dec, Starky):** each time Ref opens (not on a first visit, nor when another
+notebook sends it to a board), a sheet: ANYTHING NEW?, a 64px strip of the newest photos already in, how many, OPEN YOUR
+PHOTOS (main, full width, on top), NOT NOW (outline), and a quiet DON'T ASK WHEN REF OPENS. A batch picked comes in, then
+the usual Tag sheet, titled TAG THIS BATCH OF N with the batch in the strip; then BATCH IN, "12 photos tagged Portraits.",
+ADD ANOTHER BATCH (main) and DONE. Options, under Photos, turns it on and off. Code: ref/components/new-batch.js,
+ref/data/new-batch.js, ref/styles/new-batch.css.
+
 **The Eye's mood board SHARE (Live, 21 Nov, Starky):** a line big button under the board, "Share / as a PDF or images". It
 asks PDF or IMAGES, then puts the Ref boards' pages and the board's own photos together (each its own shape), then SAVE OR
 SHARE (a tap, for the iPhone's share sheet). Not in the New shoot guide.

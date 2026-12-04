@@ -32,11 +32,13 @@ import { toast } from './components/toast.js';
 import { noteReturn, keepReturn } from './data/eye-return.js';
 import './components/pull-shut.js';
 import { startSync } from './data/sync.js';
+import { askOnOpen } from './components/new-batch.js';
 
 const view = document.getElementById('view');
 const frame = document.getElementById('frame');
 let destroyCurrent = null;
 let token = 0;
+let opened = false; // the first page of the notebook this time Ref is open
 // Inside Documenting Fictions (../suite.js) the shelf is the shut notebook,
 // and Options are in the menu at the top of Mood boards.
 const suite = window.DF_SUITE;
@@ -75,6 +77,8 @@ async function route() {
       if (mine !== token) destroy(); else destroyCurrent = destroy;
     } else location.hash = '#/boards';
     if (mine === token) showSection(section, h === '/boards' || h === '/folders');
+    // Each time Ref opens, once its first page is up: anything new from your photos? (components/new-batch.js)
+    if (mine === token && !opened) { opened = true; setTimeout(() => askOnOpen({ firstVisit: firstOpen, handedOff }), 1000); }
   } catch (e) {
     console.error(e);
     view.innerHTML = `<div class="screen"><p class="note center">Something went wrong. ${esc(e.message || 'Try reloading.')}</p></div>`;
@@ -88,6 +92,8 @@ window.addEventListener('hashchange', route);
 // ?pickFor=<shoot id>: The Eye's FROM REF, a board to pick for that shoot.
 const client = suite && suite.get('client');
 const pickFor = suite && suite.get('pickFor');
+const handedOff = !!(suite && (suite.handedOff || client || pickFor));
+const firstOpen = suite ? suite.firstVisit : !introSeen(); // the first visit's cards come up instead
 if (suite && suite.get('board')) {
   noteReturn(session(), suite.get('board'), suite.get('shoot') || '');
   history.replaceState(null, '', `#/board/${encodeURIComponent(suite.get('board'))}`);
