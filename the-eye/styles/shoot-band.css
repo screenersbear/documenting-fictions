@@ -27,7 +27,7 @@
 #shootModalOverlay :is(.shoot-modal-header, .nb-run, #enterShootModeBtn, .nb-page-foot, .nb-screen-tabs-shoot, .folder-tab-deco) { display: none !important; }
 
 #shootModalOverlay .shoot-next {
-  top: auto; bottom: 0; height: auto; display: block; box-sizing: border-box; padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  top: auto; bottom: 0; height: auto; display: block; box-sizing: border-box; padding: 10px 16px var(--nb-foot); /* the section bar's foot, so both bars end the same distance from the edge */
   background: var(--paper); border-top: 1px solid var(--line); box-shadow: none;
 }
 #shootModalOverlay .shoot-next[hidden] { display: none; }
