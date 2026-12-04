@@ -62,7 +62,7 @@ export async function boardsScreen(view) {
         </div>
         <div class="list-head"><h2>Boards <span>${boards.length}</span></h2></div>
         <div class="list-rule"></div>
-        ${boards.map(card).join('')}
+        <div class="board-cards">${boards.map(card).join('')}</div>
         ${!lib.photos.length ? '<p class="note">Start in <a href="#/folder/incoming">Incoming</a>: bring in the photos you want to work with, then make a board from them.</p>' : ''}
       </div>
     </div>`;
