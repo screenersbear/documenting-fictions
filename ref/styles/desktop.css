@@ -13,7 +13,6 @@
   .screen.has-band > .scroll > .band { margin: 0 calc(-1 * var(--desk-side)) 53px; padding-left: var(--desk-side); padding-right: 40px; }
   .band-mark { left: var(--desk-side); }
   .band-line { left: calc(var(--desk-side) + 92px); right: var(--desk-side); }
-  .screen.has-band > .scroll > :not(.band) { max-width: 1280px; }
 
   /* Mood boards: tiles, a cover over its name. */
   .board-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 32px; }

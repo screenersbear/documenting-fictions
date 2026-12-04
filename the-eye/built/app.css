@@ -6177,13 +6177,16 @@ padding: 28px 0; border-top: 0; border-right: 1px solid #E1E1DC; box-shadow: non
 .band { padding-left: 48px; padding-right: 40px; }
 .band-mark { left: 48px; }
 .band-line { left: 140px; right: 48px; }
-.view > :not(.band) { max-width: 1280px; }
 .shoot-status-rows {
 display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); column-gap: 40px; }
-#view-overview { display: grid; grid-template-columns: minmax(0, 616px) minmax(0, 616px); column-gap: 48px; align-items: start; }
+#view-overview { display: grid; grid-template-columns: minmax(360px, 520px) minmax(0, 1fr); column-gap: 48px; align-items: start; }
 #view-overview > .band { grid-column: 1 / -1; }
 .overview-col { display: block; min-width: 0; }
-#view-journal > :not(.band), #view-stats > :not(.band), #view-archive > :not(.band) { max-width: 880px; }
+.overview-col .mini-list, .overview-col .upcoming-subheading-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 40px; }
+.overview-col .mini-list > :is(.upcoming-subheading, .upcoming-subheading-rows) { grid-column: 1 / -1; }
+#journalList { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); column-gap: 24px; align-items: start; }
+#archiveList { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); column-gap: 40px; align-items: start; }
+#view-stats > :not(.band) { max-width: 1100px; }
 #shootModalOverlay > .modal:not(#df-x) { --shoot-side: max(48px, calc(50% - 440px)); }
 #shootModalOverlay .shoot-next { padding-left: max(48px, calc(50% - 440px)); padding-right: max(48px, calc(50% - 440px)); }
 .modal-overlay:not(#shootModalOverlay):not(#shootModeOverlay) { align-items: center; justify-content: center; }
