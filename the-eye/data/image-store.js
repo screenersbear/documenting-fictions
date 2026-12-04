@@ -145,6 +145,7 @@ window.EyeParts.addImageStore = function addImageStore(ed) {
   // failed.
   function noteImagesWritten(key) {
     forgetCachedImages(key);
+    if (ed.noteImageSync) ed.noteImageSync(key); // to the other devices (data/photo-sync.js)
     setTimeout(() => {
       // A list drawn mid-write could have cached the old copy.
       if (key !== null && !ed.views.journal.hidden && journalListImageCache.has(key)) {

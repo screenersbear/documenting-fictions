@@ -1,8 +1,9 @@
 // Keeping The Eye the same on every device (the phone, the Mac): its words go
 // to the-eye/the-eye.json in the private sync repository, seconds after each
 // save, and the other devices' changes come in on their own
-// (shared/data/sync-run.js). Photos stay on each device. With no sync key
-// (shelf, or Rounds' Options) nothing happens at all.
+// (shared/data/sync-run.js). The photos go after the words, in a file of
+// their own (data/photo-sync.js). With no sync key (shelf, or Rounds'
+// Options) nothing happens at all.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addSync = function addSync(ed) {
@@ -32,8 +33,14 @@ window.EyeParts.addSync = function addSync(ed) {
     },
   };
 
-  // One turn: skipped while a popup is open or a box has the cursor.
-  const runOnce = () => (ed.syncBusy(document) ? Promise.resolve({ off: true }) : window.DFSync.syncNow(source));
+  // One turn, the words and then the photos: skipped while a popup is open
+  // or a box has the cursor.
+  async function runOnce() {
+    if (ed.syncBusy(document)) return { off: true };
+    const r = await window.DFSync.syncNow(source);
+    if (!r.off && window.DFSync.movePhotos) await ed.photoTurn();
+    return r;
+  }
 
   function startSync() {
     if (!window.DFSync || auto) return;
