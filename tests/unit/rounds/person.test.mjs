@@ -1,6 +1,6 @@
 // rounds/data/person.js: a person as Rounds keeps them, and what happens to them.
 import { describe, it, expect } from 'vitest';
-import { newPerson, fromImport, markDone, undoDone, draftWaiting, markLater, applyEdit, letGo, bringBack, pitchWas, pitchBack } from '../../../rounds/data/person.js';
+import { newPerson, fromImport, markDone, undoDone, draftWaiting, markLater, applyEdit, letGo, bringBack, pitchWas, pitchBack, moveDue } from '../../../rounds/data/person.js';
 import { move } from '../../../rounds/data/plan.js';
 
 const T = '2026-11-14';
@@ -215,5 +215,25 @@ describe("Claude's drafts", () => {
     expect('draft' in markDone(pitch, T).person).toBe(false);
     expect(markLater(pitch, T).draft).toEqual(pitch.draft);
     expect(pitch.draft.kind).toBe('pitch');
+  });
+});
+
+describe('moveDue', () => {
+  const p = { id: 'a', name: 'June', next: { kind: 'checkin', due: '2026-11-16', step: 2 } };
+  it('gives the same move on the day picked, the rest as it was', () => {
+    const after = moveDue(p, '2026-12-01');
+    expect(after).toEqual({ ...p, next: { kind: 'checkin', due: '2026-12-01', step: 2 } });
+    expect(p.next.due).toBe('2026-11-16');
+  });
+  it('crosses months and years', () => {
+    expect(moveDue(p, '2027-01-01').next.due).toBe('2027-01-01');
+    expect(moveDue(p, '2026-02-28').next.due).toBe('2026-02-28');
+  });
+  it('gives the person back as is for an empty, wrong or impossible day', () => {
+    for (const d of [undefined, null, '', 'tomorrow', '2026-1-5', '2026-13-01', '2026-11-16T10:00']) expect(moveDue(p, d)).toBe(p);
+  });
+  it('gives the person back as is when there is no next move', () => {
+    const none = { id: 'b', next: null };
+    expect(moveDue(none, '2026-12-01')).toBe(none);
   });
 });

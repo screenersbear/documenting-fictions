@@ -211,6 +211,42 @@ describe('laterMove', () => {
   });
 });
 
+describe('moveToDay', () => {
+  it('moves it to a later day, marks the card later and tells the shelf', async () => {
+    const p = person('a');
+    await db.savePerson(p);
+    await db.setSetting('pick', pickOf(['a']));
+    const spy = published();
+    const after = await M.moveToDay(p, '2026-11-20');
+    expect(after.next).toEqual({ ...p.next, due: '2026-11-20' });
+    expect(await saved('a')).toEqual(after);
+    expect(await db.getSetting('pick', null)).toEqual(pickOf(['a'], { a: 'later' }));
+    expect(await db.listMoves()).toEqual([]);
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+  });
+  it('moved to today (or before) leaves the card as it is in the pick', async () => {
+    const p = person('a', { next: { kind: 'checkin', due: '2026-11-20', step: 0 } });
+    await db.savePerson(p);
+    await db.setSetting('pick', pickOf(['a']));
+    const after = await M.moveToDay(p, TODAY);
+    expect(after.next.due).toBe(TODAY);
+    expect(await saved('a')).toEqual(after);
+    expect(await db.getSetting('pick', null)).toEqual(pickOf(['a']));
+  });
+  it('saves nothing for a bad day or a person with no next move', async () => {
+    const p = person('a');
+    await db.savePerson(p);
+    const spy = published();
+    expect(await M.moveToDay(p, '')).toBe(p);
+    expect(await M.moveToDay(p, 'soon')).toBe(p);
+    const none = person('b', { next: null });
+    expect(await M.moveToDay(none, '2026-11-20')).toBe(none);
+    expect(await saved('a')).toEqual(p);
+    expect(await db.getPerson('b')).toBeFalsy();
+    expect(spy).not.toHaveBeenCalled();
+  });
+});
+
 describe('getMe', () => {
   it('is blank before anything is filled in', async () => {
     expect(await M.getMe()).toEqual({ offer: '', city: '' });

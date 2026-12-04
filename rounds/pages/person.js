@@ -21,7 +21,7 @@ import { GROUPS, groupWords } from '../data/plan.js';
 import { phrase } from '../data/reasons.js';
 import { handleText, profileUrl } from '../data/contact.js';
 import { dayOf, dueWords } from '../data/dates.js';
-import { getWeek } from '../data/moves.js';
+import { getWeek, moveToDay } from '../data/moves.js';
 import { writeTo } from './move-done.js';
 import { whenDue } from '../data/work-days.js';
 import { shelfPageOf } from '../data/people-out.js';
@@ -70,7 +70,8 @@ export async function personScreen(view, id) {
     </div>
     ${actsHtml(p, asks)}
     ${asks ? await pitchHtml(p, pitched) : ''}
-    ${next ? `<button type="button" class="person-next" data-move>${miniHtml(moveLook(p.next))}<span class="person-next-what">${esc(phrase(p.next.kind, p.name, p.next.year))}</span><span class="person-next-when">${esc(dueWords(whenDue(p.next, week, dayOf()), dayOf()))} ${CHEV_SMALL}</span></button>`
+    ${next ? `<div class="person-next"><button type="button" class="person-next-main" data-move>${miniHtml(moveLook(p.next))}<span class="person-next-what">${esc(phrase(p.next.kind, p.name, p.next.year))}</span></button>
+      <label class="person-next-when">${esc(dueWords(whenDue(p.next, week, dayOf()), dayOf()))} ${CHEV_SMALL}<input type="date" class="person-next-day" data-move-day value="${esc(p.next.due)}" aria-label="Pick a day for it" /></label></div>`
       : `<p class="person-rest note">${esc(restHtml(p))}</p>`}
     ${personPromisesHtml(p)}
     <button type="button" class="btn secondary person-moment" data-moment>Add a moment</button>
@@ -92,6 +93,10 @@ export async function personScreen(view, id) {
   wireSoFar(view, p, rows, lines, redraw);
   wirePersonPromises(view, p, redraw);
   view.querySelector('[data-move]')?.addEventListener('click', () => writeTo(p, redraw));
+  // The date beside it picks another day for the same move (Starky, 4 Dec).
+  const day = view.querySelector('[data-move-day]');
+  day?.addEventListener('click', () => { try { day.showPicker(); } catch (e) { /* the phone opens its own */ } });
+  day?.addEventListener('change', () => { if (day.value) moveToDay(p, day.value).then(redraw).catch(console.error); });
   // Sent here to do the move (The Eye's OPEN ROUNDS), or to add a moment
   // (the person page on the shelf): it opens once.
   const once = (key) => {

@@ -211,6 +211,7 @@ built/app.js smaller
   components/shoot-stage.js
   components/today-items.js
   components/selects-wait.js
+  components/date-keys.js
   components/shelf-items.js
   components/people-out.js
   components/talent-since.js

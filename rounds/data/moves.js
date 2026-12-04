@@ -3,7 +3,7 @@
 // day's pick kept in step. And the day's pick itself, saved for the day.
 import { listPeople, savePerson, logMove, listMoves, dropMove, getSetting, setSetting } from './db.js';
 import { pickFor, markPick, unmarkPick, doneOn, PER_DAY } from './today.js';
-import { markDone, markLater } from './person.js';
+import { markDone, markLater, moveDue } from './person.js';
 import { dayOf } from './dates.js';
 import { weekOf } from './work-days.js';
 import { shelfItems } from './shelf-items.js';
@@ -79,6 +79,17 @@ export async function laterMove(person) {
   const after = markLater(person, dayOf());
   await savePerson(after);
   await markInPick(person.id, 'later');
+  shelfAgain();
+  return after;
+}
+
+// Their next move put on a day picked on their page: saved, and a card on
+// Today for it, moved past today, marked later (as LATER does).
+export async function moveToDay(person, day) {
+  const after = moveDue(person, day);
+  if (after === person) return person;
+  await savePerson(after);
+  if (after.next.due > dayOf()) await markInPick(person.id, 'later');
   shelfAgain();
   return after;
 }
