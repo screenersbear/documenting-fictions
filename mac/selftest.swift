@@ -59,6 +59,14 @@ final class SelfTest: NSObject, WKScriptMessageHandler {
     check("links: a blank window stays inside", Links.place(URL(string: "about:blank")) == .inside)
     check("links: web pages open in the browser", Links.place(URL(string: "https://www.instagram.com/x/")) == .browser)
     check("links: mail opens in Mail", Links.place(URL(string: "mailto:a@b.c")) == .browser)
+    let link = { (text: String) in AppLink.page(URL(string: text)!)?.absoluteString }
+    check("link: a notebook's For the brain", link("documentingfictions://the-eye/brain") == "df://app/the-eye/?for=brain")
+    check("link: Layouts by its name or its folder", link("DOCUMENTINGFICTIONS://Layouts/Brain/") == "df://app/contact-sheet/?for=brain"
+      && link("documentingfictions://contact-sheet/brain") == "df://app/contact-sheet/?for=brain")
+    check("link: brain alone is Ref's", link("documentingfictions://brain") == "df://app/ref/?for=brain")
+    check("link: a notebook alone opens it", link("documentingfictions://rounds") == "df://app/rounds/")
+    check("link: anything else opens nothing", link("documentingfictions://nowhere/brain") == nil
+      && link("documentingfictions://ref/other") == nil && link("https://ref/brain") == nil && link("documentingfictions:ref") == nil)
     let dir = URL(fileURLWithPath: "/tmp/x")
     let taken: Set<String> = ["/tmp/x/Backup.json", "/tmp/x/Backup 2.json", "/tmp/x/Notes"]
     let exists: (URL) -> Bool = { taken.contains($0.path) }

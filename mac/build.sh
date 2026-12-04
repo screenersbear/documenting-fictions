@@ -14,7 +14,7 @@ NEW="$WORK/Documenting Fictions.app"
 mkdir -p "$NEW/Contents/MacOS" "$NEW/Contents/Resources/web"
 
 # The app itself.
-xcrun swiftc -O -swift-version 5 mac/main.swift mac/files.swift mac/page.swift mac/downloads.swift mac/menus.swift \
+xcrun swiftc -O -swift-version 5 mac/main.swift mac/files.swift mac/page.swift mac/downloads.swift mac/menus.swift mac/link.swift \
   mac/selftest.swift -framework AppKit -framework WebKit -framework UniformTypeIdentifiers \
   -o "$NEW/Contents/MacOS/DocumentingFictions"
 

@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var server: FileServer!
   private var titleWatch: NSKeyValueObservation?
   let selftest = ProcessInfo.processInfo.environment["DF_SELFTEST"]
+  private var linked: URL?               // a documentingfictions:// link that came before the window (AppLink)
 
   // Where the notebooks' files are: inside the app, or DF_WEB_ROOT while working on it.
   var webRoot: URL {
@@ -30,9 +31,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     if let dir = selftest {
       SelfTest(app: self, folder: URL(fileURLWithPath: dir)).run()
     } else {
-      web.load(URLRequest(url: Files.home))
+      web.load(URLRequest(url: linked ?? Files.home))
+      linked = nil
       NSApp.activate(ignoringOtherApps: true)
     }
+  }
+
+  /// A documentingfictions:// link (App Hub's GO TO APP): the window comes up on the page it names.
+  func application(_ application: NSApplication, open urls: [URL]) {
+    guard let page = urls.compactMap(AppLink.page).first else { return }
+    guard let web else { linked = page; return }
+    web.load(URLRequest(url: page))
+    window?.makeKeyAndOrderFront(nil)
+    NSApp.activate(ignoringOtherApps: true)
   }
 
   func makeWebView() -> WKWebView {

@@ -21,8 +21,8 @@
     }
   ],
   "motherSettings": {
-    "open": null,
-    "where": "each notebook’s Options > For the brain"
+    "open": "documentingfictions://brain",
+    "where": "each notebook’s Options > For the brain (GO TO APP opens Ref’s; documentingfictions://the-eye/brain, /layouts/brain and /rounds/brain open the others)"
   },
   "makes": [
     "shoots",
