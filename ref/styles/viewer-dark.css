@@ -23,7 +23,7 @@
 .viewer .v-palette:empty { display: none; }
 .viewer .v-palette:empty + .v-hint { display: none; }
 .v-hint { margin: 6px 0 0; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--v-quiet); }
-.viewer .v-tools { padding: 0 0 var(--safe-b); border-top: 1px solid var(--v-rule); }
+.viewer .v-tools { padding: 0 0 var(--nb-foot); /* the section bar's foot (one bar at a time, DESIGN.md 9.4) */ border-top: 1px solid var(--v-rule); }
 .viewer .v-tools button { flex: 1; flex-direction: column; gap: 4px; width: auto; height: 56px; color: #FAFAF7; font: 700 10px/12px var(--ui); letter-spacing: .1em; text-transform: uppercase; }
 .viewer .v-tools svg { width: 22px; height: 22px; stroke-width: 1.8; }
 

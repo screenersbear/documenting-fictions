@@ -301,6 +301,10 @@ button. Used for a shoot's page, a guide, a board.
   `#9AA3A8`, no label, centred on the row of marks and names, a 44px target; then a 1px `line` divider 36px tall,
   centred on the same row, 6px before the first section. The sections share the rest of the width.
 - **Hidden when an app has only one section** (Layouts, which has the slim bar of 9.2 instead).
+- **One bar at a time (Live, 4 Dec, Starky chose it over a bar that's always there):** a section's screens show the section
+  bar. Inside one thing (a shoot, a board, a photo, a slideshow, a layout being made) that thing's own action bar takes its
+  place, with the same foot as the section bar (`--nb-foot`: the bottom safe area less 13px, 11px at least), so nothing
+  jumps; with nothing to do, no bar. Never both at once (Ref's Select covers the section bar with its own).
 - **Shows at once (Live, 29 Nov, Starky):** the bar and its marks show as soon as a section starts, before its screen is drawn
   (Ref since 20 Nov; Rounds no longer waits for what comes in from the other notebooks), and on The Eye's launch screen too
   (unless the notebook opens shut). Installed on an iPhone, it's out of sight only while iOS is put right on a screen it
