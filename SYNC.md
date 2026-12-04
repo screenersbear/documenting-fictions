@@ -8,6 +8,7 @@ its own file or folder in it:
 |---|---|---|
 | `rounds.json`, `inbox.json` | Rounds | `rounds/data/sync.js` (as before) |
 | `the-eye/the-eye.json` | The Eye | `the-eye/data/sync.js` over `shared/data/sync-*.js` |
+| `the-eye/photos.json`, `the-eye/photos/<name>.jpg` | The Eye's photos: covers, talent, mood boards, finals, Reflections pictures (Starky, 2026-12-04) | `the-eye/data/photo-sync.js` |
 | `ref/ref.json`, `ref/photos/<id>.jpg` | Ref: the mood boards and the photos on them | `ref/data/sync.js` |
 | `layouts/layouts.json`, `layouts/photos/<id>.jpg` | Layouts: the drafts and the photos placed in them | `contact-sheet/data/sync.js` |
 | (later) `stkrs/scraps/` | STKRS | moved from `bandwagon-scraps` once the rest is proven |
@@ -34,9 +35,10 @@ library. A Layouts photo travels only while it's in a frame, at its editing size
 stays on its device; full-size exports are best made where the photos were added. Videos don't travel.
 
 A notebook hands over `{ app, file, stores, read(), apply(data), fresh() }`. The Eye's are in
-`the-eye/components/sync-shape.js` (its shoots, projects, Reflections entries, frameworks and single settings; never
-photos) and `the-eye/data/sync.js` (takes changes in the way a pull to refresh does, and waits while a popup is open or
-a box has the cursor).
+`the-eye/components/sync-shape.js` (its shoots, projects, Reflections entries, frameworks and single settings) and `the-eye/data/sync.js` (takes changes in the way a pull to refresh does, and waits while a popup is open or
+a box has the cursor). Its photos go after the words in a file of their own, so an older copy of The Eye can't write
+over them: `the-eye/components/sync-images.js` turns each row of photos into small items named by what's in each
+picture, and `the-eye/data/photo-sync.js` writes a row from another device once all its pictures have come.
 
 ## Mother
 

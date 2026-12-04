@@ -2,8 +2,8 @@
 // and put back together. Shoots, projects, the Reflections entries and the
 // frameworks are lists of records by id; the few single values (how titles
 // show, the look, the photographer...) are one record each, under settings.
-// Photos never go (they stay on each device, as in a backup's words-only
-// part). Plain data in, plain data out (no page, no saved data), so it's unit
+// Photos go in a file of their own (data/photo-sync.js), never in this
+// one. Plain data in, plain data out (no page, no saved data), so it's unit
 // tested (tests/unit/the-eye/sync-shape.test.mjs).
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};

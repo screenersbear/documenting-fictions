@@ -215,6 +215,8 @@
   window.EyeParts.addNavigator(ed);
   window.EyeParts.addBand(ed);
   window.EyeParts.addSyncShape(ed);
+  window.EyeParts.addSyncImages(ed);
+  window.EyeParts.addPhotoSync(ed);
   window.EyeParts.addSync(ed);
   if (selectsStamped) ed.saveState();
   // The one list of people: a name changed on its page comes in first, then
