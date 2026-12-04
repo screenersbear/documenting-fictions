@@ -52,3 +52,26 @@ test("YES, LET'S SHOOT on their page makes them a Client, and then it's gone", a
   expect(problems).toEqual([]);
   await ctx.close();
 });
+
+test("the next move's date picks another day for it (Starky, 4 Dec)", async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await junesPage(browser, testInfo);
+  const when = page.locator('#view .person-next-when');
+  await expect(when).toHaveText('Today');
+  const d = weekdayNow(); d.setDate(d.getDate() + 28); // the same weekday, so never a day off
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  await page.locator('#view [data-move-day]').fill(iso(d));
+  await expect(when).toContainText(`${d.getDate()} ${MONTHS[d.getMonth()]}`);
+  await expect(page.locator('#view .person-next-what')).toHaveText('Check in');
+  // Gone from Today: it's for later now.
+  await goTo(page, 'today');
+  await expect(page.locator('#view .today-card', { hasText: 'June Park' })).toHaveCount(0);
+  // The move itself still opens its sheet.
+  await goTo(page, 'people');
+  await page.locator('#view .person-card', { hasText: 'June Park' }).click();
+  await expect(page.locator('#view [data-move-day]')).toHaveValue(iso(d));
+  await page.locator('#view [data-move]').click();
+  await expect(page.locator('.sheet')).toHaveCount(1);
+  await page.screenshot({ path: testInfo.outputPath('moved.png') });
+  expect(problems).toEqual([]);
+  await ctx.close();
+});

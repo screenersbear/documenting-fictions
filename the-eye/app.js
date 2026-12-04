@@ -9,6 +9,8 @@
   window.EyeParts.addShootStage(ed);
   window.EyeParts.addTodayItems(ed);
   window.EyeParts.addSelectsWait(ed);
+  window.EyeParts.addDateKeys(ed);
+  ed.watchDateKeys(document); // a date typed with the keys saves (components/date-keys.js)
   window.EyeParts.addShelfItems(ed);
   window.EyeParts.addPeopleOut(ed);
   window.EyeParts.addTalentSince(ed);

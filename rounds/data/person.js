@@ -103,6 +103,14 @@ export function undoDone(person, line, lines = []) {
 // LATER: the same move, tomorrow.
 export const markLater = (person, today) => ({ ...person, next: { ...person.next, due: addDays(today, 1) } });
 
+// A day picked for their next move on their page (Starky, 4 Dec): the same
+// move, due that day. Nothing changes without a move, or for a day that isn't one.
+export function moveDue(person, day) {
+  const d = String(day ?? '');
+  if (!person.next || !/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(`${d}T12:00:00Z`))) return person;
+  return { ...person, next: { ...person.next, due: d } };
+}
+
 // Edit's changes (only the fields given). New groups (groups, or one group)
 // change the next move if it isn't one of theirs, and stop The Eye changing
 // them on its own.
