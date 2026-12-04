@@ -34,11 +34,17 @@ window.ShelfParts.addScreenFit = function addScreenFit(ed) {
     return gap > 76 && gap < 150 ? Math.round(gap / 2) : 0;
   }
   const pause = (ms) => new Promise((r) => setTimeout(r, ms)); // timers: animation frames stop while the app is put away
+  // Out of sight until `end` (ms on the page's clock) at the latest. Asked
+  // again while it's out of sight, the earlier end stands: put right again
+  // as it opens, the 1.5 s still count from when the page began loading.
   let fitTimer = 0;
-  function fitting(on) {
+  let fitEnd = 0;
+  function fitting(on, end = performance.now() + 1500) {
     clearTimeout(fitTimer);
     ed.root.classList.toggle('fitting', on);
-    if (on) fitTimer = setTimeout(() => ed.root.classList.remove('fitting'), 1500);
+    if (!on) { fitEnd = 0; return; }
+    fitEnd = fitEnd ? Math.min(fitEnd, end) : end;
+    fitTimer = setTimeout(() => fitting(false), Math.max(0, fitEnd - performance.now()));
   }
   let nudging = false;
   async function fitScreen() {
@@ -82,7 +88,7 @@ window.ShelfParts.addScreenFit = function addScreenFit(ed) {
     let soonTimer = 0; // load, pageshow and coming back can all land together
     const soon = (ms) => { clearTimeout(soonTimer); soonTimer = setTimeout(fitScreen, ms); };
     // Measured at once, not once the page has loaded.
-    if (screenGap()) fitting(true);
+    if (screenGap()) fitting(true, 1500); // 1.5 s from when the page began loading
     soon(0);
     window.addEventListener('load', () => soon(120));
     window.addEventListener('pageshow', () => soon(80));
