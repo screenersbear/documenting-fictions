@@ -116,6 +116,20 @@ describe('afterDone', () => {
   });
 });
 
+describe('Working together', () => {
+  it('after it is done, a check-in six weeks later in every group but an event guest (never a pitch follow up)', () => {
+    for (const g of ['regular', 'new', 'client', 'prospect']) expect(afterDone(who(g, move('together', T)), T)).toEqual(move('checkin', '2026-12-26'));
+    expect(afterDone(who('guest', move('together', T)), T)).toBe(null);
+  });
+  it('the six weeks cross a year end', () => {
+    expect(afterDone(who('prospect', move('together', '2026-12-20')), '2026-12-20')).toEqual(move('checkin', '2027-01-31'));
+  });
+  it('is kept as the next move whatever their groups become', () => {
+    const together = move('together', T);
+    for (const g of GROUP_KEYS) expect(regroup(who('new', together), g, T)).toBe(together);
+  });
+});
+
 describe('regroup', () => {
   it('keeps a next move that belongs to the new group', () => {
     const next = move('followup', '2026-11-20', 1);

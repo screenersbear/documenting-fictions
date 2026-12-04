@@ -34,6 +34,12 @@ describe('reasonFor', () => {
     expect(reasonFor(year(''), T)).toBe('A year since your shoot together. Send Dana one of the finals.');
     expect(reasonFor(year('Beach day', { name: '  June  ' }), T)).toBe('A year since Beach day. Send June one of the finals.');
   });
+  it('asks a collaborator to make a story shoot together, or gives its note', () => {
+    expect(reasonFor(p('together'), T)).toBe("A story shoot you're directing. Ask Dana to make it with you.");
+    expect(reasonFor(p('together', { note: 'Christmas story shoot, Fri Dec 11' }), T)).toBe('Christmas story shoot, Fri Dec 11');
+    expect(reasonFor(p('together', { name: '' }), T)).toMatch(/^A story shoot you're directing\. Ask .* to make it with you\.$/);
+    expect(phrase('together', 'Dana Ortiz')).toBe('Working together');
+  });
   it('asks a client who they know', () => {
     expect(reasonFor(p('intros'), T)).toBe('Happy clients know people like them. Ask who Dana knows.');
   });

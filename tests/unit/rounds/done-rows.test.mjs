@@ -18,7 +18,7 @@ describe('a move', () => {
   it('each kind, the name where it goes; Other and anything unknown as Reached out', () => {
     const all = [...KIND_KEYS, 'other', 'odd'].map((kind) => words(row({ kind })));
     expect(all).toEqual(['Said thanks to [Maya R.]', 'Said thanks to [Maya R.] for the yes', 'Told [Maya R.] the photos were up', 'Said hello to [Maya R.]',
-      'Checked in with [Maya R.]', 'Asked [Maya R.] for intros', 'Offered [Maya R.] a refresh', 'Followed up with [Maya R.]', 'Pitched [Maya R.]',
+      'Checked in with [Maya R.]', 'Asked [Maya R.] to work together', 'Asked [Maya R.] for intros', 'Offered [Maya R.] a refresh', 'Followed up with [Maya R.]', 'Pitched [Maya R.]',
       'Reached out to [Maya R.]', 'Reached out to [Maya R.]']);
     expect(row({ kind: 'odd' }).look).toBe('odd');
   });

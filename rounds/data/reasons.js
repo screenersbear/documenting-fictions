@@ -23,6 +23,8 @@ export function reasonFor(person, today) {
     case 'checkin':
       if (n.year) return `A year since ${n.year.shoot || 'your shoot together'}. Send ${firstName(person.name)} one of the finals.`;
       return since ? `It's been ${since}. Time to plan the next one?` : 'Time to plan the next one?';
+    case 'together':
+      return person.note || `A story shoot you're directing. Ask ${firstName(person.name)} to make it with you.`;
     case 'refresh':
       return since ? `It's been ${since}. Time for a refresh offer?` : 'Time for a refresh offer?';
     case 'intros':

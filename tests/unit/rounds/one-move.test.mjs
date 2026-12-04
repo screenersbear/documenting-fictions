@@ -9,12 +9,12 @@ const TODAY = '2026-11-16';
 const lindsey = (o) => ({ id: 'l', name: 'Lindsey Tran', group: 'client', letGo: false, lastMove: '2026-10-01', next: { kind: 'checkin', due: '2026-11-20', step: 0 }, ...o });
 
 describe('the chips', () => {
-  it('are Check in, Say thanks, Say hello, Ask, Pitch and Other, in that order', () => {
-    expect(O.KIND_CHIPS.map(([, n]) => n)).toEqual(['Check in', 'Say thanks', 'Say hello', 'Ask', 'Pitch', 'Other']);
+  it('are Check in, Working together, Say thanks, Say hello, Ask, Pitch and Other, in that order', () => {
+    expect(O.KIND_CHIPS.map(([, n]) => n)).toEqual(['Check in', 'Working together', 'Say thanks', 'Say hello', 'Ask', 'Pitch', 'Other']);
   });
   it('put each kind under its chip, and one it does not know under Other', () => {
-    expect(['checkin', 'thanks', 'yes', 'photos', 'hello', 'intros', 'refresh', 'pitch', 'followup', 'other', 'odd'].map(O.chipOf))
-      .toEqual(['checkin', 'thanks', 'thanks', 'thanks', 'hello', 'ask', 'ask', 'pitch', 'pitch', 'other', 'other']);
+    expect(['checkin', 'together', 'thanks', 'yes', 'photos', 'hello', 'intros', 'refresh', 'pitch', 'followup', 'other', 'odd'].map(O.chipOf))
+      .toEqual(['checkin', 'together', 'thanks', 'thanks', 'thanks', 'hello', 'ask', 'ask', 'pitch', 'pitch', 'other', 'other']);
   });
   it('start on their next move, or Check in when there is none (or they were let go)', () => {
     expect(O.startChip(lindsey({ next: { kind: 'yes', due: TODAY } }))).toBe('thanks');

@@ -1,4 +1,4 @@
-// The nine kinds of move (rounds/NOTES.md), in the order Today takes them
+// The ten kinds of move (rounds/NOTES.md), in the order Today takes them
 // when more are due than fit: a thank you while it's fresh first, a pitch
 // last. Two are thank-yous of their own (round 2, connect): for a yes to a
 // shoot, and "Your photos are up" when a post from Layouts tags them.
@@ -11,6 +11,7 @@ export const MARKS = {
   ring: '<path fill-rule="evenodd" d="M12 0a12 12 0 1 0 0 24a12 12 0 1 0 0-24zm0 6a6 6 0 1 1 0 12a6 6 0 1 1 0-12z"/>',
   dots: '<circle cx="6" cy="6" r="6"/><circle cx="18" cy="18" r="6"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>',
   tag: '<path d="M0 4h16l8 8-8 8H0z"/>',
+  halves: '<path d="M11 0A12 12 0 0 0 11 24z"/><path d="M13 0A12 12 0 0 1 13 24z"/>',
 };
 
 const kind = (name, bg, fg, mark, starter) => ({ name, bg, fg, mark, starter });
@@ -20,6 +21,8 @@ export const KINDS = {
   photos: kind('Your photos are up', '#FFD100', '#313D45', 'sun', 'The [shoot] set is up. Thank you again, feel free to share it.'),
   hello: kind('Say hello', '#13803F', '#FFD100', 'rise', "Great meeting you at [where]! I'd love to work together sometime."),
   checkin: kind('Check in', '#0A4FD6', '#FFAFAB', 'ring', "Hey [name], it's been a minute. Want to plan the next one?"),
+  // Collaborators on a story shoot he directs (not paid client work; Starky, 4 Dec): a personal move, any day.
+  together: kind('Working together', '#14BFA0', '#A1062A', 'halves', "Hi [name]! I'm putting together a story shoot I'm directing and I'd love to make it with you. Could I send you the idea?"),
   intros: kind('Ask for intros', '#CC2E8A', '#E2E600', 'dots', "Hi [name]! Hope you've been well since the session. I'm adding more people to my portfolio who do work like yours. Is there anyone you'd be happy to put me in touch with? No pressure at all."),
   refresh: kind('Refresh offer', '#CC2E8A', '#E2E600', 'dots', "It's been a while since your session. I'm offering past clients [offer]."),
   followup: kind('Follow up', '#FF8A3D', '#313D45', 'tag', 'Just following up on my note from [when]. Happy to send ideas.'),
@@ -33,12 +36,12 @@ export const OTHER = 'other';
 export const OTHER_LOOK = kind('Other', '#C8CBCA', '#313D45', 'tag', '');
 export const lookOf = (key) => KINDS[key] || OTHER_LOOK;
 // The order Messages lists them in (as 05-messages).
-export const MESSAGE_ORDER = ['thanks', 'yes', 'photos', 'hello', 'checkin', 'refresh', 'intros', 'pitch', 'followup'];
+export const MESSAGE_ORDER = ['thanks', 'yes', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup'];
 
 export const isKind = (key) => KIND_KEYS.includes(key);
 
 // What a kind's message is called, for USE YOUR THANK-YOU MESSAGE (thanks/04).
-const MESSAGE_WORDS = { thanks: 'thank-you', yes: 'thank-you', photos: 'photos are up', hello: 'hello', checkin: 'check-in', intros: 'intros', refresh: 'refresh', followup: 'follow-up', pitch: 'pitch' };
+const MESSAGE_WORDS = { thanks: 'thank-you', yes: 'thank-you', photos: 'photos are up', hello: 'hello', checkin: 'check-in', together: 'working together', intros: 'intros', refresh: 'refresh', followup: 'follow-up', pitch: 'pitch' };
 export const messageWord = (key) => MESSAGE_WORDS[key] || 'own';
 
 // A YEAR SINCE a shoot (round 2, connect/12; data/year-since.js) is a Check

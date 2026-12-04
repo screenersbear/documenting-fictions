@@ -22,8 +22,9 @@ export const GAP = { checkin: 42, client: 90, followup: [7, 14], fresh: 14 };
 // New people become Regulars on their own after this many shoots together in The Eye.
 export const REGULAR_AFTER = 3;
 // The moves each group has: changing someone's group keeps a next move that's one of these.
-// A thanks for a yes, and Your photos are up, belong to every group.
-const ANY = ['yes', 'photos'];
+// A thanks for a yes, Your photos are up, and Working together (a collaborator
+// on a story shoot he directs, whatever their group) belong to every group.
+const ANY = ['yes', 'photos', 'together'];
 const OWN = {
   regular: ['checkin', ...ANY],
   new: ['thanks', 'hello', 'checkin', ...ANY],
@@ -103,6 +104,8 @@ export function afterDone(person, today) {
   const done = person.next;
   if (done && (done.kind === 'photos' || done.year) && done.then) return done.then;
   if (!done || person.group === 'guest') return null;
+  // A collaborator asked: a check-in later, never a pitch's follow ups.
+  if (done.kind === 'together') return move('checkin', addDays(today, GAP.checkin));
   if (person.group === 'client') {
     const client = done.waits || move(done.kind === 'intros' ? 'refresh' : 'intros', addDays(today, GAP.client));
     if (!inGroup(person, 'regular')) return client;

@@ -1,5 +1,5 @@
 // One sheet for any move (Tightening Rounds, rounds/08, 16 Nov): WHAT KIND
-// (Check in, Say thanks, Say hello, Ask, Pitch, Other), preset from the card
+// (Check in, Working together, Say thanks, Say hello, Ask, Pitch, Other), preset from the card
 // or their next move. The kind a pick logs is the due move's own when the
 // pick is its chip (Say thanks for a yes is still that yes), else the chip's
 // own (Ask is Ask for intros, Other is 'other'). A move that isn't their due
@@ -16,8 +16,8 @@ import { undoDone, pitchWas, pitchBack } from './person.js';
 import { OTHER } from './kinds.js';
 
 // The chips, in order, and the kinds each one is.
-export const KIND_CHIPS = [['checkin', 'Check in'], ['thanks', 'Say thanks'], ['hello', 'Say hello'], ['ask', 'Ask'], ['pitch', 'Pitch'], [OTHER, 'Other']];
-const CHIP_KINDS = { checkin: ['checkin'], thanks: ['thanks', 'yes', 'photos'], hello: ['hello'], ask: ['intros', 'refresh'], pitch: ['pitch', 'followup'], other: [OTHER] };
+export const KIND_CHIPS = [['checkin', 'Check in'], ['together', 'Working together'], ['thanks', 'Say thanks'], ['hello', 'Say hello'], ['ask', 'Ask'], ['pitch', 'Pitch'], [OTHER, 'Other']];
+const CHIP_KINDS = { checkin: ['checkin'], together: ['together'], thanks: ['thanks', 'yes', 'photos'], hello: ['hello'], ask: ['intros', 'refresh'], pitch: ['pitch', 'followup'], other: [OTHER] };
 
 // The chip a kind is under (a kind it doesn't know: Other).
 export const chipOf = (kind) => Object.keys(CHIP_KINDS).find((c) => CHIP_KINDS[c].includes(kind)) || OTHER;
@@ -44,7 +44,7 @@ export function extraMove(person, kind, day, fields, id, at) {
 // name (their whole name in DONE TODAY's rows: data/done-rows.js).
 export const WITH = {
   thanks: 'Said thanks to [who]', yes: 'Said thanks to [who] for the yes', photos: 'Told [who] the photos were up',
-  hello: 'Said hello to [who]', checkin: 'Checked in with [who]', intros: 'Asked [who] for intros',
+  hello: 'Said hello to [who]', checkin: 'Checked in with [who]', together: 'Asked [who] to work together', intros: 'Asked [who] for intros',
   refresh: 'Offered [who] a refresh', followup: 'Followed up with [who]', pitch: 'Pitched [who]', other: 'Reached out to [who]',
 };
 export const YEAR_WITH = 'Sent [who] a final, a year on';
