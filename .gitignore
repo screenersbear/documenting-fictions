@@ -8,3 +8,6 @@ test-results/
 
 # Mockups live in Google Drive, not in git
 mockups/
+
+# Finder's own notes on folders, never part of the app
+.DS_Store
