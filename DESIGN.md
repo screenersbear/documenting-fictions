@@ -587,6 +587,21 @@ styles/shared/pending.css.
   and come back on restore.
 - Screen readers hear "Pending: 7 things" or "Pending: nothing". Works without Claude.
 
+### 9.11 On a computer monitor (Live, 4 Dec, Starky: "keep the same pages and aesthetic but make a layout that makes sense for a computer monitor")
+
+Only on a window at least 1100px wide with a mouse (the Mac app, a browser on a computer); a phone and an iPad held in the
+hand are as above. The same pages, parts, words and colours.
+
+- **The section bar is a rail down the left (104px):** the way back to the notebooks on top, a 36px hairline, then each
+  section's mark over its name, on paper with a 1px `line` rule at its right. Layouts' rail holds only the way back.
+- **The band runs the width of the window** beside the rail, the title and mark 48px in.
+- **The page has 48px sides and a measure:** lists up to 1280px; reading pages (Reflections, Stats, Archive, Rounds) 880px.
+- **Lists become tiles side by side:** The Eye's shoots (each status group its own grid), Ref's mood boards, Layouts'
+  drafts. The Eye's Overview is two columns: Today, New shoot and the next shoot; then the lists of shoots.
+- **Popups are cards in the middle of the window** (radius 14) instead of rising from the foot.
+- A shoot's page and a board use the whole window, with no rail.
+- Code: `styles/shared/desktop.css` (copied into each notebook) and each notebook's `styles/desktop.css`.
+
 ## 10. Motion
 
 - Parts move like pieces of card: halves slide along their cut, quarters turn a quarter turn, rings grow from the centre.

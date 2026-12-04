@@ -52,7 +52,7 @@ export function addTouch(ed) {
       const spareX = rec.width * scale - sw, spareY = rec.height * scale - sh;
       // A picked photo that can't move sideways (a PDF's page): a sideways swipe turns the page (user, 11-20).
       if (!gesture.moved) return;
-      if (gesture.swipe == null) gesture.swipe = swipeTurns(dx, dy, spareX);
+      if (gesture.swipe == null) gesture.swipe = swipeTurns(dx, dy, spareX, sw);
       if (gesture.swipe) return;
       const [fx, fy] = gesture.crop.focal || [0.5, 0.5];
       im.focal = [spareX > 0.5 ? clamp(fx - dx / spareX, 0, 1) : fx, spareY > 0.5 ? clamp(fy - dy / spareY, 0, 1) : fy];

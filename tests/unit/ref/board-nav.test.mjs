@@ -53,6 +53,15 @@ describe('trayStart', () => {
 });
 
 describe('swipeTurns', () => {
+  it('a big spot (a page on a monitor) a pixel or two over by rounding still turns', () => {
+    expect(swipeTurns(-80, 10, 3, 900)).toBe(true);
+    expect(swipeTurns(-80, 10, 9, 900)).toBe(true);
+    expect(swipeTurns(-80, 10, 9.1, 900)).toBe(false);
+    expect(swipeTurns(-80, 10, 20, 900)).toBe(false);
+    expect(swipeTurns(-80, 10, 0.6, 20)).toBe(false);
+    expect(swipeTurns(-80, 10, 0.5, NaN)).toBe(true);
+    expect(swipeTurns(-80, 10, 0.6, 'wide')).toBe(false);
+  });
   it('turns on a sideways swipe when the photo cannot move sideways', () => {
     expect(swipeTurns(-80, 10, 0)).toBe(true);
     expect(swipeTurns(80, -5, 0.5)).toBe(true);

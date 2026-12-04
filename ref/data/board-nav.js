@@ -30,7 +30,10 @@ export const trayStart = (board) => (board && (board.fromPdf || board.shape === 
 // A drag on a picked photo turns the page when it goes more sideways than
 // up or down and the photo has no room to move sideways in its spot (a PDF's
 // page fills its spot), so it couldn't be a crop.
-export function swipeTurns(dx, dy, spareX) {
+export function swipeTurns(dx, dy, spareX, width = 0) {
   if (![dx, dy, spareX].every(Number.isFinite)) return false;
-  return Math.abs(dx) > Math.abs(dy) && spareX <= 0.5;
+  // Room under half a pixel, or under 1% of a big spot (a page on a monitor
+  // can come out a few pixels over by rounding), is no room.
+  const room = Math.max(0.5, (Number.isFinite(width) ? width : 0) / 100);
+  return Math.abs(dx) > Math.abs(dy) && spareX <= room;
 }
