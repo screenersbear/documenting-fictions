@@ -63,6 +63,8 @@ test("Open in Ref, then Back: The Eye again, on the shoot's mood board page", as
   await expect(page.locator('#shootFront')).toBeHidden();
   // Anywhere else in Ref, Back is Mood boards again.
   await page.goto('/ref/#/boards');
+  // Mood boards drawn before the board is opened: a hash change sent before Ref is listening is lost.
+  await expect(page.locator('.boards-adds')).toBeVisible();
   await page.goto('/ref/#/board/b1');
   await expect(page.locator('.band-short a.ring-btn').first()).toHaveAttribute('aria-label', 'Back to mood boards');
   expect(problems).toEqual([]);

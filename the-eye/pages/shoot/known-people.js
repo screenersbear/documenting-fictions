@@ -10,6 +10,9 @@ window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootKnownPeople = function addShootKnownPeople(ed) {
   Object.assign(ed, { knownPeople, knownLabel, matchKnown, attachSuggestions, bestHandle });
   ed.knownList = [];
+  // The Name fields' matchers: the list comes in a moment after a popup opens,
+  // so whatever was typed before it did is matched again once it's here.
+  const typing = new Set();
   const lower = v => String(v || '').trim().toLowerCase();
   const bare = v => lower(v).replace(/^@+/, '');
   const handlesOf = list => (list || []).filter(h => h && ed.hasText(h.handle)).map(h => ({ platform: h.platform || 'instagram', handle: h.handle.trim() }));
@@ -56,6 +59,7 @@ window.EyeParts.addShootKnownPeople = function addShootKnownPeople(ed) {
       socialHandles: handlesOf([{ platform: 'instagram', handle: q.instagram }, { platform: 'tiktok', handle: q.tiktok }]),
     }));
     ed.knownList = list.sort((a, b) => b.last.localeCompare(a.last) || a.name.localeCompare(b.name));
+    typing.forEach(again => again());
     return ed.knownList;
   }
 
@@ -88,13 +92,16 @@ window.EyeParts.addShootKnownPeople = function addShootKnownPeople(ed) {
     (input.closest('label') || input).after(box);
     let shown = [];
     const hide = () => { box.hidden = true; box.innerHTML = ''; shown = []; };
-    input.addEventListener('input', () => {
+    const show = () => {
       shown = matchKnown(ed.knownList, input.value);
       if (!shown.length) { hide(); return; }
       box.innerHTML = shown.map((p, i) => `<button type="button" class="name-suggest-row" data-known="${i}">
         <span class="name-suggest-name">${ed.escapeHtml(p.name)}</span>${knownLabel(p) ? `<span class="name-suggest-label">${ed.escapeHtml(knownLabel(p))}</span>` : ''}</button>`).join('');
       box.hidden = false;
-    });
+    };
+    input.addEventListener('input', show);
+    // Only the field being typed in, and only while nothing is showing yet.
+    typing.add(() => { if (document.activeElement === input && box.hidden && input.value) show(); });
     // Pressed, not clicked: the field keeps the keyboard up meanwhile.
     box.addEventListener('mousedown', e => e.preventDefault());
     box.addEventListener('click', e => {
