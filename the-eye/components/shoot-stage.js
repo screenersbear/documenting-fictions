@@ -87,7 +87,8 @@ window.EyeParts.addShootStage = function addShootStage(ed) {
   }
 
   // The one thing a shoot needs next, for the button at the foot of its
-  // page: { key, label, hint, to, chapter }, or null when there's nothing.
+  // page: { key, label, hint, to, chapter, wait }, or null when there's nothing.
+  // wait: 'selects' when the line above says how long they've waited (pages/shoot/next-step.js).
   // `counts` adds { finalImages, video } to setupChapters' counts.
   //   chapter      the first part still to add (its key in `chapter`)
   //   status       move it on to `to`
@@ -115,11 +116,17 @@ window.EyeParts.addShootStage = function addShootStage(ed) {
         if (!reflected) return { key: 'reflect', label: 'Reflect now', hint: needsImages ? '' : 'Then the shoot is complete' };
         if (needsImages) return { key: 'finalImages', label: 'Add final images', hint: 'Then the shoot is complete' };
         return { key: 'complete', label: 'Complete', hint: '' };
+      case 'waiting_for_selects': // theirs: what he taps when they come through, as the status card's GOT THEM
+        return { key: 'status', to: 'editing', label: 'Got the selects', hint: '', wait: 'selects' };
+      case 'rough_cut':
+        return { key: 'status', to: 'client_review', label: 'Send for review', hint: '' };
+      case 'client_review': // theirs, as above
+        return { key: 'status', to: 'revisions', label: 'Got their notes', hint: '' };
       case 'rescheduled':
         return { key: 'date', label: 'Set a new date', hint: '' };
       case 'canceled':
         return null;
-      default: // in the edit: waiting for selects, editing, and video's steps
+      default: // in the edit: editing, and video's revisions
         if (needsImages) return { key: 'finalImages', label: 'Add final images', hint: '' };
         return { key: 'status', to: 'delivered', label: 'Mark delivered', hint: '' };
     }

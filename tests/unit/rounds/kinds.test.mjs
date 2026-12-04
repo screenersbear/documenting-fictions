@@ -1,11 +1,11 @@
-// rounds/data/kinds.js: the nine kinds of move, their colour pairs, marks and starter messages.
+// rounds/data/kinds.js: the ten kinds of move, their colour pairs, marks and starter messages.
 import { describe, it, expect } from 'vitest';
 import * as K from '../../../rounds/data/kinds.js';
 import { KINDS, KIND_KEYS, MARKS, MESSAGE_ORDER, isKind, kindFromName, markSvg, moveName, moveLook, YEAR_NAME } from '../../../rounds/data/kinds.js';
 
 describe('the kinds', () => {
   it('come in the order Today takes them, thanks first and a pitch last', () => {
-    expect(KIND_KEYS).toEqual(['thanks', 'yes', 'photos', 'hello', 'checkin', 'intros', 'refresh', 'followup', 'pitch']);
+    expect(KIND_KEYS).toEqual(['thanks', 'yes', 'photos', 'hello', 'checkin', 'together', 'intros', 'refresh', 'followup', 'pitch']);
   });
   it('each have a name, a colour pair and a mark (rounds/NOTES.md)', () => {
     const rows = KIND_KEYS.map((k) => [k, KINDS[k].name, KINDS[k].bg, KINDS[k].fg, KINDS[k].mark]);
@@ -15,6 +15,7 @@ describe('the kinds', () => {
       ['photos', 'Your photos are up', '#FFD100', '#313D45', 'sun'],
       ['hello', 'Say hello', '#13803F', '#FFD100', 'rise'],
       ['checkin', 'Check in', '#0A4FD6', '#FFAFAB', 'ring'],
+      ['together', 'Working together', '#14BFA0', '#A1062A', 'halves'],
       ['intros', 'Ask for intros', '#CC2E8A', '#E2E600', 'dots'],
       ['refresh', 'Refresh offer', '#CC2E8A', '#E2E600', 'dots'],
       ['followup', 'Follow up', '#FF8A3D', '#313D45', 'tag'],
@@ -25,6 +26,7 @@ describe('the kinds', () => {
     expect(KINDS.thanks.starter).toBe('Thank you for today, [name]! It was so good working with you.');
     expect(KINDS.hello.starter).toBe("Great meeting you at [where]! I'd love to work together sometime.");
     expect(KINDS.checkin.starter).toBe("Hey [name], it's been a minute. Want to plan the next one?");
+    expect(KINDS.together.starter).toBe("Hi [name]! I'm putting together a story shoot I'm directing and I'd love to make it with you. Could I send you the idea?");
     expect(KINDS.intros.starter).toBe("Hi [name]! Hope you've been well since the session. I'm adding more people to my portfolio who do work like yours. Is there anyone you'd be happy to put me in touch with? No pressure at all.");
     expect(KINDS.refresh.starter).toBe("It's been a while since your session. I'm offering past clients [offer].");
     expect(KINDS.followup.starter).toBe('Just following up on my note from [when]. Happy to send ideas.');
@@ -35,7 +37,7 @@ describe('the kinds', () => {
     expect(KINDS.photos.starter).toBe('The [shoot] set is up. Thank you again, feel free to share it.');
   });
   it('are all listed on Messages, in the mockup order', () => {
-    expect(MESSAGE_ORDER).toEqual(['thanks', 'yes', 'photos', 'hello', 'checkin', 'refresh', 'intros', 'pitch', 'followup']);
+    expect(MESSAGE_ORDER).toEqual(['thanks', 'yes', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup']);
     expect([...MESSAGE_ORDER].sort()).toEqual([...KIND_KEYS].sort());
   });
   it('draw their marks from the suite shapes', () => {
@@ -45,13 +47,14 @@ describe('the kinds', () => {
       ring: '<path fill-rule="evenodd" d="M12 0a12 12 0 1 0 0 24a12 12 0 1 0 0-24zm0 6a6 6 0 1 1 0 12a6 6 0 1 1 0-12z"/>',
       dots: '<circle cx="6" cy="6" r="6"/><circle cx="18" cy="18" r="6"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>',
       tag: '<path d="M0 4h16l8 8-8 8H0z"/>',
+      halves: '<path d="M11 0A12 12 0 0 0 11 24z"/><path d="M13 0A12 12 0 0 1 13 24z"/>',
     });
   });
 });
 
 describe('isKind', () => {
-  it('knows the nine and nothing else', () => {
-    expect(KIND_KEYS).toHaveLength(9);
+  it('knows the ten and nothing else', () => {
+    expect(KIND_KEYS).toHaveLength(10);
     expect(KIND_KEYS.every(isKind)).toBe(true);
     expect(isKind('toString')).toBe(false);
     expect(isKind('')).toBe(false);
@@ -65,6 +68,8 @@ describe('kindFromName', () => {
     expect(kindFromName('  ask   for INTROS ')).toBe('intros');
     expect(kindFromName('Check in')).toBe('checkin');
     expect(kindFromName('checkin')).toBe('checkin');
+    expect(kindFromName('Working together')).toBe('together');
+    expect(kindFromName(' working   TOGETHER ')).toBe('together');
     expect(kindFromName('Follow up')).toBe('followup');
     expect(kindFromName('Refresh offer')).toBe('refresh');
     expect(kindFromName('Say thanks')).toBe('thanks');

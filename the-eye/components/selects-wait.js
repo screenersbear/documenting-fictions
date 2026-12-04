@@ -61,6 +61,13 @@ window.EyeParts.addSelectsWait = function addSelectsWait(ed) {
     return `Proofs sent${person ? ` to ${person.first}` : ''} ${when}.`;
   }
 
+  // Above the shoot's GOT THE SELECTS: "Waiting on June, 4 days" (today; 1 day; no name: "Waiting, 2 days").
+  function selectsWaitWords(person, days) {
+    const n = Number.isFinite(days) && days > 0 ? Math.floor(days) : 0;
+    const who = person && person.first ? `Waiting on ${person.first}` : 'Waiting';
+    return n ? `${who}, ${n} ${n === 1 ? 'day' : 'days'}` : `${who}, since today`;
+  }
+
   // The latest reminder, on the shoot: "Reminded June, 16 Nov." ('' for none).
   function remindedWords(s) {
     const list = (s && s.selectsReminders) || [];
@@ -99,6 +106,6 @@ window.EyeParts.addSelectsWait = function addSelectsWait(ed) {
   // Last, once everything above exists.
   Object.assign(ed, {
     SELECTS_STARTER, isWaitingOnSelects, stampWaiting, selectsPerson, selectsDays, selectsDue, selectsAskAgain,
-    proofsSentWords, remindedWords, selectsMessage, selectsShootName, selectsGroup, selectsHow,
+    proofsSentWords, selectsWaitWords, remindedWords, selectsMessage, selectsShootName, selectsGroup, selectsHow,
   });
 };

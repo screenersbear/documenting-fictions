@@ -5,7 +5,7 @@ delete window.EyeParts;
 await import('../../../the-eye/components/selects-wait.js');
 
 const NAMES = ['SELECTS_STARTER', 'isWaitingOnSelects', 'stampWaiting', 'selectsPerson', 'selectsDays', 'selectsDue', 'selectsAskAgain',
-  'proofsSentWords', 'remindedWords', 'selectsMessage', 'selectsShootName', 'selectsGroup', 'selectsHow'];
+  'proofsSentWords', 'selectsWaitWords', 'remindedWords', 'selectsMessage', 'selectsShootName', 'selectsGroup', 'selectsHow'];
 const ed = { dayWords: (d) => `day ${d}` };
 window.EyeParts.addSelectsWait(ed);
 
@@ -87,6 +87,13 @@ describe('words', () => {
     expect(ed.proofsSentWords(p, 1)).toBe('Proofs sent to June 1 day ago.');
     expect(ed.proofsSentWords(p, 0)).toBe('Proofs sent to June today.');
     expect(ed.proofsSentWords(null, 2)).toBe('Proofs sent 2 days ago.');
+    expect(ed.selectsWaitWords(p, 4)).toBe('Waiting on June, 4 days');
+    expect(ed.selectsWaitWords(p, 1)).toBe('Waiting on June, 1 day');
+    expect(ed.selectsWaitWords(p, 0)).toBe('Waiting on June, since today');
+    expect(ed.selectsWaitWords(null, 2)).toBe('Waiting, 2 days');
+    expect(ed.selectsWaitWords({ first: '' }, 2.6)).toBe('Waiting, 2 days');
+    expect(ed.selectsWaitWords(p, -3)).toBe('Waiting on June, since today');
+    expect(ed.selectsWaitWords(p, NaN)).toBe('Waiting on June, since today');
   });
   it('say the latest reminder', () => {
     expect(ed.remindedWords(waiting({ selectsReminders: [{ day: '2026-11-13', to: 'June' }, { day: '2026-11-16', to: 'June' }] }))).toBe('Reminded June, day 2026-11-16.');

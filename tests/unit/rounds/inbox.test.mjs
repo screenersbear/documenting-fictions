@@ -40,6 +40,7 @@ describe('leadOf and passedOf', () => {
     const l = leadOf(lead('1', { name: ' Abrams ', group: 'Client', instagram: '@abrams', website: 'abrams.com', where_met: 'Agency list', first_move: 'Say hello', found_by: ' Monday search ' }));
     expect(l).toEqual({ id: '1', foundBy: 'Monday search', row: { name: 'Abrams', group: 'client', groups: ['client'], instagram: 'abrams', website: 'https://abrams.com', email: '', where: 'Agency list', note: '', firstMove: 'hello' } });
     expect(leadOf({ id: '2', name: 'X' })).toMatchObject({ foundBy: '', row: { group: 'prospect', firstMove: null } });
+    expect(leadOf(lead('3', { name: 'Desirae', instagram: '@desiraejanel', first_move: 'Working together' })).row.firstMove).toBe('together');
   });
   it('passed on: what it is matched by', () => {
     expect(passedOf(leadOf(lead('1', { name: 'Abrams', instagram: 'abrams' })))).toEqual({ id: '1', name: 'Abrams', instagram: 'abrams' });

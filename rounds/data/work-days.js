@@ -1,6 +1,6 @@
 // Work days and days off (Options, rounds/NOTES.md): a Pitch or a Follow up
 // only comes up on a work day, and one due on another day waits for the next
-// work day. Say thanks, Say hello, Check in and Ask come up any day (they're
+// work day. Say thanks, Say hello, Check in, Working together and Ask come up any day (they're
 // about timing), except a day off: on those nothing comes up at all, and
 // anything due waits for the next day that isn't off. A Say thanks after a
 // shoot ignores days off too: it's about timing (thanks/NOTES.md). Days as the phone

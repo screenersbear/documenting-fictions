@@ -221,15 +221,22 @@ describe('nextStep', () => {
     expect(ed.nextStep({ status: 'captured', lessonsLearned: 'x' }, { video: true }))
       .toEqual({ key: 'status', to: 'rough_cut', label: 'Start the rough cut', hint: '' });
   });
-  it('asks for the final images in the edit, then delivery', () => {
-    ['waiting_for_selects', 'editing'].forEach((status) => {
-      expect(ed.nextStep({ status })).toEqual({ key: 'finalImages', label: 'Add final images', hint: '' });
-      expect(ed.nextStep({ status }, { finalImages: 3 })).toEqual({ key: 'status', to: 'delivered', label: 'Mark delivered', hint: '' });
-    });
-    ['rough_cut', 'client_review', 'revisions'].forEach((status) => {
-      expect(ed.nextStep({ status }, { video: true })).toEqual({ key: 'status', to: 'delivered', label: 'Mark delivered', hint: '' });
-    });
+  it('asks for the final images in Editing, then delivery', () => {
+    expect(ed.nextStep({ status: 'editing' })).toEqual({ key: 'finalImages', label: 'Add final images', hint: '' });
+    expect(ed.nextStep({ status: 'editing' }, { finalImages: 3 })).toEqual({ key: 'status', to: 'delivered', label: 'Mark delivered', hint: '' });
     expect(ed.nextStep({ status: 'editing' }, { finalImages: 0 }).key).toBe('finalImages');
+  });
+  it('waiting for selects: GOT THE SELECTS moves it to Editing, with how long above it', () => {
+    const got = { key: 'status', to: 'editing', label: 'Got the selects', hint: '', wait: 'selects' };
+    expect(ed.nextStep({ status: 'waiting_for_selects' })).toEqual(got);
+    expect(ed.nextStep({ status: 'waiting_for_selects' }, { finalImages: 3 })).toEqual(got);
+    expect(ed.nextStep({ status: 'waiting_for_selects', lessonsLearned: 'x' }, { finalImages: 0 })).toEqual(got);
+  });
+  it("video's steps each name what can be done at that step", () => {
+    expect(ed.nextStep({ status: 'rough_cut' }, { video: true })).toEqual({ key: 'status', to: 'client_review', label: 'Send for review', hint: '' });
+    expect(ed.nextStep({ status: 'client_review' }, { video: true })).toEqual({ key: 'status', to: 'revisions', label: 'Got their notes', hint: '' });
+    expect(ed.nextStep({ status: 'revisions' }, { video: true })).toEqual({ key: 'status', to: 'delivered', label: 'Mark delivered', hint: '' });
+    expect(ed.nextStep({ status: 'rough_cut' })).toEqual({ key: 'status', to: 'client_review', label: 'Send for review', hint: '' });
   });
   it('finishes a delivered shoot: reflection, final images, then Complete', () => {
     expect(ed.nextStep({ status: 'delivered' }, { finalImages: 2 }))

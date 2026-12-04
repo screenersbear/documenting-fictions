@@ -16,8 +16,9 @@ window.EyeParts.addShootNextStep = function addShootNextStep(ed) {
     bar.hidden = !step;
     if (!step) return;
     btn.textContent = step.label;
-    hint.textContent = step.hint || '';
-    hint.hidden = !step.hint;
+    const words = step.wait === 'selects' ? ed.selectsWaitWords(ed.selectsPerson(s), ed.selectsDays(s, ed.todayStr())) : step.hint;
+    hint.textContent = words || '';
+    hint.hidden = !words;
   }
 
   // As if the status were picked on the page: its own change listener asks
