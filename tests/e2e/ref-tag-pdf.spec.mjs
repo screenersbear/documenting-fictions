@@ -10,6 +10,8 @@ const photo = async (page, name, w, h, color) => {
   return { name, mimeType: 'image/jpeg', buffer: Buffer.from(url.split(',')[1], 'base64') };
 };
 const tagsOff = () => localStorage.setItem('ref-notebook-tags', 'off');
+// Chromium on a Mac can share files (Web Share), which a test can't answer; the download path is the one checked here.
+const noShare = () => { navigator.canShare = () => false; };
 const putFolders = (page, rows) => page.evaluate((list) => new Promise((ok) => {
   const req = indexedDB.open('ref-notebook');
   req.onsuccess = () => { const t = req.result.transaction('folders', 'readwrite'); list.forEach((r) => t.objectStore('folders').put(r)); t.oncomplete = () => { req.result.close(); ok(); }; };
@@ -19,6 +21,7 @@ const tags = (n) => Array.from({ length: n }, (_, i) => ({ id: `f${i}`, name: `T
 async function withPhotos(browser, testInfo) {
   const { ctx, page, problems } = await freshPage(browser, testInfo, '/ref/#/folders', { returning: true });
   await ctx.addInitScript(tagsOff);
+  await ctx.addInitScript(noShare);
   await page.reload();
   const chooser = page.waitForEvent('filechooser');
   await page.locator('.tag-photos-head [data-add]').click();
