@@ -15,7 +15,7 @@ import { test, expect } from '@playwright/test';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const BARS = [["the shelf's", '/', '.shelf-bar'], ["Ref's", '/ref/', '.nav-bar'], ["The Eye's", '/the-eye/', '.tabbar'], ["Rounds'", '/rounds/', '.nav-bar']];
-const SEEN = { 'df-suite-welcomed-ref': '1', 'df-suite-welcomed-the-eye': '1', 'df-suite-welcomed-rounds': '1', 'rounds-intro-seen': '1', 'ref-notebook-intro-seen': '1', dailies_seen_photographer_prompt_v1: '1' };
+const SEEN = { 'df-suite-welcomed-ref': '1', 'df-suite-welcomed-the-eye': '1', 'df-suite-welcomed-rounds': '1', 'rounds-intro-seen': '1', 'ref-notebook-intro-seen': '1', 'ref-ask-new-photos': 'off', dailies_seen_photographer_prompt_v1: '1' };
 
 // Opens the notebook as an installed app and notes, every frame for 2.5 s
 // from the first one with the bar's marks in it (drawn by the notebook's own

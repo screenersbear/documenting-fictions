@@ -11,7 +11,7 @@
     "ref/data/library.js",
     "ref/data/templates.js",
     "ref/data/client-board.js", "ref/data/next-time.js", "ref/data/people-out.js", "ref/data/import-board.js", "ref/data/who-lines.js", "ref/data/board-nav.js", "ref/data/first-guide.js", "ref/data/people-in.js",
-    "ref/data/tight-templates.js", "ref/data/page-size.js", "ref/data/board-fonts.js", "ref/data/eye-return.js", "ref/data/eye-faces.js", "ref/data/found-tags.js", "ref/data/brain-lines.js",
+    "ref/data/tight-templates.js", "ref/data/page-size.js", "ref/data/board-fonts.js", "ref/data/eye-return.js", "ref/data/eye-faces.js", "ref/data/found-tags.js", "ref/data/brain-lines.js", "ref/data/new-batch.js",
     "ref/components/textsize.js", "ref/components/band-gone.js", "ref/data/tag-pdf.js", "ref/data/sync-shape.js",
     "ref/components/util.js",
     "ref/components/undo.js",
@@ -81,7 +81,7 @@
   "settleMs": 400,
   "firstVisitWaitMs": 1500,
   "returningVisitor": {
-    "_readme": "The button clicker runs each page twice: as a first visit (empty storage, so the welcome cards come up after about 900 ms, hence firstVisitWaitMs) and as a returning visitor, with these saved so the welcome cards (and the one-time note on the way back to the notebooks) stay away and it reaches the notebook itself. The Eye asks for the photographer's details once, on first launch, and shows a tip the first time each tab opens, so those are marked as seen too. modalSelectors: while one of these is open the clicker only uses what's inside it (The Eye's popups are .modal-overlay without aria-modal).",
+    "_readme": "The button clicker runs each page twice: as a first visit (empty storage, so the welcome cards come up after about 900 ms, hence firstVisitWaitMs) and as a returning visitor, with these saved so the welcome cards (and the one-time note on the way back to the notebooks) stay away and it reaches the notebook itself. The Eye asks for the photographer's details once, on first launch, and shows a tip the first time each tab opens, so those are marked as seen too. Ref asks for new photos each time it opens, so that's turned off here (tests/e2e/ref-new-batch.spec.mjs opens it with it on). modalSelectors: while one of these is open the clicker only uses what's inside it (The Eye's popups are .modal-overlay without aria-modal).",
     "localStorage": {
       "df-suite-welcomed-ref": "1",
       "df-suite-welcomed-the-eye": "1",
@@ -93,6 +93,7 @@
       "df-way-back-seen-rounds": "1",
       "rounds-intro-seen": "1",
       "ref-notebook-intro-seen": "1",
+      "ref-ask-new-photos": "off",
       "dailies_seen_photographer_prompt_v1": "1",
       "dailies_seen_tab_intros_v1": "{\"overview\":true,\"shoots\":true,\"archive\":true,\"journal2\":true,\"stats\":true,\"shootmode:where\":true,\"report:bell\":true}"
     }

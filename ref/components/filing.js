@@ -1,6 +1,6 @@
 // Filing photos into folders. A photo can sit in several; one in none is in Incoming.
 import * as db from '../data/db.js';
-import { lib, refresh, photoById } from '../data/library.js';
+import { lib, refresh, photoById, thumbUrl } from '../data/library.js';
 import { openSheet } from './sheet.js';
 import { promptSheet } from './dialogs.js';
 import { toast } from './toast.js';
@@ -8,6 +8,11 @@ import { remember } from './undo.js';
 import { esc } from './util.js';
 
 const PLUS = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+
+// A row of small pictures of some photos (a batch, the newest in Ref).
+export const stripHtml = (photos) => (photos.length
+  ? `<div class="nb-strip" aria-hidden="true">${photos.map((p) => `<img src="${thumbUrl(p)}" alt="" />`).join('')}</div>`
+  : '');
 
 export async function newFolder() {
   const name = await promptSheet({ title: 'New tag', label: 'Tag name', confirmLabel: 'Make it' });
@@ -36,18 +41,20 @@ export async function changePhotos(photos, change, label) {
 
 // Ticked: every picked photo is in that folder. A dash: only some are. Only
 // the boxes you change do anything, so the others stay as they were.
-export function fileSheet(ids) {
+// title, preview (the photos in a strip on top) and say (false: no Filed toast): for a batch just brought in.
+export function fileSheet(ids, { title = '', preview = false, say = true } = {}) {
   return new Promise((resolve) => {
     const photos = ids.map(photoById).filter(Boolean);
     const inCount = (id) => photos.filter((p) => p.folderIds.includes(id)).length;
     const changes = new Map(); // folder id -> true (put in) / false (take out)
     let saved = false;
     const s = openSheet({
-      title: photos.length === 1 ? 'Tag this photo' : `Tag ${photos.length} photos`,
+      title: title || (photos.length === 1 ? 'Tag this photo' : `Tag ${photos.length} photos`),
       onClose: () => resolve(saved),
     });
     const draw = () => {
       s.body.innerHTML = `
+        ${preview ? stripHtml(photos.slice(0, 12)) : ''}
         ${lib.folders.length > 8 ? '<input class="find" type="search" placeholder="Find a folder" autocomplete="off" />' : ''}
         <div class="tick-list">
           ${lib.folders.map((f) => {
@@ -91,7 +98,7 @@ export function fileSheet(ids) {
         saved = true;
         s.close();
         const home = photos.every((p) => !apply(p).folderIds.length);
-        toast(home ? 'Back in Incoming' : 'Filed');
+        if (say) toast(home ? 'Back in Incoming' : 'Filed');
       }
     });
   });
