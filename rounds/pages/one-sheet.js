@@ -19,6 +19,7 @@ import { openSheet } from '../components/sheet.js';
 import { photoHtml, fillPhotos } from '../components/photo.js';
 import { toast } from '../components/toast.js';
 import { copy } from '../components/copy.js';
+import { openOut } from '../components/open-out.js';
 import { esc } from '../components/util.js';
 import { PLUS } from '../components/icons.js';
 import { KINDS, messageWord } from '../data/kinds.js';
@@ -120,11 +121,10 @@ export async function openOneMove(person, { chip, line = null, after = () => {},
     else if (b.matches('[data-go]')) {
       if (!box.value.trim()) useStarter(); // nothing typed: your message goes
       const copied = box.value ? await copy(box.value) : false;
-      const to = contactFor(person, box.value);
-      if (!to) { toast(copied ? 'Copied.' : 'Nothing to copy yet.'); return; }
-      pickHow(howFromGo(to.how) || how);
-      window.open(to.url, '_blank', 'noopener');
+      if (!contactFor(person)) { toast(copied ? 'Copied.' : 'Nothing to copy yet.'); return; }
       if (!copied && box.value) toast('Select the message and copy it.');
+      const to = openOut(person, box.value);
+      pickHow(howFromGo(to.how) || how);
     } else if (b.matches('[data-done]')) {
       b.disabled = true;
       const fields = { said: box.value, how, note: note.value };

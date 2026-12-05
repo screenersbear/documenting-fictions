@@ -20,7 +20,7 @@ async function junesPage(browser, testInfo) {
 
 test('+ PROMISE on their page adds one; due today, it is a card on Today that opens what to do', async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await junesPage(browser, testInfo);
-  await expect(page.locator('#view .person-act')).toHaveText(["Yes, let's shoot", 'Promise']);
+  await expect(page.locator('#view .person-act')).toHaveText(['Shooting together soon?', 'Promise']);
   await page.click('#view .person-acts [data-add-promise]');
   const add = await opened(page, 'A promise with June');
   await add.locator('#promiseWhat').fill('Send the selects');
@@ -44,11 +44,31 @@ test('+ PROMISE on their page adds one; due today, it is a card on Today that op
   await ctx.close();
 });
 
-test("YES, LET'S SHOOT on their page makes them a Client, and then it's gone", async ({ browser }, testInfo) => {
+test("SHOOTING TOGETHER SOON? asks, and a yes makes them a Client with the thanks next; then it's gone (Starky, 5 Dec)", async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await junesPage(browser, testInfo);
   await page.click('#view .person-acts [data-yes]');
+  const ask = await opened(page, 'Shooting together soon?');
+  await expect(ask.locator('.choice-label')).toHaveText(['Yes, June said yes', 'Not yet. Pitch them', 'Not now']);
+  await page.screenshot({ path: testInfo.outputPath('ask.png') });
+  await ask.locator('[data-key="no"]').click();
+  await expect(page.locator('#view .person-line')).not.toHaveText('Client now.');
+  await page.click('#view .person-acts [data-yes]');
+  await (await opened(page, 'Shooting together soon?')).locator('[data-key="yes"]').click();
   await expect(page.locator('#view .person-line')).toHaveText('Client now.');
+  await expect(page.locator('#toast')).toContainText('June is a Client now.');
+  await expect(page.locator('#view .person-next-what')).toHaveText('Say thanks for the yes');
   await expect(page.locator('#view .person-act')).toHaveText(['Promise']);
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+test('SHOOTING TOGETHER SOON? > NOT YET opens the one sheet on a Pitch', async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await junesPage(browser, testInfo);
+  await page.click('#view .person-acts [data-yes]');
+  await (await opened(page, 'Shooting together soon?')).locator('[data-key="pitch"]').click();
+  const one = page.locator('.sheet.one-sheet');
+  await expect(one).toHaveCount(1);
+  await expect(one.locator('[data-kind="pitch"]')).toHaveAttribute('aria-pressed', 'true');
   expect(problems).toEqual([]);
   await ctx.close();
 });
@@ -61,6 +81,7 @@ test("the next move's date picks another day for it (Starky, 4 Dec)", async ({ b
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   await page.locator('#view [data-move-day]').fill(iso(d));
   await expect(when).toContainText(`${d.getDate()} ${MONTHS[d.getMonth()]}`);
+  await expect(page.locator('#toast')).toContainText(`Moved to`);
   await expect(page.locator('#view .person-next-what')).toHaveText('Check in');
   // Gone from Today: it's for later now.
   await goTo(page, 'today');
@@ -72,6 +93,20 @@ test("the next move's date picks another day for it (Starky, 4 Dec)", async ({ b
   await page.locator('#view [data-move]').click();
   await expect(page.locator('.sheet')).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath('moved.png') });
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+test("on an iPhone their Instagram opens in Instagram's app, not a browser page left blank (Starky, 5 Dec)", async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await junesPage(browser, testInfo);
+  await page.evaluate(() => Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15' }));
+  const pages = ctx.pages().length;
+  await page.click('#view a.person-handle');
+  // No Instagram app here: nothing left open, and the toast offers the web page.
+  await expect(page.locator('#toast')).toContainText("Instagram didn't open.", { timeout: 5000 });
+  await expect(page.locator('#toast .toast-action')).toHaveText('Open the web page');
+  expect(ctx.pages().length).toBe(pages);
+  await expect(page.locator('#view .person-name')).toHaveText('June Park');
   expect(problems).toEqual([]);
   await ctx.close();
 });

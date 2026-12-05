@@ -2,8 +2,9 @@
 // (their group, and where you met or why they're a fit), then their next
 // move, which opens the one sheet (pages/one-sheet.js), then their open
 // PROMISES (pages/person-promises.js, 21 Nov). Under the name (1 Dec,
-// Starky: "not in the options only"), YES, LET'S SHOOT and + PROMISE as
-// chips, the same as in the ... menu. After a pitch, HOW DID THE PITCH GO? comes between
+// Starky: "not in the options only"), SHOOTING TOGETHER SOON? (5 Dec: a
+// question with its next steps, pages/shoot-ask.js) and + PROMISE as chips.
+// The next move's day is a picker of its own (CALENDAR, 4 Dec). After a pitch, HOW DID THE PITCH GO? comes between
 // (pages/person-pitch.js). Under it ADD A MOMENT (pages/moment-sheet.js)
 // and SO FAR, everything done with them (pages/so-far.js, thanks/06). In
 // the suite, EVERYTHING WITH <NAME>, IN ALL FOUR at the bottom opens their
@@ -14,13 +15,16 @@ import { photoHtml, fillPhotos } from '../components/photo.js';
 import { miniHtml } from '../components/marks.js';
 import { moveLook } from '../data/kinds.js';
 import { esc } from '../components/util.js';
-import { CHEV_SMALL } from '../components/icons.js';
+import { CHEV_SMALL, CALENDAR } from '../components/icons.js';
+import { toast } from '../components/toast.js';
+import { openOut } from '../components/open-out.js';
+import { openShootAsk } from './shoot-ask.js';
 import { getPerson, listMoves } from '../data/db.js';
 import { pitchedOn, asksAboutPitch, saidYes, yesLine, offersYes } from '../data/pitch.js';
 import { GROUPS, groupWords } from '../data/plan.js';
 import { phrase } from '../data/reasons.js';
-import { handleText, profileUrl } from '../data/contact.js';
-import { dayOf, dueWords } from '../data/dates.js';
+import { handleText, profileUrl, appUrlFor } from '../data/contact.js';
+import { dayOf, dueWords, movedWords } from '../data/dates.js';
 import { getWeek, moveToDay } from '../data/moves.js';
 import { writeTo } from './move-done.js';
 import { whenDue } from '../data/work-days.js';
@@ -35,12 +39,11 @@ import { openSaid } from './what-you-said.js';
 import { doneSoFar } from '../data/so-far.js';
 import { eyeShoots } from '../data/eye.js';
 import { personPromisesHtml, wirePersonPromises } from './person-promises.js';
-import { answer } from './person-pitch.js';
 import { openAddPromise } from './promise-add.js';
 import { PLUS } from '../components/icons.js';
 
-// YES, LET'S SHOOT (when it's not already asked) and + PROMISE.
-const actsHtml = (p, asks) => `<div class="person-acts">${offersYes(p, asks) ? '<button type="button" class="person-act" data-yes>Yes, let\'s shoot</button>' : ''}<button type="button" class="person-act person-act-add" data-add-promise>${PLUS}Promise</button></div>`;
+// SHOOTING TOGETHER SOON? (when it's not already asked) and + PROMISE.
+const actsHtml = (p, asks) => `<div class="person-acts">${offersYes(p, asks) ? '<button type="button" class="person-act" data-yes>Shooting together soon?</button>' : ''}<button type="button" class="person-act person-act-add" data-add-promise>${PLUS}Promise</button></div>`;
 
 function restHtml(p) {
   if (p.letGo) return 'Let go. Everything about them is kept, and the menu can bring them back.';
@@ -70,8 +73,8 @@ export async function personScreen(view, id) {
     </div>
     ${actsHtml(p, asks)}
     ${asks ? await pitchHtml(p, pitched) : ''}
-    ${next ? `<div class="person-next"><button type="button" class="person-next-main" data-move>${miniHtml(moveLook(p.next))}<span class="person-next-what">${esc(phrase(p.next.kind, p.name, p.next.year))}</span></button>
-      <label class="person-next-when">${esc(dueWords(whenDue(p.next, week, dayOf()), dayOf()))} ${CHEV_SMALL}<input type="date" class="person-next-day" data-move-day value="${esc(p.next.due)}" aria-label="Pick a day for it" /></label></div>`
+    ${next ? `<div class="person-next"><button type="button" class="person-next-main" data-move>${miniHtml(moveLook(p.next))}<span class="person-next-what">${esc(phrase(p.next.kind, p.name, p.next.year))} ${CHEV_SMALL}</span></button>
+      <label class="person-next-when">${CALENDAR}<span class="person-next-day-words">${esc(dueWords(whenDue(p.next, week, dayOf()), dayOf()))}</span><input type="date" class="person-next-day" data-move-day min="${esc(dayOf())}" value="${esc(p.next.due)}" aria-label="Pick a day for it" /></label></div>`
       : `<p class="person-rest note">${esc(restHtml(p))}</p>`}
     ${personPromisesHtml(p)}
     <button type="button" class="btn secondary person-moment" data-moment>Add a moment</button>
@@ -87,16 +90,32 @@ export async function personScreen(view, id) {
   view.querySelector('[data-band-more]').addEventListener('click', () => openPersonMenu(p, redraw, { asks, pitched }));
   view.querySelector('[data-photo]').addEventListener('click', () => changePhoto(p, redraw));
   wirePitch(view, p, pitched, redraw);
-  view.querySelector('[data-yes]')?.addEventListener('click', async () => { await answer(p, 'yes', pitched); redraw(); });
+  view.querySelector('[data-yes]')?.addEventListener('click', () => openShootAsk(p, pitched, redraw));
+  // On an iPhone their Instagram opens in its own app (components/open-out.js).
+  view.querySelector('a.person-handle')?.addEventListener('click', (e) => {
+    if (!appUrlFor(p, navigator.userAgent, navigator.maxTouchPoints || 0)) return;
+    e.preventDefault();
+    openOut(p);
+  });
   view.querySelector('[data-add-promise]').addEventListener('click', () => openAddPromise(p, redraw));
   view.querySelector('[data-moment]').addEventListener('click', () => openMoment(p, { after: redraw }));
   wireSoFar(view, p, rows, lines, redraw);
   wirePersonPromises(view, p, redraw);
   view.querySelector('[data-move]')?.addEventListener('click', () => writeTo(p, redraw));
-  // The date beside it picks another day for the same move (Starky, 4 Dec).
+  // The date beside it picks another day for the same move (Starky, 4 Dec),
+  // and says so (5 Dec). A phone opens its own picker on a tap: only a
+  // mouse needs showPicker. Some phones only say on leaving the field.
   const day = view.querySelector('[data-move-day]');
-  day?.addEventListener('click', () => { try { day.showPicker(); } catch (e) { /* the phone opens its own */ } });
-  day?.addEventListener('change', () => { if (day.value) moveToDay(p, day.value).then(redraw).catch(console.error); });
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  day?.addEventListener('click', () => { if (!coarse) try { day.showPicker(); } catch (e) { /* not offered */ } });
+  let moved = false;
+  const pickDay = () => {
+    if (moved || !day.value || day.value === p.next.due) return;
+    moved = true;
+    moveToDay(p, day.value).then(() => { toast(movedWords(day.value, dayOf())); return redraw(); }).catch(console.error);
+  };
+  day?.addEventListener('change', pickDay);
+  day?.addEventListener('blur', pickDay);
   // Sent here to do the move (The Eye's OPEN ROUNDS), or to add a moment
   // (the person page on the shelf): it opens once.
   const once = (key) => {
