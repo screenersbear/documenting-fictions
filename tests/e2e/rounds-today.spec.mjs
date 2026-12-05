@@ -19,6 +19,8 @@ const arcInk = (page) => page.locator('#view .today-arc').evaluate((svg) => (svg
 const standIns = (page) => page.evaluate(() => {
   window.__opened = [];
   window.open = (url) => { window.__opened.push(url); return null; };
+  // On an iPhone, Instagram's own app (instagram://), opened by a link: kept, not followed.
+  document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="instagram:"]'); if (a) { e.preventDefault(); window.__opened.push(a.href); } }, true);
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copied = t; } } });
 });
 const top = (page) => page.locator('#view .card.top');
@@ -76,7 +78,9 @@ test.describe('Rounds: Today', () => {
     await expect(move.locator('[data-go]')).toHaveText('Copy and open');
     await move.locator('[data-go]').click();
     expect(await move.locator('.one-said').inputValue()).toContain('Maya');
-    await expect.poll(() => page.evaluate(() => window.__opened)).toEqual([expect.stringContaining('instagram.com/maya.rr')]);
+    // On an iPhone, Instagram's app itself (Starky, 5 Dec: the web link left a blank page behind).
+    const ig = testInfo.project.name === 'iphone' ? 'instagram://user?username=maya.rr' : 'instagram.com/maya.rr';
+    await expect.poll(() => page.evaluate(() => window.__opened)).toEqual([expect.stringContaining(ig)]);
     const said = await move.locator('.one-said').inputValue();
     expect(await page.evaluate(() => window.__copied)).toBe(said);
     await expect(pressed(move, 'data-how')).toHaveText('Instagram');

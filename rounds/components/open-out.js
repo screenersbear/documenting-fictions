@@ -15,7 +15,13 @@ export function openOut(person, text = '') {
   const left = () => { gone = true; };
   document.addEventListener('visibilitychange', left, { once: true });
   window.addEventListener('pagehide', left, { once: true });
-  location.href = app;
+  // Followed as a link tapped (a link's tap is what hands it to the app).
+  const a = document.createElement('a');
+  a.href = app;
+  a.hidden = true;
+  document.body.append(a);
+  a.click();
+  a.remove();
   setTimeout(() => {
     document.removeEventListener('visibilitychange', left);
     window.removeEventListener('pagehide', left);
