@@ -130,6 +130,7 @@ built/app.css smaller
   styles/remind-sheet.css
   styles/shared/pending.css
   styles/shared/desktop.css
+  styles/date-fields.css
   styles/desktop.css
 
 # The screens and popups, in the order they sit in the page. Each piece starts

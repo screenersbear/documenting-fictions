@@ -6172,6 +6172,10 @@ padding: 28px 0; border-top: 0; border-right: 1px solid #E1E1DC; box-shadow: non
 .sheet-overlay > .sheet { border-radius: 14px; }
 }
 
+/* ---- styles/date-fields.css ---- */
+input[type="date"], input[type="time"] { min-height: 32px; }
+input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { min-height: 24px; text-align: left; }
+
 /* ---- styles/desktop.css ---- */
 .overview-col { display: contents; }
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
