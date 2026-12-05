@@ -5,8 +5,9 @@
 import AppKit
 import WebKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate {
   var window: NSWindow!
+  var frame: FrameController!
   var web: WKWebView!
   var page: Page!
   var server: FileServer!
@@ -64,23 +65,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     return view
   }
 
+  // The app's own window (mac/frame-window.swift): its bar, a thin ink edge, the page under it.
   func makeWindow() {
     let offscreen = selftest != nil
-    window = NSWindow(contentRect: NSRect(x: offscreen ? -6000 : 0, y: offscreen ? -6000 : 0, width: 1200, height: 820),
-                      styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-    window.title = "Documenting Fictions"
-    window.minSize = NSSize(width: 360, height: 560)
-    window.contentView = web
-    window.delegate = self
-    window.tabbingMode = .disallowed
-    window.backgroundColor = NSColor(red: 0.976, green: 0.973, blue: 0.961, alpha: 1)
+    Figtree.root = webRoot
+    frame = FrameController(page: web, frame: NSRect(x: offscreen ? -6000 : 0, y: offscreen ? -6000 : 0, width: 1200, height: 820),
+                            remember: !offscreen)
+    window = frame.window
     if offscreen { window.orderBack(nil); return }
     if !window.setFrameUsingName("main") { window.center() }
     window.setFrameAutosaveName("main")
     window.makeKeyAndOrderFront(nil)
     titleWatch = web.observe(\.title, options: [.new]) { [weak self] view, _ in
       let name = view.title ?? ""
-      self?.window.title = name.isEmpty ? "Documenting Fictions" : name
+      self?.window.title = name.isEmpty ? FrameRules.appName : name
+      self?.frame.bar.place = FrameRules.place(name)
     }
   }
 

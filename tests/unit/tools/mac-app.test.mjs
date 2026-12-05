@@ -63,6 +63,16 @@ describe('the Mac app folder', () => {
     }
   });
 
+  it('draws its own window: no Mac title bar, its bar in Figtree (taste.md, own window out of full screen)', () => {
+    const win = read('frame-window.swift');
+    expect(win).toContain('styleMask: [.borderless, .resizable, .miniaturizable');
+    expect(win).toContain('window.hasShadow = false');
+    expect(read('main.swift')).not.toContain('styleMask: [.titled');
+    expect(read('build.sh')).toContain('cp mac/Figtree.ttf mac/Figtree-OFL.txt "$NEW/Contents/Resources/"');
+    expect(existsSync(join(MAC, 'Figtree.ttf'))).toBe(true);
+    expect(read('selftest.swift')).toContain('frameChecks()');
+  });
+
   it('fills in the version and the build on the app card', () => {
     const plist = read('Info.plist');
     expect(plist).toContain('<string>VERSION</string>');
