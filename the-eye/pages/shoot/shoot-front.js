@@ -168,7 +168,7 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
       rows.push(`<div class="detail-row detail-row-closed"><span class="detail-dot" aria-hidden="true"></span>
         <span class="detail-words"><span class="detail-label">Reflection</span><span class="detail-sum">Opens once the shoot is captured</span></span></div>`);
     }
-    box.innerHTML = rows.join('');
+    box.innerHTML = ed.categoryRowHtml(s) + rows.join('');
   }
   document.getElementById('shootDetailRows').addEventListener('click', (e) => {
     const row = e.target.closest('button.detail-row');
