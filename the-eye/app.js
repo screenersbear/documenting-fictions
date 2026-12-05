@@ -148,6 +148,7 @@
   window.EyeParts.addShootOptionsAddToProject(ed);
   // The shoot's page in the round 2 look: front page, cards, next step, status.
   window.EyeParts.addShootFront(ed);
+  window.EyeParts.addCategoryRow(ed);
   window.EyeParts.addShootFrontCards(ed);
   window.EyeParts.addShootStageCards(ed);
   window.EyeParts.addShootReportCards(ed);
