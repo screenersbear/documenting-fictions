@@ -1,6 +1,6 @@
 // rounds/data/contact.js: handles, websites, and where COPY AND OPEN goes.
 import { describe, it, expect } from 'vitest';
-import { cleanHandle, cleanSite, siteName, contactFor, profileUrl, handleText } from '../../../rounds/data/contact.js';
+import { cleanHandle, cleanSite, siteName, contactFor, profileUrl, handleText, appUrlFor } from '../../../rounds/data/contact.js';
 
 describe('cleanHandle', () => {
   it('takes a handle with or without @', () => {
@@ -64,5 +64,26 @@ describe('profileUrl and handleText', () => {
     expect(handleText({ tiktok: 'jules' })).toBe('@jules');
     expect(handleText({ website: 'https://www.shop.com/' })).toBe('shop.com');
     expect(handleText({ email: 'a@b.c' })).toBe('');
+  });
+});
+
+describe('appUrlFor', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15';
+  const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15';
+  it("opens Instagram's own app on an iPhone", () => {
+    expect(appUrlFor({ instagram: 'maya.rr' }, IPHONE)).toBe('instagram://user?username=maya.rr');
+    expect(appUrlFor({ instagram: 'a b' }, 'iPod touch')).toBe('instagram://user?username=a%20b');
+  });
+  it('an iPad passing as a Mac counts, a real Mac does not', () => {
+    expect(appUrlFor({ instagram: 'maya.rr' }, IPAD, 5)).toBe('instagram://user?username=maya.rr');
+    expect(appUrlFor({ instagram: 'maya.rr' }, IPAD, 0)).toBe('');
+    expect(appUrlFor({ instagram: 'maya.rr' }, IPAD, 1)).toBe('');
+  });
+  it('leaves everyone else, and every other way, to the web', () => {
+    expect(appUrlFor({ instagram: 'maya.rr' }, 'Mozilla/5.0 (Linux; Android 14)')).toBe('');
+    expect(appUrlFor({ instagram: 'maya.rr' })).toBe('');
+    expect(appUrlFor({ tiktok: 'jules', email: 'a@b.co' }, IPHONE)).toBe('');
+    expect(appUrlFor({}, IPHONE)).toBe('');
+    expect(appUrlFor(null, IPHONE)).toBe('');
   });
 });

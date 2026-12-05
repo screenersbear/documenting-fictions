@@ -1,6 +1,6 @@
 // rounds/data/dates.js: days as 'YYYY-MM-DD' in the phone's own time, and how they read.
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { dayOf, dateOf, isDay, addDays, daysBetween, later, shortDay, longDay, whenWords, dueWords, sinceWords, agoWords } from '../../../rounds/data/dates.js';
+import { dayOf, dateOf, isDay, addDays, daysBetween, later, shortDay, longDay, whenWords, dueWords, movedWords, sinceWords, agoWords } from '../../../rounds/data/dates.js';
 
 afterEach(() => vi.useRealTimers());
 const SAT = '2026-11-14'; // a Saturday
@@ -149,5 +149,24 @@ describe('longDay', () => {
     expect(longDay('2026-11-16')).toBe('Mon 16 Nov');
     expect(longDay('2026-11-22')).toBe('Sun 22 Nov');
     expect(longDay('soon')).toBe('');
+  });
+});
+
+describe('movedWords', () => {
+  it('names the day picked', () => {
+    expect(movedWords('2026-11-17', SAT)).toBe('Moved to Tuesday, 17 Nov.');
+    expect(movedWords('2027-01-02', SAT)).toBe('Moved to Saturday, 2 Jan.');
+  });
+  it('says today and tomorrow in words', () => {
+    expect(movedWords(SAT, SAT)).toBe('Moved to today.');
+    expect(movedWords('2026-11-15', SAT)).toBe('Moved to tomorrow, 15 Nov.');
+  });
+  it("says a day gone is due now", () => {
+    expect(movedWords('2026-11-13', SAT)).toBe("Moved to Fri 13 Nov. That day's gone, so it's due now.");
+  });
+  it('says nothing for something that is not a day', () => {
+    expect(movedWords('', SAT)).toBe('');
+    expect(movedWords('2026-02-30', SAT)).toBe('');
+    expect(movedWords(SAT, null)).toBe('');
   });
 });

@@ -42,6 +42,16 @@ export function dueWords(day, today) {
   const d = dateOf(day);
   return n < 7 ? WEEKDAYS[d.getDay()] : short(d);
 }
+// The toast once a move has a new day picked on their page (Starky, 5 Dec:
+// picking one has to show it did something): "Moved to Tuesday, 9 Dec."
+export function movedWords(day, today) {
+  if (!isDay(day) || !isDay(today)) return '';
+  const n = daysBetween(today, day);
+  if (n < 0) return `Moved to ${longDay(day)}. That day's gone, so it's due now.`;
+  if (n === 0) return 'Moved to today.';
+  if (n === 1) return `Moved to tomorrow, ${shortDay(day)}.`;
+  return `Moved to ${WEEKDAYS[dateOf(day).getDay()]}, ${shortDay(day)}.`;
+}
 
 // How long ago: 3 weeks, 4 months ('' under two weeks, when it isn't worth saying).
 export function sinceWords(day, today) {
