@@ -613,6 +613,20 @@ hand are as above. The same pages, parts, words and colours.
 - A shoot's page and a board use the whole window, with no rail.
 - Code: `styles/shared/desktop.css` (copied into each notebook) and each notebook's `styles/desktop.css`.
 
+**The Mac app's own window (Live, 5 Dec, Starky: "a styled frame like the rest of my apps, not the classic mac frame").**
+His house rule for every Mac app (taste.md, "Its own window out of full screen"), in this suite's parts:
+- No Mac title bar, traffic lights or system shadow. A 1px `text` edge goes all the way round, square corners.
+- **The bar (36px, paper, a 1px `text` rule under it):** four 18px ring buttons at the top left (1.5px ring, thin line
+  glyph), in the house order: close, hide, compact (the arrow dropping into a small box), full screen. Hover fills the
+  ring in `text` with the glyph in paper; each says what it does when the pointer rests on it. Then DOCUMENTING FICTIONS
+  (11px Figtree 700 capitals, `.16em`), a 20px hairline and the page's name in 500 `dim` (none on the shelf).
+- Drag the bar to move the window; a double-click does what the Mac's setting says; every edge resizes.
+- **The small form is the phone's layout:** narrower than 600px the window is its small form, and the compact button
+  goes there (420 × 860 the first time) and back, each form keeping its own size and place. The page name leaves the
+  bar when small.
+- **Full screen has no frame.** Preview windows a page opens (a PDF) keep the Mac's plain window.
+- Code: `mac/frame-rules.swift`, `mac/frame-bar.swift`, `mac/frame-window.swift`; the self-test checks it.
+
 ## 10. Motion
 
 - Parts move like pieces of card: halves slide along their cut, quarters turn a quarter turn, rings grow from the centre.

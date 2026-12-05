@@ -31,7 +31,7 @@ final class SelfTest: NSObject, WKScriptMessageHandler {
     errors.append("\(message.body)")
   }
 
-  private func check(_ name: String, _ ok: Bool, _ detail: String = "") {
+  func check(_ name: String, _ ok: Bool, _ detail: String = "") {
     results.append(["name": name, "ok": ok, "detail": detail])
   }
 
@@ -39,6 +39,7 @@ final class SelfTest: NSObject, WKScriptMessageHandler {
     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     app.web.configuration.userContentController.add(self, name: "dfcheck")
     rules()
+    frameChecks()
     openPage(0)
   }
 
