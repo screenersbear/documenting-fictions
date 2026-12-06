@@ -220,8 +220,10 @@ built/app.js smaller
   components/lessons-to-ref.js
   components/finals-tags.js
   components/status-steps.js
+  components/detail-order.js
   components/project-cover.js
   components/profile-photos.js
+  components/rounds-match.js
   components/helpers.js
   components/held-upright.js
   components/shoot-kinds.js
@@ -234,10 +236,12 @@ built/app.js smaller
   data/save.js
   data/photo-sync.js
   data/sync.js
+  components/hold-photo.js
   components/shoot-row.js
   components/project-groups.js
   data/image-store.js
   data/photo-store.js
+  data/rounds-photos.js
   pages/app-menu/storage-usage.js
   components/projects.js
   components/multi-day-mirroring.js
@@ -276,6 +280,7 @@ built/app.js smaller
   pages/shoot/talents.js
   pages/shoot/past-talents.js
   pages/shoot/talent-popup.js
+  pages/shoot/talent-rounds-photo.js
   pages/shoot/team.js
   pages/shoot/team-member-popup.js
   pages/shoot/shoot-fields.js

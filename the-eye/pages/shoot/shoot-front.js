@@ -133,21 +133,17 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
     logistics: { label: 'Logistics', page: 'logisticsHeading', words: s => ed.metaLine([s.date ? ed.rowDate(s.date, ed.todayStr(), true) : unsure(s, 'date', 'Date not set'), placeWords(s.location) || unsure(s, 'location', 'Location to be decided')]) },
     team: { label: 'Team', page: 'teamHeading', words: s => (s.teamRequired === 'no' ? 'Just me' : (s.teamMembers || []).map(m => m.name).filter(has).join(', ') || unsure(s, 'team', 'Not sure yet')) },
     direction: { label: 'Direction', page: 'directionHeading', words: s => ['premise', 'shootGoals', 'elevatorPitch', 'character', 'worldNotes', 'deliverables'].map(k => s[k]).find(has) || '' },
-    // Once it's shot, the mood board is what it was on the day.
-    visuals: { label: s => (shot(s) ? ed.moodboardTerm(s.category || '') : 'Visuals'), page: 'visualsHeading', words: (s, c) => ed.metaLine([boardWords(c), c.boards > 1 ? plural(c.boards, 'board') : '', c.moodboard ? plural(c.moodboard, 'photo') : '', (s.references || []).length ? plural(s.references.length, 'link') : '', (s.lightingSetups || []).length ? plural(s.lightingSetups.length, 'lighting setup') : '']) },
+    // The mood board (Starky, 6 Dec: called that before the shoot too).
+    visuals: { label: s => ed.moodboardTerm(s.category || ''), page: 'visualsHeading', words: (s, c) => ed.metaLine([boardWords(c), c.boards > 1 ? plural(c.boards, 'board') : '', c.moodboard ? plural(c.moodboard, 'photo') : '', (s.references || []).length ? plural(s.references.length, 'link') : '', (s.lightingSetups || []).length ? plural(s.lightingSetups.length, 'lighting setup') : '']) },
     shotList: { label: 'Shot list', page: 'shotListHeading', words: shotListWords },
     deadline: { label: 'Deadline', page: 'logisticsHeading', empty: 'Not set', words: s => (s.deadline ? `Due ${ed.rowDate(s.deadline, ed.todayStr(), false)}` : '') },
     reflection: { label: 'Reflection', page: 'postShootHeading', empty: 'Not written yet', words: s => ['lessonsLearned', 'whatWentRight', 'couldBeBetter'].map(k => s[k]).find(has) || '' },
     finalImages: { label: 'Final images', page: 'postShootHeading', empty: 'None yet', words: (s, c) => (c.finalImages ? plural(c.finalImages, 'final image') : '') },
   };
 
-  // Which rows, by stage. A part already on the front page isn't repeated.
-  function rowKeys(s, c, onFront) {
-    let keys;
-    if (!ed.isPostCaptureStatus(s.status)) keys = ['logistics', 'team', 'direction', 'visuals', 'shotList', 'deadline'];
-    else keys = ['shotList', 'visuals', 'talent', 'team', 'logistics', 'direction', ...(c.video ? [] : ['finalImages']), 'reflection'];
-    return keys.filter(k => !onFront.includes(k));
-  }
+  // Which rows, in Starky's order (components/detail-order.js). A part
+  // already on the front page isn't repeated.
+  const rowKeys = (s, c, onFront) => ed.detailRowKeys(ed.isPostCaptureStatus(s.status), !!c.video, onFront);
 
   function drawDetailRows(s, c, onFront) {
     const box = document.getElementById('shootDetailRows');

@@ -9,15 +9,16 @@ import { savePerson } from '../data/db.js';
 import { dayOf } from '../data/dates.js';
 
 // onAdded(person) runs once they're saved. name: typed already (Reach out
-// to's Add "<typed>" as a new person).
-export function openAddPerson(onAdded, { name = '' } = {}) {
+// to's Add "<typed>" as a new person). where: filled in already (Met anyone
+// new? after an event, pages/event-ask.js).
+export function openAddPerson(onAdded, { name = '', where = '' } = {}) {
   const s = openSheet({
     title: 'Add someone',
     body: `
       <form class="form" data-form>
         <label class="field"><span class="field-label">Name</span><input type="text" name="name" value="${esc(name)}" autocomplete="off" required /></label>
         ${handleFieldHtml('Instagram', 'instagram')}
-        <label class="field"><span class="field-label">Where you met</span><input type="text" name="where" autocomplete="off" placeholder="The Brooklyn portrait meetup" /></label>
+        <label class="field"><span class="field-label">Where you met</span><input type="text" name="where" value="${esc(where)}" autocomplete="off" placeholder="The Brooklyn portrait meetup" /></label>
         <div class="sheet-actions">
           <button type="button" class="btn secondary" data-close>Cancel</button>
           <button type="submit" class="btn primary">Add</button>

@@ -934,6 +934,20 @@ padding: 0;
 cursor: pointer;
 font-family: var(--font-body);
 }
+.hold-photo {
+-webkit-touch-callout: none;
+-webkit-user-select: none;
+user-select: none;
+transition: transform 0.15s ease;
+}
+.hold-photo img {
+-webkit-touch-callout: none;
+-webkit-user-drag: none;
+pointer-events: none;
+}
+.hold-photo.held {
+transform: scale(1.06);
+}
 
 /* ---- styles/tab-bar.css ---- */
 .tabbar {
