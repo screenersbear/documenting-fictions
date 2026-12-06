@@ -18,8 +18,10 @@
   window.EyeParts.addLessonsToRef(ed);
   window.EyeParts.addFinalsTags(ed);
   window.EyeParts.addStatusSteps(ed);
+  window.EyeParts.addDetailOrder(ed);
   window.EyeParts.addProjectCover(ed);
   window.EyeParts.addProfilePhotos(ed);
+  window.EyeParts.addRoundsMatch(ed);
   window.EyeParts.addHelpers(ed);
   // iOS Safari only computes :active styles on elements it thinks have a
   // touch listener — this no-op unlocks tap-flash feedback app-wide.
@@ -53,10 +55,12 @@
   // (saved once everything's set up, below).
   const selectsStamped = ed.stampWaiting(ed.state.shoots, new Date().toISOString());
   ed.applyAppColor(ed.state.presentation.color);
+  window.EyeParts.addHoldPhoto(ed);
   window.EyeParts.addShootRow(ed);
   window.EyeParts.addProjectGroups(ed);
   window.EyeParts.addImageStore(ed);
   window.EyeParts.addPhotoStore(ed);
+  window.EyeParts.addRoundsPhotos(ed);
   window.EyeParts.addAppMenuStorageUsage(ed);
   window.EyeParts.addProjects(ed);
   window.EyeParts.addMultiDayMirroring(ed);
@@ -95,6 +99,7 @@
   window.EyeParts.addShootTalents(ed);
   window.EyeParts.addShootPastTalents(ed);
   window.EyeParts.addShootTalentPopup(ed);
+  window.EyeParts.addShootTalentRoundsPhoto(ed);
   window.EyeParts.addShootTeam(ed);
   window.EyeParts.addShootTeamMemberPopup(ed);
   window.EyeParts.addShootFields(ed);

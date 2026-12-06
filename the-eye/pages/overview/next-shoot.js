@@ -1,6 +1,6 @@
 // The Next shoot card on Overview: the next shoot coming up (today's first),
 // with its cover, how many days off it is, who's in it, its status, and its
-// day and time. Tap it to open the shoot. Hidden when nothing's coming up.
+// day and time. Tap it to open the shoot; hold its photo to change it. Hidden when nothing's coming up.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addOverviewNextShoot = function addOverviewNextShoot(ed) {
@@ -29,6 +29,9 @@ window.EyeParts.addOverviewNextShoot = function addOverviewNextShoot(ed) {
           <span class="next-shoot-meta">${ed.escapeHtml(when)}</span>
         </span>
       </button>`;
+    // Hold its photo to change it (components/hold-photo.js).
+    const id = s.id;
+    ed.holdPhotoToChange(holder.querySelector('.next-shoot'), holder.querySelector('.shoot-thumb'), () => ed.changeShootPhoto(id));
   }
 
   holder.addEventListener('click', (e) => {

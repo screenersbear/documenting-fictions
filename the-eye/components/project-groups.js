@@ -159,6 +159,8 @@ window.EyeParts.addProjectGroups = function addProjectGroups(ed) {
         ed.openProjectPopup(project.id);
       });
     }
+    // Hold its photo to change the project's cover (components/hold-photo.js).
+    ed.holdPhotoToChange(div, div.querySelector('.shoot-thumb'), () => ed.changeProjectPhoto(project.id));
     container.appendChild(div);
   }
 

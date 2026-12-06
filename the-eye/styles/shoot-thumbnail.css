@@ -52,3 +52,21 @@
   cursor: pointer;
   font-family: var(--font-body);
 }
+
+/* Press and hold a card's photo to change it (components/hold-photo.js):
+   no phone menu for the picture, and it grows a little once held long
+   enough to let go. */
+.hold-photo {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.15s ease;
+}
+.hold-photo img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.hold-photo.held {
+  transform: scale(1.06);
+}

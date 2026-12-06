@@ -87,6 +87,8 @@ window.EyeParts.addShootRow = function addShootRow(ed) {
         ed.openShootOptions(s.id);
       });
     }
+    // Hold its photo to change it (components/hold-photo.js).
+    ed.holdPhotoToChange(div, div.querySelector('.shoot-thumb'), () => ed.changeShootPhoto(s.id));
     // A delivered photo shoot with no final images in yet: that needs a look
     // in the photo store, so its flag comes in a moment after the row.
     if (showFlags && s.status === 'delivered' && !ed.isVideoShoot(s)) {
