@@ -149,6 +149,7 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
     return keys.filter(k => !onFront.includes(k));
   }
 
+  let lastRowsHtml = null;
   function drawDetailRows(s, c, onFront) {
     const box = document.getElementById('shootDetailRows');
     // Before it's shot, an empty part opens its chapter of the guide.
@@ -168,7 +169,11 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
       rows.push(`<div class="detail-row detail-row-closed"><span class="detail-dot" aria-hidden="true"></span>
         <span class="detail-words"><span class="detail-label">Reflection</span><span class="detail-sum">Opens once the shoot is captured</span></span></div>`);
     }
-    box.innerHTML = ed.categoryRowHtml(s) + rows.join('');
+    // A shoot that's just opened draws these twice, about a tenth of a second
+    // apart (before and after its photos). Swapping the rows for the same rows
+    // under a finger swallows the tap, so they're only replaced when they change.
+    const html = ed.categoryRowHtml(s) + rows.join('');
+    if (html !== lastRowsHtml) { box.innerHTML = html; lastRowsHtml = html; }
   }
   document.getElementById('shootDetailRows').addEventListener('click', (e) => {
     const row = e.target.closest('button.detail-row');
