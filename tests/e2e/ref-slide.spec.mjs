@@ -24,13 +24,12 @@ const frameAnimation = (page) => page.$eval('#frame', (el) => {
   const t = a.effect.getTiming();
   return { ms: t.duration, ease: t.easing, frames: a.effect.getKeyframes().map((k) => k.transform) };
 });
-const leafFade = async (page) => {
-  await page.waitForFunction(() => document.querySelector('.slide-leaf.slide-fade')?.getAnimations().length > 0, null, { timeout: 2000 });
-  return page.$eval('.slide-leaf.slide-fade', (el) => {
-  const a = el.getAnimations()[0];
-    return { ms: a.effect.getTiming().duration, frames: a.effect.getKeyframes().map((k) => String(k.opacity)) };
-  });
-};
+// Read in the same step that finds it: the fade is only 150ms, and on a busy
+// machine a second call can come after the leaf has already gone.
+const leafFade = async (page) => (await page.waitForFunction(() => {
+  const a = document.querySelector('.slide-leaf.slide-fade')?.getAnimations()[0];
+  return a ? { ms: a.effect.getTiming().duration, frames: a.effect.getKeyframes().map((k) => String(k.opacity)) } : null;
+}, null, { timeout: 2000 })).jsonValue();
 
 test.describe('Ref: sections slide, never turn', () => {
   test('a tap on Tags slides the page over in 240ms, with no page turn', async ({ browser }, testInfo) => {
