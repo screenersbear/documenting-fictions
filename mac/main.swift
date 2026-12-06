@@ -55,6 +55,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     config.preferences.javaScriptCanOpenWindowsAutomatically = true
     config.applicationNameForUserAgent = "Version/26.0 Safari/605.1.15"
     if selftest != nil { config.userContentController.addUserScript(SelfTest.errorCatcher) }
+    // What the notebooks tell Mother goes straight into her folder (mac/mother.swift); the self-test's into its own.
+    let mother = selftest.map { URL(fileURLWithPath: $0).appendingPathComponent("connected") } ?? Mother.connected
+    config.userContentController.add(MotherLines(connected: mother), name: "dfMother")
     let view = WKWebView(frame: NSRect(x: 0, y: 0, width: 1200, height: 820), configuration: config)
     view.navigationDelegate = page
     view.uiDelegate = page

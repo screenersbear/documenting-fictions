@@ -138,6 +138,8 @@ window.EyeParts.addShootSave = function addShootSave(ed) {
       applyStatusTimestamps(shoot, null, shoot.status);
       ed.state.shoots.push(shoot);
       document.getElementById('deleteShootBtn').hidden = false;
+      // A new shoot, for the brain and App Hub's count of shoots planned.
+      if (ed.brainNote) ed.brainNote('planned', 'add', 'shoot', shoot.category ? { kind: shoot.category } : undefined);
     } else {
       const oldStatus = ed.state.shoots[idx].status;
       shoot = { ...ed.state.shoots[idx], ...data };

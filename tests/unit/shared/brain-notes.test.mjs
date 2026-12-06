@@ -82,10 +82,10 @@ describe('read', () => {
 
 describe('kinds and isOn', () => {
   it('lists every kind of The Eye, all on until he turns one off', () => {
-    expect(N.kinds(EYE).map((k) => [k.id, k.on])).toEqual([['status', true], ['frameworks', true], ['selects', true]]);
+    expect(N.kinds(EYE).map((k) => [k.id, k.on])).toEqual([['planned', true], ['status', true], ['frameworks', true], ['selects', true]]);
     expect(N.kinds(EYE).every((k) => k.name && k.says)).toBe(true);
     N.flip(EYE, 'frameworks', false);
-    expect(N.kinds(EYE).map((k) => k.on)).toEqual([true, false, true]);
+    expect(N.kinds(EYE).map((k) => k.on)).toEqual([true, true, false, true]);
   });
   it('is never on for a kind or notebook that has none', () => {
     expect(N.isOn(EYE, 'footage')).toBe(false);
@@ -296,3 +296,48 @@ describe('Rounds', () => {
   });
 });
 
+
+// The Mac app (mac/mother.swift) takes each line straight into Mother's folder,
+// so App Hub's REPORT can count it; anywhere else nothing is handed over.
+describe('on the Mac', () => {
+  const mac = () => {
+    const postMessage = vi.fn();
+    window.webkit = { messageHandlers: { dfMother: { postMessage } } };
+    return postMessage;
+  };
+  afterEach(() => { delete window.webkit; });
+
+  it('hands each line it keeps to the Mac app, with who the notebook is', () => {
+    const post = mac();
+    const row = N.note(EYE, 'planned', 'add', 'shoot', { kind: 'headshot' }, AT);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0][0]).toEqual({ app: N.appJson(EYE), line: row });
+    expect(row).toEqual({ v: 1, at: STAMP, app: EYE, kind: 'planned', action: 'add', item: 'shoot', context: { kind: 'headshot' } });
+  });
+  it('hands over nothing for a kind he turned off, or a line that could not be kept', () => {
+    const post = mac();
+    N.flip(EYE, 'status', false);
+    post.mockClear();
+    expect(N.note(EYE, 'status', 'change', 'booked')).toBeNull();
+    breakSaving();
+    expect(N.note(EYE, 'planned', 'add', 'shoot')).toBeNull();
+    expect(post).not.toHaveBeenCalled();
+  });
+  it('hands over the switches when he flips one, so her app.json stays his', () => {
+    const post = mac();
+    N.flip(EYE, 'selects', false);
+    expect(post).toHaveBeenCalledWith({ app: N.appJson(EYE) });
+    expect(post.mock.calls[0][0].app.kinds.find((k) => k.id === 'selects').on).toBe(false);
+  });
+  it('keeps the line all the same when the Mac app turns it away', () => {
+    mac().mockImplementation(() => { throw new Error('no'); });
+    expect(N.note(EYE, 'planned', 'add', 'shoot', undefined, AT)).toEqual({ v: 1, at: STAMP, app: EYE, kind: 'planned', action: 'add', item: 'shoot' });
+    expect(stored().lines).toHaveLength(1);
+  });
+  it('hands nothing to a browser without the Mac app', () => {
+    window.webkit = { messageHandlers: {} };
+    expect(N.note(EYE, 'planned', 'add', 'shoot')).not.toBeNull();
+    delete window.webkit;
+    expect(N.note(EYE, 'planned', 'add', 'shoot')).not.toBeNull();
+  });
+});
