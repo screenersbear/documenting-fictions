@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ASK_KEY, askOn, setAsk, shouldAsk, newestFirst, nameList, batchWords, tagsOfBatch, askLine } from '../../../ref/data/new-batch.js';
+import { ASK_KEY, askOn, setAsk, shouldAsk, newestFirst, nameList, batchWords, tagsOfBatch, ASK_WORDS } from '../../../ref/data/new-batch.js';
 
 const memory = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m }; };
 const broken = { getItem() { throw new Error('no'); }, setItem() { throw new Error('no'); }, removeItem() { throw new Error('no'); } };
@@ -129,18 +129,9 @@ describe('tagsOfBatch', () => {
   });
 });
 
-describe('askLine', () => {
-  it('says how many are in so far', () => {
-    expect(askLine(1)).toMatch(/^1 photo in Ref so far\. Pick a batch/);
-    expect(askLine(12500)).toMatch(/^12,500 photos in Ref so far\./);
-  });
-  it('leaves the count out with none', () => {
-    expect(askLine(0)).toBe('Pick a batch from your photos and tag it as it comes in. Then add another batch for the next tag.');
-  });
-  it('takes bad counts as none', () => {
-    expect(askLine(-1)).toBe(askLine(0));
-    expect(askLine(NaN)).toBe(askLine(0));
-    expect(askLine('7')).toBe(askLine(0));
-    expect(askLine(2.5)).toMatch(/^2 photos in Ref/);
+describe('ASK_WORDS', () => {
+  it('only asks, with no count of photos', () => {
+    expect(ASK_WORDS).toBe('Want to add new photos to your collection?');
+    expect(ASK_WORDS).not.toMatch(/\d/);
   });
 });

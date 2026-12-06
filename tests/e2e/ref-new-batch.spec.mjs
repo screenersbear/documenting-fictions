@@ -41,8 +41,8 @@ test('asks as Ref opens, tags a batch, then another batch under another tag', as
   const { ctx, page, problems } = await opened(browser, testInfo);
   const ask = sheetCalled(page, 'Anything new?');
   await expect(ask).toBeVisible({ timeout: 5000 });
-  await expect(ask.locator('.sheet-message')).toHaveText('Pick a batch from your photos and tag it as it comes in. Then add another batch for the next tag.');
-  await expect(ask.locator('button')).toHaveText(['', 'Not now', 'Open your photos', 'Don’t ask when Ref opens']);
+  await expect(ask.locator('.sheet-message')).toHaveText('Want to add new photos to your collection?');
+  await expect(ask.locator('button')).toHaveText(['', 'Not now', 'Yes', 'Don’t ask when Ref opens']);
   await settle(page);
   let chooser = page.waitForEvent('filechooser');
   await ask.locator('[data-yes]').click();
@@ -77,7 +77,7 @@ test('asks as Ref opens, tags a batch, then another batch under another tag', as
   const again = sheetCalled(page, 'Anything new?');
   await expect(again).toBeVisible({ timeout: 5000 });
   await expect(again.locator('.nb-strip img')).toHaveCount(5);
-  await expect(again.locator('.sheet-message')).toContainText('5 photos in Ref so far.');
+  await expect(again.locator('.sheet-message')).toHaveText('Want to add new photos to your collection?');
   expect(problems).toEqual([]);
   await ctx.close();
 });
