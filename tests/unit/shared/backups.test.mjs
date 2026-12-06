@@ -423,3 +423,40 @@ describe('restore', () => {
     await rejectsWith(B.restore(fileOf('x')), NOT_A_BACKUP);
   });
 });
+
+// ---------- the Mac app ----------
+// In the Mac app (mac/mother.swift), a Back up made or a Restore done is noted
+// for App Hub's DEVICES; anywhere else nothing is handed over.
+describe('telling the Mac app', () => {
+  const mac = () => {
+    const postMessage = vi.fn();
+    window.webkit = { messageHandlers: { dfMother: { postMessage } } };
+    return postMessage;
+  };
+  afterEach(() => { delete window.webkit; });
+
+  it('notes a Back up once it is made, and not when there was nothing to back up', async () => {
+    const post = mac();
+    expect(await B.makeBackup()).toBeNull();
+    expect(post).not.toHaveBeenCalled();
+    await makeDb('ref-notebook', 1, { s: {} });
+    expect(await B.makeBackup()).not.toBeNull();
+    expect(post).toHaveBeenCalledWith({ moved: 'backup' });
+    post.mockClear();
+    expect(await B.makeBackup(undefined, 'rounds')).not.toBeNull();
+    expect(post).toHaveBeenCalledWith({ moved: 'backup' });
+  });
+  it('notes a Restore once it is done, and not one that failed', async () => {
+    const post = mac();
+    await rejectsWith(B.restore(fileOf('x')), NOT_A_BACKUP);
+    expect(post).not.toHaveBeenCalled();
+    await B.restore(fileOf(part('ref-notebook', {})));
+    expect(post).toHaveBeenCalledWith({ moved: 'restore' });
+  });
+  it('backs up all the same when the Mac app turns it away, or is not there', async () => {
+    mac().mockImplementation(() => { throw new Error('no'); });
+    await B.restore(fileOf(part('ref-notebook', {})));
+    window.webkit = { messageHandlers: {} };
+    await B.restore(fileOf(part('ref-notebook', {})));
+  });
+});

@@ -38,8 +38,11 @@ final class SelfTest: NSObject, WKScriptMessageHandler {
   func run() {
     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     app.web.configuration.userContentController.add(self, name: "dfcheck")
+    try? FileManager.default.removeItem(at: motherFolder)
+    try? FileManager.default.createDirectory(at: motherFolder, withIntermediateDirectories: true)
     rules()
     frameChecks()
+    motherChecks()
     openPage(0)
   }
 
@@ -127,7 +130,7 @@ final class SelfTest: NSObject, WKScriptMessageHandler {
         let file = app.page.downloads.folder.appendingPathComponent("selftest.txt")
         let text = try? String(contentsOf: file, encoding: .utf8)
         check("downloads: a file the page hands over is saved", text == "checked", file.path)
-        tryGitHub()
+        tryMother()
       }
     }
   }

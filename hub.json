@@ -16,8 +16,20 @@
   "parent": null,
   "mother": [
     {
-      "folder": "documenting-fictions",
-      "name": "What you do in the notebooks"
+      "folder": "the-eye",
+      "name": "The Eye: shoots planned, their steps, framework tags, selects put off"
+    },
+    {
+      "folder": "ref",
+      "name": "Ref: boards made, page layouts, exports, notebook color"
+    },
+    {
+      "folder": "contact-sheet",
+      "name": "Layouts: layouts made, slide grids, exports, notebook color"
+    },
+    {
+      "folder": "rounds",
+      "name": "Rounds: moves done, moves put off, moves a day"
     }
   ],
   "motherSettings": {
@@ -62,7 +74,9 @@
         "what": "Ref and Layouts (a Back up file)",
         "way": "both",
         "how": "By hand: Back up on one, Restore on the other",
-        "last": null,
+        "last": {
+          "inbox": "documenting-fictions-moved-"
+        },
         "settings": {
           "open": null,
           "where": "the shelf’s Back up sheet"

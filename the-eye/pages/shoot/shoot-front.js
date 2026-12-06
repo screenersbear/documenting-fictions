@@ -168,7 +168,15 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
       rows.push(`<div class="detail-row detail-row-closed"><span class="detail-dot" aria-hidden="true"></span>
         <span class="detail-words"><span class="detail-label">Reflection</span><span class="detail-sum">Opens once the shoot is captured</span></span></div>`);
     }
-    box.innerHTML = ed.categoryRowHtml(s) + rows.join('');
+    // A shoot that's just opened draws these twice, about a tenth of a second
+    // apart (before and after its photos). A row swapped under a finger
+    // swallows the tap, so only the rows that changed are written again.
+    const next = document.createElement('div');
+    next.innerHTML = ed.categoryRowHtml(s) + rows.join('');
+    const want = [...next.children];
+    const have = [...box.children];
+    if (want.length !== have.length) box.replaceChildren(...want);
+    else want.forEach((row, i) => { if (!have[i].isEqualNode(row)) have[i].replaceWith(row); });
   }
   document.getElementById('shootDetailRows').addEventListener('click', (e) => {
     const row = e.target.closest('button.detail-row');
