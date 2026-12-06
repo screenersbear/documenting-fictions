@@ -77,6 +77,8 @@ built/app.css smaller
   styles/editor-look.css
   styles/export.css
   styles/posts.css
+  styles/section-bar.css
+  styles/incoming.css
   styles/shared/pending.css
   styles/shared/desktop.css
   styles/desktop.css
