@@ -14,12 +14,15 @@ async function openEye(browser, testInfo) {
   return { ctx, page };
 }
 
-// The animation on the slide while it runs: its time, its curve and where it goes.
-const slideAnimation = (page, sel) => page.$eval(sel, (el) => {
-  const a = el.getAnimations()[0];
+// The animation on the slide while it runs: its time, its curve and where it
+// goes. Found and read in one step: on a busy machine a slide can end between
+// a check that it's there and a second call that reads it.
+const slideAnimation = async (page, sel) => (await page.waitForFunction((s) => {
+  const a = document.querySelector(s)?.getAnimations()[0];
+  if (!a) return null;
   const t = a.effect.getTiming();
   return { ms: t.duration, ease: t.easing, frames: a.effect.getKeyframes().map((k) => k.transform || String(k.opacity)) };
-});
+}, sel, { timeout: 2000 })).jsonValue();
 
 // A finger on the page: start, move along, let go (the page listens on the document).
 const touch = (page, type, x, y) => page.evaluate(({ type, x, y }) => {
