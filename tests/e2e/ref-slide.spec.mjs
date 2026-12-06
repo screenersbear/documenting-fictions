@@ -12,31 +12,41 @@ async function openRef(browser, testInfo) {
   await page.reload();
   await page.waitForLoadState('networkidle').catch(() => {});
   await expect(page.locator('#view .list-head', { hasText: 'Boards' })).toBeVisible();
+  // Every animation is written down as it starts, so a test reads it even when
+  // a busy machine only looks after it has ended (a slide is 240ms).
+  await page.evaluate(() => {
+    window.__anims = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const a = animate.apply(this, args);
+      const t = a.effect.getTiming();
+      window.__anims.push({ id: this.id, cls: String(this.className), ms: t.duration, ease: t.easing,
+        frames: a.effect.getKeyframes().map((k) => k.transform || String(k.opacity)) });
+      return a;
+    };
+  });
   return { ctx, page };
 }
 
-// The animation on the frame while it slides: its time, its curve and where it goes.
-// (It starts once the section beside is drawn.)
-// The slide that's running, found and read in one step (a 240ms slide can end
-// between a check that it started and a second call that reads it).
-const slideStarted = async (page) => (await page.waitForFunction(() => {
-  const a = document.getElementById('frame').getAnimations()[0];
-  if (!a) return null;
-  const t = a.effect.getTiming();
-  return { ms: t.duration, ease: t.easing, frames: a.effect.getKeyframes().map((k) => k.transform) };
-}, null, { timeout: 2000 })).jsonValue();
-const frameAnimation = (page) => page.$eval('#frame', (el) => {
-  const a = el.getAnimations()[0];
-  if (!a) return null;
-  const t = a.effect.getTiming();
-  return { ms: t.duration, ease: t.easing, frames: a.effect.getKeyframes().map((k) => k.transform) };
-});
-// Read in the same step that finds it: the fade is only 150ms, and on a busy
-// machine a second call can come after the leaf has already gone.
-const leafFade = async (page) => (await page.waitForFunction(() => {
-  const a = document.querySelector('.slide-leaf.slide-fade')?.getAnimations()[0];
-  return a ? { ms: a.effect.getTiming().duration, frames: a.effect.getKeyframes().map((k) => String(k.opacity)) } : null;
-}, null, { timeout: 2000 })).jsonValue();
+// The next animation written down that `which` picks, taken off the list.
+const nextAnim = async (page, which) => (await page.waitForFunction((w) => {
+  const i = window.__anims.findIndex((r) => (w === 'frame' ? r.id === 'frame' : r.cls.includes(w)));
+  return i < 0 ? null : window.__anims.splice(i, 1)[0];
+}, which, { timeout: 2000 })).jsonValue();
+
+// The frame's slide: its time, its curve and where it goes. (It starts once
+// the section beside is drawn.)
+const slideStarted = async (page) => {
+  const { ms, ease, frames } = await nextAnim(page, 'frame');
+  return { ms, ease, frames };
+};
+// No slide of the frame was started.
+const frameAnimation = (page) => page.evaluate(() => window.__anims.find((r) => r.id === 'frame') || null);
+// The leaf's crossfade with Reduce Motion: its time and its opacities.
+const leafFade = async (page) => {
+  const { ms, frames } = await nextAnim(page, 'slide-fade');
+  return { ms, frames };
+};
 
 test.describe('Ref: sections slide, never turn', () => {
   test('a tap on Tags slides the page over in 240ms, with no page turn', async ({ browser }, testInfo) => {
