@@ -3,7 +3,7 @@
 // place) and beside the shelf's magnifier; your own items, ticked off with
 // DONE / NOT YET in the row; a notebook's rows open where they live. The
 // way back to the notebooks moved to the glyph at the left of the section
-// bar (Layouts: a slim bar), with a one-time note; a notebook on its own
+// bar (Layouts too, since it got its own sections on 6 Dec), with a one-time note; a notebook on its own
 // has the list but no way back.
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -110,7 +110,7 @@ test.describe('the list', () => {
 });
 
 test.describe('the way back to the notebooks', () => {
-  for (const [nb, path] of [['ref', '/ref/#/boards'], ['rounds', '/rounds/#/today'], ['the-eye', '/the-eye/']]) {
+  for (const [nb, path] of [['ref', '/ref/#/boards'], ['rounds', '/rounds/#/today'], ['the-eye', '/the-eye/'], ['contact-sheet', '/contact-sheet/#/contents']]) {
     test(`${nb}: the glyph at the left of the section bar, a divider, and back to the shelf`, async ({ browser }, testInfo) => {
       const { ctx, page, problems } = await open(browser, testInfo, path);
       const glyph = page.locator('.way-back:visible');
@@ -131,17 +131,15 @@ test.describe('the way back to the notebooks', () => {
     });
   }
 
-  test('Layouts: a slim bar of its own under the home page, which stops above it', async ({ browser }, testInfo) => {
+  test('Layouts: the section bar sits at the foot, and the home page stops above it', async ({ browser }, testInfo) => {
     const { ctx, page, problems } = await open(browser, testInfo, '/contact-sheet/#/contents');
-    const bar = page.locator('.way-back-bar');
+    const bar = page.locator('.cs-sections');
     await expect(bar).toBeVisible();
     const b = await bar.boundingBox();
     expect(Math.round(b.y + b.height)).toBe(await page.evaluate(() => document.documentElement.clientHeight));
     const toc = await page.locator('.toc-page').boundingBox();
     expect(Math.round(toc.y + toc.height)).toBeLessThanOrEqual(Math.round(b.y));
-    await expect(bar.locator('.way-back-rule')).toHaveCount(0);
-    await Promise.all([page.waitForRequest((r) => r.url().includes('/?from=contact-sheet')), bar.locator('.way-back').click()]);
-    await expect(page.locator('#shelf')).toBeVisible();
+    await expect(bar.locator('.way-back')).toHaveCount(1);
     expect(problems).toEqual([]);
     await ctx.close();
   });

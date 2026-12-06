@@ -114,6 +114,13 @@ body[data-route="book"] #app { padding: 0; max-width: none; }
   -webkit-touch-callout: none;
   touch-action: manipulation;
 }
+/* Since iOS 26 the strip by the clock takes the colour of what's fixed at the top of
+   the screen (the notebook), so on the home page that's the band's colour, never a
+   white strip over it (Starky, 6 Dec). The page's paper covers it, so nothing else
+   changes; it waits until the page has faded in. A page of its own (the posts,
+   export) does the same. */
+.nb.is-reading { background: var(--band); transition: opacity 0.2s, background-color 0s linear 0.24s; }
+.sheet-overlay:has(> .sheet-page) { background: var(--band); }
 /* On the fade: opacity here, not on the book, or its 3D would flatten. */
 .nb.is-waiting { opacity: 0; }
 .nb-float {
