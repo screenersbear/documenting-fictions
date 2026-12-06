@@ -17,7 +17,14 @@ async function openRef(browser, testInfo) {
 
 // The animation on the frame while it slides: its time, its curve and where it goes.
 // (It starts once the section beside is drawn.)
-const slideStarted = (page) => page.waitForFunction(() => document.getElementById('frame').getAnimations().length > 0, null, { timeout: 2000 });
+// The slide that's running, found and read in one step (a 240ms slide can end
+// between a check that it started and a second call that reads it).
+const slideStarted = async (page) => (await page.waitForFunction(() => {
+  const a = document.getElementById('frame').getAnimations()[0];
+  if (!a) return null;
+  const t = a.effect.getTiming();
+  return { ms: t.duration, ease: t.easing, frames: a.effect.getKeyframes().map((k) => k.transform) };
+}, null, { timeout: 2000 })).jsonValue();
 const frameAnimation = (page) => page.$eval('#frame', (el) => {
   const a = el.getAnimations()[0];
   if (!a) return null;
@@ -35,8 +42,7 @@ test.describe('Ref: sections slide, never turn', () => {
   test('a tap on Tags slides the page over in 240ms, with no page turn', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRef(browser, testInfo);
     await page.click('#navbar .sec-tags');
-    await slideStarted(page);
-    const anim = await frameAnimation(page);
+    const anim = await slideStarted(page);
     expect(anim).toEqual({ ms: 240, ease: 'cubic-bezier(0.4, 0, 0.2, 1)', frames: ['translate3d(0px, 0px, 0px)', 'translate3d(-390px, 0px, 0px)'] });
     await expect(page.locator('.turn-leaf')).toHaveCount(0);
     await expect(page).toHaveURL(/#\/folders$/);
@@ -45,8 +51,7 @@ test.describe('Ref: sections slide, never turn', () => {
     expect(await page.$eval('#frame', (el) => el.style.transform)).toBe('');
     // And back: the other way.
     await page.click('#navbar .sec-boards');
-    await slideStarted(page);
-    expect((await frameAnimation(page)).frames).toEqual(['translate3d(0px, 0px, 0px)', 'translate3d(390px, 0px, 0px)']);
+    expect((await slideStarted(page)).frames).toEqual(['translate3d(0px, 0px, 0px)', 'translate3d(390px, 0px, 0px)']);
     await expect(page).toHaveURL(/#\/boards$/);
     await expect(page.locator('.slide-leaf')).toHaveCount(0, { timeout: 2000 });
     await ctx.close();
@@ -76,8 +81,7 @@ test.describe('Ref: sections slide, never turn', () => {
     const box = await leaf.boundingBox();
     expect(Math.round(box.x)).toBe(390 - 110);
     await page.mouse.up();
-    await slideStarted(page);
-    expect((await frameAnimation(page)).frames).toEqual(['translate3d(-110px, 0px, 0px)', 'translate3d(-390px, 0px, 0px)']);
+    expect((await slideStarted(page)).frames).toEqual(['translate3d(-110px, 0px, 0px)', 'translate3d(-390px, 0px, 0px)']);
     await expect(page).toHaveURL(/#\/folders$/);
     await expect(page.locator('.slide-leaf')).toHaveCount(0, { timeout: 2000 });
     await ctx.close();
@@ -91,8 +95,7 @@ test.describe('Ref: sections slide, never turn', () => {
     await page.mouse.move(270, 501);
     expect(await page.$eval('#frame', (el) => el.style.transform)).toBe('translate3d(-30px, 0px, 0px)');
     await page.mouse.up();
-    await slideStarted(page);
-    const anim = await frameAnimation(page);
+    const anim = await slideStarted(page);
     expect(anim).toEqual({ ms: 240, ease: 'cubic-bezier(0.4, 0, 0.2, 1)', frames: ['translate3d(-30px, 0px, 0px)', 'translate3d(0px, 0px, 0px)'] });
     await expect(page.locator('.slide-leaf')).toHaveCount(0, { timeout: 2000 });
     await expect(page).toHaveURL(/#\/boards$/);
