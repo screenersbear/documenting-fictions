@@ -1,7 +1,7 @@
 // The photo viewer (round 2, dark): full screen, swipe between photos, pinch
 // or double-tap to zoom. Under the photo, the tags it's in, what Ref found in
-// it (take any away, add more), and its colors: tapping one opens every
-// photo with that color. Favorite, Tag, Undo and Delete at the foot.
+// it (take any away, add more), and its colors. Tapping a tag opens that tag;
+// tapping a color opens every photo with that color. Favorite, Tag, Undo and Delete at the foot.
 import * as db from '../data/db.js';
 import { photoById, thumbUrl, fullUrl, refresh, lib, photosOfColor } from '../data/library.js';
 import { fileSheet, changePhotos, relabel } from '../components/filing.js';
@@ -55,8 +55,9 @@ export function openViewer(ids, start, onChange) {
     if (!p) return close();
     scale = 1; tx = 0; ty = 0; place();
     img.src = thumbUrl(p);
-    const tags = p.folderIds.map((id) => lib.folders.find((f) => f.id === id)?.name).filter(Boolean);
-    el.querySelector('.v-tags').innerHTML = (tags.length ? tags : ['Incoming']).map((t) => `<span class="v-chip">${esc(t)}</span>`).join('');
+    const tags = p.folderIds.map((id) => lib.folders.find((f) => f.id === id)).filter(Boolean);
+    el.querySelector('.v-tags').innerHTML = (tags.length ? tags : [{ id: 'incoming', name: 'Incoming' }])
+      .map((f) => `<button type="button" class="v-chip" data-go-tag="${esc(f.id)}" aria-label="Open ${esc(f.name)}">${esc(f.name)}</button>`).join('');
     el.querySelector('.v-found').innerHTML = (p.tags || []).map((t) => `<button type="button" class="v-chip found" data-untag="${esc(t)}" aria-label="Remove ${esc(t)}">${esc(t)}${SMALL_X}</button>`).join('')
       + `<button type="button" class="v-chip add" data-addtag>${SMALL_PLUS}Add</button>`;
     el.querySelector('.v-count').textContent = `${i + 1} of ${list.length}`;
@@ -87,6 +88,13 @@ export function openViewer(ids, start, onChange) {
     if (b) openColorPage(b.dataset.color, again);
   });
   el.querySelector('[data-close]').addEventListener('click', () => close());
+  // A tag above the colors opens that tag in the library (Starky, 6 Dec).
+  el.querySelector('.v-tags').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go-tag]');
+    if (!b) return;
+    close();
+    location.hash = `#/folder/${encodeURIComponent(b.dataset.goTag)}`;
+  });
   // What Ref found: tap one to take it away, Add for one more.
   el.querySelector('.v-found').addEventListener('click', async (e) => {
     const p = photoById(list[i]);
