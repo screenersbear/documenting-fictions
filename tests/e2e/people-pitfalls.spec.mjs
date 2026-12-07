@@ -13,6 +13,8 @@ async function personPage(page, name) {
 async function menu(page, name, key) {
   await page.click('#view [data-band-more]');
   await (await opened(page, name)).locator(`.choice[data-key="${key}"]`).click();
+  // Shooting together soon? (7 Dec): the yes is as a client.
+  if (key === 'yes') await (await opened(page, 'Shooting together soon?')).locator('.choice[data-key="yes"]').click();
 }
 const boards = (page) => page.locator('.board-card .card-name');
 

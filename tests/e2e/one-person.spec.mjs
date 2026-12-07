@@ -21,6 +21,8 @@ async function menu(page, name, key) {
   await page.click('#view [data-band-more]');
   const m = await opened(page, name);
   await m.locator(`.choice[data-key="${key}"]`).click();
+  // Shooting together soon? (7 Dec): the yes is as a client.
+  if (key === 'yes') await (await opened(page, 'Shooting together soon?')).locator('.choice[data-key="yes"]').click();
 }
 async function rename(page, name, to, handle) {
   await menu(page, name, 'edit');
