@@ -1,11 +1,14 @@
 // the-eye/components/mother-cards.js: Mother's cards beside a shoot's page in the Mac app (Mother's
 // Build 87): which cards show, what the strip says, what Use writes and what Undo puts back.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 
-let ed;
-beforeEach(async () => {
+// Imported by its own path (no ?query), so the mutation tests can tell which tests cover it.
+beforeAll(async () => {
   delete window.EyeParts;
-  await import('../../../the-eye/components/mother-cards.js?' + Math.random());
+  await import('../../../the-eye/components/mother-cards.js');
+});
+let ed;
+beforeEach(() => {
   ed = {};
   window.EyeParts.addMotherCards(ed);
 });
@@ -41,6 +44,19 @@ describe('motherCardsFor', () => {
     expect(ed.motherCardsFor(file({ not: 'a list' }), 's1')).toEqual([]);
     expect(ed.motherCardsFor(file([CARD]), null)).toEqual([]);
     expect(ed.motherCardsFor(file([CARD]), undefined)).toEqual([]);
+  });
+  it('a card of exactly the longest length is kept', () => {
+    expect(ed.motherCardsFor(file([{ ...CARD, text: 'x'.repeat(600) }]), 's1')).toHaveLength(1);
+  });
+  it('no shoot open never reads a shoot filed as "undefined" or "null"', () => {
+    expect(ed.motherCardsFor({ v: 1, shoots: { undefined: [CARD], null: [CARD] } }, undefined)).toEqual([]);
+    expect(ed.motherCardsFor({ v: 1, shoots: { undefined: [CARD], null: [CARD] } }, null)).toEqual([]);
+  });
+  it('keeps the parts already on window.EyeParts', async () => {
+    window.EyeParts.other = 1;
+    await import('../../../the-eye/components/mother-cards.js?again');
+    expect(window.EyeParts.other).toBe(1);
+    delete window.EyeParts.other;
   });
   it('trims the words', () => {
     expect(ed.motherCardsFor(file([{ ...CARD, text: `  ${CARD.text}  ` }]), 's1')[0].text).toBe(CARD.text);
