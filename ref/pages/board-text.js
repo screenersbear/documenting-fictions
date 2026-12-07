@@ -9,9 +9,12 @@ import { choiceSheet } from '../components/dialogs.js';
 import { fontSheet } from '../components/font-sheet.js';
 import { boardFont, setBoardFont } from '../data/board-fonts.js';
 import { esc, clamp } from '../components/util.js';
+import { ICONS } from '../components/icons.js';
+
+const X = ICONS.x;
 
 export function addTextBoxes(ed) {
-  Object.assign(ed, { rectOf, paintTsel, dragBox, endBoxGesture, addNote, closePanel, textSheet });
+  Object.assign(ed, { rectOf, paintTsel, dragBox, endBoxGesture, addNote, closePanel, textSheet, deleteBox });
   // ---- Text boxes ----
   // 'main' is the page's own title and text; a number is a box added with T.
   const keyOf = (v) => (v === 'main' ? 'main' : +v); ed.keyOf = keyOf;
@@ -26,6 +29,22 @@ export function addTextBoxes(ed) {
     let o = pg.querySelector('.tbox-sel');
     if (!o) { o = document.createElement('div'); o.className = 'tbox-sel'; o.innerHTML = ['nw', 'ne', 'sw', 'se'].map((h) => `<i data-h="${h}"></i>`).join(''); pg.append(o); }
     Object.assign(o.style, { left: `${b.offsetLeft}px`, top: `${b.offsetTop}px`, width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px` });
+    // The little x to delete it (Starky, 7 Dec), just past its top right
+    // corner (clear of the corner's handle), kept on the page.
+    let x = pg.querySelector('.tbox-x');
+    if (!x) { x = document.createElement('button'); x.type = 'button'; x.className = 'tbox-x'; x.setAttribute('aria-label', 'Delete this text'); x.innerHTML = X; pg.append(x); }
+    Object.assign(x.style, { left: `${Math.min(b.offsetLeft + b.offsetWidth + 14, pg.clientWidth - 16)}px`, top: `${Math.max(b.offsetTop - 14, 16)}px` });
+  }
+  // Takes a text box off the page: an added one goes; the page's own title
+  // and description are emptied.
+  function deleteBox(key) {
+    const p = ed.page();
+    ed.snapshot();
+    if (key === 'main') { p.title = ''; p.text = ''; } else p.notes?.splice(key, 1);
+    ed.tsel = null;
+    if (ed.panel != null) { ed.panel = null; tpanel.hidden = true; tpanel.innerHTML = ''; trayBox.hidden = false; editor.classList.remove('text-mode'); }
+    ed.persist();
+    ed.drawPage();
   }
   // Moving it (drag inside) or resizing it (drag a corner), as the finger goes.
   function dragBox(g, fx, fy) {
@@ -79,20 +98,22 @@ export function addTextBoxes(ed) {
   // words anywhere on it.
   async function textSheet() {
     const key = await choiceSheet({ title: 'Add text', options: [
-      { key: 'title', label: 'Title', detail: ed.page().title?.trim() ? 'This page\'s title' : 'A title for this page' },
-      { key: 'text', label: 'Text', detail: 'A box of words, anywhere on the page' },
+      // Starky (7 Dec): say the smaller description is part of the title's box, and that Additional text adds more boxes.
+      { key: 'title', label: 'Title + description', detail: ed.page().title?.trim() ? 'This page\'s title, and smaller words under it' : 'A title for this page, and smaller words under it' },
+      { key: 'text', label: 'Additional text', detail: 'Another box of words, anywhere on the page' },
     ] });
     if (key === 'title') { ed.sel = -1; openPanel('main', true); } else if (key === 'text') addNote();
   }
 
   // The menu for a text box, smaller, in place of the photos at the bottom.
-  const tpanel = ed.view.querySelector('[data-tpanel]'), trayBox = ed.view.querySelector('[data-tray-box]');
+  const tpanel = ed.view.querySelector('[data-tpanel]'), trayBox = ed.view.querySelector('[data-tray-box]'), editor = ed.view.querySelector('.editor');
   function closePanel() {
     if (ed.panel == null) return;
     const p = ed.page(), n = ed.panel === 'main' ? null : p?.notes?.[ed.panel];
     ed.panel = null;
     tpanel.hidden = true; tpanel.innerHTML = '';
     trayBox.hidden = false;
+    editor.classList.remove('text-mode');
     if (n && !n.text.trim()) { p.notes.splice(p.notes.indexOf(n), 1); ed.tsel = null; ed.persist(); }
     ed.drawPage();
   }
@@ -105,20 +126,22 @@ export function addTextBoxes(ed) {
     const p = ed.page(), t = pageTemplate(ed.board, p), n = noteOf(key);
     trayBox.hidden = true;
     tpanel.hidden = false;
+    editor.classList.add('text-mode'); // an editor now: no board name, page or Add a page on top, no tools below
+    // Done on top, where the keyboard never covers it (Starky, 7 Dec).
     tpanel.innerHTML = n ? `
+        <div class="tp-actions"><button type="button" class="label-btn" data-tdel>Delete box</button><button type="button" class="label-btn tp-done" data-tdone>Done</button></div>
         <textarea rows="2" data-note placeholder="Type here">${esc(n.text)}</textarea>
         ${fontRow('text')}
-        ${sizeRow('note', 'text')}
-        <div class="tp-actions"><button type="button" class="label-btn" data-tdel>Delete box</button><button type="button" class="label-btn tp-done" data-tdone>Done</button></div>` : `
+        ${sizeRow('note', 'text')}` : `
+        <div class="tp-actions"><button type="button" class="label-btn tp-done" data-tdone>Done</button></div>
         <input type="text" data-title value="${esc(p.title || '')}" placeholder="Title" maxlength="120" autocomplete="off" />
         ${fontRow('title')}
         ${sizeRow('title', 'title')}
-        <textarea rows="2" data-body placeholder="Text">${esc(p.text || '')}</textarea>
+        <textarea rows="2" data-body placeholder="Description">${esc(p.text || '')}</textarea>
         ${fontRow('text')}
         ${sizeRow('body', 'text')}
         <div class="tp-checks">${t.text.overlay ? `<label class="check"><input type="checkbox" data-fill${p.textFill === false ? '' : ' checked'} /> Background</label>` : ''}
-          <label class="check"><input type="checkbox" data-palette${p.palette ? ' checked' : ''} /> Page colors</label></div>
-        <div class="tp-actions"><button type="button" class="label-btn tp-done" data-tdone>Done</button></div>`;
+          <label class="check"><input type="checkbox" data-palette${p.palette ? ' checked' : ''} /> Page colors</label></div>`;
     let first = true;
     const change = (fn) => { if (first) { ed.snapshot(); first = false; } fn(); ed.persist(); ed.drawPage(); };
     const on = (sel2, ev, fn) => tpanel.querySelector(sel2)?.addEventListener(ev, fn);
@@ -148,7 +171,7 @@ export function addTextBoxes(ed) {
         return;
       }
       if ('tdone' in b.dataset) { ed.tsel = null; closePanel(); ed.drawPage(); return; }
-      if ('tdel' in b.dataset) { ed.snapshot(); p.notes.splice(key, 1); ed.panel = null; ed.tsel = null; closePanel(); tpanel.hidden = true; trayBox.hidden = false; ed.persist(); ed.drawPage(); return; }
+      if ('tdel' in b.dataset) { deleteBox(key); return; }
       const row = b.closest('[data-size]');
       if (!row) return;
       const kind = row.dataset.size, o = targetOf(kind), word = kind === 'title' ? 'Title' : 'Text';

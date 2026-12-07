@@ -360,8 +360,8 @@ describe('makeCover', () => {
 });
 
 describe('STYLES and styleFor', () => {
-  it('lists the eight layout approaches in wizard order', () => {
-    expect(STYLES.map((s) => s.id)).toEqual(['grid', 'hero', 'mosaic', 'bleed', 'editorial', 'pairs', 'thin', 'seamless']);
+  it('lists the nine layout approaches in wizard order, Split in four first (7 Dec)', () => {
+    expect(STYLES.map((s) => s.id)).toEqual(['four', 'grid', 'hero', 'mosaic', 'bleed', 'editorial', 'pairs', 'thin', 'seamless']);
   });
   it('gives each a name, a blurb and a cycle for both shapes using real templates', () => {
     for (const s of STYLES) {
@@ -374,7 +374,8 @@ describe('STYLES and styleFor', () => {
     }
   });
   it('finds a style by id', () => {
-    expect(styleFor('hero')).toBe(STYLES[1]);
+    expect(styleFor('hero')).toBe(STYLES[2]);
+    expect(styleFor('four').name).toBe('Split in four');
     expect(styleFor('pairs').name).toBe('Pairs');
     expect(styleFor('thin').name).toBe('Thin lines');
     expect(styleFor('seamless').name).toBe('No lines');
@@ -390,6 +391,12 @@ describe('styleTemplate', () => {
   it('cycles through the style\'s templates page by page', () => {
     expect([0, 1, 2, 3].map((n) => styleTemplate(LP, 'grid', n))).toEqual(['lp-grid-6', 'lp-grid-4', 'lp-grid-6', 'lp-grid-4']);
     expect([0, 1, 2, 3].map((n) => styleTemplate(WIDE, 'hero', n))).toEqual(['w-three-left', 'w-single-text', 'w-three-left', 'w-three-left']);
+  });
+  it('splits every page of Split in four into a grid of four, in both shapes', () => {
+    expect([0, 1, 5].map((n) => styleTemplate(LP, 'four', n))).toEqual(['lp-grid-4', 'lp-grid-4', 'lp-grid-4']);
+    expect(styleTemplate(WIDE, 'four', 3)).toBe('w-grid-4');
+    expect(templateFor(LP, 'lp-grid-4').slots).toHaveLength(4);
+    expect(paginate(LP, 'four', ['a', 'b', 'c', 'd', 'e']).map((p) => p.images.length)).toEqual([4, 1]);
   });
   it('repeats a one-template style on every page', () => {
     expect(styleTemplate(LP, 'bleed', 0)).toBe('lp-bleed');

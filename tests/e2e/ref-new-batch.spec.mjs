@@ -119,7 +119,8 @@ test("Don't ask turns it off, and Options turns it back on", async ({ browser },
   await settle(page);
   await ask.locator('[data-ask-off]').click();
   await expect(ask).toHaveCount(0);
-  await expect(page.locator('#toast')).toHaveText('Ref won’t ask. Turn it back on in Options.');
+  await expect(page.locator('#toast span')).toHaveText('Ref won’t ask again. Bring it back in Options (the ☰ menu), under Photos.');
+  await expect(page.locator('#toast .toast-action')).toHaveText('Undo');
   await page.reload();
   await page.waitForTimeout(1800);
   await expect(ask).toHaveCount(0);

@@ -3,11 +3,13 @@
 // and the tools bar's sheets are in the board-*.js files beside it. As in
 // Layouts (Starky, 21 Nov): ADD A PAGE beside the board's name, an x on the
 // page to delete it, + PHOTOS at the start of the tray (from the phone,
-// into the notebook too), and Export (images or a PDF).
+// into the notebook too), and Export (images or a PDF). The tray's PAGES
+// shows every page; hold one and drag it to move it (board-pages-drag.js).
 import * as db from '../data/db.js';
 import { showBoard } from './showboard.js';
-import { lib, photosIn, thumbUrl, sortList, photoById, SPECIAL } from '../data/library.js';
-import { pageThumbs, pageOf, trayStart } from '../data/board-nav.js';
+import { lib, photosIn, thumbUrl, sortList, photoById, boardOnlyOf, SPECIAL } from '../data/library.js';
+import { pageTiles, pageOf, trayStart } from '../data/board-nav.js';
+import { trayOrder, bumpFirst } from '../data/tray-order.js';
 import { pageSize } from '../data/page-size.js';
 import { returnFor } from '../data/eye-return.js';
 import { renderPage, pageTemplate } from '../components/board-page.js';
@@ -21,7 +23,8 @@ import { addTouch } from './board-touch.js';
 import { addTools } from './board-tools.js';
 import { addTextBoxes } from './board-text.js';
 import { addExport } from './board-export.js';
-import { addFromPhone } from './board-phone.js';
+import { addFromPhone, BOARD_TRAY } from './board-phone.js';
+import { addPageDrag } from './board-pages-drag.js';
 
 const session = () => { try { return window.sessionStorage; } catch { return null; } };
 
@@ -100,13 +103,15 @@ export async function boardScreen(view, id) {
     el.style.width = `${Math.floor(s.W * k)}px`;
   }
   // PAGES first (user, 11-20): the board's own pages in order, each tapped
-  // to go to it; then where the photos come from.
+  // to go to it; then where the photos come from: the tags this board was
+  // made from or took photos from first, the last used at the front (7 Dec).
   function drawTray() {
-    const sources = [{ id: 'pages', name: 'Pages' }, { id: 'all', name: 'All' }, SPECIAL[0], SPECIAL[1], ...lib.folders];
+    const own = boardOnlyOf(board.id); // brought in for this board only (board-phone.js)
+    const sources = [{ id: 'pages', name: 'Pages' }, ...(own.length ? [{ id: BOARD_TRAY, name: 'This board' }] : []), { id: 'all', name: 'All' }, ...trayOrder([SPECIAL[0], SPECIAL[1], ...lib.folders], board.trayFirst)];
     view.querySelector('[data-tray-head]').innerHTML = sources.map((f) => `<button type="button" class="chip${tray === f.id ? ' on' : ''}" data-source="${esc(f.id)}">${esc(f.name)}</button>`).join('');
     view.querySelector('[data-tray-add]').hidden = tray === 'pages';
     if (tray === 'pages') return drawPages();
-    const list = sortList(photosIn(tray), 'newest');
+    const list = sortList(tray === BOARD_TRAY ? own : photosIn(tray), 'newest');
     const onPage = new Set(page().images.filter(Boolean).map((x) => x.id));
     view.querySelector('[data-tray]').innerHTML = list.length
       ? list.map((p) => `<button type="button" class="tray-photo${onPage.has(p.id) ? ' used' : ''}" data-photo="${esc(p.id)}" aria-label="${esc(p.name)}"><img src="${thumbUrl(p)}" alt="" loading="lazy" draggable="false" /></button>`).join('')
@@ -115,10 +120,9 @@ export async function boardScreen(view, id) {
 
   function drawPages() {
     const box = view.querySelector('[data-tray]');
-    const list = pageThumbs(board.pages).map((t) => ({ ...t, photo: photoById(t.id) })).filter((t) => t.photo);
-    box.innerHTML = list.length
-      ? list.map((t) => `<button type="button" class="tray-photo tray-page${t.page === ed.at + 1 ? ' on' : ''}" data-goto="${t.page - 1}" aria-label="Page ${t.page}"><img src="${thumbUrl(t.photo)}" alt="" loading="lazy" draggable="false" /><span class="tray-num">${t.page}</span></button>`).join('')
-      : '<p class="note">No pages with photos yet.</p>';
+    // Every page, photo or not, so any can be held and dragged to move it (7 Dec).
+    const list = pageTiles(board.pages).map((t) => ({ ...t, photo: t.id && photoById(t.id) }));
+    box.innerHTML = list.map((t) => `<button type="button" class="tray-photo tray-page${t.page === ed.at + 1 ? ' on' : ''}${t.photo ? '' : ' blank'}" data-goto="${t.page - 1}" aria-label="Page ${t.page}">${t.photo ? `<img src="${thumbUrl(t.photo)}" alt="" loading="lazy" draggable="false" />` : ''}<span class="tray-num">${t.page}</span></button>`).join('');
     box.querySelector('.tray-page.on')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
   }
 
@@ -144,6 +148,11 @@ export async function boardScreen(view, id) {
     snapshot();
     while (page().images.length <= spot) page().images.push(null);
     page().images[spot] = { id: photoId };
+    if (lib.folders.some((f) => f.id === tray)) { // a tag of yours: to the front of the tray
+      const was = (board.trayFirst || [])[0];
+      board.trayFirst = bumpFirst(board.trayFirst, tray);
+      if (was !== tray) view.querySelector('[data-tray-head]').scrollTo?.({ left: 0, behavior: 'smooth' });
+    }
     persist();
     drawPage();
     drawTray();
@@ -153,6 +162,7 @@ export async function boardScreen(view, id) {
   addTextBoxes(ed);
   addExport(ed);
   addFromPhone(ed);
+  addPageDrag(ed);
   ed.setTray = (id) => { tray = id; drawTray(); };
 
   view.querySelector('.tools').addEventListener('click', (e) => {
@@ -183,6 +193,7 @@ export async function boardScreen(view, id) {
   });
   view.querySelector('[data-tray]').addEventListener('click', (e) => {
     const to = e.target.closest('[data-goto]');
+    if (to && ed.pageDragged()) return;
     if (to) { const n = +to.dataset.goto; goTo(n, n > ed.at ? 1 : -1); return; }
     const b = e.target.closest('[data-photo]');
     if (b) place(b.dataset.photo);

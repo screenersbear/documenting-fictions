@@ -73,7 +73,8 @@ export function askForNew() {
   s.body.querySelector('[data-ask-off]').addEventListener('click', () => {
     setAsksOnOpen(false);
     s.close();
-    toast('Ref won’t ask. Turn it back on in Options.');
+    // Said plainly, for long enough to read, with Undo (Starky, 7 Dec: easy to press by mistake).
+    toast('Ref won’t ask again. Bring it back in Options (the ☰ menu), under Photos.', { ms: 7000, action: { label: 'Undo', run: () => setAsksOnOpen(true) } });
   });
   return s;
 }

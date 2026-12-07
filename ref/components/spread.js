@@ -7,11 +7,12 @@
 import { boardsScreen } from '../pages/boards.js';
 import { foldersScreen } from '../pages/folders.js';
 import { incomingScreen } from '../pages/incoming.js';
+import { SECTIONS } from '../data/sections.js';
 
 const frame = document.getElementById('frame');
 const view = document.getElementById('view');
 const SLIDE_MS = 240, FADE_MS = 150, EASE = 'cubic-bezier(.4, 0, .2, 1)';
-export const sideOf = (i) => (i === 2 ? 'right' : 'left'); // which page of the shut book opens: Mood boards (and Incoming) left, Tags right
+export const sideOf = (i) => (SECTIONS[i]?.key === 'tags' ? 'right' : 'left'); // which page of the shut book opens: Mood boards (and Incoming) left, Tags right
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const at = (x) => `translate3d(${x}px, 0px, 0px)`;
 
@@ -33,7 +34,8 @@ export async function drawBeside(i, dir) {
   leaf.innerHTML = '<div class="paper"></div>';
   frame.append(leaf);
   const page = leaf.firstChild;
-  const ready = (i === 0 ? boardsScreen(page) : i === 1 ? incomingScreen(page) : Promise.resolve(foldersScreen(page))).then(() => page.querySelector('.screen')?.classList.add('still'));
+  const key = SECTIONS[i]?.key;
+  const ready = (key === 'boards' ? boardsScreen(page) : key === 'incoming' ? incomingScreen(page) : Promise.resolve(foldersScreen(page))).then(() => page.querySelector('.screen')?.classList.add('still'));
   beside = { leaf, i, dir, ready };
   return ready;
 }

@@ -3,10 +3,10 @@ import { describe, it, expect } from 'vitest';
 import { SECTIONS, sectionOf, hrefFor } from '../../../ref/data/sections.js';
 
 describe('SECTIONS', () => {
-  it('are Mood boards, Incoming, then Tags', () => {
+  it('are Incoming (first since 7 Dec), Mood boards, then Tags', () => {
     expect(SECTIONS.map((s) => [s.key, s.name, s.href])).toEqual([
-      ['boards', 'Mood boards', '#/boards'],
       ['incoming', 'Incoming', '#/incoming'],
+      ['boards', 'Mood boards', '#/boards'],
       ['tags', 'Tags', '#/folders'],
     ]);
   });
@@ -14,8 +14,8 @@ describe('SECTIONS', () => {
 
 describe('sectionOf', () => {
   it('finds each section by its route', () => {
-    expect(sectionOf('/boards')).toBe(0);
-    expect(sectionOf('/incoming')).toBe(1);
+    expect(sectionOf('/incoming')).toBe(0);
+    expect(sectionOf('/boards')).toBe(1);
     expect(sectionOf('/folders')).toBe(2);
   });
   it('puts a tag\'s own page in Tags, the photo folder named Incoming too', () => {
@@ -46,3 +46,4 @@ describe('hrefFor', () => {
     expect(hrefFor('overview')).toBe('#/boards');
   });
 });
+

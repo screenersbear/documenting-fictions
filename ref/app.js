@@ -9,7 +9,7 @@ import { refresh } from './data/library.js';
 import { boardsScreen } from './pages/boards.js';
 import { foldersScreen } from './pages/folders.js';
 import { incomingScreen } from './pages/incoming.js';
-import { sectionOf, hrefFor } from './data/sections.js';
+import { sectionOf, hrefFor, SECTIONS } from './data/sections.js';
 import { folderScreen } from './pages/folder.js';
 import { newBoardScreen } from './pages/newboard.js';
 import { boardScreen } from './pages/board.js';
@@ -60,8 +60,9 @@ async function route() {
   const section = sectionOf(h);
   if (h !== '/') {
     frame.dataset.side = sideOf(section);
-    titleL.textContent = section === 0 ? 'Mood boards' : section === 1 ? 'Incoming' : '';
-    titleR.textContent = section === 2 ? 'Tags' : '';
+    const key = SECTIONS[section]?.key;
+    titleL.textContent = key === 'boards' ? 'Mood boards' : key === 'incoming' ? 'Incoming' : '';
+    titleR.textContent = key === 'tags' ? 'Tags' : '';
   }
   setBook(h !== '/');
   if (h === '/') { showSection(-1); return; }

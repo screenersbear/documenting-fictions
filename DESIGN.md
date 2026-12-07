@@ -309,6 +309,12 @@ button. Used for a shoot's page, a guide, a board.
   Ref has three since 7 Dec (Starky): MOOD BOARDS, INCOMING (the same tray mark: boards the other notebooks ask for, a
   yes from Rounds as a slip, ones tucked away under SET ASIDE until started; Mood boards lists only boards) and TAGS. Tags'
   parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS) fold shut with a tap on their heading, kept per device.
+- **Ref's board editor (Starky, 7 Dec):** hold a photo and drag it onto another spot to swap them (the lifted copy has a
+  lift shadow, the spot under the finger a mango ring); PAGES shows every page (a blank one as a paper tile) and a held
+  page drags along the strip to move it; the board's tags (from New board's sections, then the last one used) lead the
+  tray; a picked text box has an ink x past its top right corner; editing text hides the board's name row and the tools
+  bar, with Done on top of the panel. The text sheet says TITLE + DESCRIPTION and ADDITIONAL TEXT. + PHOTOS asks: your
+  library (then tag them) or just this board (its own THIS BOARD chip). New board's first style is Split in four.
 - **One bar at a time (Live, 4 Dec, Starky chose it over a bar that's always there):** a section's screens show the section
   bar. Inside one thing (a shoot, a board, a photo, a slideshow, a layout being made) that thing's own action bar takes its
   place, with the same foot as the section bar (`--nb-foot`: the bottom safe area less 13px, 11px at least), so nothing

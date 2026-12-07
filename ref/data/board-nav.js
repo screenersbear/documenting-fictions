@@ -37,3 +37,49 @@ export function swipeTurns(dx, dy, spareX, width = 0) {
   const room = Math.max(0.5, (Number.isFinite(width) ? width : 0) / 100);
   return Math.abs(dx) > Math.abs(dy) && spareX <= room;
 }
+
+// Press, hold and drag a photo onto another spot (Starky, 7 Dec): the two
+// spots trade photos, or the photo moves to an empty one. Each photo starts
+// centred in its new spot (the old crop was for the other spot's shape). A
+// new list, or null when nothing changes (same spot, no photo, a spot not on
+// the page).
+export function swapSpots(images, from, to, slots = Infinity) {
+  const list = Array.isArray(images) ? images : [];
+  const ok = (i) => Number.isInteger(i) && i >= 0 && i < slots;
+  if (!ok(from) || !ok(to) || from === to || !list[from]) return null;
+  const out = list.slice();
+  while (out.length <= Math.max(from, to)) out.push(null);
+  const fresh = (x) => (x ? { id: x.id } : null);
+  [out[from], out[to]] = [fresh(out[to]), fresh(out[from])];
+  return out;
+}
+
+// Every page for the tray's PAGES, in order, so each can be dragged (Starky,
+// 7 Dec): its first photo's id (null for a page with none) and its number.
+export function pageTiles(pages) {
+  return (Array.isArray(pages) ? pages : []).map((p, i) => {
+    const first = (p && Array.isArray(p.images) ? p.images : []).find((x) => x && x.id);
+    return { id: first ? first.id : null, page: i + 1 };
+  });
+}
+
+// Where a page dragged along the strip lands: the tiles' centres (px, in
+// order) and where the finger is. The page's new place, from 0.
+export function dropIndex(centres, x) {
+  const list = Array.isArray(centres) ? centres.filter(Number.isFinite) : [];
+  if (!list.length || !Number.isFinite(x)) return 0;
+  const n = list.findIndex((c) => x < c);
+  return n < 0 ? list.length - 1 : n;
+}
+
+// The pages with one moved from `from` to `to` (both from 0), as a new
+// list; null when nothing moves.
+export function movePage(pages, from, to) {
+  const list = Array.isArray(pages) ? pages : [];
+  const ok = (i) => Number.isInteger(i) && i >= 0 && i < list.length;
+  if (!ok(from) || !ok(to) || from === to) return null;
+  const out = list.slice();
+  const [p] = out.splice(from, 1);
+  out.splice(to, 0, p);
+  return out;
+}

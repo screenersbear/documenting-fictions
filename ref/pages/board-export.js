@@ -1,7 +1,8 @@
 // The board's Export (Starky, 21 Nov: images, not just a PDF). It asks which:
 // IMAGES, each page a picture (saved to Photos or shared on a phone, a ZIP
 // on a computer, as Layouts saves its slides), or a PDF, one file of them.
-// Every page is drawn at full size from the photos, at its own size.
+// Every page is drawn at full size from the photos, at its own size. Send to
+// shoot is here too (Starky, 7 Dec: one button for both), not in More.
 import { pageToCanvas } from '../components/board-page.js';
 import { pageSize, exportWidth } from '../data/page-size.js';
 import { makePdf } from '../data/pdf.js';
@@ -10,6 +11,10 @@ import { choiceSheet } from '../components/dialogs.js';
 import { toast, hideToast } from '../components/toast.js';
 import { slug, canvasToBlob } from '../components/util.js';
 import { exportLine, tell } from '../data/brain-lines.js';
+import { sendToShoot } from '../data/sendshoot.js';
+
+// Left out while Mood boards is switched off (the shelf's HOW THEY CONNECT).
+const sending = () => !window.DFConnect || window.DFConnect.connectOn('moodboards');
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -18,12 +23,14 @@ export function addExport(ed) {
 
   async function exportBoard() {
     const n = ed.board.pages.length;
-    const key = await choiceSheet({ title: 'Export', options: [
+    const key = await choiceSheet({ title: sending() ? 'Export or send' : 'Export', options: [
       { key: 'images', label: 'Images', detail: `${count(n, 'picture', 'pictures')}, one for each page. For Photos or to send` },
       { key: 'pdf', label: 'PDF', detail: 'One file of every page. To print or send' },
+      ...(sending() ? [{ key: 'send', label: 'Send to shoot', detail: 'Put this board on a shoot in The Eye' }] : []),
     ] });
     if (!key) return;
     await ed.persist.flush?.();
+    if (key === 'send') { await sendToShoot(ed.board); return; }
     const made = await drawPages(key === 'pdf' ? 0.88 : 0.92, key === 'pdf' ? 'PDF' : 'images');
     if (!made) return;
     tell(exportLine(key, n));

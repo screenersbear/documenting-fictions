@@ -341,6 +341,7 @@ built/app.js smaller
   pages/shoot-options/change-status.js
   pages/shoot-options/add-to-project.js
   pages/shoot/shoot-front.js
+  pages/shoot/share-call-sheet.js
   pages/shoot/category-row.js
   pages/shoot/front-cards.js
   pages/shoot/stage-cards.js
