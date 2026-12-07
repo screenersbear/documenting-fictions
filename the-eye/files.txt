@@ -76,6 +76,7 @@ built/app.css smaller
   styles/journal-entry-view.css
   styles/shared-rows.css
   styles/image-viewer.css
+  styles/past-board.css
   styles/pdf-preview.css
   styles/save-confirm.css
   styles/new-shoot-wizard.css
@@ -149,6 +150,7 @@ built/markup.js
   pages/shoot/people.html
   pages/shoot/location.html
   pages/shoot/manage-lists.html
+  pages/shoot/past-board.html
   pages/stats/region-popup.html
   pages/app-menu/frameworks.html
   components/image-viewer.html
@@ -217,6 +219,7 @@ built/app.js smaller
   components/shelf-items.js
   components/people-out.js
   components/talent-since.js
+  components/past-boards.js
   components/say-thanks.js
   components/lessons-to-ref.js
   components/mother-cards.js
@@ -317,6 +320,7 @@ built/app.js smaller
   components/ref-return.js
   pages/shoot/moodboard-add.js
   pages/shoot/moodboard-share.js
+  pages/shoot/past-board.js
   components/image-viewer.js
   pages/projects/photo-crop.js
   pages/projects/project-photo.js

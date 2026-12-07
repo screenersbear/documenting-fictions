@@ -399,6 +399,12 @@ ref/data/new-batch.js, ref/styles/new-batch.css.
 asks PDF or IMAGES, then puts the Ref boards' pages and the board's own photos together (each its own shape), then SAVE OR
 SHARE (a tap, for the iPhone's share sheet). Not in the New shoot guide.
 
+**The Eye's PAST MOOD BOARD and Save image (Live, 7 Dec, Starky):** on a shoot's mood board, a line big button "Past mood
+board / from last time with June" shows when a talent on it has an earlier shoot with a board. One such shoot: its board
+opens full size. More: a card, "Past mood boards / Which shoot with June?", a row each (cover, title, day · pictures),
+newest first; closing the picture comes back to the card. The picture viewer's ••• menu starts with Save image (the
+iPhone's share sheet, or a download); on someone else's board it's the only item.
+
 **Back to The Eye (Live, 21 Nov):** a board opened with a shoot's OPEN IN REF says "The Eye" in its band, and Back goes to
 that shoot, on the page it was on. Anywhere else in Ref ends it.
 

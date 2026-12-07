@@ -14,6 +14,7 @@
   window.EyeParts.addShelfItems(ed);
   window.EyeParts.addPeopleOut(ed);
   window.EyeParts.addTalentSince(ed);
+  window.EyeParts.addPastBoards(ed);
   window.EyeParts.addSayThanks(ed);
   window.EyeParts.addLessonsToRef(ed);
   window.EyeParts.addMotherCards(ed);
@@ -135,6 +136,7 @@
   window.EyeParts.addRefReturn(ed);
   window.EyeParts.addMoodboardAdd(ed);
   window.EyeParts.addMoodboardShare(ed);
+  window.EyeParts.addShootPastBoard(ed);
   window.EyeParts.addImageViewer(ed);
   window.EyeParts.addProjectsPhotoCrop(ed);
   window.EyeParts.addProjectsProjectPhoto(ed);
