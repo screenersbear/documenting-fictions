@@ -71,7 +71,8 @@ test("a returning talent's past mood boards: pick a shoot, see its board, come b
   await expect(page.locator('#deleteImageFromViewer')).toBeHidden();
   const download = page.waitForEvent('download');
   await page.locator('#saveImageFromViewer').click();
-  expect((await download).suggestedFilename()).toBe('Rooftop portraits mood board 01.jpg');
+  // WebKit (the iPhone run) writes the name's spaces as underscores.
+  expect((await download).suggestedFilename().replace(/_/g, ' ')).toBe('Rooftop portraits mood board 01.jpg');
   await page.locator('#closeImageViewer').click();
   await expect(viewer).toBeHidden();
   await expect(card).toBeVisible(); // back to the card, to pick another

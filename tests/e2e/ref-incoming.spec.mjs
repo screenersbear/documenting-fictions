@@ -8,6 +8,9 @@ import { freshPage } from './_helpers.mjs';
 async function openRef(browser, testInfo, path) {
   const { ctx, page } = await freshPage(browser, testInfo, path, { returning: true });
   await page.setViewportSize({ width: 390, height: 844 });
+  // Drawn again at the new size (the page measures the screen as it loads), so the bar is where a tap lands.
+  await page.reload();
+  await page.waitForLoadState('networkidle').catch(() => {});
   await expect(page.locator('.band').first()).toBeVisible();
   return { ctx, page };
 }
