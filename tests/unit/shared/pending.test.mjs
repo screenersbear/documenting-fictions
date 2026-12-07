@@ -153,7 +153,7 @@ describe('gathering', () => {
     expect(groups.map((g) => g.id)).toEqual(['yours', 'rounds', 'ref']);
     expect(groups[0].rows.map((r) => r.title)).toEqual(['Call the shop']);
     expect(groups[1].rows[0]).toMatchObject({ kind: 'own', title: 'June Park', line: 'Say hello', params: { person: 'p1', move: 1 } });
-    expect(groups[2].rows[0]).toMatchObject({ kind: 'handoff', title: 'Dana Ortiz said yes', params: { at: 'boards' } });
+    expect(groups[2].rows[0]).toMatchObject({ kind: 'handoff', title: 'Dana Ortiz said yes', params: { at: 'incoming' } });
     expect((await P.gather({ today: '2026-11-16' })).count).toBe(3);
     expect((await P.gather({ today: '2026-11-16' })).groups.map((g) => g.id)).toEqual(['yours', 'ref', 'the-eye']);
   });

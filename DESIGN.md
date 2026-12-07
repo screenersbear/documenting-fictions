@@ -306,6 +306,9 @@ button. Used for a shoot's page, a guide, a board.
 - **Hidden when an app has only one section.** Layouts has two since 6 Dec (Starky): LAYOUTS (three bars, its own mark) and
   INCOMING (a round dropping into a tray: the posts made from a shoot's finals in The Eye, each hand-off with LOOK THEM
   OVER). Its active mark is berry blade black and the notebook's colour.
+  Ref has three since 7 Dec (Starky): MOOD BOARDS, INCOMING (the same tray mark: boards the other notebooks ask for, a
+  yes from Rounds as a slip, ones tucked away under SET ASIDE until started; Mood boards lists only boards) and TAGS. Tags'
+  parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS) fold shut with a tap on their heading, kept per device.
 - **One bar at a time (Live, 4 Dec, Starky chose it over a bar that's always there):** a section's screens show the section
   bar. Inside one thing (a shoot, a board, a photo, a slideshow, a layout being made) that thing's own action bar takes its
   place, with the same foot as the section bar (`--nb-foot`: the bottom safe area less 13px, 11px at least), so nothing

@@ -78,21 +78,21 @@ test.describe('Ref: sections slide, never turn', () => {
     await ctx.close();
   });
 
-  test('the page follows the finger, with Tags beside it, and goes on when let go far enough', async ({ browser }, testInfo) => {
+  test('the page follows the finger, with Incoming beside it, and goes on when let go far enough', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRef(browser, testInfo);
     await page.mouse.move(300, 500);
     await page.mouse.down();
     await page.mouse.move(280, 502);
     await page.mouse.move(190, 505);
     expect(await page.$eval('#frame', (el) => el.style.transform)).toBe('translate3d(-110px, 0px, 0px)');
-    // Tags is drawn beside the page, a page to the right, moving with it.
+    // Incoming (the section after Mood boards since 7 Dec) is drawn beside the page, a page to the right, moving with it.
     const leaf = page.locator('.slide-leaf');
-    await expect(leaf.locator('.tag-mine-head')).toHaveCount(1);
+    await expect(leaf.locator('.in-empty')).toHaveCount(1);
     const box = await leaf.boundingBox();
     expect(Math.round(box.x)).toBe(390 - 110);
     await page.mouse.up();
     expect((await slideStarted(page)).frames).toEqual(['translate3d(-110px, 0px, 0px)', 'translate3d(-390px, 0px, 0px)']);
-    await expect(page).toHaveURL(/#\/folders$/);
+    await expect(page).toHaveURL(/#\/incoming$/);
     await expect(page.locator('.slide-leaf')).toHaveCount(0, { timeout: 2000 });
     await ctx.close();
   });
