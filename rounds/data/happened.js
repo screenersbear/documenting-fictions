@@ -7,11 +7,11 @@ import { firstName } from './fill.js';
 
 // [who] is their first name (or "they"), [whom] the same (or "them").
 const DONE = {
-  thanks: 'you said thanks', yes: 'you said thanks for the yes', photos: 'you let [whom] know the photos were up',
-  hello: 'you said hello', checkin: 'you checked in', intros: 'you asked [whom] for intros',
+  thanks: 'you said thanks', yes: 'you said thanks for the yes', delivered: 'you followed up on the photos', photos: 'you let [whom] know the photos were up',
+  hello: 'you said hello', checkin: 'you checked in', together: 'you asked [whom] to work together', intros: 'you asked [whom] for intros',
   refresh: 'you offered [whom] a refresh', followup: 'you followed up', pitch: 'you pitched [whom]', other: 'you reached out',
 };
-const ANSWERED = { yes: '[who] said yes', no: '[who] said not now' };
+const ANSWERED = { yes: '[who] said yes', collab: '[who] said yes, to shoot again together', no: '[who] said not now' };
 const MOST = 5;
 
 export function happened(person, lines = []) {

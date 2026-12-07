@@ -46,6 +46,8 @@ describe('nextUpWords', () => {
       'a check-in with June.', 'asking June for intros.', 'a refresh offer to June.', 'a follow-up with June.', 'a pitch to June.', 'a move with June.',
     ]);
     expect(nextUpWords([{ ...p('June', 'checkin', '2026-11-17'), next: { kind: 'checkin', due: '2026-11-17', step: 0, year: 2025 } }], ANY_DAY, T)).toBe('Next up tomorrow: a final for June, a year on.');
+    expect(say('delivered')).toBe('Next up tomorrow: following up with June on the photos.');
+    expect(say('together')).toBe('Next up tomorrow: asking June to work together.');
   });
   it('nothing in the coming week, or no one: Nothing due this week.', () => {
     expect(NOTHING_SOON).toBe('Nothing due this week.');

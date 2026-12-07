@@ -1,17 +1,18 @@
-// rounds/data/kinds.js: the ten kinds of move, their colour pairs, marks and starter messages.
+// rounds/data/kinds.js: the eleven kinds of move, their colour pairs, marks and starter messages.
 import { describe, it, expect } from 'vitest';
 import * as K from '../../../rounds/data/kinds.js';
 import { KINDS, KIND_KEYS, MARKS, MESSAGE_ORDER, isKind, kindFromName, markSvg, moveName, moveLook, YEAR_NAME } from '../../../rounds/data/kinds.js';
 
 describe('the kinds', () => {
   it('come in the order Today takes them, thanks first and a pitch last', () => {
-    expect(KIND_KEYS).toEqual(['thanks', 'yes', 'photos', 'hello', 'checkin', 'together', 'intros', 'refresh', 'followup', 'pitch']);
+    expect(KIND_KEYS).toEqual(['thanks', 'yes', 'delivered', 'photos', 'hello', 'checkin', 'together', 'intros', 'refresh', 'followup', 'pitch']);
   });
   it('each have a name, a colour pair and a mark (rounds/NOTES.md)', () => {
     const rows = KIND_KEYS.map((k) => [k, KINDS[k].name, KINDS[k].bg, KINDS[k].fg, KINDS[k].mark]);
     expect(rows).toEqual([
       ['thanks', 'Say thanks', '#FFD100', '#313D45', 'sun'],
       ['yes', 'Say thanks for the yes', '#FFD100', '#313D45', 'sun'],
+      ['delivered', 'Follow up on the photos', '#FFD100', '#313D45', 'sun'],
       ['photos', 'Your photos are up', '#FFD100', '#313D45', 'sun'],
       ['hello', 'Say hello', '#13803F', '#FFD100', 'rise'],
       ['checkin', 'Check in', '#0A4FD6', '#FFAFAB', 'ring'],
@@ -35,9 +36,10 @@ describe('the kinds', () => {
   it('have a thank-you for a yes, and Your photos are up with its starter from connect/NOTES.md', () => {
     expect(KINDS.yes.starter).toBe("Thank you for the yes, [name]! I can't wait. I'll send a few ideas for the shoot soon.");
     expect(KINDS.photos.starter).toBe('The [shoot] set is up. Thank you again, feel free to share it.');
+    expect(KINDS.delivered.starter).toBe("Hi [name]! Hope you're loving the photos from [shoot]. It was so good making them with you. Want to plan the next one?");
   });
   it('are all listed on Messages, in the mockup order', () => {
-    expect(MESSAGE_ORDER).toEqual(['thanks', 'yes', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup']);
+    expect(MESSAGE_ORDER).toEqual(['thanks', 'yes', 'delivered', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup']);
     expect([...MESSAGE_ORDER].sort()).toEqual([...KIND_KEYS].sort());
   });
   it('draw their marks from the suite shapes', () => {
@@ -53,8 +55,8 @@ describe('the kinds', () => {
 });
 
 describe('isKind', () => {
-  it('knows the ten and nothing else', () => {
-    expect(KIND_KEYS).toHaveLength(10);
+  it('knows the eleven and nothing else', () => {
+    expect(KIND_KEYS).toHaveLength(11);
     expect(KIND_KEYS.every(isKind)).toBe(true);
     expect(isKind('toString')).toBe(false);
     expect(isKind('')).toBe(false);

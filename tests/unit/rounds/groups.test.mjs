@@ -3,7 +3,7 @@
 // check-ins come between them, one card at a time. rounds/data/plan.js, and
 // where people come in or change: person.js, eye-people.js, csv.js, pitch.js.
 import { describe, it, expect } from 'vitest';
-import { groupsOf, inGroup, leadGroup, cleanGroups, inGroups, groupWords, toggleGroup, afterShoot, afterDone, regroup, becomesRegular, madeRegular, madeClient, move } from '../../../rounds/data/plan.js';
+import { groupsOf, inGroup, leadGroup, cleanGroups, inGroups, groupWords, toggleGroup, afterShoot, afterDone, regroup, becomesRegular, madeRegular, madeClient, madeCollaborator, move } from '../../../rounds/data/plan.js';
 import { newPerson, fromImport, applyEdit, markDone, undoDone } from '../../../rounds/data/person.js';
 import { shootPeople, bringIn } from '../../../rounds/data/eye-people.js';
 import { rowOf } from '../../../rounds/data/csv.js';
@@ -100,6 +100,13 @@ describe('changing groups', () => {
   it('made a Client: Prospect drops away, Regular stays', () => {
     expect(madeClient({ group: 'regular' })).toMatchObject({ group: 'client', groups: ['regular', 'client'] });
     expect(madeClient({ group: 'prospect' })).toMatchObject({ group: 'client', groups: ['client'] });
+  });
+  it('made a collaborator (7 Dec): Regular added, New and Prospect drop away, Client stays', () => {
+    expect(madeCollaborator({ group: 'new' })).toMatchObject({ group: 'regular', groups: ['regular'] });
+    expect(madeCollaborator({ group: 'prospect' })).toMatchObject({ group: 'regular', groups: ['regular'] });
+    expect(madeCollaborator({ group: 'client', groups: ['new', 'client'] })).toMatchObject({ group: 'client', groups: ['regular', 'client'] });
+    expect(madeCollaborator({ group: 'regular' })).toMatchObject({ group: 'regular', groups: ['regular'] });
+    expect(madeCollaborator({ group: 'guest' })).toMatchObject({ group: 'regular', groups: ['regular', 'guest'] });
   });
 });
 

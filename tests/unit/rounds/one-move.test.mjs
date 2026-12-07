@@ -13,8 +13,8 @@ describe('the chips', () => {
     expect(O.KIND_CHIPS.map(([, n]) => n)).toEqual(['Check in', 'Working together', 'Say thanks', 'Say hello', 'Ask', 'Pitch', 'Other']);
   });
   it('put each kind under its chip, and one it does not know under Other', () => {
-    expect(['checkin', 'together', 'thanks', 'yes', 'photos', 'hello', 'intros', 'refresh', 'pitch', 'followup', 'other', 'odd'].map(O.chipOf))
-      .toEqual(['checkin', 'together', 'thanks', 'thanks', 'thanks', 'hello', 'ask', 'ask', 'pitch', 'pitch', 'other', 'other']);
+    expect(['checkin', 'together', 'thanks', 'yes', 'photos', 'delivered', 'hello', 'intros', 'refresh', 'pitch', 'followup', 'other', 'odd'].map(O.chipOf))
+      .toEqual(['checkin', 'together', 'thanks', 'thanks', 'thanks', 'thanks', 'hello', 'ask', 'ask', 'pitch', 'pitch', 'other', 'other']);
   });
   it('start on their next move, or Check in when there is none (or they were let go)', () => {
     expect(O.startChip(lindsey({ next: { kind: 'yes', due: TODAY } }))).toBe('thanks');

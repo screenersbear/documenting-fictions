@@ -1,4 +1,4 @@
-// The ten kinds of move (rounds/NOTES.md), in the order Today takes them
+// The eleven kinds of move (rounds/NOTES.md), in the order Today takes them
 // when more are due than fit: a thank you while it's fresh first, a pitch
 // last. Two are thank-yous of their own (round 2, connect): for a yes to a
 // shoot, and "Your photos are up" when a post from Layouts tags them.
@@ -18,6 +18,8 @@ const kind = (name, bg, fg, mark, starter) => ({ name, bg, fg, mark, starter });
 export const KINDS = {
   thanks: kind('Say thanks', '#FFD100', '#313D45', 'sun', 'Thank you for today, [name]! It was so good working with you.'),
   yes: kind('Say thanks for the yes', '#FFD100', '#313D45', 'sun', "Thank you for the yes, [name]! I can't wait. I'll send a few ideas for the shoot soon."),
+  // After a shoot is delivered (Starky, 7 Dec; data/after-delivery.js): how they like them, and the next one.
+  delivered: kind('Follow up on the photos', '#FFD100', '#313D45', 'sun', "Hi [name]! Hope you're loving the photos from [shoot]. It was so good making them with you. Want to plan the next one?"),
   photos: kind('Your photos are up', '#FFD100', '#313D45', 'sun', 'The [shoot] set is up. Thank you again, feel free to share it.'),
   hello: kind('Say hello', '#13803F', '#FFD100', 'rise', "Great meeting you at [where]! I'd love to work together sometime."),
   checkin: kind('Check in', '#0A4FD6', '#FFAFAB', 'ring', "Hey [name], it's been a minute. Want to plan the next one?"),
@@ -36,12 +38,12 @@ export const OTHER = 'other';
 export const OTHER_LOOK = kind('Other', '#C8CBCA', '#313D45', 'tag', '');
 export const lookOf = (key) => KINDS[key] || OTHER_LOOK;
 // The order Messages lists them in (as 05-messages).
-export const MESSAGE_ORDER = ['thanks', 'yes', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup'];
+export const MESSAGE_ORDER = ['thanks', 'yes', 'delivered', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup'];
 
 export const isKind = (key) => KIND_KEYS.includes(key);
 
 // What a kind's message is called, for USE YOUR THANK-YOU MESSAGE (thanks/04).
-const MESSAGE_WORDS = { thanks: 'thank-you', yes: 'thank-you', photos: 'photos are up', hello: 'hello', checkin: 'check-in', together: 'working together', intros: 'intros', refresh: 'refresh', followup: 'follow-up', pitch: 'pitch' };
+const MESSAGE_WORDS = { thanks: 'thank-you', yes: 'thank-you', delivered: 'follow-up on the photos', photos: 'photos are up', hello: 'hello', checkin: 'check-in', together: 'working together', intros: 'intros', refresh: 'refresh', followup: 'follow-up', pitch: 'pitch' };
 export const messageWord = (key) => MESSAGE_WORDS[key] || 'own';
 
 // A YEAR SINCE a shoot (round 2, connect/12; data/year-since.js) is a Check

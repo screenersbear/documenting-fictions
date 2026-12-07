@@ -48,10 +48,12 @@ window.EyeParts.addShootFinalImages = function addShootFinalImages(ed) {
     let added = [];
     Promise.all(files.map(f => ed.resizeImageFile(f, 1280, 0.72)))
       .then(newImages => { added = newImages; return ed.idbGetImages(ed.finalImagesKey(ed.currentShootId)).then(existing => {
-        const shouldSetCover = existing.length === 0 && newImages.length > 0;
+        // Every batch of finals gives the shoot a new cover: the first of
+        // the new ones (Starky, 7 Dec: "whenever you add photos to a shoot,
+        // one of those photos becomes the new project photo").
         const combined = existing.concat(newImages.map(src => ({ src, caption: '' })));
         return ed.idbSetImages(ed.finalImagesKey(ed.currentShootId), combined).then(() => {
-          if (shouldSetCover) {
+          if (newImages.length) {
             return ed.resizeDataUrlThumb(newImages[0], 200, 0.6).then(thumb => {
               ed.pendingProjectPhoto = thumb;
               return ed.savePhotoToIdb(ed.projectPhotoKey(ed.currentShootId), thumb);

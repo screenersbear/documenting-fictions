@@ -146,6 +146,38 @@ describe('yearsFromEye', () => {
   });
 });
 
+describe('deliveriesFromEye (Starky, 7 Dec)', () => {
+  const delivered = shoot('s1', { status: 'delivered', deliveredAt: new Date(2026, 10, 14, 18, 0).toISOString() });
+  const ana = { id: 'ana', name: 'Ana Ruiz', instagram: 'ana.jpg', group: 'new', added: '2026-11-01', letGo: false, shoots: ['s1'], next: { kind: 'thanks', due: '2026-11-11', step: 0 } };
+  it("gives a delivered shoot's talent Follow up on the photos, three days after, once", async () => {
+    eyeHas([delivered]);
+    await db.savePerson(ana);
+    expect(await E.deliveriesFromEye()).toBe(1);
+    const [p] = await db.listPeople();
+    expect(p.next).toEqual({ kind: 'delivered', due: '2026-11-17', step: 0, shootId: 's1', shoot: 'Shoot s1' });
+    expect(await db.getSetting('deliveredSeen', null)).toEqual(['s1']);
+    expect(await E.deliveriesFromEye()).toBe(0);
+  });
+  it("passes the delivery by with The shoot's people switched off", async () => {
+    window.DFConnect.setConnect('people', false);
+    eyeHas([delivered]);
+    await db.savePerson(ana);
+    expect(await E.deliveriesFromEye()).toBe(0);
+    expect((await db.listPeople())[0].next).toEqual(ana.next);
+    expect(await db.getSetting('deliveredSeen', null)).toEqual(['s1']);
+  });
+  it('works without the hand-offs loaded, and is nothing with no shoots or none delivered', async () => {
+    delete window.DFConnect;
+    expect(await E.deliveriesFromEye()).toBe(0);
+    eyeHas([shoot('s1', {})]);
+    await db.savePerson(ana);
+    expect(await E.deliveriesFromEye()).toBe(0);
+    expect(await db.getSetting('deliveredSeen', null)).toBeNull();
+    eyeHas([delivered]);
+    expect(await E.deliveriesFromEye()).toBe(1);
+  });
+});
+
 describe('eyePhoto', () => {
   it('is a talent photo as The Eye keeps it: a picture, or a picture with its caption', async () => {
     await eyeKeeps([['k1', ['data:image/png;base64,AQ==']], ['k2', [{ src: 'data:image/jpeg;base64,Ag==', caption: 'x' }, 'data:,later']]]);
@@ -195,6 +227,7 @@ describe('Rounds on its own', () => {
     expect(E.eyeShoots()).toEqual([]);
     expect(await E.bringInFromEye()).toBe(0);
     expect(await E.yearsFromEye()).toBe(0);
+    expect(await E.deliveriesFromEye()).toBe(0);
     expect(await E.eyePhoto('k1')).toBe('');
     expect(open).not.toHaveBeenCalled();
     expect(await db.listPeople()).toEqual([]);
