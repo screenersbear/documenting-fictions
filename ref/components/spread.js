@@ -1,16 +1,17 @@
 // Open, the notebook is plain pages the size of the screen. Going between its
-// two sections, Mood boards and Tags, is a plain slide (Starky, 14 Nov;
+// sections, Mood boards, Incoming and Tags, is a plain slide (Starky, 14 Nov;
 // DESIGN.md 9.4): the other section is drawn beside the page and the two
 // move together, under the finger while it's on the glass, then settling in
 // 240ms on the curve (.4, 0, .2, 1), no bounce or curl. With Reduce Motion,
 // a 150ms crossfade. Everything in a section scrolls.
 import { boardsScreen } from '../pages/boards.js';
 import { foldersScreen } from '../pages/folders.js';
+import { incomingScreen } from '../pages/incoming.js';
 
 const frame = document.getElementById('frame');
 const view = document.getElementById('view');
 const SLIDE_MS = 240, FADE_MS = 150, EASE = 'cubic-bezier(.4, 0, .2, 1)';
-export const sideOf = (i) => (i === 1 ? 'right' : 'left'); // which page of the shut book opens: Mood boards left, Tags right
+export const sideOf = (i) => (i === 2 ? 'right' : 'left'); // which page of the shut book opens: Mood boards (and Incoming) left, Tags right
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const at = (x) => `translate3d(${x}px, 0px, 0px)`;
 
@@ -32,7 +33,7 @@ export async function drawBeside(i, dir) {
   leaf.innerHTML = '<div class="paper"></div>';
   frame.append(leaf);
   const page = leaf.firstChild;
-  const ready = (i === 0 ? boardsScreen(page) : Promise.resolve(foldersScreen(page))).then(() => page.querySelector('.screen')?.classList.add('still'));
+  const ready = (i === 0 ? boardsScreen(page) : i === 1 ? incomingScreen(page) : Promise.resolve(foldersScreen(page))).then(() => page.querySelector('.screen')?.classList.add('still'));
   beside = { leaf, i, dir, ready };
   return ready;
 }

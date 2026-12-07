@@ -121,8 +121,8 @@ test.describe('One person through the notebooks', () => {
     await (await opened(page, 'Delete Sam Lee?')).locator('[data-yes]').click();
     await expect(toast(page)).toContainText('Deleted');
     await expect.poll(async () => (await yesLinks(page)).map((l) => l.name)).toEqual(['June Park']);
-    // Ref offers June's board only.
-    await page.goto('/ref/#/boards');
+    // Ref offers June's board only, in its Incoming (7 Dec).
+    await page.goto('/ref/#/incoming');
     await expect(page.locator('.df-slip .df-slip-title')).toHaveText('June Park said yes');
     expect(problems).toEqual([]);
     await ctx.close();

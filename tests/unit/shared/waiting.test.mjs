@@ -83,7 +83,9 @@ describe('hand-off rows', () => {
     expect(W.handoffRow({ type: 'finals', fromApp: 'the-eye', toApp: 'contact-sheet', title: 'Rooftop portraits', postIds: ['a', 'b'], createdAt: new Date(NOW).toISOString() }))
       .toEqual({ kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'Two posts from Rooftop portraits', line: 'From The Eye, today', params: { at: 'incoming' } }); // Layouts' Incoming (6 Dec)
     expect(W.handoffRow({ type: 'new-client', fromApp: 'rounds', toApp: 'ref', name: 'Dana Ortiz', createdAt: '2026-11-09T12:00:00.000Z' }))
-      .toMatchObject({ title: 'Dana Ortiz said yes', line: 'From Rounds, 9 Nov', params: { at: 'boards' } });
+      .toMatchObject({ title: 'Dana Ortiz said yes', line: 'From Rounds, 9 Nov', params: { at: 'incoming' } }); // Ref's Incoming (7 Dec)
+    // Anything else for Ref (finals from The Eye) still opens it at Mood boards.
+    expect(W.handoffRow({ type: 'finals-ref', fromApp: 'the-eye', toApp: 'ref', title: 'Rooftop', createdAt: '2026-11-09T12:00:00.000Z' }).params).toEqual({ at: 'boards' });
     expect(W.handoffRow({ type: 'post-people', fromApp: 'contact-sheet', toApp: 'rounds', title: ' Rooftop portraits ', createdAt: 'never' }))
       .toMatchObject({ title: 'Rooftop portraits', line: 'From Layouts', params: { at: 'today' } });
     expect(W.handoffRow({ type: 'post-people', fromApp: 'elsewhere', toApp: 'rounds', createdAt: new Date(NOW).toISOString() }))

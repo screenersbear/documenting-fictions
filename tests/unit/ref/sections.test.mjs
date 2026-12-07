@@ -1,0 +1,48 @@
+// ref/data/sections.js: Ref's sections in order (INCOMING since 7 Dec), and where each opens.
+import { describe, it, expect } from 'vitest';
+import { SECTIONS, sectionOf, hrefFor } from '../../../ref/data/sections.js';
+
+describe('SECTIONS', () => {
+  it('are Mood boards, Incoming, then Tags', () => {
+    expect(SECTIONS.map((s) => [s.key, s.name, s.href])).toEqual([
+      ['boards', 'Mood boards', '#/boards'],
+      ['incoming', 'Incoming', '#/incoming'],
+      ['tags', 'Tags', '#/folders'],
+    ]);
+  });
+});
+
+describe('sectionOf', () => {
+  it('finds each section by its route', () => {
+    expect(sectionOf('/boards')).toBe(0);
+    expect(sectionOf('/incoming')).toBe(1);
+    expect(sectionOf('/folders')).toBe(2);
+  });
+  it('puts a tag\'s own page in Tags, the photo folder named Incoming too', () => {
+    expect(sectionOf('/folder/abc')).toBe(2);
+    expect(sectionOf('/folder/incoming')).toBe(2);
+  });
+  it('is -1 for a page in no section, nothing, or something odd', () => {
+    expect(sectionOf('/board/b1')).toBe(-1);
+    expect(sectionOf('/new')).toBe(-1);
+    expect(sectionOf('/')).toBe(-1);
+    expect(sectionOf('')).toBe(-1);
+    expect(sectionOf(undefined)).toBe(-1);
+    expect(sectionOf(null)).toBe(-1);
+    expect(sectionOf('/incomingx')).toBe(-1);
+    expect(sectionOf('/folder')).toBe(-1);
+  });
+});
+
+describe('hrefFor', () => {
+  it('opens a section by its key', () => {
+    expect(hrefFor('incoming')).toBe('#/incoming');
+    expect(hrefFor('tags')).toBe('#/folders');
+    expect(hrefFor('boards')).toBe('#/boards');
+  });
+  it('opens Mood boards for no key or one it doesn\'t know', () => {
+    expect(hrefFor()).toBe('#/boards');
+    expect(hrefFor('')).toBe('#/boards');
+    expect(hrefFor('overview')).toBe('#/boards');
+  });
+});
