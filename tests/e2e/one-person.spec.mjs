@@ -21,6 +21,8 @@ async function menu(page, name, key) {
   await page.click('#view [data-band-more]');
   const m = await opened(page, name);
   await m.locator(`.choice[data-key="${key}"]`).click();
+  // Shooting together soon? (7 Dec): the yes is as a client.
+  if (key === 'yes') await (await opened(page, 'Shooting together soon?')).locator('.choice[data-key="yes"]').click();
 }
 async function rename(page, name, to, handle) {
   await menu(page, name, 'edit');
@@ -119,8 +121,8 @@ test.describe('One person through the notebooks', () => {
     await (await opened(page, 'Delete Sam Lee?')).locator('[data-yes]').click();
     await expect(toast(page)).toContainText('Deleted');
     await expect.poll(async () => (await yesLinks(page)).map((l) => l.name)).toEqual(['June Park']);
-    // Ref offers June's board only.
-    await page.goto('/ref/#/boards');
+    // Ref offers June's board only, in its Incoming (7 Dec).
+    await page.goto('/ref/#/incoming');
     await expect(page.locator('.df-slip .df-slip-title')).toHaveText('June Park said yes');
     expect(problems).toEqual([]);
     await ctx.close();

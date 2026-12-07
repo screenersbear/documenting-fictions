@@ -241,6 +241,9 @@ Ref's MOOD BOARDS a circle in quarters, TAGS a half circle over a dot). Inactive
 
 - **Shape:** 151px of solid band colour (59px of status bar and safe area, then 92), then four steps of 14, 11.2, 9 and 7.2px
   fading into the paper (4.2). A faint grain over the solid part (section 11).
+- **Under the clock (Live, 6 Dec, Starky):** the strip by the clock is the band's colour, never white. Since iOS 26 it takes
+  the colour of what's fixed at the top of the screen, so that holds the band colour under the page's paper (Layouts' notebook
+  and its full-screen pages).
 - **Title:** the section's name at the left, 16px in, 67px down (5.1). On a notebook's first section the title is the app's
   name and the label line says the section (The Eye's Overview: THE EYE over OVERVIEW).
 - **Buttons:** alone at the top right (67px down, 8px from the edge), 44px targets each holding a 40px ring: a 1.5px ring and a
@@ -271,8 +274,8 @@ Ref's MOOD BOARDS a circle in quarters, TAGS a half circle over a dot). Inactive
 - In the suite, **the way back is the notebooks glyph at the left of the section bar** (9.4), labelled "Back to your
   notebooks". It opens the shelf. Until 29 Nov it was a ring button at the start of the band's buttons; the list took
   that place (9.10).
-- **Layouts**, with no section bar, has a slim bar of its own for it: 64px with the home area, paper, a 1px `line` rule
-  on top, only the glyph (no divider). Its home page stops above it.
+- **Layouts** had a slim bar of its own for it (only the glyph) until 6 Dec, when it got two sections and the section bar
+  like the others (9.4).
 - **The one-time note:** the first time each notebook opens after the change, an ink tag (`#313D45`, radius 2) above
   the bar, YOUR NOTEBOOKS (11px 700 capitals, mango) over "The way back is down here now. Swiping right still works."
   (14px, paper), with a 1px ink hairline down to the glyph. No scrim. Any tap puts it away for good (one flag per
@@ -300,7 +303,12 @@ button. Used for a shoot's page, a guide, a board.
 - **The way back at its left (suite only, 29 Nov, 9.2):** the notebooks glyph, 28px like the marks, stroke 2, in `off`
   `#9AA3A8`, no label, centred on the row of marks and names, a 44px target; then a 1px `line` divider 36px tall,
   centred on the same row, 6px before the first section. The sections share the rest of the width.
-- **Hidden when an app has only one section** (Layouts, which has the slim bar of 9.2 instead).
+- **Hidden when an app has only one section.** Layouts has two since 6 Dec (Starky): LAYOUTS (three bars, its own mark) and
+  INCOMING (a round dropping into a tray: the posts made from a shoot's finals in The Eye, each hand-off with LOOK THEM
+  OVER). Its active mark is berry blade black and the notebook's colour.
+  Ref has three since 7 Dec (Starky): MOOD BOARDS, INCOMING (the same tray mark: boards the other notebooks ask for, a
+  yes from Rounds as a slip, ones tucked away under SET ASIDE until started; Mood boards lists only boards) and TAGS. Tags'
+  parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS) fold shut with a tap on their heading, kept per device.
 - **One bar at a time (Live, 4 Dec, Starky chose it over a bar that's always there):** a section's screens show the section
   bar. Inside one thing (a shoot, a board, a photo, a slideshow, a layout being made) that thing's own action bar takes its
   place, with the same foot as the section bar (`--nb-foot`: the bottom safe area less 13px, 11px at least), so nothing
@@ -393,6 +401,12 @@ ref/data/new-batch.js, ref/styles/new-batch.css.
 **The Eye's mood board SHARE (Live, 21 Nov, Starky):** a line big button under the board, "Share / as a PDF or images". It
 asks PDF or IMAGES, then puts the Ref boards' pages and the board's own photos together (each its own shape), then SAVE OR
 SHARE (a tap, for the iPhone's share sheet). Not in the New shoot guide.
+
+**The Eye's PAST MOOD BOARD and Save image (Live, 7 Dec, Starky):** on a shoot's mood board, a line big button "Past mood
+board / from last time with June" shows when a talent on it has an earlier shoot with a board. One such shoot: its board
+opens full size. More: a card, "Past mood boards / Which shoot with June?", a row each (cover, title, day · pictures),
+newest first; closing the picture comes back to the card. The picture viewer's ••• menu starts with Save image (the
+iPhone's share sheet, or a download); on someone else's board it's the only item.
 
 **Back to The Eye (Live, 21 Nov):** a board opened with a shoot's OPEN IN REF says "The Eye" in its band, and Back goes to
 that shoot, on the page it was on. Anywhere else in Ref ends it.
@@ -604,7 +618,7 @@ Only on a window at least 1100px wide with a mouse (the Mac app, a browser on a 
 hand are as above. The same pages, parts, words and colours.
 
 - **The section bar is a rail down the left (104px):** the way back to the notebooks on top, a 36px hairline, then each
-  section's mark over its name, on paper with a 1px `line` rule at its right. Layouts' rail holds only the way back.
+  section's mark over its name, on paper with a 1px `line` rule at its right. Layouts' rail holds the way back, LAYOUTS and INCOMING.
 - **The band runs the width of the window** beside the rail, the title and mark 48px in.
 - **The page has 48px sides and fills the window (Starky, 4 Dec: "so much space"):** lists are tiles in as many columns as fit (shoots, the Overview's lists, Reflections' weeks, the Archive, mood boards, Rounds' people); Stats and Rounds' Today and promises keep a measure (1100px, 880px).
 - **Lists become tiles side by side:** The Eye's shoots (each status group its own grid), Ref's mood boards, Layouts'

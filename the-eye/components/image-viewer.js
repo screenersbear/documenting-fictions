@@ -7,7 +7,6 @@ window.EyeParts.addImageViewer = function addImageViewer(ed) {
   const imageViewerOverlay = document.getElementById('imageViewerOverlay');
   const imageViewerImg = document.getElementById('imageViewerImg');
   const imageViewerMenu = document.getElementById('imageViewerMenu');
-  const imageViewerMenuBtn = document.getElementById('imageViewerMenuBtn');
   const imageViewerStage = document.getElementById('imageViewerStage'); ed.imageViewerStage = imageViewerStage;
   const imageViewerCaptionOverlay = document.getElementById('imageViewerCaptionOverlay'); ed.imageViewerCaptionOverlay = imageViewerCaptionOverlay;
   const imageViewerCaptionText = document.getElementById('imageViewerCaptionText');
@@ -17,6 +16,7 @@ window.EyeParts.addImageViewer = function addImageViewer(ed) {
   ed.viewerIndex = null;
   let viewerStorageKey = null;
   let viewerOnUpdate = null;
+  let viewerName = '';
 
   function renderViewerCaption() {
     const img = ed.viewerImages[ed.viewerIndex];
@@ -33,17 +33,22 @@ window.EyeParts.addImageViewer = function addImageViewer(ed) {
   }
 
   // onUpdate re-renders whichever grid opened the viewer after a caption
-  // edit; allowProjectPhoto hides the shoot-only "set as project photo"
-  // menu when the viewer is opened from a context with no project photo
-  // (e.g. journal entry photos).
-  function openImageViewer(images, idx, storageKey, onUpdate, allowProjectPhoto) {
+  // edit; allowProjectPhoto false leaves only Save image in the menu (no
+  // "set as cover photo" or delete) when the viewer is opened from a
+  // context with no project photo (e.g. journal entry photos, a past
+  // shoot's board). name: what a saved picture is called (else the shoot's
+  // "<name> mood board", from storageKey).
+  function openImageViewer(images, idx, storageKey, onUpdate, allowProjectPhoto, name) {
     ed.viewerImages = images;
     ed.viewerIndex = idx;
     viewerStorageKey = storageKey;
     viewerOnUpdate = onUpdate || null;
+    viewerName = name || '';
     imageViewerImg.src = images[idx].src;
     imageViewerMenu.hidden = true;
-    imageViewerMenuBtn.hidden = allowProjectPhoto === false;
+    const own = allowProjectPhoto !== false;
+    document.getElementById('setProjectPhotoFromViewer').hidden = !own;
+    document.getElementById('deleteImageFromViewer').hidden = !own;
     renderViewerCaption();
     imageViewerOverlay.hidden = false;
     allowViewportZoom(true);
@@ -109,6 +114,31 @@ window.EyeParts.addImageViewer = function addImageViewer(ed) {
 
   document.getElementById('imageViewerMenuBtn').addEventListener('click', () => {
     imageViewerMenu.hidden = !imageViewerMenu.hidden;
+  });
+
+  // Save image (Starky, 7 Dec: to reuse one from a mood board): the
+  // picture as a file, to the iPhone's share sheet (Save Image) or a download.
+  function viewerFileBase() {
+    if (viewerName) return viewerName;
+    const s = viewerStorageKey && ed.state.shoots.find(x => x.id === viewerStorageKey);
+    return s ? `${ed.shootDisplayName(s)} mood board` : 'The Eye picture';
+  }
+  document.getElementById('saveImageFromViewer').addEventListener('click', async () => {
+    imageViewerMenu.hidden = true;
+    const img = ed.viewerImages[ed.viewerIndex];
+    if (!img || !img.src) return;
+    const base = viewerFileBase();
+    const idx = ed.viewerImages.length > 1 ? ed.viewerIndex : -1;
+    try {
+      let file = ed.pictureFile(img.src, base, idx);
+      if (!file) {
+        const blob = await (await fetch(img.src)).blob();
+        file = new File([blob], ed.pictureFileName(base, idx, blob.type), { type: blob.type || 'image/jpeg' });
+      }
+      await window.DFDataParts.saveFile(file);
+    } catch (e) {
+      ed.showToast("That picture couldn't be saved.");
+    }
   });
 
   document.getElementById('setProjectPhotoFromViewer').addEventListener('click', () => {

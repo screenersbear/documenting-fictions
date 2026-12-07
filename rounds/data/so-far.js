@@ -15,12 +15,12 @@ import { isDay } from './dates.js';
 
 // What was done, by the move's kind. [who] is their first name.
 const WHAT = {
-  thanks: 'Said thanks', yes: 'Said thanks for the yes', photos: 'Told [who] the photos were up',
+  thanks: 'Said thanks', yes: 'Said thanks for the yes', photos: 'Told [who] the photos were up', delivered: 'Followed up on the photos', together: 'Asked [who] to work together',
   hello: 'Said hello', checkin: 'Checked in', intros: 'Asked [who] for intros',
   refresh: 'Offered [who] a refresh', followup: 'Followed up', pitch: 'Pitched [who]', other: 'Reached out',
 };
 const YEAR = 'Sent a final, a year on';
-const ANSWERED = { yes: '[who] said yes', no: '[who] said not now' };
+const ANSWERED = { yes: '[who] said yes', collab: '[who] said yes, to shoot again together', no: '[who] said not now' };
 const SHOT = 'Shot in The Eye.';
 
 const row = (o) => ({ id: '', at: 0, look: '', mark: '', how: '', howWords: '', note: '', noteOnly: false, ...o });

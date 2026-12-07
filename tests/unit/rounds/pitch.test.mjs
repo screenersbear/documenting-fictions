@@ -1,8 +1,8 @@
 // rounds/data/pitch.js: HOW DID THE PITCH GO? (connect/05), its answers and what a yes passes to Ref.
 import { describe, it, expect } from 'vitest';
-import { ANSWERS, pitchedOn, saidYes, asksAboutPitch, offersYes, answerPitch, yesLine, clientFor } from '../../../rounds/data/pitch.js';
+import { ANSWERS, pitchedOn, saidYes, asksAboutPitch, offersYes, answerPitch, yesLine, clientFor, answerCollab, saidCollab } from '../../../rounds/data/pitch.js';
 import { newPerson } from '../../../rounds/data/person.js';
-import { move } from '../../../rounds/data/plan.js';
+import { move, groupsOf } from '../../../rounds/data/plan.js';
 
 const T = '2026-11-14';
 const dana = { ...newPerson({ id: 'd', name: 'Dana Ortiz', group: 'prospect', instagram: '@danaortiz.studio' }, '2026-11-01'), next: move('followup', '2026-11-10', 1), pitched: '2026-11-03' };
@@ -163,5 +163,50 @@ describe('offersYes (YES, LET\'S SHOOT on their page)', () => {
   it('nothing for no one', () => {
     expect(offersYes(null)).toBe(false);
     expect(offersYes(undefined)).toBe(false);
+  });
+});
+
+describe('answerCollab (Starky, 7 Dec: a collaborator wants to shoot again)', () => {
+  const ana = newPerson({ id: 'a', name: 'Ana Lima', group: 'new' }, '2026-11-01');
+  it('makes someone new a Regular, with Working together next today', () => {
+    const after = answerCollab(ana, T);
+    expect(groupsOf(after)).toEqual(['regular']);
+    expect(after.group).toBe('regular');
+    expect(after.groupPicked).toBe(true);
+    expect(after.next).toEqual(move('together', T));
+    expect(after.pitch).toMatchObject({ answer: 'collab', on: T });
+    expect(saidCollab(after)).toBe(true);
+  });
+  it('takes back a client yes: Client goes, the groups from before come back', () => {
+    const yes = answerPitch(ana, 'yes', T);
+    expect(groupsOf(yes)).toContain('client');
+    const after = answerCollab(yes, T);
+    expect(groupsOf(after)).toEqual(['regular']);
+    expect(after.pitch.before).toEqual(yes.pitch.before);
+    // and a client yes after it still starts from before the first answer
+    const again = answerPitch(after, 'yes', T);
+    expect(groupsOf(again)).toEqual(['regular', 'client']);
+  });
+  it('keeps a Client who was one already (booked before), and drops Prospect', () => {
+    const both = { ...ana, group: 'client', groups: ['client'] };
+    expect(groupsOf(answerCollab(both, T))).toEqual(['regular', 'client']);
+    expect(groupsOf(answerCollab(dana, T))).toEqual(['regular']);
+  });
+  it("stops the page asking how the pitch went and hides the page's chip", () => {
+    const after = answerCollab(dana, T);
+    expect(asksAboutPitch(after, '2026-11-03')).toBe(false);
+    expect(offersYes(after)).toBe(false);
+    expect(saidYes(after)).toBe(false);
+  });
+  it('keeps how they were before, for a later client yes: picked groups, no move, an older yes kept only group', () => {
+    const picked = answerCollab({ ...ana, groupPicked: true, next: null }, T);
+    expect(picked.pitch.before).toEqual({ group: 'new', groups: ['new'], groupPicked: true, next: null });
+    const old = { ...ana, group: 'client', groups: ['client'], pitch: { answer: 'yes', on: T, before: { group: 'prospect', groupPicked: false, next: null } } };
+    expect(groupsOf(answerCollab(old, T))).toEqual(['regular']);
+  });
+  it('saidCollab is false without an answer, or with another', () => {
+    expect(saidCollab(ana)).toBe(false);
+    expect(saidCollab(answerPitch(ana, 'yes', T))).toBe(false);
+    expect(saidCollab({ ...ana, pitch: null })).toBe(false);
   });
 });

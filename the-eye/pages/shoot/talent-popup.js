@@ -113,6 +113,8 @@ window.EyeParts.addShootTalentPopup = function addShootTalentPopup(ed) {
     document.getElementById('talentFindInput').value = '';
     fillTalentModalForm();
     document.getElementById('talentModalOverlay').hidden = false;
+    // No photo yet: theirs from Rounds, if they have one there.
+    ed.talentPhotoFromRounds();
   }
 
   // Up to five people you know under Name as you type; picking one fills the card.

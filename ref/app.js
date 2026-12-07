@@ -1,4 +1,4 @@
-// Ref starts here. Routes: #/ shut, #/boards, #/folders, #/folder/<id>, #/new,
+// Ref starts here. Routes: #/ shut, #/boards, #/incoming, #/folders, #/folder/<id>, #/new,
 // #/board/<id>.
 // Set up once, before anything else: sheets above the keyboard, the iPhone's
 // screen, no page zoom.
@@ -8,6 +8,8 @@ import './components/no-zoom.js';
 import { refresh } from './data/library.js';
 import { boardsScreen } from './pages/boards.js';
 import { foldersScreen } from './pages/folders.js';
+import { incomingScreen } from './pages/incoming.js';
+import { sectionOf, hrefFor } from './data/sections.js';
 import { folderScreen } from './pages/folder.js';
 import { newBoardScreen } from './pages/newboard.js';
 import { boardScreen } from './pages/board.js';
@@ -55,11 +57,11 @@ async function route() {
   keepReturn(session(), location.hash || '#/'); // Back to The Eye lasts while that board is open
   const h = (location.hash || '#/').slice(1) || '/';
   if (suite && h === '/') { suite.home(); return; }
-  const section = h === '/boards' ? 0 : h === '/folders' || h.startsWith('/folder/') ? 1 : -1;
+  const section = sectionOf(h);
   if (h !== '/') {
     frame.dataset.side = sideOf(section);
-    titleL.textContent = section === 0 ? 'Mood boards' : '';
-    titleR.textContent = section === 1 ? 'Tags' : '';
+    titleL.textContent = section === 0 ? 'Mood boards' : section === 1 ? 'Incoming' : '';
+    titleR.textContent = section === 2 ? 'Tags' : '';
   }
   setBook(h !== '/');
   if (h === '/') { showSection(-1); return; }
@@ -69,6 +71,7 @@ async function route() {
     if (mine !== token) return;
     let m;
     if (h === '/boards') await boardsScreen(view);
+    else if (h === '/incoming') await incomingScreen(view);
     else if (h === '/folders') foldersScreen(view);
     else if (h === '/new') newBoardScreen(view);
     else if ((m = h.match(/^\/folder\/(.+)$/))) folderScreen(view, decodeURIComponent(m[1]));
@@ -76,7 +79,7 @@ async function route() {
       const destroy = await boardScreen(view, decodeURIComponent(m[1]));
       if (mine !== token) destroy(); else destroyCurrent = destroy;
     } else location.hash = '#/boards';
-    if (mine === token) showSection(section, h === '/boards' || h === '/folders');
+    if (mine === token) showSection(section, h === '/boards' || h === '/incoming' || h === '/folders');
     // Each time Ref opens, once its first page is up: anything new from your photos? (components/new-batch.js)
     if (mine === token && !opened) { opened = true; setTimeout(() => askOnOpen({ firstVisit: firstOpen, handedOff }), 1000); }
   } catch (e) {
@@ -99,10 +102,10 @@ if (suite && suite.get('board')) {
   history.replaceState(null, '', `#/board/${encodeURIComponent(suite.get('board'))}`);
 }
 else if (client || pickFor) history.replaceState(null, '', '#/boards');
-else if (suite && (location.hash || '#/') === '#/') history.replaceState(null, '', suite.at === 'tags' ? '#/folders' : '#/boards');
+else if (suite && (location.hash || '#/') === '#/') history.replaceState(null, '', hrefFor(suite.at));
 else if (!suite && startPage() && (location.hash || '#/') === '#/') history.replaceState(null, '', startPage());
-// The list's rows of Ref's own: a board, Tags, or Mood boards (where the slips are).
-window.DFList?.setup({ here: 'ref', openHere: (p) => { location.hash = p.board ? `#/board/${encodeURIComponent(p.board)}` : p.at === 'tags' ? '#/folders' : '#/boards'; } });
+// The list's rows of Ref's own: a board, or a section (Incoming, where the slips are; Tags; Mood boards).
+window.DFList?.setup({ here: 'ref', openHere: (p) => { location.hash = p.board ? `#/board/${encodeURIComponent(p.board)}` : hrefFor(p.at); } });
 // Ref tells the one list of people its boards, now and after each change.
 tellPeopleFromNowOn();
 tellPeople(3000);
@@ -124,7 +127,7 @@ route().then(() => {
   setTimeout(() => takePeopleEdits().then((changed) => {
     changed.forEach((b) => keepUp(b.id));
     const open = changed.some((b) => (location.hash || '') === `#/board/${encodeURIComponent(b.id)}`);
-    if (open || (changed.length && /^#\/(boards)?$/.test(location.hash || '#/'))) route();
+    if (open || (changed.length && /^#\/(boards|incoming)?$/.test(location.hash || '#/'))) route();
   }).catch(console.error), 1800);
   setTimeout(() => keepUp(), 4000);
   // Then boards waiting on someone go on, once that person has a shoot.

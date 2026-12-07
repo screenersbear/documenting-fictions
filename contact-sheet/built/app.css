@@ -1258,6 +1258,9 @@ user-select: none;
 -webkit-touch-callout: none;
 touch-action: manipulation;
 }
+.nb.is-reading { background: var(--band); transition: opacity 0.2s, background-color 0s linear 0.24s; }
+body[data-route="book"]:has(.nb.is-reading) { background: var(--band); }
+.sheet-overlay:has(> .sheet-page) { background: var(--band); }
 .nb.is-waiting { opacity: 0; }
 .nb-float {
 position: absolute;
@@ -1578,8 +1581,7 @@ transition: opacity 0.22s;
 .nb.is-reading .nb-toc { opacity: 1; }
 .nb-toc[hidden] { display: none; }
 @media (display-mode: standalone) { html.fitting .nb-sun { visibility: hidden; } }
-html.df-suite .nb-toc .toc-page { bottom: calc(33px + max(8px, calc(env(safe-area-inset-bottom) - 2px))); padding-bottom: 24px; }
-.nb-toc > .way-back-bar { position: absolute; }
+.nb-toc .toc-page { bottom: var(--cs-bar); padding-bottom: 24px; }
 .toc-page {
 --side: max(16px, calc((100vw - 560px) / 2));
 position: absolute;
@@ -2014,6 +2016,35 @@ display: block; left: 0; top: 0; width: 1px; height: 1px; padding: 0; overflow: 
 .posts-edit { flex: 1; background: none; box-shadow: inset 0 0 0 1.5px var(--text); color: var(--text); }
 .posts-share { flex: 1.6; background: var(--band); color: var(--band-small); }
 
+/* ---- styles/section-bar.css ---- */
+:root { --cs-foot: max(11px, calc(var(--sa-b) - 13px)); --cs-bar: calc(64px + var(--cs-foot)); }
+.cs-sections {
+position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: var(--cs-bar); max-width: 620px; margin: 0 auto; box-sizing: border-box;
+display: flex; align-items: flex-start; padding: 8px 12px var(--cs-foot); background: var(--paper); border-top: 1px solid var(--line);
+user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.cs-sections.has-way { padding-left: 0; }
+@media (display-mode: standalone) { html.fitting .cs-sections { visibility: hidden; } }
+.cs-sections .sec-row { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: flex-start; gap: 48px; }
+.cs-sections .sec { --mk-1: #9AA3A8; --mk-2: #D6DADD; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 96px; height: 52px;
+font: 500 10px/14px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); text-decoration: none; -webkit-touch-callout: none; }
+.cs-sections .sec[aria-current="page"] { --mk-1: var(--text); --mk-2: var(--band); color: var(--text); font-weight: 700; }
+.cs-sections .sec svg { width: 28px; height: 28px; }
+.cs-sections .mk-1, .in-empty-mark .mk-1 { fill: var(--mk-1); }
+.cs-sections .mk-2, .in-empty-mark .mk-2 { fill: var(--mk-2); }
+
+/* ---- styles/incoming.css ---- */
+.in-group { padding: 4px 0 20px; border-bottom: 1px solid var(--text); }
+.in-group + .in-group { padding-top: 20px; }
+.in-title { margin: 12px 0 0; font: 300 22px/28px var(--ui); color: var(--text); text-transform: none; letter-spacing: 0; }
+.in-line { margin: 2px 0 6px; font: 500 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums; }
+.in-rows { border-top: 1px solid var(--line); }
+.in-open { display: inline-flex; align-items: center; height: 44px; margin-top: 8px; padding: 0 18px; border: 0; border-radius: 22px;
+background: var(--band); color: var(--band-small); font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.in-empty { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 48px 24px 0; text-align: center; }
+.in-empty-mark { --mk-1: var(--text); --mk-2: var(--band); width: 96px; height: 96px; }
+.in-empty p { margin: 0; max-width: 300px; font: 400 17px/24px var(--ui); color: var(--dim); }
+
 /* ---- styles/shared/pending.css ---- */
 .pending-btn.has-n > span { background: var(--partner); box-shadow: none; color: var(--band); }
 .pl-n { font: 700 17px/1 var(--ui, "Figtree", system-ui, sans-serif); font-variant-numeric: tabular-nums; letter-spacing: 0; }
@@ -2116,4 +2147,5 @@ padding: 28px 0; border-top: 0; border-right: 1px solid #E1E1DC; box-shadow: non
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
 :where(html:not(.is-turned)) #app { --side: var(--desk-side); max-width: none; margin: 0 0 0 var(--rail); padding: 0 var(--desk-side) 64px; }
 :where(html:not(.is-turned)) .toc-page { --side: var(--desk-side); left: var(--rail); }
+.nb-toc .toc-page { bottom: 0; }
 }

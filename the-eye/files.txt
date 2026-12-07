@@ -76,6 +76,7 @@ built/app.css smaller
   styles/journal-entry-view.css
   styles/shared-rows.css
   styles/image-viewer.css
+  styles/past-board.css
   styles/pdf-preview.css
   styles/save-confirm.css
   styles/new-shoot-wizard.css
@@ -132,6 +133,7 @@ built/app.css smaller
   styles/shared/desktop.css
   styles/date-fields.css
   styles/desktop.css
+  styles/mother-strip.css
 
 # The screens and popups, in the order they sit in the page. Each piece starts
 # with a line saying what it is, which isn't joined.
@@ -148,6 +150,7 @@ built/markup.js
   pages/shoot/people.html
   pages/shoot/location.html
   pages/shoot/manage-lists.html
+  pages/shoot/past-board.html
   pages/stats/region-popup.html
   pages/app-menu/frameworks.html
   components/image-viewer.html
@@ -216,12 +219,16 @@ built/app.js smaller
   components/shelf-items.js
   components/people-out.js
   components/talent-since.js
+  components/past-boards.js
   components/say-thanks.js
   components/lessons-to-ref.js
+  components/mother-cards.js
   components/finals-tags.js
   components/status-steps.js
+  components/detail-order.js
   components/project-cover.js
   components/profile-photos.js
+  components/rounds-match.js
   components/helpers.js
   components/held-upright.js
   components/shoot-kinds.js
@@ -234,10 +241,12 @@ built/app.js smaller
   data/save.js
   data/photo-sync.js
   data/sync.js
+  components/hold-photo.js
   components/shoot-row.js
   components/project-groups.js
   data/image-store.js
   data/photo-store.js
+  data/rounds-photos.js
   pages/app-menu/storage-usage.js
   components/projects.js
   components/multi-day-mirroring.js
@@ -276,6 +285,7 @@ built/app.js smaller
   pages/shoot/talents.js
   pages/shoot/past-talents.js
   pages/shoot/talent-popup.js
+  pages/shoot/talent-rounds-photo.js
   pages/shoot/team.js
   pages/shoot/team-member-popup.js
   pages/shoot/shoot-fields.js
@@ -307,9 +317,11 @@ built/app.js smaller
   pages/shoot/shoot-open.js
   pages/shoot/moodboard.js
   components/board-groups.js
+  components/board-pictures.js
   components/ref-return.js
   pages/shoot/moodboard-add.js
   pages/shoot/moodboard-share.js
+  pages/shoot/past-board.js
   components/image-viewer.js
   pages/projects/photo-crop.js
   pages/projects/project-photo.js
@@ -321,6 +333,7 @@ built/app.js smaller
   pages/shoot/multi-day.js
   pages/shoot/multi-day-prompt.js
   pages/shoot/shoot-close.js
+  pages/shoot/mother-strip.js
   pages/shoot-options/shoot-options.js
   pages/shoot-options/change-title.js
   pages/shoot-options/change-photo.js

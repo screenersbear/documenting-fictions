@@ -48,7 +48,7 @@ test("SHOOTING TOGETHER SOON? asks, and a yes makes them a Client with the thank
   const { ctx, page, problems } = await junesPage(browser, testInfo);
   await page.click('#view .person-acts [data-yes]');
   const ask = await opened(page, 'Shooting together soon?');
-  await expect(ask.locator('.choice-label')).toHaveText(['Yes, June said yes', 'Not yet. Pitch them', 'Not now']);
+  await expect(ask.locator('.choice-label')).toHaveText(['Yes, as a collaborator', 'Yes, as a client', 'Not yet. Pitch them', 'Not now']);
   await page.screenshot({ path: testInfo.outputPath('ask.png') });
   await ask.locator('[data-key="no"]').click();
   await expect(page.locator('#view .person-line')).not.toHaveText('Client now.');
@@ -58,6 +58,34 @@ test("SHOOTING TOGETHER SOON? asks, and a yes makes them a Client with the thank
   await expect(page.locator('#toast')).toContainText('June is a Client now.');
   await expect(page.locator('#view .person-next-what')).toHaveText('Say thanks for the yes');
   await expect(page.locator('#view .person-act')).toHaveText(['Promise']);
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+test('SHOOTING TOGETHER SOON? > YES, AS A COLLABORATOR makes them a Regular with Working together next; the menu can make it a client yes (Starky, 7 Dec)', async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await junesPage(browser, testInfo);
+  await page.click('#view .person-acts [data-yes]');
+  await (await opened(page, 'Shooting together soon?')).locator('[data-key="collab"]').click();
+  await expect(page.locator('#toast')).toContainText('June is a collaborator.');
+  await expect(page.locator('#view .person-line')).toContainText('Regular');
+  await expect(page.locator('#view .person-line')).not.toContainText('Client');
+  await expect(page.locator('#view .person-next-what')).toHaveText('Working together');
+  await expect(page.locator('#view .person-act')).toHaveText(['Promise']);
+  // The menu still asks, marked as said; a client yes from there.
+  await page.click('#view [data-band-more]');
+  const m = await opened(page, 'June Park');
+  await expect(m.locator('.choice', { hasText: 'Shooting together soon?' })).toContainText('They said yes, as a collaborator.');
+  await m.locator('.choice', { hasText: 'Shooting together soon?' }).click();
+  const ask = await opened(page, 'Shooting together soon?');
+  await expect(ask.locator('[data-key="collab"]')).toHaveClass(/current/);
+  await ask.locator('[data-key="yes"]').click();
+  await expect(page.locator('#view .person-line')).toHaveText('Client now.');
+  // And back to a collaborator: Client goes again.
+  await page.click('#view [data-band-more]');
+  await (await opened(page, 'June Park')).locator('.choice', { hasText: 'Shooting together soon?' }).click();
+  await (await opened(page, 'Shooting together soon?')).locator('[data-key="collab"]').click();
+  await expect(page.locator('#view .person-line')).not.toContainText('Client');
+  await expect(page.locator('#view .person-next-what')).toHaveText('Working together');
   expect(problems).toEqual([]);
   await ctx.close();
 });

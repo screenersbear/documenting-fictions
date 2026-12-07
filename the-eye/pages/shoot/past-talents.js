@@ -77,6 +77,8 @@ window.EyeParts.addShootPastTalents = function addShootPastTalents(ed) {
     // person instead of leaving them out of sync.
     ed.talentModalDraft._matchName = t.name || '';
     ed.fillTalentModalForm();
+    // No photo here: theirs from Rounds, if they have one there.
+    ed.talentPhotoFromRounds();
   }
 
   document.getElementById('pastTalentsSelect').addEventListener('change', (e) => {

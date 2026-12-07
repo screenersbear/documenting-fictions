@@ -30,6 +30,11 @@ async function menu(page, name, label) {
   const m = await opened(page, name);
   await m.locator('.choice', { hasText: label }).click();
 }
+// The menu's Shooting together soon? (7 Dec), then Yes, as a client.
+async function clientYes(page, name) {
+  await menu(page, name, 'Shooting together soon?');
+  await (await opened(page, 'Shooting together soon?')).locator('[data-key="yes"]').click();
+}
 
 const links = (page, match) => page.evaluate((m) => window.DFData.linksWhere(m), match);
 const chip = (page, label) => page.locator('#view .pitch-chip', { hasText: label });
@@ -118,7 +123,7 @@ test.describe('Rounds: how the notebooks connect', () => {
     const { ctx, page } = await openRounds(browser, testInfo);
     await addPeople(page, 'name,group\nAna Lima,new\n');
     await personPage(page, 'Ana Lima');
-    await menu(page, 'Ana Lima', "Yes, let's shoot");
+    await clientYes(page, 'Ana Lima');
     await expect(page.locator('#view .pitch-label')).toHaveText('Shooting together?');
     await expect(chip(page, "Yes, let's shoot")).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#view .person-line')).toHaveText('Client now.');
@@ -128,8 +133,8 @@ test.describe('Rounds: how the notebooks connect', () => {
     // The menu still shows it (20 Nov), marked as said.
     await page.click('#view [data-band-more]');
     const m = await opened(page, 'Ana Lima');
-    await expect(m.locator('.choice', { hasText: "Yes, let's shoot" })).toHaveClass(/current/);
-    await expect(m.locator('.choice', { hasText: "Yes, let's shoot" })).toContainText('They said yes.');
+    await expect(m.locator('.choice', { hasText: 'Shooting together soon?' })).toHaveClass(/current/);
+    await expect(m.locator('.choice', { hasText: 'Shooting together soon?' })).toContainText('They said yes, as a client.');
     await ctx.close();
   });
 
@@ -138,7 +143,7 @@ test.describe('Rounds: how the notebooks connect', () => {
     await page.evaluate(() => localStorage.setItem('df-connect', JSON.stringify({ clients: false })));
     await addPeople(page, 'name,group\nAna Lima,new\n');
     await personPage(page, 'Ana Lima');
-    await menu(page, 'Ana Lima', "Yes, let's shoot");
+    await clientYes(page, 'Ana Lima');
     await expect(page.locator('#view .person-line')).toHaveText('Client now.');
     await expect(page.locator('#view .passed-ref')).toHaveCount(0);
     expect(await links(page, { type: 'new-client' })).toHaveLength(0);

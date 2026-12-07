@@ -11,6 +11,7 @@
 // cards, and is the page once the day is done. A post from Layouts that tags
 // people here shows as a slip at the top, once. Promises due today (or
 // late) show as cards above the moves (pages/today-promises.js, 1 Dec).
+// After an event, Met anyone new? asks under the slips (pages/event-ask.js, 6 Dec).
 import { bandHtml } from '../components/band.js';
 import { fillPhotos } from '../components/photo.js';
 import { esc } from '../components/util.js';
@@ -31,6 +32,7 @@ import { doneTodayHtml, wireDoneToday } from './done-today.js';
 import { leadsHtml, openLeads } from './leads.js';
 import { postSlipsHtml, wirePostSlips } from './post-slip.js';
 import { todayPromisesHtml, wireTodayPromises } from './today-promises.js';
+import { eventAsksHtml, wireEventAsks } from './event-ask.js';
 
 // The count, + CONNECTION beside it (rounds/06; a filled pill since 20 Nov), and the arc.
 const head = (count, arc) => `<div class="today-head"><span class="today-count-row">${count ? `<span class="today-count">${count}</span>` : ''}<button type="button" class="today-reach" data-reach>${PLUS}Connection</button></span>${arc}</div>`;
@@ -74,18 +76,22 @@ export async function todayScreen(view, { beside = false, again = false } = {}) 
   const today = dayOf();
   if (!again) flip = fresh(today);
   const [{ people, pick, week }, { done: doneToday }] = await Promise.all([loadToday(), loadDone()]);
-  const [leads, slips] = await Promise.all([leadsHtml(people), postSlipsHtml(people).catch(() => '')]);
+  const [leads, slips, events] = await Promise.all([leadsHtml(people), postSlipsHtml(people).catch(() => ''), eventAsksHtml().catch(() => '')]);
   const byId = new Map(people.map((p) => [p.id, p]));
   const left = waiting(pick).map((id) => byId.get(id));
   const ids = left.map((p) => p.id);
   const at = frontAt(ids, flip, today);
-  view.innerHTML = `<div class="screen"><div class="scroll">${bandHtml({ title: 'Rounds', place: 'Today' })}${slips}${leads}${todayPromisesHtml(people, today)}${left.length ? stackHtml(pick, left, today, at) : calmHtml(people, pick, today, week)}${doneTodayHtml(doneToday)}</div></div>`;
+  // Drawn again (a swipe, LATER, an undo): the page stays where it was scrolled to.
+  const was = again ? view.querySelector('.scroll')?.scrollTop || 0 : 0;
+  view.innerHTML = `<div class="screen"><div class="scroll">${bandHtml({ title: 'Rounds', place: 'Today' })}${slips}${events}${leads}${todayPromisesHtml(people, today)}${left.length ? stackHtml(pick, left, today, at) : calmHtml(people, pick, today, week)}${doneTodayHtml(doneToday)}</div></div>`;
+  if (was) view.querySelector('.scroll').scrollTop = was;
   fillPhotos(view, people);
   if (beside) return;
   const redraw = () => todayScreen(view, { again: true }).then(() => view.querySelector('.screen')?.classList.add('still'));
   view.querySelector('[data-add]')?.addEventListener('click', () => openAddPerson(() => todayScreen(view)));
   wireDoneToday(view, doneToday, redraw);
   wireTodayPromises(view, people, today, redraw);
+  wireEventAsks(view, redraw);
   view.querySelector('[data-leads]')?.addEventListener('click', () => openLeads(redraw));
   view.querySelector('[data-reach]')?.addEventListener('click', () => openReachOut(redraw));
   // Someone's move, from a slip: as from their card.

@@ -17,6 +17,8 @@ export function reasonFor(person, today) {
       return "They said yes to a shoot. A quick thank you while it's fresh.";
     case 'photos':
       return n.shoot ? `The ${n.shoot} set is up, and they're tagged in it.` : "Their photos are up, and they're tagged in them.";
+    case 'delivered':
+      return `${n.shoot ? `The ${n.shoot} photos went out` : 'Their photos went out'}. Ask how ${firstName(person.name) ? `${firstName(person.name)} likes` : 'they like'} them, and plan the next one.`;
     case 'hello':
       if (person.group === 'guest') return 'One friendly note: send them their photos.';
       return person.note || "You just met. A quick hello while it's fresh.";

@@ -66,6 +66,9 @@ describe('doneSoFar', () => {
     const lines = ['photos', 'intros', 'refresh', 'yes', 'hello', 'followup'].map((kind, i) => line({ id: kind, at: i, kind }));
     expect(doneSoFar(lindsey, lines).map((r) => r.what)).toEqual(['Followed up', 'Said hello', 'Said thanks for the yes', 'Offered Lindsey a refresh', 'Asked Lindsey for intros', 'Told Lindsey the photos were up']);
     expect(doneSoFar({ id: 'p' }, [line({ kind: 'pitch' })])[0].what).toBe('Pitched them');
+    // Follow up on the photos and Working together (7 Dec), and a collaborator's yes.
+    expect(doneSoFar(lindsey, [line({ id: 'd', at: 2, kind: 'delivered' }), line({ id: 't', at: 1, kind: 'together' })]).map((r) => r.what)).toEqual(['Followed up on the photos', 'Asked Lindsey to work together']);
+    expect(doneSoFar({ ...lindsey, pitch: { answer: 'collab', on: '2026-11-20' } })[0].what).toBe('Lindsey said yes, to shoot again together');
   });
   it('their shoots in The Eye, under what was done the same day, with The Eye\'s mark', () => {
     const p = { ...lindsey, shoots: ['s1', 's2', 's3'] };

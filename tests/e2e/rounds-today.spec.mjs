@@ -220,6 +220,21 @@ test.describe('Rounds: Today', () => {
     await ctx.close();
   });
 
+  // Starky, 7 Dec: scrolled down to the cards, a swipe threw the page back up to the top.
+  test('a swipe keeps the page where it was scrolled to', async ({ browser }, testInfo) => {
+    const { ctx, page } = await openRounds(browser, testInfo, '/rounds/', eyeShoot);
+    await page.setViewportSize({ width: 390, height: 520 });
+    const scroll = page.locator('#view .scroll');
+    // Scrolled again until the cards are laid out at the new size: right after the resize the page can still be short.
+    const down = () => scroll.evaluate((el) => { el.scrollTop = el.scrollHeight; return el.scrollTop; });
+    await expect.poll(down).toBeGreaterThan(50);
+    const before = await scroll.evaluate((el) => el.scrollTop);
+    await swipe(page, -1);
+    await expect(top(page)).toContainText('Maya R.');
+    expect(Math.abs((await scroll.evaluate((el) => el.scrollTop)) - before)).toBeLessThan(2);
+    await ctx.close();
+  });
+
   test('a short drag slides the card back and nothing changes', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRounds(browser, testInfo, '/rounds/', eyeShoot);
     const box = await top(page).boundingBox();

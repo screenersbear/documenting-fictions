@@ -1,5 +1,5 @@
 // How the notebooks connect, in Ref (round 2, connect/06): a yes passed on
-// by Rounds shows once as a slip on Mood boards. START THE BOARD makes a
+// by Rounds shows once as a slip in Incoming (Mood boards until 7 Dec). START THE BOARD makes a
 // board named for them, their handle kept on it; NOT NOW tucks the slip
 // away and the offer waits in Options; Rounds' OPEN (?client=) starts it or
 // opens it. A new shoot in The Eye made from that board has them as its
@@ -38,7 +38,7 @@ async function sheetOpen(page, title) {
 
 test.describe('Ref: a new client from Rounds', () => {
   test('a yes shows once as a slip; START THE BOARD makes a board named for them', async ({ browser }, testInfo) => {
-    const { ctx, page } = await openRef(browser, testInfo);
+    const { ctx, page } = await openRef(browser, testInfo, '/ref/#/incoming');
     const id = await passYes(page);
     await page.reload();
     const slip = page.locator('.df-slip');
@@ -66,7 +66,7 @@ test.describe('Ref: a new client from Rounds', () => {
   });
 
   test('NOT NOW tucks it away; the offer waits in Options until the board is started', async ({ browser }, testInfo) => {
-    const { ctx, page } = await openRef(browser, testInfo);
+    const { ctx, page } = await openRef(browser, testInfo, '/ref/#/incoming');
     const id = await passYes(page, { pitched: '' });
     await page.reload();
     await expect(page.locator('.df-slip .ref-slip-when')).toContainText('Said yes');

@@ -12,7 +12,7 @@ window.EyeParts.addSyncShape = function addSyncShape(ed) {
   const SETTINGS = ['titleDisplayMode', 'presentation', 'defaultCountry', 'dismissedLocationKeys', 'dismissedTeamMemberKeys',
     'dismissedTalentKeys', 'dismissedLightingSetupKeys', 'photographer', 'selectsReminder'];
   const SYNC_STORES = [...LISTS, 'settings'];
-  Object.assign(ed, { SYNC_STORES, syncLists, fromSyncLists, syncFresh, syncBusy });
+  Object.assign(ed, { SYNC_STORES, syncLists, fromSyncLists, syncFresh, syncBusy, syncHoldOff });
 
   // The same names the saved copy leaves out (load.js, stripPhotos).
   const noPhotos = (key, value) => (key === 'projectPhoto' || key === 'photo' ? undefined : value);
@@ -53,5 +53,17 @@ window.EyeParts.addSyncShape = function addSyncShape(ed) {
     const a = doc.activeElement;
     const typing = !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable === true);
     return typing || !!doc.querySelector('.modal-overlay:not([hidden])');
+  }
+
+  // Just before a pull is taken in: wait for the next turn if a popup (a
+  // shoot page) opened or a box got the cursor while sync was out, or if
+  // something was saved here since sync read the notebook. Otherwise the
+  // open page, still showing the old copy, would save it over the pull and
+  // send it back out (7 Dec: the Mac's shot list wiped that way).
+  // read / now: the notebook's lists then and now; same compares them.
+  function syncHoldOff(doc, read, now, same) {
+    if (syncBusy(doc)) return true;
+    if (!read || !now) return true;
+    return !same(read, now);
   }
 };

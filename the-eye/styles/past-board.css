@@ -1,0 +1,11 @@
+/* PAST MOOD BOARD on a shoot's mood board, and its card to pick a shoot
+   (pages/shoot/past-board.js, pages/shoot/past-board.html). */
+#pastMoodboardBtn[hidden] { display: none; }
+.past-board-list { display: flex; flex-direction: column; }
+.past-board-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 0; border: 0; border-bottom: 1px solid #E1E1DC; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.past-board-row:last-child { border-bottom: 0; }
+.past-board-thumb { flex: 0 0 auto; width: 56px; height: 56px; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: #F2F2EF; }
+.past-board-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.past-board-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.past-board-text b { font-size: 16px; line-height: 22px; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.past-board-text span { font-size: 13px; line-height: 18px; color: #5C666D; }

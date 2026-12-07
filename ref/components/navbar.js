@@ -1,21 +1,14 @@
 // The section bar (round 2, as The Eye's): each section's mark over its
-// name, Mood boards first, then Tags. Tap one, or swipe along the bar, and
+// name, Mood boards first, then Incoming (7 Dec), then Tags (data/sections.js). Tap one, or swipe along the bar, and
 // the notebook slides over to it (14 Nov: a plain slide, the page under the
 // finger); swiping right on Mood boards shuts the notebook. A swipe on the
 // page does the same as one on the bar. In the suite, the way back to the
 // notebooks sits at its left (shared/components/way-back.js, 29 Nov).
+import { SECTIONS as PLACES } from '../data/sections.js';
+import { MARKS } from './marks.js';
 import { dragFrame, settleFrame, turnTo, isTurning, drawBeside, slideOffset } from './spread.js';
 
-// The marks: a board in quarters, and a half circle over a dot (styles/section-bar.css colours them).
-const q = (d, cls) => `<path class="${cls}" d="M12 12 ${d} Z"/>`;
-const MARKS = {
-  boards: `<svg viewBox="0 0 24 24" aria-hidden="true">${q('L0 12 A12 12 0 0 1 12 0', 'mk-1')}${q('L12 0 A12 12 0 0 1 24 12', 'mk-2')}${q('L24 12 A12 12 0 0 1 12 24', 'mk-1')}${q('L12 24 A12 12 0 0 1 0 12', 'mk-2')}</svg>`,
-  tags: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="mk-1" d="M0 12 A12 12 0 0 1 24 12 Z"/><circle class="mk-2" cx="12" cy="18" r="4"/></svg>',
-};
-const SECTIONS = [
-  { href: '#/boards', name: 'Mood boards', key: 'boards', icon: MARKS.boards },
-  { href: '#/folders', name: 'Tags', key: 'tags', icon: MARKS.tags },
-];
+const SECTIONS = PLACES.map((s) => ({ ...s, icon: MARKS[s.key] }));
 
 const bar = document.getElementById('navbar');
 const frame = document.getElementById('frame');

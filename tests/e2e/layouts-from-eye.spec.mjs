@@ -1,7 +1,7 @@
 // How the notebooks connect (round 2, connect/03 and 04): finals passed on
 // by The Eye arrive in Layouts as two posts made from them (a carousel and a
 // single, 3:4, captions from the shoot), with one slip at the top of the
-// list. LOOK THEM OVER opens them; NOT NOW tucks the slip away; SAVE AND
+// Incoming section (only there since 7 Dec). LOOK THEM OVER opens them; NOT NOW tucks the slip away; SAVE AND
 // SHARE copies the caption, opens Export and tells Rounds who's tagged.
 import { test, expect, chromium } from '@playwright/test';
 import { freshPage } from './_helpers.mjs';
@@ -38,12 +38,15 @@ async function passFinals(page, n) {
 // an iPhone; Playwright's WebKit can't keep a Blob there at all (its test
 // windows are private ones). So on the iPhone project these run in Chromium
 // made to look like that iPhone (the project's size, touch and user agent).
-async function openLayouts(browser, testInfo, finals = 6) {
+async function openLayouts(browser, testInfo, finals = 6, before = null) {
   const own = browser.browserType().name() === 'webkit' ? await chromium.launch() : null;
   const { ctx, page } = await freshPage(own || browser, testInfo, '/contact-sheet/#/contents', { returning: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.list-head')).toBeVisible();
   const id = await passFinals(page, finals);
+  if (before) await before(page, id);
+  // The slips are in Incoming (Starky, 7 Dec: shoot news only there, never on Layouts).
+  await page.evaluate(() => { location.hash = '#/incoming'; });
   await page.reload();
   const close = async () => { await ctx.close(); if (own) await own.close(); };
   return { ctx: { close }, page, id };
@@ -72,8 +75,14 @@ test.describe('Layouts: posts made from The Eye\'s finals', () => {
     await expect(slip.locator('.df-slip-line')).toHaveText('6 finals. Two posts made from them, ready to look over.');
     await expect(slip.locator('.cs-slip-what')).toHaveText(['Carousel · 5', 'Single']);
     await expect(slip.locator('.cs-slip-face img')).toHaveCount(2);
+    // On LAYOUTS: the two posts in the list, and no slip.
+    await page.locator('.cs-sections .sec-layouts').click();
+    await expect(page.locator('.toc-list .toc-row')).toHaveCount(2);
     expect(await names(page)).toEqual(['Rooftop portraits, carousel', 'Rooftop portraits, single']);
     await expect(page.locator('.toc-row .toc-meta').first()).toContainText('5 slides');
+    await expect(page.locator('.df-slip')).toHaveCount(0);
+    await page.locator('.cs-sections .sec-incoming').click();
+    await expect(slip).toBeVisible();
     const made = await link(page, id);
     expect(made.madeAt).toBeTruthy();
     expect(made.postIds).toHaveLength(2);
@@ -92,6 +101,23 @@ test.describe('Layouts: posts made from The Eye\'s finals', () => {
     // EDIT opens the carousel in the editor.
     await sheet.locator('[data-edit]').first().click();
     await expect(page).toHaveURL(new RegExp(`#/edit/${made.postIds[0]}$`));
+    await ctx.close();
+  });
+
+  // CI, 7 Dec: Layouts shut while it was still making the posts (here, a
+  // reload) left a half-made one behind, and the next open made both again: 3 rows.
+  test('a post left half-made when Layouts shut is made again, not kept as a third', async ({ browser }, testInfo) => {
+    // Saved the way Layouts saves a post before its photos are copied in (data/from-eye.js makePost).
+    const halfMade = (page, linkId) => page.evaluate(async (linkId) => {
+      const { saveProject } = await import('/contact-sheet/data/db.js');
+      const { stripLayout } = await import('/contact-sheet/data/templates.js');
+      await saveProject({ name: 'Rooftop portraits, single', photoIds: [], thumb: null, ...stripLayout([]), caption: '', fromEye: linkId, post: 'single' });
+    }, linkId);
+    const { ctx, page } = await openLayouts(browser, testInfo, 6, halfMade);
+    await expect(page.locator('.df-slip')).toBeVisible({ timeout: 15000 });
+    await page.locator('.cs-sections .sec-layouts').click();
+    await expect(page.locator('.toc-list .toc-row')).toHaveCount(2);
+    expect(await names(page)).toEqual(['Rooftop portraits, carousel', 'Rooftop portraits, single']);
     await ctx.close();
   });
 

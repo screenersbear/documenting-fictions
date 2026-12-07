@@ -23,6 +23,10 @@ describe('happened', () => {
       'you pitched June', 'you followed up', 'you offered June a refresh', 'you asked June for intros',
     ]);
   });
+  it('words Follow up on the photos, Working together, and a collaborator\'s yes (7 Dec)', () => {
+    expect(happened(june, [line('delivered', '2026-12-10'), line('together', '2026-12-09')]).map((h) => h.words)).toEqual(['you followed up on the photos', 'you asked June to work together']);
+    expect(happened({ ...june, pitch: { answer: 'collab', on: '2026-12-07' } })).toEqual([{ day: '2026-12-07', words: 'June said yes, to shoot again together' }]);
+  });
   it('words a move logged as Other', () => {
     expect(happened(june, [line('other', '2026-11-16')])).toEqual([{ day: '2026-11-16', words: 'you reached out' }]);
   });

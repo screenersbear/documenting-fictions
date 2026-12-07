@@ -6,6 +6,27 @@ import Foundation
 extension SelfTest {
   var motherFolder: URL { folder.appendingPathComponent("connected") }
 
+  // Mother's strip (mac/assist.swift): her cards file handed over as it is, or null; Not this kept, one a line.
+  func assistChecks() {
+    let files = FileManager.default
+    let dir = folder.appendingPathComponent("assist-rules")
+    try? files.removeItem(at: dir)
+    check("assist: no folder, no file: null", Assist.cardsJSON(in: dir) == "null")
+    check("assist: Not this is not kept without her folder", Assist.keepNot(["not": ["shoot": "s1", "card": "a1"]], in: dir) == nil)
+    try? files.createDirectory(at: Assist.folder(dir), withIntermediateDirectories: true)
+    let cards = Assist.folder(dir).appendingPathComponent("cards.json")
+    try? Data("[1]".utf8).write(to: cards)
+    check("assist: a file that isn't hers is null", Assist.cardsJSON(in: dir) == "null")
+    try? Data("{\"v\":1,\"shoots\":{}}".utf8).write(to: cards)
+    check("assist: her file is handed over as it is", Assist.cardsJSON(in: dir) == "{\"v\":1,\"shoots\":{}}")
+    _ = Assist.keepNot(["not": ["shoot": "s1", "card": "a1"]], in: dir, at: Date(timeIntervalSince1970: 1_796_500_000))
+    _ = Assist.keepNot(["not": ["shoot": "s1", "card": "b2"]], in: dir)
+    let lines = (try? String(contentsOf: Assist.folder(dir).appendingPathComponent("not.jsonl"), encoding: .utf8))?.split(separator: "\n") ?? []
+    check("assist: Not this kept, one a line", lines.count == 2 && lines.first?.contains("\"card\":\"a1\"") == true && lines.first?.contains("\"shoot\":\"s1\"") == true, lines.joined(separator: " / "))
+    let bad: [Any] = [["not": ["shoot": "", "card": "a"]], ["not": ["shoot": "s", "card": String(repeating: "x", count: 65)]], ["not": "x"], ["get": true], "x"]
+    check("assist: anything else is refused", bad.allSatisfy { Assist.keepNot($0, in: dir) == nil })
+  }
+
   func motherChecks() {
     let files = FileManager.default
     let dir = folder.appendingPathComponent("mother-rules")

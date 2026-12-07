@@ -58,6 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // What the notebooks tell Mother goes straight into her folder (mac/mother.swift); the self-test's into its own.
     let mother = selftest.map { URL(fileURLWithPath: $0).appendingPathComponent("connected") } ?? Mother.connected
     config.userContentController.add(MotherLines(connected: mother), name: "dfMother")
+    // Mother's strip on a shoot's page: her cards file, and Not this beside it (mac/assist.swift).
+    config.userContentController.add(AssistLines(connected: mother), name: "dfAssist")
     let view = WKWebView(frame: NSRect(x: 0, y: 0, width: 1200, height: 820), configuration: config)
     view.navigationDelegate = page
     view.uiDelegate = page
