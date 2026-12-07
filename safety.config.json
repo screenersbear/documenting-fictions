@@ -6,7 +6,7 @@
     "components/cut-out.js", "components/sticker-bends.js",
     "tools/join-files.mjs", "tools/join-modules.mjs", "tools/smaller.mjs", "the-eye/components/load-lib.js", "the-eye/components/row-words.js", "the-eye/components/shoot-stage.js", "the-eye/components/date-keys.js", "the-eye/components/today-items.js", "the-eye/components/shelf-items.js", "the-eye/components/people-out.js",
       "the-eye/components/talent-since.js", "the-eye/components/past-boards.js", "the-eye/components/say-thanks.js", "the-eye/components/lessons-to-ref.js", "the-eye/components/finals-tags.js", "the-eye/components/slide-steps.js", "the-eye/components/status-steps.js", "the-eye/components/detail-order.js", "the-eye/components/rounds-match.js", "the-eye/components/project-cover.js", "the-eye/components/profile-photos.js", "the-eye/components/sync-shape.js", "the-eye/components/sync-images.js",
-    "the-eye/components/stats-words.js", "the-eye/components/story-boxes.js", "the-eye/components/board-groups.js", "the-eye/components/ref-return.js", "the-eye/components/mother-cards.js",
+    "the-eye/components/stats-words.js", "the-eye/components/story-boxes.js", "the-eye/components/board-groups.js", "the-eye/components/board-pictures.js", "the-eye/components/ref-return.js", "the-eye/components/mother-cards.js",
     "ref/data/db.js",
     "ref/data/library.js",
     "ref/data/templates.js",
