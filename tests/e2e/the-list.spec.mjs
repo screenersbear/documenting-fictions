@@ -82,9 +82,9 @@ test.describe('the list', () => {
     await expect(sheet(page).locator('.pl-group[data-group="the-eye"] .pl-line')).toContainText('days past its deadline');
     await expect(sheet(page).locator('.pl-group[data-group="yours"] [data-open]')).toHaveCount(0); // only your own rows have a box
     await expect(sheet(page).locator('.pl-group[data-group="contact-sheet"] [data-tick]')).toHaveCount(0);
-    // The hand-off opens Layouts on the page its slip is on.
+    // The hand-off opens Layouts on the page its slip is on: Incoming.
     await sheet(page).locator('.pl-group[data-group="contact-sheet"] .pl-row').click();
-    await expect(page).toHaveURL(/\/contact-sheet\/#\/contents$/);
+    await expect(page).toHaveURL(/\/contact-sheet\/(\?at=incoming)?#\/incoming$/); // Incoming, where its posts are (7 Dec)
     await expect(listButton(page)).toHaveAttribute('aria-label', 'Pending: 3 things');
     // In a notebook, its own group comes first after yours; another's row opens that notebook.
     await listButton(page).click();

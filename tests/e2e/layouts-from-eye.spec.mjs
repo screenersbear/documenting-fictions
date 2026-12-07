@@ -1,7 +1,7 @@
 // How the notebooks connect (round 2, connect/03 and 04): finals passed on
 // by The Eye arrive in Layouts as two posts made from them (a carousel and a
 // single, 3:4, captions from the shoot), with one slip at the top of the
-// list. LOOK THEM OVER opens them; NOT NOW tucks the slip away; SAVE AND
+// Incoming section (only there since 7 Dec). LOOK THEM OVER opens them; NOT NOW tucks the slip away; SAVE AND
 // SHARE copies the caption, opens Export and tells Rounds who's tagged.
 import { test, expect, chromium } from '@playwright/test';
 import { freshPage } from './_helpers.mjs';
@@ -44,6 +44,8 @@ async function openLayouts(browser, testInfo, finals = 6) {
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.list-head')).toBeVisible();
   const id = await passFinals(page, finals);
+  // The slips are in Incoming (Starky, 7 Dec: shoot news only there, never on Layouts).
+  await page.evaluate(() => { location.hash = '#/incoming'; });
   await page.reload();
   const close = async () => { await ctx.close(); if (own) await own.close(); };
   return { ctx: { close }, page, id };
@@ -72,8 +74,14 @@ test.describe('Layouts: posts made from The Eye\'s finals', () => {
     await expect(slip.locator('.df-slip-line')).toHaveText('6 finals. Two posts made from them, ready to look over.');
     await expect(slip.locator('.cs-slip-what')).toHaveText(['Carousel · 5', 'Single']);
     await expect(slip.locator('.cs-slip-face img')).toHaveCount(2);
+    // On LAYOUTS: the two posts in the list, and no slip.
+    await page.locator('.cs-sections .sec-layouts').click();
+    await expect(page.locator('.toc-list .toc-row')).toHaveCount(2);
     expect(await names(page)).toEqual(['Rooftop portraits, carousel', 'Rooftop portraits, single']);
     await expect(page.locator('.toc-row .toc-meta').first()).toContainText('5 slides');
+    await expect(page.locator('.df-slip')).toHaveCount(0);
+    await page.locator('.cs-sections .sec-incoming').click();
+    await expect(slip).toBeVisible();
     const made = await link(page, id);
     expect(made.madeAt).toBeTruthy();
     expect(made.postIds).toHaveLength(2);

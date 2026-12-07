@@ -81,7 +81,7 @@ describe("a notebook's own items", () => {
 describe('hand-off rows', () => {
   it('say what came, from whom and when', () => {
     expect(W.handoffRow({ type: 'finals', fromApp: 'the-eye', toApp: 'contact-sheet', title: 'Rooftop portraits', postIds: ['a', 'b'], createdAt: new Date(NOW).toISOString() }))
-      .toEqual({ kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'Two posts from Rooftop portraits', line: 'From The Eye, today', params: { at: 'contents' } });
+      .toEqual({ kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'Two posts from Rooftop portraits', line: 'From The Eye, today', params: { at: 'incoming' } }); // Layouts' Incoming (6 Dec)
     expect(W.handoffRow({ type: 'new-client', fromApp: 'rounds', toApp: 'ref', name: 'Dana Ortiz', createdAt: '2026-11-09T12:00:00.000Z' }))
       .toMatchObject({ title: 'Dana Ortiz said yes', line: 'From Rounds, 9 Nov', params: { at: 'boards' } });
     expect(W.handoffRow({ type: 'post-people', fromApp: 'contact-sheet', toApp: 'rounds', title: ' Rooftop portraits ', createdAt: 'never' }))
@@ -106,8 +106,8 @@ describe("what's waiting", () => {
     await link('3', 'finals', 'contact-sheet', { title: 'Seen', openedAt: 'x' });
     W.publishWaiting('contact-sheet', [{ title: 'Holiday prints', line: 'Not finished', from: '2026-11-01', params: { at: 'contents' } }]);
     expect(await W.waitingIn('contact-sheet')).toEqual([
-      { kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'Two posts from Rooftop', line: 'From The Eye, today', params: { at: 'contents' } },
-      { kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'A post from Garden', line: 'From The Eye, 14 Nov', params: { at: 'contents' } },
+      { kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'Two posts from Rooftop', line: 'From The Eye, today', params: { at: 'incoming' } },
+      { kind: 'handoff', from: 'the-eye', to: 'contact-sheet', title: 'A post from Garden', line: 'From The Eye, 14 Nov', params: { at: 'incoming' } },
       { kind: 'own', from: 'contact-sheet', to: 'contact-sheet', title: 'Holiday prints', line: 'Not finished', params: { at: 'contents' } },
     ]);
     expect(await W.waitingIn('contact-sheet', '2026-10-31')).toHaveLength(2);

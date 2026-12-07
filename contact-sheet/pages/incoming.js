@@ -1,5 +1,6 @@
 // INCOMING (Starky, 6 Dec): the posts made from a shoot's finals in The
-// Eye, each hand-off newest first: who it's from and when, the shoot, how
+// Eye. Ones not looked over yet are slips at the top (posts-slip.js); below
+// them, each hand-off looked over or tucked away, newest first: who it's from and when, the shoot, how
 // many finals and posts, the posts as rows (open one to edit it), and LOOK
 // THEM OVER, which opens the posts' page (posts.js). Nothing yet: the
 // section's mark, big, with one line under it (DESIGN.md 7).
@@ -18,10 +19,11 @@ export async function incomingLinks() {
   return incomingOf(await D.linksWhere({ toApp: 'contact-sheet', type: 'finals' }));
 }
 
-// projects: every layout (by id below); thumbs: their strips' addresses.
-export function incomingHtml(links, projects, thumbs) {
+// projects: every layout (by id below); thumbs: their strips' addresses;
+// slips: whether slips are showing above (then no empty line).
+export function incomingHtml(links, projects, thumbs, slips = false) {
   const byId = new Map(projects.map((p) => [p.id, p]));
-  const groups = links.map((link) => {
+  const groups = links.filter((link) => link.openedAt || link.tuckedAt).map((link) => {
     const posts = link.postIds.map((id) => byId.get(id)).filter(Boolean);
     if (!posts.length) return '';
     const head = C() ? `<div class="df-slip-head">${C().tagHtml(link.fromApp)}<span class="df-slip-when">${esc(C().whenWords(link.createdAt))}</span></div>` : '';
@@ -34,5 +36,5 @@ export function incomingHtml(links, projects, thumbs) {
         <button type="button" class="in-open" data-in-open="${esc(link.id)}">Look them over</button>
       </section>`;
   }).join('');
-  return groups || EMPTY;
+  return groups || (slips ? '' : EMPTY);
 }

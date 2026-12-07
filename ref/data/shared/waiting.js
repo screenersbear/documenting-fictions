@@ -47,7 +47,8 @@
   // ---------- Rows for the preview ----------
   // A hand-off: what it is, who sent it and when ("From The Eye, today"). It
   // opens the notebook on the page its slip is on.
-  const SLIP_AT = { ref: 'boards', 'the-eye': 'overview', 'contact-sheet': 'contents', rounds: 'today' };
+  // (Layouts' hand-offs live in its INCOMING section since 6 Dec.)
+  const SLIP_AT = { ref: 'boards', 'the-eye': 'overview', 'contact-sheet': 'incoming', rounds: 'today' };
   function handoffTitle(l) {
     if (l.type === 'finals') return C.postsTitle(((l.postIds || []).length) || 2, l.title);
     if (l.type === 'new-client') return `${text(l.name) || 'Someone'} said yes`;
