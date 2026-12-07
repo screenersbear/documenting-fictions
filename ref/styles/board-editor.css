@@ -73,8 +73,8 @@
 .editor .ed-add svg { width: 13px; height: 13px; stroke-width: 2.4; }
 .editor .board-head { align-items: center; }
 /* The x on the page's top left corner: delete the page (it asks first). */
-.editor .page-x { position: absolute; left: 8px; top: 8px; z-index: 3; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--text); color: #FFFFFF; box-shadow: 0 1px 4px rgba(49, 61, 69, .3); }
-.editor .page-x svg { width: 13px; height: 13px; stroke-width: 2.5; }
+.editor .page-x { position: absolute; left: 8px; top: 8px; z-index: 3; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 2px solid #FFFFFF; border-radius: 50%; background: var(--text); color: #FFFFFF; box-shadow: 0 1px 6px rgba(49, 61, 69, .45); } /* bigger, ringed in white so it reads on any photo (Starky, 7 Dec) */
+.editor .page-x svg { width: 15px; height: 15px; stroke-width: 2.5; }
 /* + PHOTOS at the start of the tray: from the phone, into the notebook. */
 .editor .tray-row { display: flex; gap: 6px; margin-top: 8px; }
 .editor .tray-row .tray { flex: 1; min-width: 0; margin-top: 0; }
@@ -83,3 +83,28 @@
 .editor .tray-add[hidden] { display: none; }
 /* FONT: the board's, by name, written in it. */
 .editor .tpanel .font-pick { max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+/* Press, hold and drag a photo onto another spot (Starky, 7 Dec;
+   pages/board-swap.js): the lifted copy follows the finger with a lift
+   shadow, its own spot dims, the spot under the finger is ringed in mango. */
+.swap-ghost { position: fixed; z-index: 60; overflow: hidden; pointer-events: none; border-radius: 4px; box-shadow: 0 12px 28px rgba(0, 0, 0, .28); opacity: .92; }
+.swap-ghost img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slot.swap-from { opacity: .35; }
+.slot.swap-over { outline: 3px solid var(--mango); outline-offset: -3px; z-index: 2; }
+/* A picked text box's x (Starky, 7 Dec; pages/board-text.js): as a spot's,
+   just past the box's top right corner. */
+.editor .tbox-x { position: absolute; z-index: 5; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; justify-content: center; }
+.editor .tbox-x svg { width: 14px; height: 14px; stroke-width: 2.5; }
+/* PAGES (7 Dec): a page with no photo is a plain paper tile with its
+   number; held, a page lifts and follows the finger, and an ink bar shows
+   where it will land (pages/board-pages-drag.js). */
+.editor .tray-page.blank { background: #EFEFEA; }
+.editor .tray.pages-dragging { touch-action: none; }
+.editor .tray-page.page-lifted { z-index: 2; opacity: .85; box-shadow: 0 6px 16px rgba(0, 0, 0, .25); transition: none; }
+.editor .tray-page.page-drop-before { box-shadow: inset 4px 0 0 var(--ink); }
+.editor .tray-page.page-drop-after { box-shadow: inset -4px 0 0 var(--ink); }
+/* Editing text (Starky, 7 Dec): an editor of its own. The board's name,
+   page and Add a page, and the tools bar, step aside so the page and the
+   panel get the room; Done sits on top of the panel, sticky as it scrolls
+   so the keyboard never hides it. */
+.editor.text-mode .board-head, .editor.text-mode .tools { display: none; }
+.editor .tpanel > .tp-actions:first-child { position: sticky; top: -10px; z-index: 1; padding: 0 0 6px; background: var(--paper); }

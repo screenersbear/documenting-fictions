@@ -17,6 +17,7 @@
 import * as db from '../data/db.js';
 import { lib, photosIn, sortList, photoById, SPECIAL } from '../data/library.js';
 import { STYLES, paginate, makeCover, styleTemplate } from '../data/templates.js';
+import { firstFromSections } from '../data/tray-order.js';
 import { toast } from '../components/toast.js';
 import { withTextDefaults } from '../components/textsize.js';
 import { ICONS } from '../components/icons.js';
@@ -241,7 +242,8 @@ export function newBoardScreen(view) {
     const attach = W.who && window.DFConnect.connectOn('moodboards');
     const client = W.who ? { client: { name: W.who.name, handle: W.who.instagram, personId: W.who.id, waiting: !!attach && !W.shoot } } : {};
     const fromImport = imported ? { style: OWN, ...(imported.pdf ? { fromPdf: true } : {}) } : {};
-    const b = await db.saveBoard(withNewFonts({ name, shape: W.shape, style: W.style, pages, ...client, ...fromImport }));
+    const trayFirst = imported || W.start === 'blank' ? [] : firstFromSections(W.sections); // its tags first in the board's tray
+    const b = await db.saveBoard(withNewFonts({ name, shape: W.shape, style: W.style, pages, ...(trayFirst.length ? { trayFirst } : {}), ...client, ...fromImport }));
     location.hash = `#/board/${b.id}`;
     tell(newBoardLine({ style: imported ? 'As imported' : STYLES.find((st) => st.id === W.style)?.name, shape: W.shape, cover: W.cover, pages: pages.length }));
     if (attach) {

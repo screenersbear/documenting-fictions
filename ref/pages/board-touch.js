@@ -1,18 +1,21 @@
 // Touching a board's page: tap a spot, swipe to turn the page, drag or pinch
 // a photo to crop it, drag a text box to move or resize it. The page's x
-// (delete the page) and a spot's x (take its photo off) are buttons.
+// (delete the page) and a spot's x (take its photo off) are buttons. Press
+// and hold a photo to drag it onto another spot (board-swap.js).
 import { photoById } from '../data/library.js';
 import { applyCrop, MAX_ZOOM } from '../components/board-page.js';
 import { clamp } from '../components/util.js';
 import { swipeTurns } from '../data/board-nav.js';
+import { addSwap } from './board-swap.js';
 
 export function addTouch(ed) {
   // ---- Touching the page ----
   const pts = new Map();
   let gesture = null;
   const slotOf = (target) => target.closest?.('.slot');
+  const swap = addSwap(ed);
   ed.stage.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.slot-x, .page-x')) return;
+    if (e.target.closest('.slot-x, .page-x, .tbox-x')) return;
     try { ed.stage.setPointerCapture(e.pointerId); } catch {}
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     const handle = e.target.closest('.tbox-sel i'), boxEl = handle ? null : e.target.closest('[data-box]');
@@ -22,8 +25,10 @@ export function addTouch(ed) {
       gesture = { text: key, handle: handle?.dataset.h, x: e.clientX, y: e.clientY, moved: false, picked: key === ed.tsel, r0: ed.rectOf(b, pg), pw: pg.clientWidth, ph: pg.clientHeight };
       return;
     }
+    if (pts.size > 1) swap.cancel(); // two fingers: a pinch
     if (pts.size === 1) {
       const slot = slotOf(e.target);
+      swap.start(e, slot);
       const onSel = slot && +slot.dataset.index === ed.sel && ed.page().images[ed.sel];
       gesture = { x: e.clientX, y: e.clientY, slot, crop: onSel ? { ...ed.page().images[ed.sel] } : null, moved: false };
     } else if (pts.size === 2 && gesture?.crop) {
@@ -34,6 +39,7 @@ export function addTouch(ed) {
   ed.stage.addEventListener('pointermove', (e) => {
     if (!pts.has(e.pointerId) || !gesture) return;
     pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (swap.move(e)) return;
     const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
     if (Math.hypot(dx, dy) > 8) gesture.moved = true;
     if (gesture.text != null) { if (gesture.moved && (gesture.picked || gesture.handle)) ed.dragBox(gesture, dx / gesture.pw, dy / gesture.ph); return; }
@@ -66,6 +72,7 @@ export function addTouch(ed) {
     if (pts.size || !gesture) return;
     const g = gesture;
     gesture = null;
+    if (swap.end(e)) return;
     if (g.text != null) return ed.endBoxGesture(g, e);
     if (g.swipe) {
       const sx = e.clientX - g.x;
@@ -95,6 +102,7 @@ export function addTouch(ed) {
   ed.stage.addEventListener('pointercancel', up);
   ed.stage.addEventListener('click', (e) => {
     if (e.target.closest('.page-x')) { ed.deletePage(); return; }
+    if (e.target.closest('.tbox-x')) { if (ed.tsel != null) ed.deleteBox(ed.tsel); return; }
     if (!e.target.closest('.slot-x')) return;
     ed.snapshot();
     ed.page().images[ed.sel] = null;

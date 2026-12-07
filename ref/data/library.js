@@ -4,7 +4,10 @@ import * as db from './db.js';
 import { remakeThumb } from './photos.js';
 import { isFound, labelOf, withLabel, foundFolder } from './found-tags.js';
 
-export const lib = { photos: [], folders: [] };
+// boardOnly: photos brought in for one board only (Starky, 7 Dec: "just use
+// them in this mood board"), kept out of the library (photo.boardOnly is
+// that board's id), still drawn on their board.
+export const lib = { photos: [], folders: [], boardOnly: [] };
 
 // Photos from the first version carry their thumb on the record. Their big
 // pictures were never touched, so each thumb is made again from that.
@@ -23,7 +26,9 @@ const thumbs = new Map(); // id -> url of a picture held in memory, made once
 export async function refresh() {
   const [photos, folders] = await Promise.all([db.listPhotos(), db.listFolders()]);
   await moveOldThumbs(photos);
-  lib.photos = photos;
+  const own = photos.filter((p) => !p.boardOnly);
+  lib.photos = own.length === photos.length ? photos : own;
+  lib.boardOnly = photos.filter((p) => p.boardOnly);
   lib.folders = folders.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   const missing = photos.filter((p) => !thumbs.has(p.id)).map((p) => p.id);
   if (missing.length) {
@@ -34,7 +39,9 @@ export async function refresh() {
   for (const [id, u] of thumbs) if (!here.has(id)) { URL.revokeObjectURL(u); thumbs.delete(id); }
 }
 
-export const photoById = (id) => lib.photos.find((p) => p.id === id);
+export const photoById = (id) => lib.photos.find((p) => p.id === id) || lib.boardOnly.find((p) => p.id === id);
+// The photos brought in for this board only.
+export const boardOnlyOf = (boardId) => lib.boardOnly.filter((p) => p.boardOnly === boardId);
 export const thumbUrl = (p) => (p && thumbs.get(p.id)) || '';
 
 const fulls = new Map(); // id -> url, newest last; only the last few stay open
