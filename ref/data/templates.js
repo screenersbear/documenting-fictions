@@ -131,6 +131,9 @@ export function makeCover({ shape, name, categories = [] }, imageId = null) {
 // page n of a board uses sequence[n % length], and pages added later continue
 // the cycle.
 export const STYLES = [
+  // Starky (7 Dec): one way to start has to be a page split in four.
+  { id: 'four', name: 'Split in four', blurb: 'Every page split into four photos, all the same size.',
+    seq: { 'letter-portrait': ['lp-grid-4'], 'wide-16x9': ['w-grid-4'] } },
   { id: 'grid', name: 'Classic grid', blurb: 'Even, uniform grids. Calm and easy to compare.',
     seq: { 'letter-portrait': ['lp-grid-6', 'lp-grid-4'], 'wide-16x9': ['w-grid-6', 'w-grid-8'] } },
   { id: 'hero', name: 'Hero + supporting', blurb: 'One dominant image per page, with smaller ones around it.',

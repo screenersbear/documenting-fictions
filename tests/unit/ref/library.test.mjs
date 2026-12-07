@@ -45,7 +45,7 @@ const errorOf = (p) => p.then(() => { throw new Error('expected a rejection'); }
 
 describe('lib', () => {
   it('starts empty before anything is loaded', () => {
-    expect(L.lib).toEqual({ photos: [], folders: [] });
+    expect(L.lib).toEqual({ photos: [], folders: [], boardOnly: [] });
   });
 });
 
@@ -59,6 +59,26 @@ describe('refresh', () => {
   it('sorts folders by name, ignoring case and accents, keeping ties in order', async () => {
     await loaded([], [{ id: 1, name: 'beta' }, { id: 2, name: 'Alpha' }, { id: 3, name: 'alpha' }, { id: 4, name: 'Gamma' }, { id: 5, name: 'Ålpha' }]);
     expect(L.lib.folders.map((f) => f.id)).toEqual([2, 3, 5, 1, 4]);
+  });
+  it('keeps photos brought in for one board out of the library, still found by id (7 Dec)', async () => {
+    const photos = [photo('a'), photo('b', { boardOnly: 'b1' }), photo('c', { boardOnly: 'b2' })];
+    await loaded(photos);
+    expect(L.lib.photos.map((p) => p.id)).toEqual(['a']);
+    expect(L.lib.boardOnly.map((p) => p.id)).toEqual(['b', 'c']);
+    expect(L.photoById('b')).toBe(photos[1]);
+    expect(L.photoById('a')).toBe(photos[0]);
+    expect(L.photoById('zz')).toBeUndefined();
+    expect(L.boardOnlyOf('b1').map((p) => p.id)).toEqual(['b']);
+    expect(L.boardOnlyOf('none')).toEqual([]);
+    expect(L.photosIn('all').map((p) => p.id)).toEqual(['a']);
+    expect(L.photosIn('incoming').map((p) => p.id)).toEqual(['a']);
+    expect(L.thumbUrl(photos[1])).toMatch(/^blob:/); // its picture is still drawn on its board
+  });
+  it('with no board-only photos, every photo is the library, as loaded', async () => {
+    const photos = [photo('a')];
+    await loaded(photos);
+    expect(L.lib.photos).toBe(photos);
+    expect(L.lib.boardOnly).toEqual([]);
   });
   it('works with an empty notebook', async () => {
     await loaded([], []);

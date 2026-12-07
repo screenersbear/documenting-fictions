@@ -9,11 +9,12 @@ import { toast } from './toast.js';
 
 export const addedWords = (r) => (r.failed.length ? `${r.photos.length} added, ${r.failed.length} could not be read` : `${r.photos.length} ${r.photos.length === 1 ? 'photo' : 'photos'} added`);
 
-// say: show how many came in (or leave the words to the caller).
-export async function bringIn(files, { say = true } = {}) {
+// say: show how many came in (or leave the words to the caller). extra:
+// kept on each photo (boardOnly: for that board only, not the library).
+export async function bringIn(files, { say = true, extra } = {}) {
   if (!files || !files.length) return { photos: [], failed: [] };
   try { await navigator.storage?.persist?.(); } catch {}
-  const r = await importFiles(files, (n, total) => toast(`Bringing in ${n} of ${total}`, { ms: 60000 }));
+  const r = await importFiles(files, (n, total) => toast(`Bringing in ${n} of ${total}`, { ms: 60000 }), extra);
   await refresh();
   carryOn();
   if (say) toast(addedWords(r));

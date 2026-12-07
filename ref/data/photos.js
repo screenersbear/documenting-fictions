@@ -73,7 +73,7 @@ export function readColors(canvas) {
   return { palette, tone, hue };
 }
 
-async function importFile(file) {
+async function importFile(file, extra = {}) {
   const url = URL.createObjectURL(file);
   try {
     const img = await loadImage(url);
@@ -92,7 +92,7 @@ async function importFile(file) {
       name: (file.name || 'photo').replace(/\.[^.]+$/, ''),
       width: fw, height: fh,
       shape: fw > fh * 1.1 ? 'wide' : fh > fw * 1.1 ? 'tall' : 'square',
-      ...colors, folderIds: [], favorite: false,
+      ...colors, folderIds: [], favorite: false, ...extra,
     }, full, thumb);
   } finally {
     URL.revokeObjectURL(url);
@@ -117,12 +117,13 @@ export async function remakeThumb(id) {
 }
 
 // One at a time, so a phone never holds more than one full-size photo.
-export async function importFiles(files, onProgress) {
+// extra: more to keep on each photo (boardOnly, for one board's photos).
+export async function importFiles(files, onProgress, extra) {
   const photos = [], failed = [];
   const list = [...files].filter((f) => !f.type || f.type.startsWith('image/'));
   for (let i = 0; i < list.length; i++) {
     if (onProgress) onProgress(i + 1, list.length);
-    try { photos.push(await importFile(list[i])); } catch { failed.push(list[i].name || 'photo'); }
+    try { photos.push(await importFile(list[i], extra)); } catch { failed.push(list[i].name || 'photo'); }
   }
   return { photos, failed };
 }

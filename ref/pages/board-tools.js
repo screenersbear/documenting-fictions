@@ -1,19 +1,16 @@
 // The board's tools bar and the page's own buttons: the layout sheet, a new
 // page (its layout picked first, as in Layouts: Starky, 21 Nov), deleting a
-// page (its x, or More), and the page's menu (move, duplicate, delete, and
-// Send to shoot for the whole board, so a board just made goes on from where
-// it was made: refining round, 21 Nov). Export is in board-export.js.
+// page (its x, or More), and the page's menu (move, duplicate, delete).
+// Export, with Send to shoot for the whole board since 7 Dec, is in
+// board-export.js.
 import { withTextDefaults } from '../components/textsize.js';
 import { pageSize, layoutsFor, nextSize } from '../data/page-size.js';
 import { openSheet } from '../components/sheet.js';
 import { choiceSheet, confirmSheet } from '../components/dialogs.js';
 import { esc, clone } from '../components/util.js';
 import { cardHtml } from '../components/option-card.js';
-import { sendToShoot } from '../data/sendshoot.js';
 import { layoutLine, tell } from '../data/brain-lines.js';
 
-// Send to shoot is left out while Mood boards is switched off (the shelf's HOW THEY CONNECT), as on Mood boards.
-const sending = () => !window.DFConnect || window.DFConnect.connectOn('moodboards');
 
 // A layout drawn small, for a page of this size.
 function layoutPicture(size, t) {
@@ -84,11 +81,9 @@ export function addTools(ed) {
         ...(ed.at < ed.board.pages.length - 1 ? [{ key: 'down', label: 'Move later' }] : []),
         { key: 'dup', label: 'Duplicate page' },
         ...(ed.board.pages.length > 1 ? [{ key: 'delete', label: 'Delete page', danger: true }] : []),
-        ...(sending() ? [{ key: 'send', label: 'Send to shoot' }] : []),
       ],
     });
     if (!key) return;
-    if (key === 'send') { await ed.persist.flush(); await sendToShoot(ed.board); return; }
     if (key === 'delete') { await deletePage(); return; }
     ed.snapshot();
     if (key === 'up' || key === 'down') {

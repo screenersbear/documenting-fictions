@@ -63,11 +63,11 @@ window.EyeParts.addImageViewer = function addImageViewer(ed) {
   function allowViewportZoom(allow) {
     const meta = document.querySelector('meta[name="viewport"]');
     if (!meta) return;
+    // interactive-widget only on Android, as index.html adds it: Safari logs an error for it.
+    const widget = /Android/i.test(navigator.userAgent) ? ', interactive-widget=resizes-content' : '';
     meta.setAttribute(
       'content',
-      allow
-        ? 'width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5, interactive-widget=resizes-content'
-        : 'width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, interactive-widget=resizes-content'
+      `width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=${allow ? 5 : 1}${widget}`
     );
   }
 
