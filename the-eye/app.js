@@ -16,6 +16,7 @@
   window.EyeParts.addTalentSince(ed);
   window.EyeParts.addSayThanks(ed);
   window.EyeParts.addLessonsToRef(ed);
+  window.EyeParts.addMotherCards(ed);
   window.EyeParts.addFinalsTags(ed);
   window.EyeParts.addStatusSteps(ed);
   window.EyeParts.addDetailOrder(ed);
@@ -145,6 +146,7 @@
   window.EyeParts.addShootMultiDay(ed);
   window.EyeParts.addShootMultiDayPrompt(ed);
   window.EyeParts.addShootClose(ed);
+  window.EyeParts.addMotherStrip(ed);
   window.EyeParts.addShootOptions(ed);
   window.EyeParts.addShootOptionsChangeTitle(ed);
   window.EyeParts.addShootOptionsChangePhoto(ed);

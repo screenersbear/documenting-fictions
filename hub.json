@@ -46,7 +46,8 @@
     "contacts",
     "references",
     "client-jobs",
-    "picks"
+    "picks",
+    "suggestions"
   ],
   "handoffs": [],
   "scripts": [],
