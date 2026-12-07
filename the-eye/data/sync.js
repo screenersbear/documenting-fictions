@@ -10,17 +10,25 @@ window.EyeParts.addSync = function addSync(ed) {
   Object.assign(ed, { startSync, tellSync });
   let auto = null;
   let told = false; // a key GitHub turned down is said once, not every turn
+  let readLists = null; // the notebook as this turn read it
 
   const source = {
     app: 'the-eye',
     file: 'the-eye/the-eye.json',
     stores: ed.SYNC_STORES,
-    read: () => ed.syncLists(ed.state),
+    read: () => { readLists = ed.syncLists(ed.state); return readLists; },
     fresh: () => ed.syncFresh(ed.state),
     // What came from the other side, taken in the way a pull to refresh does:
     // saved, read back (so every shoot is put in shape), photos carried over,
     // and every tab drawn again.
     apply(data) {
+      // A shoot opened, a box got the cursor or something was saved while
+      // sync was out: nothing is taken in or sent, and the next turn tries
+      // again from the notebook as it is then.
+      const P = window.DFSyncParts;
+      if (ed.syncHoldOff(document, readLists, ed.syncLists(ed.state), P.same)) {
+        throw new P.SyncError('Waiting for you to finish. It syncs again in a few seconds.', 'busy');
+      }
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem(ed.STORAGE_KEY)) || {}; } catch (e) { /* starts from nothing */ }
       localStorage.setItem(ed.STORAGE_KEY, JSON.stringify(ed.fromSyncLists(saved, data)));

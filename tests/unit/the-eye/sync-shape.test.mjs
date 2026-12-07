@@ -10,7 +10,7 @@ window.EyeParts.addSyncShape(ed);
 
 describe('addSyncShape', () => {
   it('adds the lists sync carries and its three helpers', () => {
-    expect(Object.keys(ed)).toEqual(['SYNC_STORES', 'syncLists', 'fromSyncLists', 'syncFresh', 'syncBusy']);
+    expect(Object.keys(ed)).toEqual(['SYNC_STORES', 'syncLists', 'fromSyncLists', 'syncFresh', 'syncBusy', 'syncHoldOff']);
     expect(ed.SYNC_STORES).toEqual(['shoots', 'projects', 'journalEntries', 'frameworks', 'settings']);
   });
   it('keeps the parts already on window.EyeParts', async () => {
@@ -127,5 +127,38 @@ describe('syncBusy', () => {
     expect(ed.syncBusy(document)).toBe(false);
     document.getElementById('i').focus();
     expect(ed.syncBusy(document)).toBe(true);
+  });
+});
+
+// Bug, 7 Dec: the phone pulled the Mac's shot list while a shoot was being
+// opened; the open page still held the old, empty list, and closing it saved
+// that over the pull and sent it back out, wiping the Mac's shots.
+describe('syncHoldOff', () => {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const page = (active, open = false) => ({ activeElement: active, querySelector: (sel) => (open && sel === '.modal-overlay:not([hidden])' ? {} : null) });
+  const lists = (shotList) => ({ shoots: [{ id: 's1', shotList }], settings: [] });
+  it('lets the pull in when nothing changed and nothing is open', () => {
+    expect(ed.syncHoldOff(page({ tagName: 'BODY' }), lists([]), lists([]), same)).toBe(false);
+  });
+  it('holds the pull while a shoot page or popup opened during the sync', () => {
+    expect(ed.syncHoldOff(page({ tagName: 'BODY' }, true), lists([]), lists([]), same)).toBe(true);
+  });
+  it('holds the pull while a box got the cursor during the sync', () => {
+    expect(ed.syncHoldOff(page({ tagName: 'TEXTAREA' }), lists([]), lists([]), same)).toBe(true);
+  });
+  it('holds the pull when something was saved here during the sync', () => {
+    expect(ed.syncHoldOff(page(null), lists([]), lists([{ text: 'New shot' }]), same)).toBe(true);
+  });
+  it('holds the pull when it never read this notebook (bad input)', () => {
+    expect(ed.syncHoldOff(page(null), null, lists([]), same)).toBe(true);
+    expect(ed.syncHoldOff(page(null), undefined, undefined, same)).toBe(true);
+  });
+  it('treats an empty notebook read and kept the same as unchanged', () => {
+    expect(ed.syncHoldOff(page(null), { shoots: [] }, { shoots: [] }, same)).toBe(false);
+  });
+  it('compares a very large notebook', () => {
+    const many = (n) => ({ shoots: Array.from({ length: 2000 }, (_, i) => ({ id: `s${i}`, shotList: [] })).concat(n ? [{ id: 'x' }] : []) });
+    expect(ed.syncHoldOff(page(null), many(0), many(0), same)).toBe(false);
+    expect(ed.syncHoldOff(page(null), many(0), many(1), same)).toBe(true);
   });
 });
