@@ -120,3 +120,46 @@ test('a person whose tag was taken off is not asked about; with no one left, no 
   await expect(sheet).toBeHidden();
   await ctx.close();
 });
+
+// Every batch of finals gives the shoot a new cover, the first of the batch
+// (Starky, 7 Dec), even when it had one already.
+const cover = (page) => page.evaluate(() => new Promise((ok) => {
+  const req = indexedDB.open('starky-moodboards', 1);
+  req.onsuccess = () => {
+    const g = req.result.transaction('images').objectStore('images').get('p1__cover');
+    g.onsuccess = () => { req.result.close(); const v = g.result && g.result[0]; ok(v ? (typeof v === 'string' ? v : v.src) : ''); };
+  };
+}));
+const colourOf = (page, src) => page.evaluate((s) => new Promise((ok) => {
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const x = cv.getContext('2d'); x.drawImage(img, 0, 0);
+    const [r, g, b] = x.getImageData(Math.floor(img.width / 2), Math.floor(img.height / 2), 1, 1).data;
+    ok(r > g && r > b ? 'red' : b > r && b > g ? 'blue' : 'other');
+  };
+  img.src = s;
+}), src);
+
+test('each batch of finals makes the first of them the shoot\'s cover', async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
+  await ctx.addInitScript(seed);
+  await page.goto('/the-eye/?shoot=p1');
+  await page.locator('#shootFront [data-page="postShootHeading"]').first().click();
+  const ref = page.locator('#finalsRefOverlay');
+  const sheet = page.locator('#profilePhotosOverlay');
+  const closeSheets = async () => {
+    await expect(ref).toBeVisible();
+    await ref.locator('#finalsRefLater').click();
+    await expect(sheet).toBeVisible();
+    await sheet.locator('#profilePhotosDone').click();
+  };
+  await page.locator('#finalImagesFileInput').setInputFiles(await photos(page, ['#D01010', '#10D010']));
+  await closeSheets();
+  await expect.poll(async () => colourOf(page, await cover(page))).toBe('red');
+  await page.locator('#finalImagesFileInput').setInputFiles(await photos(page, ['#1010D0']));
+  await closeSheets();
+  await expect.poll(async () => colourOf(page, await cover(page))).toBe('blue');
+  expect(problems).toEqual([]);
+  await ctx.close();
+});

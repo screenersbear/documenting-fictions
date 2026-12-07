@@ -34,6 +34,12 @@ describe('reasonFor', () => {
     expect(reasonFor(year(''), T)).toBe('A year since your shoot together. Send Dana one of the finals.');
     expect(reasonFor(year('Beach day', { name: '  June  ' }), T)).toBe('A year since Beach day. Send June one of the finals.');
   });
+  it('follows up on delivered photos, with the shoot when it has one (7 Dec)', () => {
+    expect(reasonFor(p('delivered', { next: { kind: 'delivered', due: T, step: 0, shoot: 'Rooftop portraits' } }), T)).toBe('The Rooftop portraits photos went out. Ask how Dana likes them, and plan the next one.');
+    expect(reasonFor(p('delivered'), T)).toBe('Their photos went out. Ask how Dana likes them, and plan the next one.');
+    expect(reasonFor(p('delivered', { name: '' }), T)).toBe('Their photos went out. Ask how they like them, and plan the next one.');
+    expect(phrase('delivered', 'Dana Ortiz')).toBe('Follow up on the photos');
+  });
   it('asks a collaborator to make a story shoot together, or gives its note', () => {
     expect(reasonFor(p('together'), T)).toBe("A story shoot you're directing. Ask Dana to make it with you.");
     expect(reasonFor(p('together', { note: 'Christmas story shoot, Fri Dec 11' }), T)).toBe('Christmas story shoot, Fri Dec 11');

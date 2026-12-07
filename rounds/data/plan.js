@@ -22,9 +22,9 @@ export const GAP = { checkin: 42, client: 90, followup: [7, 14], fresh: 14 };
 // New people become Regulars on their own after this many shoots together in The Eye.
 export const REGULAR_AFTER = 3;
 // The moves each group has: changing someone's group keeps a next move that's one of these.
-// A thanks for a yes, Your photos are up, and Working together (a collaborator
+// A thanks for a yes, Your photos are up, Follow up on the photos, and Working together (a collaborator
 // on a story shoot he directs, whatever their group) belong to every group.
-const ANY = ['yes', 'photos', 'together'];
+const ANY = ['yes', 'photos', 'together', 'delivered'];
 const OWN = {
   regular: ['checkin', ...ANY],
   new: ['thanks', 'hello', 'checkin', ...ANY],
@@ -102,10 +102,12 @@ export function afterShoot(person, shotOn, today, booked = false) {
 // client's move that waits (waits), and when both are due the client's wins.
 export function afterDone(person, today) {
   const done = person.next;
-  if (done && (done.kind === 'photos' || done.year) && done.then) return done.then;
+  if (done && (done.kind === 'photos' || done.kind === 'delivered' || done.year) && done.then) return done.then;
   if (!done || person.group === 'guest') return null;
   // A collaborator asked: a check-in later, never a pitch's follow ups.
   if (done.kind === 'together') return move('checkin', addDays(today, GAP.checkin));
+  // After the photos' follow up, with nothing waiting: a Client's own moves, anyone else a check-in later.
+  if (done.kind === 'delivered' && person.group !== 'client') return move('checkin', addDays(today, GAP.checkin));
   if (person.group === 'client') {
     const client = done.waits || move(done.kind === 'intros' ? 'refresh' : 'intros', addDays(today, GAP.client));
     if (!inGroup(person, 'regular')) return client;
@@ -135,3 +137,6 @@ export const madeRegular = (p) => inGroups(p, [...groupsOf(p).filter((g) => g !=
 // Booked you for a shoot (The Eye's Booked me), or said yes to a pitch:
 // Client is added, Prospect drops away, the rest stay.
 export const madeClient = (p) => inGroups(p, [...groupsOf(p), 'client']);
+// Said yes to shooting again as a collaborator (Starky, 7 Dec: not a client):
+// Regular (repeat collaborators) is added, New and Prospect drop away, the rest stay.
+export const madeCollaborator = (p) => inGroups(p, [...groupsOf(p).filter((g) => g !== 'new' && g !== 'prospect'), 'regular']);
