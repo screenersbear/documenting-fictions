@@ -1,7 +1,7 @@
 // The section bar (round 2, as The Eye's): each section's mark over its
 // name, Mood boards first, then Incoming (7 Dec), then Tags (data/sections.js). Tap one, or swipe along the bar, and
 // the notebook slides over to it (14 Nov: a plain slide, the page under the
-// finger); swiping right on Mood boards shuts the notebook. A swipe on the
+// finger); swiping right on the first section (Incoming) shuts the notebook. A swipe on the
 // page does the same as one on the bar. In the suite, the way back to the
 // notebooks sits at its left (shared/components/way-back.js, 29 Nov).
 import { SECTIONS as PLACES } from '../data/sections.js';
