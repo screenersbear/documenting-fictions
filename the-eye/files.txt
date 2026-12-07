@@ -133,6 +133,7 @@ built/app.css smaller
   styles/shared/desktop.css
   styles/date-fields.css
   styles/desktop.css
+  styles/mother-strip.css
 
 # The screens and popups, in the order they sit in the page. Each piece starts
 # with a line saying what it is, which isn't joined.
@@ -221,6 +222,7 @@ built/app.js smaller
   components/past-boards.js
   components/say-thanks.js
   components/lessons-to-ref.js
+  components/mother-cards.js
   components/finals-tags.js
   components/status-steps.js
   components/detail-order.js
@@ -330,6 +332,7 @@ built/app.js smaller
   pages/shoot/multi-day.js
   pages/shoot/multi-day-prompt.js
   pages/shoot/shoot-close.js
+  pages/shoot/mother-strip.js
   pages/shoot-options/shoot-options.js
   pages/shoot-options/change-title.js
   pages/shoot-options/change-photo.js

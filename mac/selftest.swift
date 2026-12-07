@@ -43,6 +43,7 @@ final class SelfTest: NSObject, WKScriptMessageHandler {
     rules()
     frameChecks()
     motherChecks()
+    assistChecks()
     openPage(0)
   }
 
