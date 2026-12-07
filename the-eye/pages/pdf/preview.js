@@ -36,10 +36,12 @@ window.EyeParts.addPdfPreview = function addPdfPreview(ed) {
     ];
     // Mood board photos live in IndexedDB rather than on the shoot, so they
     // need their own read — skipped entirely when the section is off, since
-    // they don't affect the PDF then.
+    // they don't affect the PDF then. The boards from Ref go in it too, by
+    // when each was last changed.
     if (sections.moodboard) {
       const imgs = await ed.idbGetImages(s.id);
       parts.push(imgs.map(img => `${(img.src || '').length}:${hashString(img.src || '')}:${img.caption || ''}`).join('|'));
+      parts.push(await ed.boardPicturesKey(s.id));
     }
     return parts.map(part => `${part.length}:${hashString(part)}`).join('/');
   }

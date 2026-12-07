@@ -133,6 +133,7 @@
   window.EyeParts.addShootOpen(ed);
   window.EyeParts.addShootMoodboard(ed);
   window.EyeParts.addBoardGroups(ed);
+  window.EyeParts.addBoardPictures(ed);
   window.EyeParts.addRefReturn(ed);
   window.EyeParts.addMoodboardAdd(ed);
   window.EyeParts.addMoodboardShare(ed);
