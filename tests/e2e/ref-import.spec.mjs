@@ -140,9 +140,9 @@ test.describe('Ref: IMPORT', () => {
     await settle(page);
     await ask.locator('[data-yes]').click();
     await expect(page.locator('[data-at]')).toHaveText('Page 2 of 2');
-    // EXPORT asks: images or a PDF.
+    // EXPORT asks: images or a PDF, or Send to shoot.
     await page.locator('[data-t=export]').click();
-    await expect(page.locator('.sheet .choice-label')).toHaveText(['Images', 'PDF']);
+    await expect(page.locator('.sheet .choice-label')).toHaveText(['Images', 'PDF', 'Send to shoot']); // one button for both (7 Dec)
     await expect(page.locator('.sheet .choice-detail').first()).toHaveText('2 pictures, one for each page. For Photos or to send');
     await settle(page);
     await page.locator('.sheet .choice', { hasText: 'Images' }).click();

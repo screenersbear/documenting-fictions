@@ -32,8 +32,8 @@ test('a mood board stays when its shoot is deleted in The Eye, and when its pers
   // Ref starts her board; it goes to a new shoot in The Eye.
   await page.goto(`/ref/?client=${yes.id}`);
   await expect(page).toHaveURL(/#\/board\/.+$/);
-  await page.locator('.tools [data-t="more"]').click();
-  await (await opened(page, 'Page 1')).locator('.choice', { hasText: 'Send to shoot' }).click();
+  await page.locator('.tools [data-t="export"]').click(); // Export or send (7 Dec)
+  await (await opened(page, 'Export or send')).locator('.choice', { hasText: 'Send to shoot' }).click();
   await (await opened(page, 'Send to shoot')).locator('[data-new]').click();
   await expect(page).toHaveURL(/\/the-eye\//);
   await expect(page.locator('#shootTitle')).toHaveValue('June Park');
