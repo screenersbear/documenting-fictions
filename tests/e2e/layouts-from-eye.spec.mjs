@@ -38,12 +38,13 @@ async function passFinals(page, n) {
 // an iPhone; Playwright's WebKit can't keep a Blob there at all (its test
 // windows are private ones). So on the iPhone project these run in Chromium
 // made to look like that iPhone (the project's size, touch and user agent).
-async function openLayouts(browser, testInfo, finals = 6) {
+async function openLayouts(browser, testInfo, finals = 6, before = null) {
   const own = browser.browserType().name() === 'webkit' ? await chromium.launch() : null;
   const { ctx, page } = await freshPage(own || browser, testInfo, '/contact-sheet/#/contents', { returning: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.list-head')).toBeVisible();
   const id = await passFinals(page, finals);
+  if (before) await before(page, id);
   // The slips are in Incoming (Starky, 7 Dec: shoot news only there, never on Layouts).
   await page.evaluate(() => { location.hash = '#/incoming'; });
   await page.reload();
@@ -100,6 +101,23 @@ test.describe('Layouts: posts made from The Eye\'s finals', () => {
     // EDIT opens the carousel in the editor.
     await sheet.locator('[data-edit]').first().click();
     await expect(page).toHaveURL(new RegExp(`#/edit/${made.postIds[0]}$`));
+    await ctx.close();
+  });
+
+  // CI, 7 Dec: Layouts shut while it was still making the posts (here, a
+  // reload) left a half-made one behind, and the next open made both again: 3 rows.
+  test('a post left half-made when Layouts shut is made again, not kept as a third', async ({ browser }, testInfo) => {
+    // Saved the way Layouts saves a post before its photos are copied in (data/from-eye.js makePost).
+    const halfMade = (page, linkId) => page.evaluate(async (linkId) => {
+      const { saveProject } = await import('/contact-sheet/data/db.js');
+      const { stripLayout } = await import('/contact-sheet/data/templates.js');
+      await saveProject({ name: 'Rooftop portraits, single', photoIds: [], thumb: null, ...stripLayout([]), caption: '', fromEye: linkId, post: 'single' });
+    }, linkId);
+    const { ctx, page } = await openLayouts(browser, testInfo, 6, halfMade);
+    await expect(page.locator('.df-slip')).toBeVisible({ timeout: 15000 });
+    await page.locator('.cs-sections .sec-layouts').click();
+    await expect(page.locator('.toc-list .toc-row')).toHaveCount(2);
+    expect(await names(page)).toEqual(['Rooftop portraits, carousel', 'Rooftop portraits, single']);
     await ctx.close();
   });
 
