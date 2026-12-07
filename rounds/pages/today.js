@@ -81,7 +81,10 @@ export async function todayScreen(view, { beside = false, again = false } = {}) 
   const left = waiting(pick).map((id) => byId.get(id));
   const ids = left.map((p) => p.id);
   const at = frontAt(ids, flip, today);
+  // Drawn again (a swipe, LATER, an undo): the page stays where it was scrolled to.
+  const was = again ? view.querySelector('.scroll')?.scrollTop || 0 : 0;
   view.innerHTML = `<div class="screen"><div class="scroll">${bandHtml({ title: 'Rounds', place: 'Today' })}${slips}${events}${leads}${todayPromisesHtml(people, today)}${left.length ? stackHtml(pick, left, today, at) : calmHtml(people, pick, today, week)}${doneTodayHtml(doneToday)}</div></div>`;
+  if (was) view.querySelector('.scroll').scrollTop = was;
   fillPhotos(view, people);
   if (beside) return;
   const redraw = () => todayScreen(view, { again: true }).then(() => view.querySelector('.screen')?.classList.add('still'));
