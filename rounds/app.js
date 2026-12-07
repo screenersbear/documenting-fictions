@@ -16,7 +16,7 @@ import { messagesScreen } from './pages/messages.js';
 import { openOptions } from './pages/options.js';
 import { introSeen, openIntro } from './pages/intro.js';
 import { welcome, offerTour } from './pages/welcome.js';
-import { bringInFromEye, yearsFromEye } from './data/eye.js';
+import { bringInFromEye, deliveriesFromEye, yearsFromEye } from './data/eye.js';
 import { takeFromLayouts } from './data/from-layouts.js';
 import { takeAsks } from './data/asks.js';
 import { takePeopleEdits, tellPeople, tellPeopleFromNowOn } from './data/people-out.js';
@@ -123,7 +123,7 @@ window.DFList?.setup({
 // the person page on the shelf comes in before them. On its own, Rounds has
 // no other notebooks, so nothing comes in (rounds/STANDALONE.md).
 const bringIn = suite
-  ? async () => (await takePeopleEdits().catch(() => 0)) + (await bringInFromEye()) + (await yearsFromEye()) + (await takeFromLayouts()) + (await takeAsks().catch(() => 0))
+  ? async () => (await takePeopleEdits().catch(() => 0)) + (await bringInFromEye()) + (await deliveriesFromEye()) + (await yearsFromEye()) + (await takeFromLayouts()) + (await takeAsks().catch(() => 0))
   : async () => 0;
 // Rounds tells the one list of people its people, now and after each change.
 tellPeopleFromNowOn();

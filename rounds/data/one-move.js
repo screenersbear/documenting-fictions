@@ -17,7 +17,7 @@ import { OTHER } from './kinds.js';
 
 // The chips, in order, and the kinds each one is.
 export const KIND_CHIPS = [['checkin', 'Check in'], ['together', 'Working together'], ['thanks', 'Say thanks'], ['hello', 'Say hello'], ['ask', 'Ask'], ['pitch', 'Pitch'], [OTHER, 'Other']];
-const CHIP_KINDS = { checkin: ['checkin'], together: ['together'], thanks: ['thanks', 'yes', 'photos'], hello: ['hello'], ask: ['intros', 'refresh'], pitch: ['pitch', 'followup'], other: [OTHER] };
+const CHIP_KINDS = { checkin: ['checkin'], together: ['together'], thanks: ['thanks', 'yes', 'photos', 'delivered'], hello: ['hello'], ask: ['intros', 'refresh'], pitch: ['pitch', 'followup'], other: [OTHER] };
 
 // The chip a kind is under (a kind it doesn't know: Other).
 export const chipOf = (kind) => Object.keys(CHIP_KINDS).find((c) => CHIP_KINDS[c].includes(kind)) || OTHER;
@@ -43,7 +43,7 @@ export function extraMove(person, kind, day, fields, id, at) {
 // What you said's title: "Checked in with Lindsey". [who] is their first
 // name (their whole name in DONE TODAY's rows: data/done-rows.js).
 export const WITH = {
-  thanks: 'Said thanks to [who]', yes: 'Said thanks to [who] for the yes', photos: 'Told [who] the photos were up',
+  thanks: 'Said thanks to [who]', yes: 'Said thanks to [who] for the yes', photos: 'Told [who] the photos were up', delivered: 'Followed up with [who] on the photos',
   hello: 'Said hello to [who]', checkin: 'Checked in with [who]', together: 'Asked [who] to work together', intros: 'Asked [who] for intros',
   refresh: 'Offered [who] a refresh', followup: 'Followed up with [who]', pitch: 'Pitched [who]', other: 'Reached out to [who]',
 };

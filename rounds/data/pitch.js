@@ -8,7 +8,7 @@
 //     today, and they pass to Ref for a mood board (data/to-ref.js).
 // Someone who asks to shoot first gets the same Yes from their page's menu.
 // An answer can be changed: each starts from how they were before the first.
-import { move, groupsOf, madeClient } from './plan.js';
+import { move, groupsOf, madeClient, madeCollaborator } from './plan.js';
 import { shortDay } from './dates.js';
 
 export const ANSWERS = [
@@ -43,7 +43,8 @@ export function asksAboutPitch(person, pitched) {
 // YES, LET'S SHOOT on their page itself (Starky, 1 Dec: "not in the options
 // only"): for anyone still here who hasn't said yes, unless the page is
 // already asking how the pitch went (its chips have the Yes).
-export const offersYes = (person, asks = false) => !!person && !person.letGo && !asks && !(person.pitch && person.pitch.answer === 'yes');
+// A collaborator's yes (7 Dec) counts too: the menu can still change it.
+export const offersYes = (person, asks = false) => !!person && !person.letGo && !asks && !(person.pitch && ['yes', 'collab'].includes(person.pitch.answer));
 
 // The person after their answer (as they were, for one Rounds doesn't know).
 export function answerPitch(person, answer, today) {
@@ -54,6 +55,19 @@ export function answerPitch(person, answer, today) {
   const was = { group: before.group, groups: before.groups || [before.group], groupPicked: before.groupPicked };
   return { ...person, ...was, next: answer === 'no' && before.group === 'prospect' ? null : before.next, pitch };
 }
+
+// YES, AS A COLLABORATOR (Starky, 7 Dec: a collaborator said they'd shoot
+// again; Yes had made them a Client). A Regular, with Working together next
+// (plan the next one). A client yes given before is taken back: their groups
+// go back to how they were before it. Kept as the answer 'collab', so the
+// page doesn't ask how the pitch went again; Yes as a client can still follow.
+export function answerCollab(person, today) {
+  const before = (person.pitch && person.pitch.before) || { group: person.group, groups: groupsOf(person), groupPicked: !!person.groupPicked, next: person.next || null };
+  const wasYes = !!person.pitch && person.pitch.answer === 'yes';
+  const from = wasYes ? { ...person, group: before.group, groups: before.groups || [before.group] } : person;
+  return { ...madeCollaborator(from), groupPicked: true, next: move('together', today), pitch: { answer: 'collab', on: today, before } };
+}
+export const saidCollab = (person) => !!person.pitch && person.pitch.answer === 'collab';
 
 // The line under their name after a yes: "Client now. Pitched 3 Nov."
 export const yesLine = (pitched) => (shortDay(pitched) ? `Client now. Pitched ${shortDay(pitched)}.` : 'Client now.');

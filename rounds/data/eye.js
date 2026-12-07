@@ -6,9 +6,11 @@
 // for the shoot's record in The Eye (PASSED ON); with The shoot's people
 // switched off (HOW THEY CONNECT), new shoots are passed by. A year after
 // a shoot is delivered, its people get A year since (data/year-since.js),
-// with one of its finals.
+// with one of its finals. Once it's delivered, its talent get Follow up on
+// the photos (data/after-delivery.js).
 import { bringIn } from './eye-people.js';
 import { takeYears } from './year-since.js';
+import { takeDeliveries } from './after-delivery.js';
 import { listPeople, savePeople, getSetting, setSetting } from './db.js';
 import { uuid } from '../components/util.js';
 import { dayOf } from './dates.js';
@@ -50,6 +52,19 @@ export async function yearsFromEye() {
   const on = !window.DFConnect || window.DFConnect.connectOn('people');
   if (on && changed.length) await savePeople(changed);
   if (now.length !== seen.length) await setSetting('yearSeen', now);
+  return on ? changed.length : 0;
+}
+
+// Follow up on the photos: the shoots delivered since last time (with The
+// shoot's people switched off, passed by too).
+export async function deliveriesFromEye() {
+  const shoots = eyeShoots();
+  if (!shoots.length) return 0;
+  const [people, seen] = await Promise.all([listPeople(), getSetting('deliveredSeen', [])]);
+  const { changed, seen: now } = takeDeliveries(people, shoots, dayOf(), seen);
+  const on = !window.DFConnect || window.DFConnect.connectOn('people');
+  if (on && changed.length) await savePeople(changed);
+  if (now.length !== seen.length) await setSetting('deliveredSeen', now);
   return on ? changed.length : 0;
 }
 
