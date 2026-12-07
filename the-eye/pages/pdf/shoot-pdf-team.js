@@ -47,7 +47,16 @@ window.EyeParts.addPdfTeam = async function addPdfTeam(ed, pdf) {
     // they're internal visual-direction planning, not something meant to
     // go out to a client or talent.
 
-    const images = pdf.sections.moodboard ? await ed.idbGetImages(pdf.s.id) : [];
+    // The whole board, as SHARE on the mood board sends it: Ref's pages first,
+    // then its own photos (components/board-pictures.js). Ref's pages come as
+    // object addresses, which jsPDF can't read, so each is read in as data.
+    const board = pdf.sections.moodboard ? await ed.moodboardPictures(pdf.s.id) : { srcs: [], urls: [] };
+    let images;
+    try {
+      images = await Promise.all(board.srcs.map(async src => ({ src: src.startsWith('data:') ? src : await ed.blobUrlToDataUrl(src) })));
+    } finally {
+      board.urls.forEach(u => URL.revokeObjectURL(u));
+    }
     if (images.length) {
       // Paginated by the space actually left on the page, one row at a time.
       // The previous version batched by a fixed count (2 on the first page, 4

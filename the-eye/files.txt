@@ -317,6 +317,7 @@ built/app.js smaller
   pages/shoot/shoot-open.js
   pages/shoot/moodboard.js
   components/board-groups.js
+  components/board-pictures.js
   components/ref-return.js
   pages/shoot/moodboard-add.js
   pages/shoot/moodboard-share.js

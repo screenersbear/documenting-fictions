@@ -23,14 +23,6 @@ window.EyeParts.addMoodboardShare = function addMoodboardShare(ed) {
   let picked = null; // what the PDF / Images buttons do, while they're up
   picks.forEach(b => b.addEventListener('click', () => { if (picked) picked(b.dataset.shareAs); }));
 
-  // Every picture on the board, Ref's pages first: [src], and the URLs to let go of.
-  async function pictures(shootId) {
-    const urls = [];
-    const boards = ed.refApi ? await ed.refBoardsFor(shootId, urls).catch(() => []) : [];
-    const images = await ed.idbGetImages(shootId);
-    return { srcs: [...boards.flatMap(b => b.pages), ...images.map(i => i && i.src).filter(Boolean)], urls };
-  }
-
   // A picture as a JPEG, its long side at most LONG.
   function jpeg(src) {
     return new Promise((resolve, reject) => {
@@ -92,7 +84,7 @@ window.EyeParts.addMoodboardShare = function addMoodboardShare(ed) {
     overlay.hidden = false;
     showPicks(false);
     let srcs;
-    try { ({ srcs, urls } = await pictures(shootId)); } catch (e) { srcs = []; }
+    try { ({ srcs, urls } = await ed.moodboardPictures(shootId)); } catch (e) { srcs = []; }
     if (!open) return;
     if (!srcs.length) { text.textContent = 'There is nothing on the mood board yet.'; return; }
     text.textContent = `${count(srcs.length, 'picture', 'pictures')}. As one PDF, or each one as an image?`;
