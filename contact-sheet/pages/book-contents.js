@@ -1,8 +1,9 @@
 // The home page (round 2, 01-home), in two sections (Starky, 6 Dec):
-// LAYOUTS, the band, a slip when posts have come from The Eye
-// (posts-slip.js), then every layout newest first (components/toc-row.js);
-// the tip at the end. INCOMING, the band and the posts made from The Eye's
-// finals (incoming.js). The section bar under them says which is showing.
+// LAYOUTS, the band, then every layout newest first (components/toc-row.js);
+// the tip at the end. INCOMING, the band, a slip for each shoot whose posts
+// haven't been looked over yet (posts-slip.js; only here since 7 Dec,
+// Starky: shoot news belongs in Incoming), then the ones looked over or
+// tucked away (incoming.js). The section bar under them says which is showing.
 import { listProjects } from '../data/db.js';
 import { makePostsFromEye } from '../data/from-eye.js';
 import { slipsHtml, wireSlips } from './posts-slip.js';
@@ -26,11 +27,11 @@ export function addContents(ed) {
   function pageHtml() {
     if (ed.section === 'incoming') return `
       ${bandHtml({ title: 'Layouts', place: 'Incoming' })}
-      ${incomingHtml(ed.incoming, ed.chapters, ed.thumbs)}`;
+      ${ed.slips}
+      ${incomingHtml(ed.incoming, ed.chapters, ed.thumbs, !!ed.slips)}`;
     const rows = ed.chapters.map((p) => tocRowHtml(p, ed.thumbs.get(p.id))).join('');
     return `
       ${bandHtml({ title: 'Layouts', place: 'All layouts' })}
-      ${ed.slips}
       <div class="list-head"><h2>Newest first <span>${ed.chapters.length}</span></h2><button type="button" class="list-act" data-toc="new">${PLUS}New layout</button></div>
       <div class="list-rule"></div>
       <div class="toc-list">${rows || '<p class="toc-empty">No layouts yet.</p>'}</div>

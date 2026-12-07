@@ -100,8 +100,18 @@ test("Incoming: a shoot's finals as its posts, newest first, still there once lo
   await expect(page.locator('.list-head')).toBeVisible();
   await passFinals(page, 6);
   await page.reload();
-  await expect(page.locator('.df-slip')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.toc-list .toc-row')).toHaveCount(2, { timeout: 15000 });
+  // Shoot news is only in Incoming (Starky, 7 Dec): no slip on Layouts.
+  await expect(page.locator('.df-slip')).toHaveCount(0);
   await page.locator('.cs-sections .sec-incoming').click();
+  // Not looked over yet: its slip, at the top of Incoming.
+  const slip = page.locator('.toc-page .df-slip');
+  await expect(slip).toBeVisible();
+  await expect(page.locator('.in-group')).toHaveCount(0);
+  await expect(page.locator('.in-empty')).toHaveCount(0);
+  await slip.locator('[data-slip-later]').click();
+  await expect(slip).toHaveCount(0);
+  // Tucked away, it's listed below with its posts.
   const group = page.locator('.in-group');
   await expect(group).toHaveCount(1);
   await expect(group.locator('.df-slip-tag')).toHaveText('From The Eye');
@@ -116,7 +126,7 @@ test("Incoming: a shoot's finals as its posts, newest first, still there once lo
   await page.waitForTimeout(500);
   await page.locator('.sheet-posts .band-short [data-close]').click();
   await expect(page.locator('.sheet-posts')).toHaveCount(0);
-  // Looked over, its slip is gone from Layouts, but it stays in Incoming.
+  // Looked over, it stays in Incoming.
   await page.reload();
   await expect(page.locator('.in-group')).toHaveCount(1);
   await page.locator('.cs-sections .sec-layouts').click();
@@ -130,15 +140,16 @@ test("Incoming: a shoot's finals as its posts, newest first, still there once lo
   await close();
 });
 
-test('the strip by the clock takes the band colour on the home page (iOS 26 reads the notebook fixed at the top)', async ({ browser }, testInfo) => {
+test('the strip by the clock takes the band colour on the home page (iOS 26 reads the page and the notebook fixed at the top)', async ({ browser }, testInfo) => {
   const { page, problems, close } = await openLayouts(browser, testInfo);
   await expect(page.locator('.nb.is-reading')).toBeVisible();
   const colours = () => page.evaluate(() => {
     const nb = getComputedStyle(document.querySelector('.nb')).backgroundColor;
     const band = getComputedStyle(document.querySelector('.band')).backgroundColor;
-    return { nb, band };
+    const body = getComputedStyle(document.body).backgroundColor;
+    return { nb, band, body };
   });
-  await expect.poll(async () => { const c = await colours(); return c.nb === c.band; }).toBe(true);
+  await expect.poll(async () => { const c = await colours(); return c.nb === c.band && c.body === c.band; }).toBe(true);
   expect((await colours()).nb).not.toBe('rgba(0, 0, 0, 0)');
   // The page itself stays paper.
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.nb-toc')).backgroundColor)).toBe('rgb(250, 250, 247)');

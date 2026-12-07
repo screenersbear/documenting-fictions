@@ -120,6 +120,9 @@ body[data-route="book"] #app { padding: 0; max-width: none; }
    changes; it waits until the page has faded in. A page of its own (the posts,
    export) does the same. */
 .nb.is-reading { background: var(--band); transition: opacity 0.2s, background-color 0s linear 0.24s; }
+/* On the phone (7 Dec) the strip was still white: iOS took it from the page's own
+   background. That's the band's colour too, under the notebook, which covers it. */
+body[data-route="book"]:has(.nb.is-reading) { background: var(--band); }
 .sheet-overlay:has(> .sheet-page) { background: var(--band); }
 /* On the fade: opacity here, not on the book, or its 3D would flatten. */
 .nb.is-waiting { opacity: 0; }

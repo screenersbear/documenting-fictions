@@ -1259,6 +1259,7 @@ user-select: none;
 touch-action: manipulation;
 }
 .nb.is-reading { background: var(--band); transition: opacity 0.2s, background-color 0s linear 0.24s; }
+body[data-route="book"]:has(.nb.is-reading) { background: var(--band); }
 .sheet-overlay:has(> .sheet-page) { background: var(--band); }
 .nb.is-waiting { opacity: 0; }
 .nb-float {
