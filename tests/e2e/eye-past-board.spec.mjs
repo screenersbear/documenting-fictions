@@ -22,6 +22,8 @@ function seed() {
   localStorage.setItem('dailies_state_v1', JSON.stringify({ shoots, projects: [], journalEntries: [] }));
 }
 // A mood board for each past shoot, in the phone's database.
+// WebKit (the iphone project) swaps a download's spaces for underscores.
+const saved = async (d) => (await d).suggestedFilename().replace(/_/g, ' ');
 const boards = (page) => page.evaluate(() => new Promise((ok) => {
   const pic = (c) => { const cv = document.createElement('canvas'); cv.width = 300; cv.height = 400; const x = cv.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 300, 400); return cv.toDataURL('image/jpeg', 0.8); };
   const req = indexedDB.open('starky-moodboards', 1);
@@ -71,8 +73,7 @@ test("a returning talent's past mood boards: pick a shoot, see its board, come b
   await expect(page.locator('#deleteImageFromViewer')).toBeHidden();
   const download = page.waitForEvent('download');
   await page.locator('#saveImageFromViewer').click();
-  // WebKit (the iPhone run) writes the name's spaces as underscores.
-  expect((await download).suggestedFilename().replace(/_/g, ' ')).toBe('Rooftop portraits mood board 01.jpg');
+  expect(await saved(download)).toBe('Rooftop portraits mood board 01.jpg');
   await page.locator('#closeImageViewer').click();
   await expect(viewer).toBeHidden();
   await expect(card).toBeVisible(); // back to the card, to pick another
@@ -99,7 +100,7 @@ test("a returning talent's past mood boards: pick a shoot, see its board, come b
   await expect(page.locator('#deleteImageFromViewer')).toBeVisible();
   const own = page.waitForEvent('download');
   await page.locator('#saveImageFromViewer').click();
-  expect((await own).suggestedFilename()).toBe('June Park mood board 02.jpg'); // as SHARE names the board
+  expect(await saved(own)).toBe('June Park mood board 02.jpg'); // as SHARE names the board
   expect(problems).toEqual([]);
   await ctx.close();
 });
