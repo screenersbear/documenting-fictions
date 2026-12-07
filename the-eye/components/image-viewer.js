@@ -63,12 +63,9 @@ window.EyeParts.addImageViewer = function addImageViewer(ed) {
   function allowViewportZoom(allow) {
     const meta = document.querySelector('meta[name="viewport"]');
     if (!meta) return;
-    meta.setAttribute(
-      'content',
-      allow
-        ? 'width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5, interactive-widget=resizes-content'
-        : 'width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, interactive-widget=resizes-content'
-    );
+    // Only maximum-scale changes: the rest stays as index.html set it (its
+    // interactive-widget only on Android, as Safari logs an error for it).
+    meta.setAttribute('content', meta.getAttribute('content').replace(/maximum-scale=[\d.]+/, `maximum-scale=${allow ? 5 : 1}`));
   }
 
   function showViewerImage(idx) {
