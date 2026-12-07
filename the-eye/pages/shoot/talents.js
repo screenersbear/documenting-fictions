@@ -39,6 +39,7 @@ window.EyeParts.addShootTalents = function addShootTalents(ed) {
   function renderTalents() {
     ed.updateShootRunningHead();
     ed.renderPastLessons();
+    if (ed.renderPastBoardButton) ed.renderPastBoardButton();
     const container = document.getElementById('talentsList');
     container.innerHTML = ed.currentTalents.map((talent, idx) => {
       const handles = (talent.socialHandles || []).filter(sh => ed.hasText(sh.handle));

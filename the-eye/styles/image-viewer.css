@@ -166,6 +166,10 @@
   white-space: nowrap;
 }
 
+.image-viewer-menu button[hidden] {
+  display: none;
+}
+
 .image-viewer-menu button.options-delete {
   color: var(--red);
 }

@@ -471,6 +471,8 @@
             <button type="button" id="addMoodboardPhotos" class="big-btn big-btn-mango"><span class="big-btn-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span class="big-btn-words"><b>Add</b><span>photos or a PDF</span></span></button>
             <button type="button" id="importRefBoardBtn" class="big-btn big-btn-line"><span class="big-btn-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span class="big-btn-words"><b>From Ref</b><span>a board</span></span></button>
           </div>
+          <!-- PAST MOOD BOARD: with someone shot before, their last board (pages/shoot/past-board.js). -->
+          <button type="button" id="pastMoodboardBtn" class="big-btn big-btn-line" hidden><span class="big-btn-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4M12 8v4l3 2"/></svg></span><span class="big-btn-words"><b>Past mood board</b><span id="pastMoodboardWho">from last time</span></span></button>
           <input type="file" id="moodboardFileInput" accept="image/*,application/pdf,.pdf" multiple hidden />
           <div id="refBoards" class="ref-boards" hidden></div>
           <div id="moodboardGrid" class="moodboard-grid"></div>
@@ -1103,6 +1105,16 @@
   </div>
 </div>
 
+<div id="pastBoardOverlay" class="modal-overlay" hidden>
+  <div class="modal rounded-modal">
+    <div class="modal-header">
+      <h2>Past mood boards</h2>
+      <button type="button" class="icon-btn close-btn" id="closePastBoardBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <p class="field-hint" id="pastBoardAsk">Which shoot?</p>
+    <div id="pastBoardList" class="past-board-list"></div>
+  </div>
+</div>
 <!-- ============ REGION COUNTRY POPUP (tap a country on the map) ============ -->
 <div id="regionCountryPopupOverlay" class="modal-overlay intro-overlay" hidden>
   <div class="modal region-country-popup-modal">
@@ -1157,6 +1169,7 @@
     <input type="text" id="imageViewerCaptionInput" placeholder="Add a caption" maxlength="140" hidden />
     <button type="button" class="image-viewer-menu-btn" id="imageViewerMenuBtn">&#8226;&#8226;&#8226;</button>
     <div id="imageViewerMenu" class="image-viewer-menu" hidden>
+      <button type="button" id="saveImageFromViewer">Save image</button>
       <button type="button" id="setProjectPhotoFromViewer">Set as cover photo</button>
       <button type="button" id="deleteImageFromViewer" class="options-delete">Delete this image</button>
     </div>
