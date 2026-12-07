@@ -1,4 +1,6 @@
-// The Eye's Share as PDF (the call sheet), 7 Dec (Starky): with Mood board
+// The Eye's Share as PDF (the call sheet), 7 Dec (Starky). SHARE CALL SHEET
+// at the foot of a shoot's page, under the details (Reflection last), opens
+// the same share as the ••• menu's Share as PDF. With Mood board
 // ticked, the PDF carries the whole mood board, the boards from Ref first
 // (each page a picture), then the board's own photos. It used to leave the
 // Ref boards out, so a board made in Ref never reached the PDF.
@@ -99,6 +101,30 @@ test('Share as PDF with no board from Ref still puts in the photos on the mood b
   await expect(page.locator('#shootFront')).toBeVisible();
   await buildCallSheet(page, true);
   expect(await page.evaluate(() => window.__pictures)).toBe(2);
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+test('SHARE CALL SHEET under the details opens the same share as the ••• menu', async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
+  await ctx.addInitScript(seed, today());
+  await page.goto('/the-eye/?shoot=s1');
+  await expect(page.locator('#shootFront')).toBeVisible();
+  const btn = page.locator('#shootFrontShareBtn');
+  await expect(btn).toHaveText(/share call sheet/i);
+  // Under the details, not fixed: it scrolls with the page.
+  const below = await page.evaluate(() => {
+    const b = document.getElementById('shootFrontShareBtn');
+    const rows = document.getElementById('shootDetailRows');
+    return { after: b.getBoundingClientRect().top >= rows.getBoundingClientRect().bottom, position: getComputedStyle(b).position };
+  });
+  expect(below).toEqual({ after: true, position: 'static' });
+  // Berry blade black, not the next step's mango.
+  expect(await btn.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(49, 61, 69)');
+  await btn.scrollIntoViewIfNeeded();
+  await btn.click();
+  await expect(page.locator('#pdfSectionsOverlay')).toBeVisible();
+  await expect(page.locator('#pdfSectionMoodboard')).toBeChecked();
   expect(problems).toEqual([]);
   await ctx.close();
 });
