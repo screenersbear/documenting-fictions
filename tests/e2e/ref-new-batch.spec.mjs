@@ -41,8 +41,8 @@ test('asks as Ref opens, tags a batch, then another batch under another tag', as
   const { ctx, page, problems } = await opened(browser, testInfo);
   const ask = sheetCalled(page, 'Anything new?');
   await expect(ask).toBeVisible({ timeout: 5000 });
-  await expect(ask.locator('.sheet-message')).toHaveText('Pick a batch from your photos and tag it as it comes in. Then add another batch for the next tag.');
-  await expect(ask.locator('button')).toHaveText(['', 'Not now', 'Open your photos', 'Don’t ask when Ref opens']);
+  await expect(ask.locator('.sheet-message')).toHaveText('Want to add new photos to your collection?');
+  await expect(ask.locator('button')).toHaveText(['', 'Not now', 'Yes', 'Don’t ask when Ref opens']);
   await settle(page);
   let chooser = page.waitForEvent('filechooser');
   await ask.locator('[data-yes]').click();
@@ -77,7 +77,7 @@ test('asks as Ref opens, tags a batch, then another batch under another tag', as
   const again = sheetCalled(page, 'Anything new?');
   await expect(again).toBeVisible({ timeout: 5000 });
   await expect(again.locator('.nb-strip img')).toHaveCount(5);
-  await expect(again.locator('.sheet-message')).toContainText('5 photos in Ref so far.');
+  await expect(again.locator('.sheet-message')).toHaveText('Want to add new photos to your collection?');
   expect(problems).toEqual([]);
   await ctx.close();
 });
@@ -147,5 +147,34 @@ test('stays away on a first visit and when The Eye opens a board', async ({ brow
   const { ctx, page } = await opened(browser, testInfo, '/ref/?board=nothing-here');
   await page.waitForTimeout(2000);
   await expect(sheetCalled(page, 'Anything new?')).toHaveCount(0);
+  await ctx.close();
+});
+
+test('in the viewer, a tag above the colors opens that tag in the library (Starky, 6 Dec)', async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await opened(browser, testInfo);
+  const ask = sheetCalled(page, 'Anything new?');
+  await expect(ask).toBeVisible({ timeout: 5000 });
+  await settle(page);
+  const chooser = page.waitForEvent('filechooser');
+  await ask.locator('[data-yes]').click();
+  await (await chooser).setFiles([await photo(page, 'a.jpg', '#C9A27A')]);
+  const tag = sheetCalled(page, 'Tag this photo');
+  await expect(tag).toBeVisible({ timeout: 15000 });
+  await tagNew(page, tag, 'Portraits');
+  const done = sheetCalled(page, 'Batch in');
+  await settle(page);
+  await done.locator('[data-done]').click();
+  await expect(done).toHaveCount(0);
+  const [f] = (await store(page, 'folders')).filter((x) => x.name === 'Portraits');
+  // The photo opened from All photos: its tag takes you to Portraits' page.
+  await page.evaluate(() => { location.hash = '#/folder/all'; });
+  await page.locator('#view .tile[data-i="0"]').click();
+  const chip = page.locator('.viewer .v-tags [data-go-tag]');
+  await expect(chip).toHaveText(['Portraits']);
+  await chip.click();
+  await expect(page.locator('.viewer')).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`#/folder/${f.id}$`));
+  await expect(page.locator('#view .tile[data-i="0"]')).toBeVisible();
+  expect(problems).toEqual([]);
   await ctx.close();
 });

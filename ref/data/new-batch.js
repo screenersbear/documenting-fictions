@@ -59,9 +59,5 @@ export function tagsOfBatch(photos, folders) {
   return (Array.isArray(folders) ? folders : []).filter((f) => f && ids.has(f.id)).map((f) => f.name);
 }
 
-// The ask's line: how many are in Ref already.
-export function askLine(count) {
-  const n = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
-  if (!n) return 'Pick a batch from your photos and tag it as it comes in. Then add another batch for the next tag.';
-  return `${n.toLocaleString('en-US')} ${n === 1 ? 'photo' : 'photos'} in Ref so far. Pick a batch from your photos and tag it as it comes in. Then add another batch for the next tag.`;
-}
+// The ask's one line (Starky, 6 Dec: no count, just the question).
+export const ASK_WORDS = 'Want to add new photos to your collection?';

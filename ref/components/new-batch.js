@@ -6,7 +6,7 @@
 // The choices and words are in data/new-batch.js.
 import { lib, photoById } from '../data/library.js';
 import { pickFiles } from '../data/photos.js';
-import { askOn, setAsk, shouldAsk, newestFirst, batchWords, tagsOfBatch, askLine } from '../data/new-batch.js';
+import { askOn, setAsk, shouldAsk, newestFirst, batchWords, tagsOfBatch, ASK_WORDS } from '../data/new-batch.js';
 import { openSheet, sheetIsOpen } from './sheet.js';
 import { bringIn } from './bring-in.js';
 import { fileSheet, stripHtml } from './filing.js';
@@ -54,13 +54,14 @@ function batchIn(photos, words) {
 
 const fail = (e) => { console.error(e); toast('Those photos could not come in. Try once more.'); };
 
-// "Anything new?": the newest photos in Ref, Not now or Open your photos,
+// "Anything new?": the newest photos in Ref, the question, Not now or Yes
+// (Yes opens the phone's photos at once),
 // and a quiet way to stop asking.
 export function askForNew() {
   const s = openSheet({
     title: 'Anything new?', className: 'sheet-small nb-sheet',
-    body: `${stripHtml(newestFirst(lib.photos, 8))}<p class="sheet-message">${askLine(lib.photos.length)}</p>
-      <div class="sheet-actions"><button type="button" class="btn secondary" data-no>Not now</button><button type="button" class="btn primary" data-yes>Open your photos</button></div>
+    body: `${stripHtml(newestFirst(lib.photos, 8))}<p class="sheet-message">${esc(ASK_WORDS)}</p>
+      <div class="sheet-actions"><button type="button" class="btn secondary" data-no>Not now</button><button type="button" class="btn primary" data-yes>Yes</button></div>
       <button type="button" class="nb-off" data-ask-off>Don’t ask when Ref opens</button>`,
   });
   s.body.querySelector('[data-no]').addEventListener('click', () => s.close());
