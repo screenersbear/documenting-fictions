@@ -9,6 +9,7 @@ import { freshPage } from './_helpers.mjs';
 import { fakeGitHub, REPO } from './_rounds-github.mjs';
 
 const FILE = 'the-eye/the-eye.json';
+// Service workers blocked: in WebKit their requests get past the fake GitHub.
 const shoot = (id, title, extra) => ({ id, title, category: 'test_shoot', status: 'editing', date: '2026-11-17', startTime: '', endTime: '',
   location: { name: '' }, references: [], frameworkTags: [], moodboardComplete: false, teamRequired: 'no', teamMembers: [],
   shotList: [], lightingSetups: [], shootingNotes: '', lessonsLearned: '', archived: false, talents: [], ...extra });
@@ -26,7 +27,7 @@ const localShoot = (page, id) => page.evaluate((i) => JSON.parse(localStorage.ge
 test('with a shoot page left open, its edits still sync and other shoots come in', async ({ browser }, testInfo) => {
   test.setTimeout(90000);
   const shoots = [shoot('k', 'kristen lorello'), shoot('j', 'jane ramos')];
-  const { ctx, page } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
+  const { ctx, page } = await freshPage(browser, testInfo, '/the-eye/', { returning: true, serviceWorkers: 'block' });
   const gh = await fakeGitHub(ctx);
   await ctx.addInitScript(seed, shoots);
   await page.goto('/the-eye/');
@@ -55,7 +56,7 @@ test('a pull that changes the open shoot waits until its page closes', async ({ 
   test.setTimeout(90000);
   // A deadline already set, so closing the page asks nothing.
   const shoots = [shoot('k', 'kristen lorello', { deadline: '2026-12-09' }), shoot('j', 'jane ramos')];
-  const { ctx, page } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
+  const { ctx, page } = await freshPage(browser, testInfo, '/the-eye/', { returning: true, serviceWorkers: 'block' });
   const gh = await fakeGitHub(ctx);
   await ctx.addInitScript(seed, shoots);
   await page.goto('/the-eye/');
