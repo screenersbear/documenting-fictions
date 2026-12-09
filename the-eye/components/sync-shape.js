@@ -12,7 +12,7 @@ window.EyeParts.addSyncShape = function addSyncShape(ed) {
   const SETTINGS = ['titleDisplayMode', 'presentation', 'defaultCountry', 'dismissedLocationKeys', 'dismissedTeamMemberKeys',
     'dismissedTalentKeys', 'dismissedLightingSetupKeys', 'photographer', 'selectsReminder'];
   const SYNC_STORES = [...LISTS, 'settings'];
-  Object.assign(ed, { SYNC_STORES, syncLists, fromSyncLists, syncFresh, syncBusy, syncHoldOff });
+  Object.assign(ed, { SYNC_STORES, syncLists, fromSyncLists, syncFresh, syncBusy, syncWhy, syncHoldOff });
 
   // The same names the saved copy leaves out (load.js, stripPhotos).
   const noPhotos = (key, value) => (key === 'projectPhoto' || key === 'photo' ? undefined : value);
@@ -47,23 +47,39 @@ window.EyeParts.addSyncShape = function addSyncShape(ed) {
     return !['shoots', 'projects', 'journalEntries'].some(k => Array.isArray(s[k]) && s[k].length > 0);
   }
 
-  // Not now: a popup is open or a box has the cursor (what's being typed
-  // would be written over), so sync waits for the next turn.
-  function syncBusy(doc) {
+  // Why sync should wait, or null: 'typing' (a box on screen has the
+  // cursor: what's being typed would be written over), 'popup' (a popup is
+  // open) or 'shoot' (only a shoot's page is open). A box hidden with its
+  // popup doesn't count: WebKit (the Mac app) leaves the cursor in a box
+  // after its popup closes, which held The Eye's sync on the Mac for two days
+  // (9 Dec). A shoot's page alone doesn't stop a sync either: it reopens by
+  // itself when The Eye opens, so the Mac sent nothing while one was left
+  // open; only a pull that changes that shoot waits (syncHoldOff).
+  function syncWhy(doc) {
     const a = doc.activeElement;
-    const typing = !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable === true);
-    return typing || !!doc.querySelector('.modal-overlay:not([hidden])');
+    const box = !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable === true);
+    const onScreen = !!a && !(typeof a.closest === 'function' && a.closest('[hidden]'));
+    if (box && onScreen) return 'typing';
+    const open = [...doc.querySelectorAll('.modal-overlay:not([hidden])')];
+    if (!open.length) return null;
+    return open.every(el => el.id === 'shootModalOverlay') ? 'shoot' : 'popup';
   }
+  function syncBusy(doc) { return syncWhy(doc) !== null; }
 
-  // Just before a pull is taken in: wait for the next turn if a popup (a
-  // shoot page) opened or a box got the cursor while sync was out, or if
-  // something was saved here since sync read the notebook. Otherwise the
-  // open page, still showing the old copy, would save it over the pull and
-  // send it back out (7 Dec: the Mac's shot list wiped that way).
-  // read / now: the notebook's lists then and now; same compares them.
-  function syncHoldOff(doc, read, now, same) {
-    if (syncBusy(doc)) return true;
-    if (!read || !now) return true;
-    return !same(read, now);
+  // Just before a pull is taken in: wait for the next turn if a popup opened
+  // or a box got the cursor while sync was out, or if something was saved
+  // here since sync read the notebook. With a shoot's page open, wait only if
+  // the pull changes that shoot: the page saves its whole shoot over what's
+  // kept, so it would write the old copy back (7 Dec: the Mac's shot list
+  // wiped that way). Other shoots are taken in.
+  // read / now: the notebook's lists then and now; same compares them;
+  // data: the lists to take in; shootId: the shoot whose page is open.
+  function syncHoldOff(doc, read, now, same, data, shootId) {
+    const why = syncWhy(doc);
+    if (why === 'typing' || why === 'popup') return true;
+    if (!read || !same(read, now)) return true;
+    if (why !== 'shoot') return false;
+    const find = lists => (lists && Array.isArray(lists.shoots) && lists.shoots.find(s => s && s.id === shootId)) || null;
+    return !shootId || !same(find(read), find(data));
   }
 };
