@@ -22,11 +22,11 @@ window.EyeParts.addSync = function addSync(ed) {
     // saved, read back (so every shoot is put in shape), photos carried over,
     // and every tab drawn again.
     apply(data) {
-      // A shoot opened, a box got the cursor or something was saved while
-      // sync was out: nothing is taken in or sent, and the next turn tries
-      // again from the notebook as it is then.
+      // A popup opened, a box got the cursor, something was saved while
+      // sync was out, or the pull changes the shoot whose page is open:
+      // nothing is taken in or sent, and the next turn tries again.
       const P = window.DFSyncParts;
-      if (ed.syncHoldOff(document, readLists, ed.syncLists(ed.state), P.same)) {
+      if (ed.syncHoldOff(document, readLists, ed.syncLists(ed.state), P.same, data, ed.currentShootId)) {
         throw new P.SyncError('Waiting for you to finish. It syncs again in a few seconds.', 'busy');
       }
       let saved = {};
@@ -42,11 +42,15 @@ window.EyeParts.addSync = function addSync(ed) {
   };
 
   // One turn, the words and then the photos: skipped while a popup is open
-  // or a box has the cursor.
+  // or a box has the cursor. With only a shoot's page open the words still
+  // go (it reopens by itself, so waiting for it to close could wait for
+  // days); the photos wait for it to close, as a picture coming in for that
+  // shoot isn't on its page yet.
   async function runOnce() {
-    if (ed.syncBusy(document)) return { off: true };
+    const why = ed.syncWhy(document);
+    if (why === 'typing' || why === 'popup') return { off: true };
     const r = await window.DFSync.syncNow(source);
-    if (!r.off && window.DFSync.movePhotos) await ed.photoTurn();
+    if (!r.off && !why && window.DFSync.movePhotos) await ed.photoTurn();
     return r;
   }
 

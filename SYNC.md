@@ -36,7 +36,8 @@ stays on its device; full-size exports are best made where the photos were added
 
 A notebook hands over `{ app, file, stores, read(), apply(data), fresh() }`. The Eye's are in
 `the-eye/components/sync-shape.js` (its shoots, projects, Reflections entries, frameworks and single settings) and `the-eye/data/sync.js` (takes changes in the way a pull to refresh does, and waits while a popup is open or
-a box has the cursor). Its photos go after the words in a file of their own, so an older copy of The Eye can't write
+a box on screen has the cursor; with only a shoot's page open its words still go and come, except a pull that
+changes that shoot, and its photos wait for the page to close). Its photos go after the words in a file of their own, so an older copy of The Eye can't write
 over them: `the-eye/components/sync-images.js` turns each row of photos into small items named by what's in each
 picture, and `the-eye/data/photo-sync.js` writes a row from another device once all its pictures have come.
 

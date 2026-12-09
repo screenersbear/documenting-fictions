@@ -10,7 +10,7 @@ window.EyeParts.addSyncShape(ed);
 
 describe('addSyncShape', () => {
   it('adds the lists sync carries and its three helpers', () => {
-    expect(Object.keys(ed)).toEqual(['SYNC_STORES', 'syncLists', 'fromSyncLists', 'syncFresh', 'syncBusy', 'syncHoldOff']);
+    expect(Object.keys(ed)).toEqual(['SYNC_STORES', 'syncLists', 'fromSyncLists', 'syncFresh', 'syncBusy', 'syncWhy', 'syncHoldOff']);
     expect(ed.SYNC_STORES).toEqual(['shoots', 'projects', 'journalEntries', 'frameworks', 'settings']);
   });
   it('keeps the parts already on window.EyeParts', async () => {
@@ -105,8 +105,14 @@ describe('syncFresh', () => {
   });
 });
 
+// A page as sync sees it: the focused element and the open popups (ids).
+const fakePage = (active, open = false) => {
+  const ids = open === true ? ['someOverlay'] : (open || []);
+  return { activeElement: active, querySelectorAll: (sel) => (sel === '.modal-overlay:not([hidden])' ? ids.map(id => ({ id })) : []) };
+};
+
 describe('syncBusy', () => {
-  const page = (active, open = false) => ({ activeElement: active, querySelector: (sel) => (open && sel === '.modal-overlay:not([hidden])' ? {} : null) });
+  const page = fakePage;
   it('is busy while a box has the cursor', () => {
     expect(ed.syncBusy(page({ tagName: 'INPUT' }))).toBe(true);
     expect(ed.syncBusy(page({ tagName: 'TEXTAREA' }))).toBe(true);
@@ -135,7 +141,7 @@ describe('syncBusy', () => {
 // that over the pull and sent it back out, wiping the Mac's shots.
 describe('syncHoldOff', () => {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const page = (active, open = false) => ({ activeElement: active, querySelector: (sel) => (open && sel === '.modal-overlay:not([hidden])' ? {} : null) });
+  const page = fakePage;
   const lists = (shotList) => ({ shoots: [{ id: 's1', shotList }], settings: [] });
   it('lets the pull in when nothing changed and nothing is open', () => {
     expect(ed.syncHoldOff(page({ tagName: 'BODY' }), lists([]), lists([]), same)).toBe(false);
@@ -160,5 +166,84 @@ describe('syncHoldOff', () => {
     const many = (n) => ({ shoots: Array.from({ length: 2000 }, (_, i) => ({ id: `s${i}`, shotList: [] })).concat(n ? [{ id: 'x' }] : []) });
     expect(ed.syncHoldOff(page(null), many(0), many(0), same)).toBe(false);
     expect(ed.syncHoldOff(page(null), many(0), many(1), same)).toBe(true);
+  });
+});
+
+// Bug, 9 Dec: Penelope's edits to Kristen Lorello's shoot on the Mac app never
+// left the Mac. Its shoot page was left open (and The Eye reopens it by
+// itself), and WebKit kept the cursor in a time box after its popup closed, so
+// every sync turn was skipped for two days.
+describe('syncWhy', () => {
+  const shown = (tagName) => ({ tagName, closest: () => null });
+  const hiddenBox = (tagName) => ({ tagName, closest: (sel) => (sel === '[hidden]' ? {} : null) });
+  it('is null when nothing is open and no box has the cursor', () => {
+    expect(ed.syncWhy(fakePage(null))).toBe(null);
+    expect(ed.syncWhy(fakePage(shown('BODY')))).toBe(null);
+    expect(ed.syncWhy(fakePage(shown('INPUTS')))).toBe(null);
+    expect(ed.syncWhy(fakePage(shown('XSELECT')))).toBe(null);
+  });
+  it('is typing while a box on screen has the cursor', () => {
+    expect(ed.syncWhy(fakePage(shown('INPUT')))).toBe('typing');
+    expect(ed.syncWhy(fakePage(shown('TEXTAREA'), ['shootModalOverlay']))).toBe('typing');
+  });
+  it('a box hidden with its popup does not count as typing (WebKit keeps the cursor there)', () => {
+    expect(ed.syncWhy(fakePage(hiddenBox('INPUT')))).toBe(null);
+    expect(ed.syncWhy(fakePage(hiddenBox('SELECT'), ['shootModalOverlay']))).toBe('shoot');
+  });
+  it('is shoot when only a shoot page is open', () => {
+    expect(ed.syncWhy(fakePage(shown('BUTTON'), ['shootModalOverlay']))).toBe('shoot');
+  });
+  it('is popup when any other popup is open, with or without the shoot page', () => {
+    expect(ed.syncWhy(fakePage(null, ['talentModalOverlay']))).toBe('popup');
+    expect(ed.syncWhy(fakePage(null, ['shootModalOverlay', 'talentModalOverlay']))).toBe('popup');
+    expect(ed.syncWhy(fakePage(null, ['']))).toBe('popup');
+  });
+  it('works on the real page: a focused box inside a closed popup is not typing', () => {
+    document.body.innerHTML = '<div id="shootModalOverlay" class="modal-overlay"><div id="sub"><input id="t"></div></div><div id="other" class="modal-overlay" hidden></div>';
+    document.getElementById('t').focus();
+    expect(ed.syncWhy(document)).toBe('typing');
+    document.getElementById('sub').hidden = true;
+    expect(document.activeElement.id).toBe('t');
+    expect(ed.syncWhy(document)).toBe('shoot');
+    document.getElementById('shootModalOverlay').hidden = true;
+    expect(ed.syncWhy(document)).toBe(null);
+    document.getElementById('other').hidden = false;
+    expect(ed.syncWhy(document)).toBe('popup');
+  });
+});
+
+describe('syncHoldOff with a shoot page open', () => {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const open = fakePage(null, ['shootModalOverlay']);
+  const lists = (a, b) => ({ shoots: [{ id: 'k', category: a }, { id: 'j', status: b }], settings: [] });
+  it('takes in a pull that leaves the open shoot as it is', () => {
+    expect(ed.syncHoldOff(open, lists('portfolio', 'editing'), lists('portfolio', 'editing'), same, lists('portfolio', 'delivered'), 'k')).toBe(false);
+  });
+  it('holds a pull that changes the open shoot', () => {
+    expect(ed.syncHoldOff(open, lists('portfolio', 'editing'), lists('portfolio', 'editing'), same, lists('test', 'editing'), 'k')).toBe(true);
+  });
+  it('finds the open shoot wherever it is in the list', () => {
+    expect(ed.syncHoldOff(open, lists('p', 'editing'), lists('p', 'editing'), same, lists('p', 'delivered'), 'j')).toBe(true);
+  });
+  it('holds a pull that takes the open shoot away', () => {
+    expect(ed.syncHoldOff(open, lists('p', 'e'), lists('p', 'e'), same, { shoots: [{ id: 'j', status: 'e' }] }, 'k')).toBe(true);
+  });
+  it('holds when it does not know which shoot is open', () => {
+    expect(ed.syncHoldOff(open, lists('p', 'e'), lists('p', 'e'), same, lists('p', 'd'), null)).toBe(true);
+  });
+  it('a new shoot not saved yet (on neither side) is left alone', () => {
+    expect(ed.syncHoldOff(open, lists('p', 'e'), lists('p', 'e'), same, lists('p', 'd'), 'new')).toBe(false);
+  });
+  it('a pull with no lists, or shoots that are not a list, holds when the open shoot was here', () => {
+    expect(ed.syncHoldOff(open, lists('p', 'e'), lists('p', 'e'), same, null, 'k')).toBe(true);
+    expect(ed.syncHoldOff(open, lists('p', 'e'), lists('p', 'e'), same, { shoots: 'x' }, 'k')).toBe(true);
+    expect(ed.syncHoldOff(open, lists('p', 'e'), lists('p', 'e'), same, { shoots: [null, { id: 'k', category: 'p' }] }, 'k')).toBe(false);
+  });
+  it('odd lists (no shoots) are read as none', () => {
+    expect(ed.syncHoldOff(open, { settings: [] }, { settings: [] }, same, {}, 'k')).toBe(false);
+    expect(ed.syncHoldOff(open, { shoots: [null] }, { shoots: [null] }, same, { shoots: 'x' }, 'k')).toBe(false);
+  });
+  it('still holds when something was saved during the sync', () => {
+    expect(ed.syncHoldOff(open, lists('p', 'e'), lists('q', 'e'), same, lists('p', 'd'), 'k')).toBe(true);
   });
 });
