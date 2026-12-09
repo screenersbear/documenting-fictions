@@ -10,9 +10,9 @@ tokens.
 4. While working, run only the unit tests for the files you changed, e.g.
    `npx vitest run --config vitest.config.mjs tests/unit/the-eye/status-steps.test.mjs`. Then run `npm run test:quick`
    once, before committing, and fix anything it reports. (The push check runs it again when you push.)
-5. Don't run the mutation tests, Lighthouse or the speed checks on this computer (`test:mutation`, `test:lighthouse`,
-   `test:perf`, `test:all`). GitHub runs them, with the unit and browser tests and an npm security audit, on every push to
-   main and every night (`.github/workflows/safety-checks.yml`).
+5. A change merges to `main` only when every check passes where you are working: `npm audit --audit-level=high` and
+   `npm run test:all` (unit tests with coverage, mutation, browser tests, speed, Lighthouse), run once when the change is
+   ready to merge. GitHub's run is a second opinion (`.github/workflows/safety-checks.yml`; `~/.claude/CLAUDE.md`).
 6. If a GitHub run fails, fix that first. `node tools/ci-status.mjs` shows the latest runs and, for a failed job, the step
    and the notes it left: failing tests, mutants not caught (file, line, change) and Lighthouse scores. Check it when you
    start work here. A bug still gets its failing test first; mutants not caught in code you changed get tests that catch them.
@@ -24,7 +24,7 @@ tokens.
 
 ## How the code is organized (Starky's rules, 2026-11-12)
 
-Keep every app (the shelf, Ref, The Eye, Contact Sheet, Overthoughts) organized so a beginner can read it.
+Keep every app (the shelf, Ref, The Eye, Layouts in `contact-sheet/`, Rounds) organized so a beginner can read it.
 
 1. Screens go in `pages/`.
 2. Shared pieces (anything more than one screen uses: bars, buttons, icons, sheets, small helpers) go in `components/`.
