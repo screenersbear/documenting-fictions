@@ -192,7 +192,7 @@ window.EyeParts.addNewShootWizardSteps = function addNewShootWizardSteps(ed) {
       // under the mood board (guide-chapters.js).
       blocks: () => [
         shootWizardBlock('shotListItems'),
-        shootWizardBlock('addShotBtn'),
+        shootWizardBlock('addShotBtn', '.shot-list-adds'), // with IDEAS beside it
         shootWizardBlock('shootShootingNotes', 'label'),
       ],
     },
