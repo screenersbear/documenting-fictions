@@ -4,9 +4,12 @@
 // without what's his library's own (its folders and favorite), which each
 // device keeps. Its picture travels on its own (shared sync-photos.js). A
 // photo is never taken out of a library by sync: taken off every board, it
-// just stops travelling. Plain functions, unit tested.
+// just stops travelling. Ideas travel too (10 Dec), with the photos on them,
+// the same way. Plain functions, unit tested.
 
-export const SYNC_STORES = ['boards', 'photos'];
+import { ideaPhotoIds } from './ideas.js';
+
+export const SYNC_STORES = ['boards', 'photos', 'ideas'];
 const OWN = ['folderIds', 'favorite', 'thumb']; // a photo's library fields, kept by each device
 
 // The ids of the photos on any of these boards.
@@ -17,6 +20,13 @@ export function boardPhotoIds(boards) {
       for (const im of Array.isArray(pg && pg.images) ? pg.images : []) if (im && im.id != null) ids.add(String(im.id));
     }
   }
+  return ids;
+}
+
+// The ids of the photos that travel: on a board or on an idea.
+export function travellingPhotoIds(boards, ideas) {
+  const ids = boardPhotoIds(boards);
+  for (const id of ideaPhotoIds(ideas)) ids.add(id);
   return ids;
 }
 
@@ -35,30 +45,37 @@ export function fromSynced(rec, had) {
   return out;
 }
 
-// What travels from here: { boards, photos } with only the photos on boards.
+// What travels from here: { boards, photos, ideas } with only the photos on boards or ideas.
 export function syncLists(lists) {
   const boards = Array.isArray(lists.boards) ? lists.boards : [];
-  const on = boardPhotoIds(boards);
+  const ideas = Array.isArray(lists.ideas) ? lists.ideas : [];
+  const on = travellingPhotoIds(boards, ideas);
   const photos = (Array.isArray(lists.photos) ? lists.photos : []).filter((p) => on.has(String(p.id))).map(toSynced);
-  return { boards, photos };
+  return { boards, photos, ideas };
 }
 
-// True while Ref has no boards yet: a new device joining takes the synced copy as it is.
-export const syncFresh = (lists) => !(lists.boards || []).length;
+// True while Ref has no boards or ideas yet: a new device joining takes the synced copy as it is.
+export const syncFresh = (lists) => !(lists.boards || []).length && !(lists.ideas || []).length;
 
-// What to write so this device holds `data`: { put: { boards, photos },
-// gone: { boards: [ids], photos: [] } }. Photos are only added or updated.
+// Records kept whole (boards, ideas): what to put and which ids go.
+function whole(here, there, same) {
+  const had = new Map((here || []).map((r) => [String(r.id), r]));
+  const list = Array.isArray(there) ? there : [];
+  const keep = new Set(list.map((r) => String(r.id)));
+  return { put: list.filter((r) => !had.has(String(r.id)) || !same(had.get(String(r.id)), r)), gone: [...had.keys()].filter((id) => !keep.has(id)) };
+}
+
+// What to write so this device holds `data`: { put: { boards, photos, ideas },
+// gone: { boards: [ids], photos: [], ideas: [ids] } }. Photos are only added or updated.
 // lists: what's here now. same(a, b): equal data.
 export function syncChanges(lists, data, same) {
-  const boardsHere = new Map((lists.boards || []).map((b) => [String(b.id), b]));
   const photosHere = new Map((lists.photos || []).map((p) => [String(p.id), p]));
-  const boards = Array.isArray(data.boards) ? data.boards : [];
-  const keep = new Set(boards.map((b) => String(b.id)));
-  const putBoards = boards.filter((b) => !boardsHere.has(String(b.id)) || !same(boardsHere.get(String(b.id)), b));
+  const boards = whole(lists.boards, data.boards, same);
+  const ideas = whole(lists.ideas, data.ideas, same);
   const putPhotos = (Array.isArray(data.photos) ? data.photos : [])
     .filter((p) => { const had = photosHere.get(String(p.id)); return !had || !same(toSynced(had), p); })
     .map((p) => fromSynced(p, photosHere.get(String(p.id))));
-  return { put: { boards: putBoards, photos: putPhotos }, gone: { boards: [...boardsHere.keys()].filter((id) => !keep.has(id)), photos: [] } };
+  return { put: { boards: boards.put, photos: putPhotos, ideas: ideas.put }, gone: { boards: boards.gone, photos: [], ideas: ideas.gone } };
 }
 
 // True when there's nothing to write.

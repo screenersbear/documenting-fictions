@@ -6,7 +6,8 @@ import { isFound, labelOf, withLabel, foundFolder } from './found-tags.js';
 
 // boardOnly: photos brought in for one board only (Starky, 7 Dec: "just use
 // them in this mood board"), kept out of the library (photo.boardOnly is
-// that board's id), still drawn on their board.
+// that board's id), still drawn on their board. Photos brought in for one
+// idea only (photo.ideaOnly, 10 Dec) are kept out the same way, in that list.
 export const lib = { photos: [], folders: [], boardOnly: [] };
 
 // Photos from the first version carry their thumb on the record. Their big
@@ -26,9 +27,10 @@ const thumbs = new Map(); // id -> url of a picture held in memory, made once
 export async function refresh() {
   const [photos, folders] = await Promise.all([db.listPhotos(), db.listFolders()]);
   await moveOldThumbs(photos);
-  const own = photos.filter((p) => !p.boardOnly);
+  const apart = (p) => !!(p.boardOnly || p.ideaOnly);
+  const own = photos.filter((p) => !apart(p));
   lib.photos = own.length === photos.length ? photos : own;
-  lib.boardOnly = photos.filter((p) => p.boardOnly);
+  lib.boardOnly = photos.filter(apart);
   lib.folders = folders.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   const missing = photos.filter((p) => !thumbs.has(p.id)).map((p) => p.id);
   if (missing.length) {

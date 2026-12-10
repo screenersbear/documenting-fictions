@@ -1,5 +1,5 @@
 // Open, the notebook is plain pages the size of the screen. Going between its
-// sections, Mood boards, Incoming and Tags, is a plain slide (Starky, 14 Nov;
+// sections, Mood boards, Incoming, Tags and Ideas, is a plain slide (Starky, 14 Nov;
 // DESIGN.md 9.4): the other section is drawn beside the page and the two
 // move together, under the finger while it's on the glass, then settling in
 // 240ms on the curve (.4, 0, .2, 1), no bounce or curl. With Reduce Motion,
@@ -7,12 +7,13 @@
 import { boardsScreen } from '../pages/boards.js';
 import { foldersScreen } from '../pages/folders.js';
 import { incomingScreen } from '../pages/incoming.js';
+import { ideasScreen } from '../pages/ideas.js';
 import { SECTIONS } from '../data/sections.js';
 
 const frame = document.getElementById('frame');
 const view = document.getElementById('view');
 const SLIDE_MS = 240, FADE_MS = 150, EASE = 'cubic-bezier(.4, 0, .2, 1)';
-export const sideOf = (i) => (SECTIONS[i]?.key === 'tags' ? 'right' : 'left'); // which page of the shut book opens: Mood boards (and Incoming) left, Tags right
+export const sideOf = (i) => (['tags', 'ideas'].includes(SECTIONS[i]?.key) ? 'right' : 'left'); // which page of the shut book opens: Mood boards (and Incoming) left, Tags and Ideas right
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const at = (x) => `translate3d(${x}px, 0px, 0px)`;
 
@@ -35,7 +36,7 @@ export async function drawBeside(i, dir) {
   frame.append(leaf);
   const page = leaf.firstChild;
   const key = SECTIONS[i]?.key;
-  const ready = (key === 'boards' ? boardsScreen(page) : key === 'incoming' ? incomingScreen(page) : Promise.resolve(foldersScreen(page))).then(() => page.querySelector('.screen')?.classList.add('still'));
+  const ready = (key === 'boards' ? boardsScreen(page) : key === 'incoming' ? incomingScreen(page) : key === 'ideas' ? ideasScreen(page) : Promise.resolve(foldersScreen(page))).then(() => page.querySelector('.screen')?.classList.add('still'));
   beside = { leaf, i, dir, ready };
   return ready;
 }

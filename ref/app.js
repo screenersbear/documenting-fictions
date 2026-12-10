@@ -1,5 +1,5 @@
 // Ref starts here. Routes: #/ shut, #/boards, #/incoming, #/folders, #/folder/<id>, #/new,
-// #/board/<id>.
+// #/board/<id>, #/ideas, #/idea/<id>.
 // Set up once, before anything else: sheets above the keyboard, the iPhone's
 // screen, no page zoom.
 import './components/keyboard-fit.js';
@@ -9,6 +9,8 @@ import { refresh } from './data/library.js';
 import { boardsScreen } from './pages/boards.js';
 import { foldersScreen } from './pages/folders.js';
 import { incomingScreen } from './pages/incoming.js';
+import { ideasScreen } from './pages/ideas.js';
+import { ideaScreen } from './pages/idea.js';
 import { sectionOf, hrefFor, SECTIONS } from './data/sections.js';
 import { folderScreen } from './pages/folder.js';
 import { newBoardScreen } from './pages/newboard.js';
@@ -62,7 +64,7 @@ async function route() {
     frame.dataset.side = sideOf(section);
     const key = SECTIONS[section]?.key;
     titleL.textContent = key === 'boards' ? 'Mood boards' : key === 'incoming' ? 'Incoming' : '';
-    titleR.textContent = key === 'tags' ? 'Tags' : '';
+    titleR.textContent = key === 'tags' ? 'Tags' : key === 'ideas' ? 'Ideas' : '';
   }
   setBook(h !== '/');
   if (h === '/') { showSection(-1); return; }
@@ -74,13 +76,15 @@ async function route() {
     if (h === '/boards') await boardsScreen(view);
     else if (h === '/incoming') await incomingScreen(view);
     else if (h === '/folders') foldersScreen(view);
+    else if (h === '/ideas') await ideasScreen(view);
+    else if ((m = h.match(/^\/idea\/(.+)$/))) await ideaScreen(view, decodeURIComponent(m[1]));
     else if (h === '/new') newBoardScreen(view);
     else if ((m = h.match(/^\/folder\/(.+)$/))) folderScreen(view, decodeURIComponent(m[1]));
     else if ((m = h.match(/^\/board\/(.+)$/))) {
       const destroy = await boardScreen(view, decodeURIComponent(m[1]));
       if (mine !== token) destroy(); else destroyCurrent = destroy;
     } else location.hash = '#/boards';
-    if (mine === token) showSection(section, h === '/boards' || h === '/incoming' || h === '/folders');
+    if (mine === token) showSection(section, h === '/boards' || h === '/incoming' || h === '/folders' || h === '/ideas');
     // Each time Ref opens, once its first page is up: anything new from your photos? (components/new-batch.js)
     if (mine === token && !opened) { opened = true; setTimeout(() => askOnOpen({ firstVisit: firstOpen, handedOff }), 1000); }
   } catch (e) {

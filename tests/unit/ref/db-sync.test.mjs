@@ -83,6 +83,14 @@ describe('applySynced', () => {
     expect(await db.fileIds()).toEqual([]);
     expect(await db.getThumb('p')).toBeUndefined();
   });
+  it('writes ideas and takes away ideas gone, quietly', async () => {
+    await db.saveIdea({ id: 'old', name: 'Old' });
+    let n = 0;
+    db.onSaved(() => { n += 1; });
+    await db.applySynced({ put: { boards: [], photos: [], ideas: [{ id: 'i', name: 'New' }] }, gone: { boards: [], photos: [], ideas: ['old'] } });
+    expect((await db.listIdeas()).map((i) => i.id)).toEqual(['i']);
+    expect(n).toBe(0);
+  });
   it('only photos changed: the boards are not said to have changed', async () => {
     let told = 0;
     db.onBoardsChange(() => { told += 1; });

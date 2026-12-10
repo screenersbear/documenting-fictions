@@ -1,14 +1,14 @@
 // ref/data/sync-shape.js: what of Ref travels between devices (the mood
 // boards and the photos on them, never the library itself).
 import { describe, it, expect } from 'vitest';
-import { SYNC_STORES, boardPhotoIds, toSynced, fromSynced, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy } from '../../../ref/data/sync-shape.js';
+import { SYNC_STORES, boardPhotoIds, travellingPhotoIds, toSynced, fromSynced, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy } from '../../../ref/data/sync-shape.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const board = (id, ...ids) => ({ id, name: id, pages: [{ images: ids.map((x) => (x == null ? null : { id: x })) }] });
 const photo = (id, more = {}) => ({ id, name: id, width: 10, folderIds: ['f1'], favorite: true, ...more });
 
 describe('SYNC_STORES', () => {
-  it('is the boards and their photos only', () => { expect(SYNC_STORES).toEqual(['boards', 'photos']); });
+  it('is the boards, their photos and the ideas (10 Dec)', () => { expect(SYNC_STORES).toEqual(['boards', 'photos', 'ideas']); });
 });
 
 describe('boardPhotoIds', () => {
@@ -23,6 +23,17 @@ describe('boardPhotoIds', () => {
     expect(boardPhotoIds(null).size).toBe(0);
     expect(boardPhotoIds('x').size).toBe(0);
   });
+});
+
+describe('travellingPhotoIds', () => {
+  it('the photos on boards and on ideas, once each', () => {
+    expect([...travellingPhotoIds([board('b', 'p1', 'p2')], [{ id: 'i', photoIds: ['p2', 'p3'] }])]).toEqual(['p1', 'p2', 'p3']);
+  });
+  it('ideas alone, or boards alone', () => {
+    expect([...travellingPhotoIds([], [{ photoIds: ['p'] }])]).toEqual(['p']);
+    expect([...travellingPhotoIds([board('b', 'q')], undefined)]).toEqual(['q']);
+  });
+  it('none for nothing', () => { expect(travellingPhotoIds(null, null).size).toBe(0); });
 });
 
 describe('toSynced / fromSynced', () => {
@@ -49,11 +60,17 @@ describe('syncLists', () => {
     expect(out.boards).toEqual([board('b', 'p1')]);
     expect(out.photos).toEqual([{ id: 'p1', name: 'p1', width: 10 }]);
   });
-  it('no boards: no photos travel', () => {
-    expect(syncLists({ photos: [photo('p1')] })).toEqual({ boards: [], photos: [] });
+  it('no boards or ideas: no photos travel', () => {
+    expect(syncLists({ photos: [photo('p1')] })).toEqual({ boards: [], photos: [], ideas: [] });
+  });
+  it('sends the ideas and the photos on them', () => {
+    const idea = { id: 'i', photoIds: ['p2'] };
+    const out = syncLists({ boards: [], ideas: [idea], photos: [photo('p1'), photo('p2', { ideaOnly: 'i' })] });
+    expect(out.ideas).toEqual([idea]);
+    expect(out.photos).toEqual([{ id: 'p2', name: 'p2', width: 10, ideaOnly: 'i' }]);
   });
   it('bad lists give empty ones', () => {
-    expect(syncLists({ boards: 'x', photos: 5 })).toEqual({ boards: [], photos: [] });
+    expect(syncLists({ boards: 'x', photos: 5, ideas: {} })).toEqual({ boards: [], photos: [], ideas: [] });
   });
 });
 
@@ -63,6 +80,7 @@ describe('syncFresh', () => {
     expect(syncFresh({})).toBe(true);
   });
   it('false with a board', () => { expect(syncFresh({ boards: [board('b')] })).toBe(false); });
+  it('false with an idea', () => { expect(syncFresh({ boards: [], ideas: [{ id: 'i' }] })).toBe(false); });
 });
 
 describe('syncChanges', () => {
@@ -96,6 +114,17 @@ describe('syncChanges', () => {
     expect(c.put.boards).toHaveLength(1);
     expect(c.put.photos).toHaveLength(1);
   });
+  it('writes new and changed ideas, and takes away ideas gone there', () => {
+    const c = syncChanges({ ideas: [{ id: 'i1', name: 'A' }, { id: 'i2', name: 'B' }] }, { ideas: [{ id: 'i1', name: 'A2' }, { id: 'i3' }] }, same);
+    expect(c.put.ideas.map((i) => i.id)).toEqual(['i1', 'i3']);
+    expect(c.gone.ideas).toEqual(['i2']);
+  });
+  it('the same ideas both sides: nothing to write for them', () => {
+    const ideas = [{ id: 'i1', name: 'A' }];
+    const c = syncChanges({ ideas }, { ideas }, same);
+    expect(c.put.ideas).toEqual([]);
+    expect(c.gone.ideas).toEqual([]);
+  });
   it('ids compare as text', () => {
     const c = syncChanges({ boards: [{ id: 1, pages: [] }] }, { boards: [{ id: '1', pages: [] }] }, () => true);
     expect(c.gone.boards).toEqual([]);
@@ -103,12 +132,14 @@ describe('syncChanges', () => {
 });
 
 describe('nothingToWrite', () => {
-  const none = { put: { boards: [], photos: [] }, gone: { boards: [], photos: [] } };
+  const none = { put: { boards: [], photos: [], ideas: [] }, gone: { boards: [], photos: [], ideas: [] } };
   it('true when nothing changes', () => { expect(nothingToWrite(none)).toBe(true); });
   it('false with a board or photo to put, or a board gone', () => {
-    expect(nothingToWrite({ ...none, put: { boards: [1], photos: [] } })).toBe(false);
-    expect(nothingToWrite({ ...none, put: { boards: [], photos: [1] } })).toBe(false);
-    expect(nothingToWrite({ ...none, gone: { boards: ['b'], photos: [] } })).toBe(false);
+    expect(nothingToWrite({ ...none, put: { boards: [1], photos: [], ideas: [] } })).toBe(false);
+    expect(nothingToWrite({ ...none, put: { boards: [], photos: [1], ideas: [] } })).toBe(false);
+    expect(nothingToWrite({ ...none, gone: { boards: ['b'], photos: [], ideas: [] } })).toBe(false);
+    expect(nothingToWrite({ ...none, put: { boards: [], photos: [], ideas: [1] } })).toBe(false);
+    expect(nothingToWrite({ ...none, gone: { boards: [], photos: [], ideas: ['i'] } })).toBe(false);
   });
 });
 

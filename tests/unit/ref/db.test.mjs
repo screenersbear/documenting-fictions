@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { IDBFactory, IDBDatabase, IDBObjectStore } from 'fake-indexeddb';
 
 const NAME = 'ref-notebook';
-const STORES = ['boards', 'files', 'folders', 'meta', 'photos', 'stickers', 'thumbs'];
+const STORES = ['boards', 'files', 'folders', 'ideas', 'meta', 'photos', 'stickers', 'thumbs'];
 const T1 = '2026-11-12T10:00:00.000Z', T2 = '2026-11-13T09:30:00.000Z', T3 = '2026-12-01T00:00:00.000Z';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -64,10 +64,10 @@ const photo = (id, extra = {}) => ({ id, name: `${id}.jpg`, folderIds: [], favor
 const board = (id, images, extra = {}) => ({ id, name: id, pages: [{ template: 'lp-grid-4', images }], ...extra });
 
 describe('opening the database', () => {
-  it('creates the seven stores at version 3, keyed by id (meta by key)', async () => {
+  it('creates the eight stores at version 4 (ideas since 10 Dec), keyed by id (meta by key)', async () => {
     await db.listPhotos();
     const d = await open();
-    expect(d.version).toBe(3);
+    expect(d.version).toBe(4);
     expect([...d.objectStoreNames].sort()).toEqual(STORES);
     const t = d.transaction(STORES, 'readonly');
     for (const s of STORES) expect(t.objectStore(s).keyPath, s).toBe(s === 'meta' ? 'key' : 'id');
@@ -78,7 +78,7 @@ describe('opening the database', () => {
     await Promise.all([db.listPhotos(), db.listFolders()]);
     await db.listBoards();
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy).toHaveBeenCalledWith(NAME, 3);
+    expect(spy).toHaveBeenCalledWith(NAME, 4);
   });
   it('adds missing stores to an older database and keeps what was in it', async () => {
     const old = await open(2, (d) => { d.createObjectStore('photos', { keyPath: 'id' }).put(photo('p1')); });
@@ -90,13 +90,13 @@ describe('opening the database', () => {
     d.close();
   });
   it('fails when the database is newer than the app', async () => {
-    (await open(5)).close();
+    (await open(6)).close();
     expect((await errorOf(db.listPhotos())).name).toBe('VersionError');
   });
   it('closes its connection when another tab needs to upgrade', async () => {
     await db.listPhotos();
-    const newer = await open(4);
-    expect(newer.version).toBe(4);
+    const newer = await open(5);
+    expect(newer.version).toBe(5);
     newer.close();
   });
 });
@@ -476,6 +476,39 @@ describe('boards', () => {
     await db.deleteBoard('a');
     expect(one).toHaveBeenCalledTimes(2);
     expect(two).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('ideas', () => {
+  it('saveIdea stamps and saves an idea; listIdeas and getIdea read it', async () => {
+    expect(await db.listIdeas()).toEqual([]);
+    const i = await db.saveIdea({ name: 'Mirror', photoIds: [] });
+    expect(i).toEqual({ name: 'Mirror', photoIds: [], id: i.id, createdAt: T1, updatedAt: T1 });
+    expect(await db.listIdeas()).toEqual([i]);
+    expect(await db.getIdea(i.id)).toEqual(i);
+  });
+  it('saveIdea updates one in place, keeping when it was made', async () => {
+    const i = await db.saveIdea({ name: 'A' });
+    at(T2);
+    await db.saveIdea({ ...i, name: 'B' });
+    expect(await db.getIdea(i.id)).toEqual({ ...i, name: 'B', updatedAt: T2 });
+    expect(await db.getIdea('none')).toBeUndefined();
+  });
+  it('deleteIdea takes the idea and the photos brought in for it alone, never library photos', async () => {
+    const i = await db.saveIdea({ name: 'A' });
+    await db.addPhoto(photo('own', { ideaOnly: i.id }), new Uint8Array([1]).buffer, new Uint8Array([2]).buffer);
+    await db.addPhoto(photo('other', { ideaOnly: 'x' }), new Uint8Array([1]).buffer, null);
+    await db.addPhoto(photo('lib'), new Uint8Array([1]).buffer, null);
+    await db.deleteIdea(i.id);
+    expect(await db.listIdeas()).toEqual([]);
+    expect((await db.listPhotos()).map((p) => p.id).sort()).toEqual(['lib', 'other']);
+    expect(await db.getThumb('own')).toBeUndefined();
+    expect(await db.getFile('own')).toBeNull();
+  });
+  it('deleteIdea of one not there changes nothing', async () => {
+    await db.saveIdea({ id: 'keep', name: 'K' });
+    await db.deleteIdea('nope');
+    expect((await db.listIdeas()).map((x) => x.id)).toEqual(['keep']);
   });
 });
 

@@ -85,6 +85,7 @@ built/app.css smaller
   styles/tag-pdf.css
   styles/new-batch.css
   styles/incoming.css
+  styles/ideas.css
   styles/shared/pending.css
   styles/shared/desktop.css
   styles/desktop.css

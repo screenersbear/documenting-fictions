@@ -29,7 +29,14 @@ export function talentKeys(shoots) {
 // first is the picture, or its { src }): Map key -> address, the ones with
 // none left out. Opened the way The Eye opens it (version 1, its one store),
 // so it's never left without that store if Ref happens to open it first.
-export function readEyePhotos(keys, idb = globalThis.indexedDB) {
+// pick: what to keep of each (an idea's examples keep a shoot's whole list
+// of finals, data/ideas.js).
+const firstSrc = (v) => {
+  const first = Array.isArray(v) ? v[0] : null;
+  return typeof first === 'string' ? first : first && typeof first.src === 'string' ? first.src : '';
+};
+export const wholeList = (v) => (Array.isArray(v) && v.length ? v : null);
+export function readEyePhotos(keys, idb = globalThis.indexedDB, pick = firstSrc) {
   return new Promise((done) => {
     const out = new Map();
     const want = [...new Set((Array.isArray(keys) ? keys : []).filter((k) => text(k)))];
@@ -48,10 +55,8 @@ export function readEyePhotos(keys, idb = globalThis.indexedDB) {
         for (const k of want) {
           const get = store.get(k);
           get.onsuccess = () => {
-            const v = get.result;
-            const first = Array.isArray(v) ? v[0] : null;
-            const src = typeof first === 'string' ? first : first && typeof first.src === 'string' ? first.src : '';
-            if (src) out.set(k, src);
+            const v = pick(get.result);
+            if (v) out.set(k, v);
             one();
           };
           get.onerror = one;
