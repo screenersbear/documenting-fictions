@@ -131,5 +131,9 @@ test('the guide shows IDEAS beside + Add shot, and an idea added there lands on 
   const row = guide.locator('#shotListItems .shot-list-row');
   await expect(row).toHaveCount(1);
   await expect(row.locator('.shot-idea-mark')).toHaveCount(1);
+  // Done: the shoot's front page shows the shot with its mark too.
+  await page.locator('#shootWizardNextBtn').click();
+  await expect(guide).toBeHidden();
+  await expect(page.locator('#shootFront .front-shot .shot-idea-mark')).toHaveCount(1);
   await ctx.close();
 });

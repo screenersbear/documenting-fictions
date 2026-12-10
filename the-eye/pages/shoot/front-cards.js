@@ -89,7 +89,7 @@ window.EyeParts.addShootFrontCards = function addShootFrontCards(ed) {
     if (!shots.length) return '';
     const stars = shots.filter(i => i.starred).length;
     const rows = shots.slice(0, 3).map(i => `<span class="front-shot"><span class="front-shot-ring" aria-hidden="true"></span>
-      <span class="front-shot-text">${esc(i.text)}</span><span class="front-shot-star${i.starred ? ' starred' : ''}" aria-label="${i.starred ? 'Must-have' : ''}">${STAR}</span></span>`).join('');
+      ${ed.ideaMarkHtml(i)}<span class="front-shot-text">${esc(i.text)}</span><span class="front-shot-star${i.starred ? ' starred' : ''}" aria-label="${i.starred ? 'Must-have' : ''}">${STAR}</span></span>`).join('');
     return frontTitle('Shot list', ed.metaLine([plural(shots.length, 'shot'), stars ? plural(stars, 'must-have') : '']))
       + frontBlock('front-shots', 'shotListHeading', `${rows}<span class="front-see-all">See all ${shots.length} ${CHEVRON}</span>`);
   }

@@ -13,6 +13,7 @@
 /* A shot from an idea: the mark sits before its words, quiet, so the row
    still lines up with the others. */
 .shot-idea-mark { flex: none; display: inline-flex; align-items: center; align-self: center; margin-right: 6px; color: #0A4FD6; }
+.front-shot .shot-idea-mark { margin-right: -6px; } /* the front page's rows already space their parts */
 
 /* The Ideas sheet: one card per idea, newest first. */
 .ideas-sheet-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; max-height: 52vh; overflow-y: auto; overscroll-behavior-y: none; padding: 2px; }
