@@ -74,6 +74,15 @@ describe('refresh', () => {
     expect(L.photosIn('incoming').map((p) => p.id)).toEqual(['a']);
     expect(L.thumbUrl(photos[1])).toMatch(/^blob:/); // its picture is still drawn on its board
   });
+  it('keeps photos brought in for one idea out of the library too, found by id, on no board (10 Dec)', async () => {
+    const photos = [photo('a'), photo('i', { ideaOnly: 'idea1' })];
+    await loaded(photos);
+    expect(L.lib.photos.map((p) => p.id)).toEqual(['a']);
+    expect(L.lib.boardOnly.map((p) => p.id)).toEqual(['i']);
+    expect(L.photoById('i')).toBe(photos[1]);
+    expect(L.boardOnlyOf('idea1')).toEqual([]);
+    expect(L.photosIn('incoming').map((p) => p.id)).toEqual(['a']);
+  });
   it('with no board-only photos, every photo is the library, as loaded', async () => {
     const photos = [photo('a')];
     await loaded(photos);

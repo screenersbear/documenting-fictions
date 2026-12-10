@@ -17,9 +17,9 @@ async function openRef(browser, testInfo, path) {
 const passYes = (page) => page.evaluate(async () => (await window.DFData.saveLink({ fromApp: 'rounds', fromId: 'p1', toApp: 'ref', toId: '', type: 'new-client', name: 'Dana Ortiz', handle: 'danaortiz.studio', pitched: '2026-11-03' })).id);
 
 test.describe('Ref: Incoming', () => {
-  test('the section bar has Incoming first, then Mood boards and Tags; nothing in yet says so', async ({ browser }, testInfo) => {
+  test('the section bar has Incoming first, then Mood boards, Tags and Ideas; nothing in yet says so', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRef(browser, testInfo, '/ref/#/boards');
-    await expect(page.locator('#navbar .sec span')).toHaveText(['Incoming', 'Mood boards', 'Tags']);
+    await expect(page.locator('#navbar .sec span')).toHaveText(['Incoming', 'Mood boards', 'Tags', 'Ideas']);
     await page.click('#navbar .sec-incoming');
     await expect(page).toHaveURL(/#\/incoming$/);
     await expect(page.locator('#navbar .sec-incoming')).toHaveAttribute('aria-current', 'page');

@@ -9,13 +9,14 @@
 }
 html.is-short { --nb-foot: max(11px, calc(var(--safe-b) - 13px - var(--short-by, 0px))); }
 .nav-bar { padding: 8px 12px var(--nb-foot); background: var(--paper); box-shadow: none; border-top: 1px solid #E1E1DC; }
-.sec-row { display: flex; justify-content: center; align-items: flex-start; gap: 16px; } /* three sections since 7 Dec: 48px until then */
-.sec { --mk-1: #9AA3A8; --mk-2: #D6DADD; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 96px; height: 52px;
+.sec-row { display: flex; justify-content: center; align-items: flex-start; gap: 4px; } /* four sections since 10 Dec (16px for three, 48px for two) */
+.sec { --mk-1: #9AA3A8; --mk-2: #D6DADD; display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 1 96px; min-width: 0; height: 52px; white-space: nowrap;
   font: 500 10px/14px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); -webkit-touch-callout: none; }
 .sec[aria-current="page"] { --mk-1: var(--ink); color: var(--text); font-weight: 700; }
 .sec-boards[aria-current="page"] { --mk-2: var(--step3); } /* the board's other quarters, pale */
 .sec-tags[aria-current="page"] { --mk-2: var(--text); }    /* the dot under the half circle */
 .sec-incoming[aria-current="page"] { --mk-2: var(--band); } /* the round dropping into the tray, in the notebook's colour */
+.sec-ideas[aria-current="page"] { --mk-2: var(--band); }    /* the small round of the thought, in the notebook's colour */
 .sec svg, .nav-dock-icon svg { width: 28px; height: 28px; }
 .mk-1 { fill: var(--mk-1, #9AA3A8); }
 .mk-2 { fill: var(--mk-2, #D6DADD); }

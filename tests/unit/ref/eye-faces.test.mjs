@@ -3,7 +3,7 @@
 // (Starky, 21 Nov: someone added in The Eye showed in Ref without their photo).
 import { describe, it, expect, beforeEach } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
-import { talentKeys, readEyePhotos, eyeFaces } from '../../../ref/data/eye-faces.js';
+import { talentKeys, readEyePhotos, eyeFaces, wholeList } from '../../../ref/data/eye-faces.js';
 
 const put = (idb, values) => new Promise((done, fail) => {
   const req = idb.open('starky-moodboards', 1);
@@ -41,6 +41,12 @@ describe('talentKeys', () => {
   });
 });
 
+describe('wholeList', () => {
+  it('a list with something in it, as it is', () => { expect(wholeList([1, 2])).toEqual([1, 2]); });
+  it('null for an empty list', () => { expect(wholeList([])).toBeNull(); });
+  it('null for anything else', () => { expect(wholeList('x')).toBeNull(); expect(wholeList(undefined)).toBeNull(); expect(wholeList({ length: 2 })).toBeNull(); });
+});
+
 describe('readEyePhotos', () => {
   let idb;
   beforeEach(() => { idb = new IDBFactory(); });
@@ -48,6 +54,11 @@ describe('readEyePhotos', () => {
     await put(idb, { k1: ['data:one'], k2: [{ src: 'data:two' }], k3: [], k4: [{ nope: 1 }], k5: 'plain' });
     const got = await readEyePhotos(['k1', 'k2', 'k3', 'k4', 'k5', 'missing', 'k1', ''], idb);
     expect([...got]).toEqual([['k1', 'data:one'], ['k2', 'data:two']]);
+  });
+  it('keeps what pick gives: a shoot\'s whole list of finals', async () => {
+    await put(idb, { f1: [{ src: 'a' }, { src: 'b' }], f2: [], f3: 'plain' });
+    const got = await readEyePhotos(['f1', 'f2', 'f3'], idb, wholeList);
+    expect([...got]).toEqual([['f1', [{ src: 'a' }, { src: 'b' }]]]);
   });
   it("makes The Eye's store if Ref opens it first", async () => {
     expect([...(await readEyePhotos(['k1'], idb))]).toEqual([]);

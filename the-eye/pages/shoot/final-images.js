@@ -68,10 +68,12 @@ window.EyeParts.addShootFinalImages = function addShootFinalImages(ed) {
         return ed.passFinalsOn(ed.currentShootId).then(ed.renderPassedOn);
       })
       // Then, in the suite: send any of the new ones to Ref? (finals-ref.js);
-      // once that's done, one of them as a person's new photo? (profile-photos.js)
+      // once that's done, one of them as a person's new photo? (profile-photos.js);
+      // then, were any an example of an idea tried here? (idea-examples.js)
       .then(() => {
         const imgs = added.map(src => ({ src }));
-        ed.offerFinalsToRef(shootId, imgs, tagsOn => ed.offerProfilePhotos(shootId, imgs, tagsOn));
+        const examples = () => ed.offerIdeaExamples(shootId, added).catch(console.error);
+        ed.offerFinalsToRef(shootId, imgs, tagsOn => ed.offerProfilePhotos(shootId, imgs, tagsOn, examples));
       })
       .catch(ed.noteStorageFull);
   });

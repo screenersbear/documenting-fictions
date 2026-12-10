@@ -11,18 +11,19 @@
 //   folders  your folders. Incoming isn't stored: it's photos in no folder
 //   boards   mood boards and their pages
 //   stickers the stickers on the notebook's cover
+//   ideas    shots to try, with their photos (data/ideas.js; 10 Dec)
 //   meta     small settings
 import { uuid, nowISO } from '../components/util.js';
 
 const DB_NAME = 'ref-notebook';
-const STORES = ['photos', 'thumbs', 'files', 'folders', 'boards', 'stickers', 'meta'];
+const STORES = ['photos', 'thumbs', 'files', 'folders', 'boards', 'stickers', 'meta', 'ideas'];
 const KEY = { meta: 'key' };
 
 let dbPromise = null;
 function openDb() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 3);
+    const req = indexedDB.open(DB_NAME, 4);
     req.onupgradeneeded = () => {
       for (const s of STORES) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s, { keyPath: KEY[s] || 'id' });
     };
@@ -177,6 +178,21 @@ export function saveSticker(s) {
   return tx(['stickers'], 'readwrite', (t, set) => { t.objectStore('stickers').put(r); set(r); });
 }
 export const deleteSticker = (id) => tx(['stickers'], 'readwrite', (t) => { t.objectStore('stickers').delete(id); });
+// Ideas. Deleting one takes the photos brought in for it alone (photo.ideaOnly)
+// with it; photos in the library stay (Starky, 10 Dec).
+export const listIdeas = () => all('ideas');
+export const getIdea = (id) => one('ideas', id);
+export function saveIdea(i) {
+  const r = stamp(i);
+  return tx(['ideas'], 'readwrite', (t, set) => { t.objectStore('ideas').put(r); set(r); });
+}
+export async function deleteIdea(id) {
+  const own = (await all('photos')).filter((p) => p.ideaOnly === id).map((p) => p.id);
+  await tx(['ideas', 'photos', 'thumbs', 'files'], 'readwrite', (t) => {
+    t.objectStore('ideas').delete(id);
+    for (const pid of own) { t.objectStore('photos').delete(pid); t.objectStore('thumbs').delete(pid); t.objectStore('files').delete(pid); }
+  });
+}
 export const deleteBoard = (id) => tx(['boards'], 'readwrite', (t) => { t.objectStore('boards').delete(id); }).then(boardsChanged);
 
 // For sync (data/sync.js): every record in the stores that travel, which

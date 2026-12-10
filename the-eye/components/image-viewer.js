@@ -42,6 +42,7 @@ window.EyeParts.addImageViewer = function addImageViewer(ed) {
     ed.viewerImages = images;
     ed.viewerIndex = idx;
     viewerStorageKey = storageKey;
+    ed.viewerKey = storageKey; // for Shows an idea on a final (pages/shoot/idea-flag.js)
     viewerOnUpdate = onUpdate || null;
     viewerName = name || '';
     imageViewerImg.src = images[idx].src;

@@ -3,11 +3,12 @@ import { describe, it, expect } from 'vitest';
 import { SECTIONS, sectionOf, hrefFor } from '../../../ref/data/sections.js';
 
 describe('SECTIONS', () => {
-  it('are Incoming (first since 7 Dec), Mood boards, then Tags', () => {
+  it('are Incoming (first since 7 Dec), Mood boards, Tags, then Ideas (10 Dec)', () => {
     expect(SECTIONS.map((s) => [s.key, s.name, s.href])).toEqual([
       ['incoming', 'Incoming', '#/incoming'],
       ['boards', 'Mood boards', '#/boards'],
       ['tags', 'Tags', '#/folders'],
+      ['ideas', 'Ideas', '#/ideas'],
     ]);
   });
 });
@@ -17,6 +18,13 @@ describe('sectionOf', () => {
     expect(sectionOf('/incoming')).toBe(0);
     expect(sectionOf('/boards')).toBe(1);
     expect(sectionOf('/folders')).toBe(2);
+    expect(sectionOf('/ideas')).toBe(3);
+  });
+  it('puts an idea\'s own page in Ideas', () => {
+    expect(sectionOf('/idea/i1')).toBe(3);
+    expect(sectionOf('/idea/')).toBe(3);
+    expect(sectionOf('/idea')).toBe(-1);
+    expect(sectionOf('/ideasx')).toBe(-1);
   });
   it('puts a tag\'s own page in Tags, the photo folder named Incoming too', () => {
     expect(sectionOf('/folder/abc')).toBe(2);
@@ -38,6 +46,7 @@ describe('hrefFor', () => {
   it('opens a section by its key', () => {
     expect(hrefFor('incoming')).toBe('#/incoming');
     expect(hrefFor('tags')).toBe('#/folders');
+    expect(hrefFor('ideas')).toBe('#/ideas');
     expect(hrefFor('boards')).toBe('#/boards');
   });
   it('opens Mood boards for no key or one it doesn\'t know', () => {

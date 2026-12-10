@@ -1,5 +1,5 @@
 // Keeping Ref's mood boards the same on every device (the phone, the Mac):
-// the boards and the photos on them go to ref/ref.json in the private sync
+// the boards and ideas and the photos on them go to ref/ref.json in the private sync
 // repository seconds after each save, and each of those photos' pictures goes
 // once as ref/photos/<id>.jpg; the other devices' changes and pictures come in
 // on their own (shared/data/sync-run.js and sync-photos.js). The library
@@ -7,7 +7,7 @@
 // no sync key (Rounds' Options) nothing happens at all.
 import * as db from './db.js';
 import { remakeThumb } from './photos.js';
-import { SYNC_STORES, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, boardPhotoIds } from './sync-shape.js';
+import { SYNC_STORES, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, travellingPhotoIds } from './sync-shape.js';
 import { toast } from '../components/toast.js';
 
 const source = {
@@ -25,7 +25,7 @@ const source = {
 const pics = {
   app: 'ref',
   folder: 'ref/photos',
-  listed: async () => [...boardPhotoIds(await db.listBoards())],
+  listed: async () => [...travellingPhotoIds(await db.listBoards(), await db.listIdeas())],
   here: () => db.fileIds(),
   read: (id) => db.getFullBytes(id),
   // A picture from another device: kept, then its small picture made here.
@@ -41,7 +41,7 @@ const pics = {
 // photo is open or a box has the cursor. True when anything came in.
 async function turn() {
   if (syncBusy(document)) return { off: true };
-  const lists = await db.listForSync(['boards']);
+  const lists = await db.listForSync(['boards', 'ideas']);
   source.fresh = () => syncFresh(lists);
   const r = await window.DFSync.syncNow(source);
   if (r.off) return r;

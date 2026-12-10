@@ -23,6 +23,7 @@
   window.EyeParts.addDetailOrder(ed);
   window.EyeParts.addProjectCover(ed);
   window.EyeParts.addProfilePhotos(ed);
+  window.EyeParts.addIdeaShots(ed);
   window.EyeParts.addRoundsMatch(ed);
   window.EyeParts.addHelpers(ed);
   // iOS Safari only computes :active styles on elements it thinks have a
@@ -63,6 +64,7 @@
   window.EyeParts.addImageStore(ed);
   window.EyeParts.addPhotoStore(ed);
   window.EyeParts.addRoundsPhotos(ed);
+  window.EyeParts.addRefIdeas(ed);
   window.EyeParts.addAppMenuStorageUsage(ed);
   window.EyeParts.addProjects(ed);
   window.EyeParts.addMultiDayMirroring(ed);
@@ -105,6 +107,7 @@
   window.EyeParts.addShootTeam(ed);
   window.EyeParts.addShootTeamMemberPopup(ed);
   window.EyeParts.addShootFields(ed);
+  window.EyeParts.addIdeaTried(ed);
   window.EyeParts.addShootShotList(ed);
   window.EyeParts.addDragReorder(ed);
   window.EyeParts.addShootLightingSuggestions(ed);
@@ -167,6 +170,9 @@
   window.EyeParts.addShootStatusSheet(ed);
   window.EyeParts.addFinalsToRef(ed);
   window.EyeParts.addShootProfilePhotos(ed);
+  window.EyeParts.addIdeasSheet(ed);
+  window.EyeParts.addIdeaExamples(ed);
+  window.EyeParts.addIdeaFlag(ed);
   window.EyeParts.addShootStatusCard(ed);
   window.EyeParts.addSelectsActs(ed);
   window.EyeParts.addRemindSheet(ed);
@@ -214,6 +220,7 @@
   window.EyeParts.addNewShootLastTimeNotes(ed);
   window.EyeParts.addShootModeQuickReview(ed);
   window.EyeParts.addShootModeWildCard(ed);
+  window.EyeParts.addShootModeIdeaCard(ed);
   window.EyeParts.addNoticesShootDay(ed);
   window.EyeParts.addNoticesDailyReport(ed);
   window.EyeParts.addNoticesFunFacts(ed);
