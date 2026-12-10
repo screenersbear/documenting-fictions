@@ -74,6 +74,7 @@ test('an idea from Ref goes on the shot list, is tried, and a final becomes its 
   await expect(page.locator('#finalsRefOverlay')).toBeVisible();
   await page.locator('#finalsRefLater').click();
   await expect(page.locator('#appConfirmTitle')).toHaveText('Were any of these an example of Mirror on the floor?');
+  await page.waitForTimeout(500); // the card ignores a tap in its first moments
   await page.locator('#appConfirmOkBtn').click();
   const pick = page.locator('#ideaExamplesOverlay');
   await expect(pick).toBeVisible();
