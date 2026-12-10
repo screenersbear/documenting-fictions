@@ -41,7 +41,7 @@ window.EyeParts.addShootChapterPages = function addShootChapterPages(ed) {
   };
   const SHOOT_BLOCKS_INSIDE = '#formSection2, #narrativeFieldsBlock, #videoDeliverablesBlock, #frameworkTagsContainerEarly, #frameworkTagsContainer';
   const SHOOT_STAYS_WITH_NEXT = '.form-section-label-row, #conceptHelperBtn, #reflectHelperBtn';
-  const SHOOT_STAYS_WITH_LAST = '#multiDayRow, #addShotBtn';
+  const SHOOT_STAYS_WITH_LAST = '#multiDayRow, .shot-list-adds';
 
   function typingNow() {
     const el = document.activeElement;

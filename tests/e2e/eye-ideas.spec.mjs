@@ -90,3 +90,46 @@ test('an idea from Ref goes on the shot list, is tried, and a final becomes its 
   await expect(page.locator('[data-examples] img')).toHaveCount(1);
   await ctx.close();
 });
+
+// The setup guide's Visuals chapter borrows the shot list from the page, so
+// IDEAS has to come along beside + Add shot (10 Dec: it stayed behind).
+test('the guide shows IDEAS beside + Add shot, and an idea added there lands on the list', async ({ browser }, testInfo) => {
+  const { ctx, page } = await freshPage(browser, testInfo, '/ref/#/ideas', { returning: true });
+  await ctx.addInitScript(() => {
+    if (sessionStorage.getItem('eye-ideas-guide-seeded')) return;
+    sessionStorage.setItem('eye-ideas-guide-seeded', '1');
+    localStorage.setItem('ref-notebook-tags', 'off');
+    const shoots = [{ id: 'g1', title: 'Pier at dawn', category: 'headshot', status: 'prospect', date: '', references: [], frameworkTags: [],
+      moodboardComplete: false, teamRequired: 'no', talents: [], teamMembers: [], shotList: [], lightingSetups: [], shootingNotes: '', lessonsLearned: '', archived: false }];
+    localStorage.setItem('dailies_state_v1', JSON.stringify({ shoots, projects: [], journalEntries: [], frameworks: [] }));
+  });
+  await expect.poll(() => refStore(page, 'ideas').then((f) => Array.isArray(f))).toBe(true);
+  await page.evaluate(() => new Promise((ok) => {
+    const req = indexedDB.open('ref-notebook');
+    req.onsuccess = () => {
+      const t = req.result.transaction('ideas', 'readwrite');
+      t.objectStore('ideas').put({ id: 'i2', name: 'Window light', kind: 'technique', note: '', photoIds: [], boardIds: [], putAway: false, createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' });
+      t.oncomplete = () => { req.result.close(); ok(); };
+    };
+  }));
+
+  await page.goto('/the-eye/?shoot=g1');
+  await expect(page.locator('#shootFront')).toBeVisible();
+  await page.locator('#shootDetailRows button[data-page="shotListHeading"][data-chapter]').click();
+  const guide = page.locator('#shootWizard');
+  await expect(guide).toBeVisible();
+  await expect(guide.locator('#addShotBtn')).toBeVisible();
+  await expect(guide.locator('#shotIdeasBtn')).toBeVisible();
+  await page.waitForTimeout(500); // the guide's card ignores a tap in its first moments
+  await guide.locator('#shotIdeasBtn').click();
+  const sheet = page.locator('#ideasSheetOverlay');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-add-idea="i2"]').click();
+  await expect(sheet.locator('.ideas-sheet-on')).toHaveText('On the shot list');
+  await page.locator('#ideasSheetDone').click();
+  await expect(sheet).toBeHidden();
+  const row = guide.locator('#shotListItems .shot-list-row');
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('.shot-idea-mark')).toHaveCount(1);
+  await ctx.close();
+});
