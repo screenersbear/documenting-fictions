@@ -43,7 +43,7 @@ window.EyeParts.addShootModeShotList = function addShootModeShotList(ed) {
       <div class="shoot-mode-shot-row${item.checked ? ' shot-checked' : ''}" data-idx="${idx}">
         <button type="button" class="shot-drag-handle" aria-label="Drag to reorder shot" tabindex="-1">&#8942;</button>
         <input type="checkbox" class="shoot-mode-shot-check" data-idx="${idx}" ${item.checked ? 'checked' : ''} />
-        <textarea class="shot-text" data-idx="${idx}" rows="1" placeholder="Describe the shot">${ed.escapeHtml(item.text || '')}</textarea>
+        ${ed.ideaMarkHtml(item)}<textarea class="shot-text" data-idx="${idx}" rows="1" placeholder="Describe the shot">${ed.escapeHtml(item.text || '')}</textarea>
         ${ed.shotStarButtonHtml(item, idx)}
         <button type="button" class="delete-shot" data-idx="${idx}"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
       </div>
@@ -67,6 +67,8 @@ window.EyeParts.addShootModeShotList = function addShootModeShotList(ed) {
         const idx = Number(cb.dataset.idx);
         shoot.shotList[idx].checked = cb.checked;
         ed.saveState();
+        const item = shoot.shotList[idx];
+        if (cb.checked && item.ideaId) ed.markIdeaTried(shoot.id, { id: item.ideaId, name: item.ideaName || item.text });
         cb.closest('.shoot-mode-shot-row').classList.toggle('shot-checked', cb.checked);
         renderShootModeShotCount(shoot);
         ed.renderAll();

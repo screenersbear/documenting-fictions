@@ -48,6 +48,9 @@
              (see Wild card in app.js). Same pill, so the row reads as one
              set of quick taps. -->
         <button type="button" class="shoot-mode-quick-review-btn" id="shootModeWildCardBtn">Wild card</button>
+        <!-- An idea kept in Ref's Ideas, like a wild card but his own (see
+             pages/shoot-mode/idea-card.js). -->
+        <button type="button" class="shoot-mode-quick-review-btn" id="shootModeIdeaBtn">Ideas</button>
       </div>
       <h3 class="shoot-mode-section-heading shoot-mode-list-head" id="shootModeShotListHeading">Shot list <span id="shootModeShotCount"></span></h3>
       <div id="shootModeShotList" class="shoot-mode-shots"></div>
@@ -128,4 +131,30 @@
   </div>
 </div>
 
-
+<!-- An idea from Ref (pages/shoot-mode/idea-card.js): the wild card's popup,
+     with the idea's photos, name, kind and note. Tried it keeps it with this
+     shoot, which Ref shows on the idea. Another shows the next idea. -->
+<div id="shootModeIdeaOverlay" class="modal-overlay shoot-mode-overlay sm-dark" hidden>
+  <div class="modal shoot-mode-modal shoot-mode-review-modal shoot-mode-wild-card-modal">
+    <div class="shoot-mode-header shoot-mode-wild-card-header">
+      <div class="shoot-mode-heading-wrap">
+        <p class="shoot-mode-eyebrow">Idea</p>
+      </div>
+      <button type="button" class="icon-btn close-btn" id="shootModeIdeaCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="shoot-mode-body">
+      <div class="shoot-mode-idea-photos" id="shootModeIdeaPhotos"></div>
+      <p class="shoot-mode-idea-name" id="shootModeIdeaName" aria-live="polite"></p>
+      <p class="shoot-mode-idea-kind" id="shootModeIdeaKind"></p>
+      <p class="shoot-mode-idea-note" id="shootModeIdeaNote"></p>
+      <div class="shoot-mode-idea-tried">
+        <button type="button" class="secondary small-btn" id="shootModeIdeaTriedBtn">Tried it</button>
+        <p class="field-hint" id="shootModeIdeaSaved" hidden>Saved. Ref shows it on the idea, and your finals can be examples of it.</p>
+      </div>
+    </div>
+    <div class="shoot-mode-bottom-bar">
+      <button type="button" class="shoot-mode-bottom-cta shoot-mode-bottom-cta-secondary" id="shootModeIdeaAnotherBtn">Another</button>
+      <button type="button" class="primary shoot-mode-bottom-cta" id="shootModeIdeaOkBtn">OK</button>
+    </div>
+  </div>
+</div>

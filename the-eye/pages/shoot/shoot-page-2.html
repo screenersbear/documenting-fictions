@@ -98,7 +98,11 @@
       <h3 class="shoot-section-heading status-group-heading heading-navy" id="shotListHeading">Shot list</h3>
       <div id="shotListBody">
         <div id="shotListItems" class="shot-list-items"></div>
-        <button type="button" id="addShotBtn" class="primary small-btn">+ Add shot</button>
+        <!-- IDEAS beside it (10 Dec): the shots kept in Ref's Ideas, to bring in (pages/shoot/ideas-sheet.js). -->
+        <div class="shot-list-adds">
+          <button type="button" id="addShotBtn" class="primary small-btn">+ Add shot</button>
+          <button type="button" id="shotIdeasBtn" class="secondary small-btn shot-ideas-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle cx="19.5" cy="19.5" r="2.5"/></svg>Ideas</button>
+        </div>
         <label>Shooting notes
           <textarea id="shootShootingNotes" rows="6" maxlength="6000" placeholder="Anything to remember on the day: settings, timings, things to try" readonly></textarea>
         </label>

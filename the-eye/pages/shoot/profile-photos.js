@@ -5,7 +5,8 @@
 // Tapping a final opens the usual crop (talent's 4:5); its Save puts the
 // photo on that person on every shoot they're on (components/profile-photos.js)
 // and moves to the next person. NOT NOW / DONE closes it. Nothing changes
-// without a crop.
+// without a crop. Then (then), the next question, if any: the examples
+// of the shoot's ideas (pages/shoot/idea-examples.js).
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootProfilePhotos = function addShootProfilePhotos(ed) {
@@ -13,18 +14,19 @@ window.EyeParts.addShootProfilePhotos = function addShootProfilePhotos(ed) {
   const $ = id => document.getElementById(id);
   const overlay = $('profilePhotosOverlay');
   const TICK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>';
-  let open = null; // { shootId, images, people, at: index of the person picked, done: Set of ids }
+  let open = null; // { shootId, images, people, at: index of the person picked, done: Set of ids, then }
 
   // The sheet, for these new finals of the shoot ([{ src }]) and the tags
   // they went to Ref with (null: not sent, so everyone on the shoot).
-  function offerProfilePhotos(shootId, images, tagsOn) {
-    if (!images || !images.length) return;
+  function offerProfilePhotos(shootId, images, tagsOn, then) {
+    const after = typeof then === 'function' ? then : () => {};
+    if (!images || !images.length) { after(); return; }
     if (ed.shootPageOpenOn(shootId)) ed.saveShootNow(); // the people as they are now
     const s = ed.state.shoots.find(x => x.id === shootId);
-    if (!s || ed.isVideoCategory(s.category)) return;
+    if (!s || ed.isVideoCategory(s.category)) { after(); return; }
     const people = ed.peopleToAsk(s.talents, tagsOn);
-    if (!people.length) return;
-    open = { shootId, images, people, at: 0, done: new Set() };
+    if (!people.length) { after(); return; }
+    open = { shootId, images, people, at: 0, done: new Set(), then: after };
     draw();
     overlay.hidden = false;
   }
@@ -38,9 +40,12 @@ window.EyeParts.addShootProfilePhotos = function addShootProfilePhotos(ed) {
   }
 
   function shut() {
+    if (!open) return;
+    const { then } = open;
     overlay.hidden = true;
     $('profilePhotosGrid').innerHTML = '';
     open = null;
+    then();
   }
 
   // The cropped photo onto the picked person, here and on their other shoots.

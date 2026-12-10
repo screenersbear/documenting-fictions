@@ -498,7 +498,11 @@
       <h3 class="shoot-section-heading status-group-heading heading-navy" id="shotListHeading">Shot list</h3>
       <div id="shotListBody">
         <div id="shotListItems" class="shot-list-items"></div>
-        <button type="button" id="addShotBtn" class="primary small-btn">+ Add shot</button>
+        <!-- IDEAS beside it (10 Dec): the shots kept in Ref's Ideas, to bring in (pages/shoot/ideas-sheet.js). -->
+        <div class="shot-list-adds">
+          <button type="button" id="addShotBtn" class="primary small-btn">+ Add shot</button>
+          <button type="button" id="shotIdeasBtn" class="secondary small-btn shot-ideas-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle cx="19.5" cy="19.5" r="2.5"/></svg>Ideas</button>
+        </div>
         <label>Shooting notes
           <textarea id="shootShootingNotes" rows="6" maxlength="6000" placeholder="Anything to remember on the day: settings, timings, things to try" readonly></textarea>
         </label>
@@ -649,6 +653,40 @@
     <div class="finals-ref-grid" id="profilePhotosGrid"></div>
     <div class="finals-ref-foot">
       <button type="button" class="finals-ref-send profile-photos-done" id="profilePhotosDone">Not now</button>
+    </div>
+  </div>
+</div>
+<div id="ideasSheetOverlay" class="modal-overlay" hidden>
+  <div class="modal rounded-modal finals-ref opt-sheet ideas-sheet" role="dialog" aria-modal="true" aria-labelledby="ideasSheetTitle">
+    <div class="finals-ref-head"><h2 class="finals-ref-title" id="ideasSheetTitle">Ideas from Ref</h2>
+      <button type="button" class="finals-ref-close" id="ideasSheetClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
+    <p class="finals-ref-line" id="ideasSheetLine"></p>
+    <div class="ideas-sheet-list" id="ideasSheetList"></div>
+    <div class="finals-ref-foot">
+      <button type="button" class="finals-ref-send" id="ideasSheetDone">Done</button>
+    </div>
+  </div>
+</div>
+<div id="ideaExamplesOverlay" class="modal-overlay" hidden>
+  <div class="modal rounded-modal finals-ref opt-sheet" role="dialog" aria-modal="true" aria-labelledby="ideaExamplesTitle">
+    <div class="finals-ref-head"><h2 class="finals-ref-title" id="ideaExamplesTitle">Examples</h2>
+      <button type="button" class="finals-ref-close" id="ideaExamplesClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
+    <p class="finals-ref-line" id="ideaExamplesLine"></p>
+    <div class="finals-ref-grid" id="ideaExamplesGrid"></div>
+    <div class="finals-ref-foot">
+      <button type="button" class="finals-ref-later" id="ideaExamplesLater">Not now</button>
+      <button type="button" class="finals-ref-send" id="ideaExamplesMark" disabled>Mark as examples</button>
+    </div>
+  </div>
+</div>
+<div id="ideaFlagOverlay" class="modal-overlay idea-flag-overlay" hidden>
+  <div class="modal rounded-modal finals-ref opt-sheet" role="dialog" aria-modal="true" aria-labelledby="ideaFlagTitle">
+    <div class="finals-ref-head"><h2 class="finals-ref-title" id="ideaFlagTitle">Shows an idea</h2>
+      <button type="button" class="finals-ref-close" id="ideaFlagClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
+    <p class="finals-ref-line" id="ideaFlagLine"></p>
+    <div class="finals-ref-tags idea-flag-list" id="ideaFlagList"></div>
+    <div class="finals-ref-foot">
+      <button type="button" class="finals-ref-send" id="ideaFlagDone">Done</button>
     </div>
   </div>
 </div>
@@ -1173,6 +1211,8 @@
     <div id="imageViewerMenu" class="image-viewer-menu" hidden>
       <button type="button" id="saveImageFromViewer">Save image</button>
       <button type="button" id="setProjectPhotoFromViewer">Set as cover photo</button>
+      <!-- Finals only (pages/shoot/idea-flag.js). -->
+      <button type="button" id="ideaFromViewer" hidden>Shows an idea</button>
       <button type="button" id="deleteImageFromViewer" class="options-delete">Delete this image</button>
     </div>
   </div>
@@ -1705,6 +1745,9 @@
              (see Wild card in app.js). Same pill, so the row reads as one
              set of quick taps. -->
         <button type="button" class="shoot-mode-quick-review-btn" id="shootModeWildCardBtn">Wild card</button>
+        <!-- An idea kept in Ref's Ideas, like a wild card but his own (see
+             pages/shoot-mode/idea-card.js). -->
+        <button type="button" class="shoot-mode-quick-review-btn" id="shootModeIdeaBtn">Ideas</button>
       </div>
       <h3 class="shoot-mode-section-heading shoot-mode-list-head" id="shootModeShotListHeading">Shot list <span id="shootModeShotCount"></span></h3>
       <div id="shootModeShotList" class="shoot-mode-shots"></div>
@@ -1785,7 +1828,33 @@
   </div>
 </div>
 
-
+<!-- An idea from Ref (pages/shoot-mode/idea-card.js): the wild card's popup,
+     with the idea's photos, name, kind and note. Tried it keeps it with this
+     shoot, which Ref shows on the idea. Another shows the next idea. -->
+<div id="shootModeIdeaOverlay" class="modal-overlay shoot-mode-overlay sm-dark" hidden>
+  <div class="modal shoot-mode-modal shoot-mode-review-modal shoot-mode-wild-card-modal">
+    <div class="shoot-mode-header shoot-mode-wild-card-header">
+      <div class="shoot-mode-heading-wrap">
+        <p class="shoot-mode-eyebrow">Idea</p>
+      </div>
+      <button type="button" class="icon-btn close-btn" id="shootModeIdeaCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="shoot-mode-body">
+      <div class="shoot-mode-idea-photos" id="shootModeIdeaPhotos"></div>
+      <p class="shoot-mode-idea-name" id="shootModeIdeaName" aria-live="polite"></p>
+      <p class="shoot-mode-idea-kind" id="shootModeIdeaKind"></p>
+      <p class="shoot-mode-idea-note" id="shootModeIdeaNote"></p>
+      <div class="shoot-mode-idea-tried">
+        <button type="button" class="secondary small-btn" id="shootModeIdeaTriedBtn">Tried it</button>
+        <p class="field-hint" id="shootModeIdeaSaved" hidden>Saved. Ref shows it on the idea, and your finals can be examples of it.</p>
+      </div>
+    </div>
+    <div class="shoot-mode-bottom-bar">
+      <button type="button" class="shoot-mode-bottom-cta shoot-mode-bottom-cta-secondary" id="shootModeIdeaAnotherBtn">Another</button>
+      <button type="button" class="primary shoot-mode-bottom-cta" id="shootModeIdeaOkBtn">OK</button>
+    </div>
+  </div>
+</div>
 <div id="tabIntroOverlay" class="modal-overlay intro-overlay" hidden>
   <div class="modal intro-modal">
     <h2 id="tabIntroTitle"></h2>

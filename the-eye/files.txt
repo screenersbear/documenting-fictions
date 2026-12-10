@@ -127,6 +127,7 @@ built/app.css smaller
   styles/shoot-mode-dark-popups.css
   styles/options-sheet.css
   styles/finals-ref.css
+  styles/idea-shots.css
   styles/profile-photos.css
   styles/remind-sheet.css
   styles/shared/pending.css
@@ -146,6 +147,9 @@ built/markup.js
   pages/shoot/status-sheet.html
   pages/shoot/finals-ref.html
   pages/shoot/profile-photos.html
+  pages/shoot/ideas-sheet.html
+  pages/shoot/idea-examples.html
+  pages/shoot/idea-flag.html
   pages/app-menu/photographer.html
   pages/shoot/people.html
   pages/shoot/location.html
@@ -228,6 +232,7 @@ built/app.js smaller
   components/detail-order.js
   components/project-cover.js
   components/profile-photos.js
+  components/idea-shots.js
   components/rounds-match.js
   components/helpers.js
   components/held-upright.js
@@ -247,6 +252,7 @@ built/app.js smaller
   data/image-store.js
   data/photo-store.js
   data/rounds-photos.js
+  data/ref-ideas.js
   pages/app-menu/storage-usage.js
   components/projects.js
   components/multi-day-mirroring.js
@@ -289,6 +295,7 @@ built/app.js smaller
   pages/shoot/team.js
   pages/shoot/team-member-popup.js
   pages/shoot/shoot-fields.js
+  pages/shoot/idea-tried.js
   pages/shoot/shot-list.js
   components/drag-reorder.js
   pages/shoot/lighting-suggestions.js
@@ -350,6 +357,9 @@ built/app.js smaller
   pages/shoot/status-sheet.js
   pages/shoot/finals-ref.js
   pages/shoot/profile-photos.js
+  pages/shoot/ideas-sheet.js
+  pages/shoot/idea-examples.js
+  pages/shoot/idea-flag.js
   pages/shoot/status-card.js
   pages/selects/selects-acts.js
   pages/selects/remind-sheet.js
@@ -403,6 +413,7 @@ built/app.js smaller
   pages/new-shoot/last-time-notes.js
   pages/shoot-mode/quick-review.js
   pages/shoot-mode/wild-card.js
+  pages/shoot-mode/idea-card.js
   pages/notices/shoot-day.js
   pages/notices/daily-report.js
   pages/notices/fun-facts.js
