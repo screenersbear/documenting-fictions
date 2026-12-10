@@ -28,9 +28,27 @@
     }
   }
 
+  // How long GitHub asked us to wait, in ms (its retry-after, or when its
+  // hourly count starts over); 0 when it didn't ask.
+  function askedWait(res, nowMs = Date.now()) {
+    const h = (k) => res.headers.get(k);
+    const after = Number(h('retry-after'));
+    if (after > 0) return after * 1000;
+    if (h('x-ratelimit-remaining') === '0') {
+      const reset = Number(h('x-ratelimit-reset'));
+      return reset > 0 ? Math.max(1000, reset * 1000 - nowMs) : 60 * 1000;
+    }
+    return res.status === 429 ? 60 * 1000 : 0;
+  }
+
   function explain(res, cfg) {
     if (res.status === 401) return new SyncError('GitHub turned the key down. If it expired or was deleted, make a new one and paste it in.', 'auth');
-    if (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0') return new SyncError('GitHub asked to slow down. It tries again in a few minutes.', 'server');
+    const wait = res.status === 403 || res.status === 429 ? askedWait(res) : 0;
+    if (wait) {
+      const e = new SyncError('GitHub asked to slow down. It tries again in a few minutes.', 'server');
+      e.wait = wait;
+      return e;
+    }
     if (res.status === 403) return new SyncError(`The key isn't allowed to change ${cfg.repo}. Give it Contents: Read and write for that repository.`, 'auth');
     if (res.status === 404) return new SyncError(`GitHub can't find ${cfg.repo}, or the key can't see it.`, 'repo');
     return new SyncError(`GitHub answered with an error (${res.status}). It tries again by itself.`, 'server');
@@ -109,5 +127,5 @@
     return new Uint8Array(await res.arrayBuffer());
   }
 
-  Object.assign(S, { SyncError, toBase64, fromBase64, bytesToBase64, base64ToBytes, readFile, writeFile, putBytes, getBytes, forget });
+  Object.assign(S, { SyncError, askedWait, toBase64, fromBase64, bytesToBase64, base64ToBytes, readFile, writeFile, putBytes, getBytes, forget });
 })();

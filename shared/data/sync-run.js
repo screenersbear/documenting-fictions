@@ -8,9 +8,11 @@
 // came from the other side, and writes the file back only when this device
 // has something new, on top of the version read; GitHub refuses a write on an
 // older version, so it reads again and tries again, up to 4 times.
-// It runs when the notebook opens, 4 s after anything is saved, every 15 s
-// while it's in front, coming back to the front, and when the connection
-// returns. window.DFSync. The master copy: tools/sync.py shared copies it
+// It runs when the notebook opens, 1.5 s after anything is saved, every 5 s
+// while it's in front (a look at a file that hasn't changed costs nothing
+// against GitHub's limits), coming back to the front, when the connection
+// returns, and straight away again while pictures are still moving
+// (Starky, 2026-12-10: "I want to speed up everything"; it was 4 s and 15 s). window.DFSync. The master copy: tools/sync.py shared copies it
 // into each notebook.
 (function () {
   'use strict';
@@ -67,18 +69,23 @@
   }
 
   // Runs sync on its own. run(): one sync; onResult(result or { error }).
-  // { soon(), stop() }: soon() after a save, stop() for good.
-  function autoSync(run, onResult, { soon = 4000, every = 15000, again = 10000, win = window, doc = document } = {}) {
+  // A result with more: true (pictures still to move) runs the next turn
+  // at once. { soon(), stop() }: soon() after a save, stop() for good.
+  function autoSync(run, onResult, { soon = 1500, every = 5000, again = 3000, next = 300, win = window, doc = document } = {}) {
     let timer = null;
     let lastRun = 0;
     let chain = Promise.resolve();
+    let stopped = false;
     const stops = [];
     const request = (delay) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
         timer = null;
         lastRun = Date.now();
-        chain = chain.then(run).then((r) => { if (!r || !r.off) onResult(r); }, (error) => onResult({ error }));
+        chain = chain.then(run).then((r) => {
+          if (!r || !r.off) onResult(r);
+          if (r && r.more && !timer && !stopped) request(next);
+        }, (error) => onResult({ error }));
       }, delay);
     };
     const listen = (target, type, fn) => { target.addEventListener(type, fn); stops.push(() => target.removeEventListener(type, fn)); };
@@ -93,7 +100,7 @@
     request(0);
     return {
       soon: () => request(soon),
-      stop: () => { stops.splice(0).forEach((f) => f()); clearTimeout(timer); timer = null; },
+      stop: () => { stopped = true; stops.splice(0).forEach((f) => f()); clearTimeout(timer); timer = null; },
     };
   }
 

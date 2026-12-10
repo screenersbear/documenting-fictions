@@ -57,7 +57,7 @@ const pics = {
   },
 };
 
-// One turn: the words, then a few pictures each way. True when anything came in.
+// One turn: the words, then pictures each way (more: some still to move, so the next turn starts at once). True when anything came in.
 async function turn() {
   if (syncBusy(document)) return { off: true };
   const lists = await db.listForSync();
@@ -65,7 +65,7 @@ async function turn() {
   const r = await window.DFSync.syncNow(source);
   if (r.off) return r;
   const p = await window.DFSync.movePhotos(pics);
-  return { ...r, came: r.changedHere || p.got > 0 };
+  return { ...r, came: r.changedHere || p.got > 0, more: p.more };
 }
 
 let auto = null;

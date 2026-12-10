@@ -1,13 +1,14 @@
-// When Rounds syncs (Callback's rule): when it opens, 4 s after anything is
-// saved, coming back to the front, when the connection returns, every 2
-// minutes while it's open, and right away when leaving it with a change
-// unsent. One at a time, never two at once; answering a clash waits its turn too.
+// When Rounds syncs: when it opens, 1.5 s after anything is saved, coming
+// back to the front, when the connection returns, every 10 s while it's open
+// (a look at a file that hasn't changed costs nothing, data/github.js;
+// Starky, 2026-12-10, "speed up everything"; it was 4 s and 2 minutes),
+// and right away when leaving it with a change unsent. One at a time, never two at once; answering a clash waits its turn too.
 import { onSyncedChange } from './db.js';
 import { syncNow, answer } from './sync.js';
 
-const SOON = 4000;
-const EVERY = 120000;
-const AGAIN = 15000; // coming back to the front, if this long since the last
+const SOON = 1500;
+const EVERY = 10000;
+const AGAIN = 5000; // coming back to the front, if this long since the last
 
 let timer = null;
 let lastRun = 0;

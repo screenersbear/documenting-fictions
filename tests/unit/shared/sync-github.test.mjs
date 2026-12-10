@@ -103,6 +103,32 @@ describe('readFile', () => {
     answers([502, {}]);
     await expect(S.readFile(cfg, 'x')).rejects.toMatchObject({ kind: 'server', message: 'GitHub answered with an error (502). It tries again by itself.' });
   });
+  it('a slow-down says how long GitHub asked to wait', async () => {
+    answers([429, {}, { 'retry-after': '20' }]);
+    await expect(S.readFile(cfg, 'x')).rejects.toMatchObject({ kind: 'server', wait: 20000, message: 'GitHub asked to slow down. It tries again in a few minutes.' });
+    answers([403, {}, { 'retry-after': '7' }]);
+    await expect(S.readFile(cfg, 'x')).rejects.toMatchObject({ kind: 'server', wait: 7000 });
+    answers([429, {}]);
+    await expect(S.readFile(cfg, 'x')).rejects.toMatchObject({ wait: 60000 });
+    const e = await (answers([502, {}]), S.readFile(cfg, 'x').catch((x) => x));
+    expect(e.wait).toBeUndefined();
+  });
+  it('askedWait: retry-after first, then when the hour starts over, else a minute', () => {
+    const res = (status, h) => ({ status, headers: { get: (k) => (k in h ? h[k] : null) } });
+    expect(S.askedWait(res(429, { 'retry-after': '3' }), 0)).toBe(3000);
+    expect(S.askedWait(res(403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '100' }), 40000)).toBe(60000);
+    expect(S.askedWait(res(403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '100' }), 100000)).toBe(1000);
+    expect(S.askedWait(res(403, { 'x-ratelimit-remaining': '0' }), 0)).toBe(60000);
+    expect(S.askedWait(res(403, { 'x-ratelimit-remaining': '9' }), 0)).toBe(0);
+    expect(S.askedWait(res(429, {}), 0)).toBe(60000);
+    expect(S.askedWait(res(403, { 'retry-after': '0' }), 0)).toBe(0);
+  });
+  it('askedWait uses the clock when not given', () => {
+    const at = Math.floor(Date.now() / 1000) + 120;
+    const w = S.askedWait({ status: 403, headers: { get: (k) => ({ 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(at) }[k] || null) } });
+    expect(w).toBeGreaterThan(100000);
+    expect(w).toBeLessThanOrEqual(120000);
+  });
   it('the error is a SyncError', async () => {
     answers([401, {}]);
     const e = await S.readFile(cfg, 'x').catch((x) => x);

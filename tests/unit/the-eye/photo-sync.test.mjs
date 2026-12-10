@@ -109,17 +109,19 @@ describe('photo sync between two devices', () => {
     expect(repo.f.mock.calls.filter(([, o]) => o && o.method === 'PUT')).toEqual([]);
   });
 
-  it('a row waits until all its pictures have come, a few each turn', async () => {
+  it('a row waits until all its pictures have come, forty each turn, and says more are left', async () => {
     repository();
-    const many = Array.from({ length: 8 }, (_, i) => ({ src: jpg(btoa(`pic${i}`)), caption: `${i}` }));
+    const many = Array.from({ length: 45 }, (_, i) => ({ src: jpg(btoa(`pic${i}`)), caption: `${i}` }));
     const phone = await device({ s2: many });
     await turns(phone, 2);
     const mac = await device();
     await turns(mac);
-    expect(mac.rows.has('s2')).toBe(false); // six of eight so far
+    expect(mac.rows.has('s2')).toBe(false); // forty of forty-five so far
+    expect(mac.ed.photosLeft).toBe(true);
     expect(await mac.S.getMeta('eye-images-waiting')).toHaveProperty('s2');
     await turns(mac);
-    expect(mac.rows.get('s2').map((x) => x.caption)).toEqual(['0', '1', '2', '3', '4', '5', '6', '7']);
+    expect(mac.ed.photosLeft).toBe(false);
+    expect(mac.rows.get('s2').map((x) => x.caption)).toEqual(many.map((x) => x.caption));
     expect(await mac.S.getMeta('eye-images-waiting')).toEqual({});
     expect(await mac.S.getMeta('eye-images-pics')).toEqual({});
   });
