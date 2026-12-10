@@ -60,7 +60,7 @@ export async function ideaScreen(view, id) {
           ${boards.length ? `<p class="idea-boards">Boards from it: ${boards.map((b) => `<a href="#/board/${encodeURIComponent(b)}">${esc(boardNames.get(b))}</a>`).join(', ')}</p>` : ''}
           <div class="list-head"><h2>Tried <span>${tried.length}</span></h2></div>
           <div class="list-rule"></div>
-          ${tried.length ? `<ul class="idea-tried">${tried.map((t) => `<li><span>${esc(t.name)}</span><span class="idea-when">${esc(t.at ? shortDate(t.at) : '')}</span></li>`).join('')}</ul>`
+          ${tried.length ? `<ul class="idea-tried">${tried.map((t) => `<li><span class="idea-tried-row"><span>${esc(t.name)}</span><span class="idea-when">${esc(t.at ? shortDate(t.at) : '')}</span></span>${t.how ? `<span class="idea-how">${esc(t.how)}</span>` : ''}</li>`).join('')}</ul>`
           : '<p class="note">Not tried yet. In The Eye, add it to a shot list, or tap Tried it in Shoot mode.</p>'}
           <div class="idea-examples" data-examples></div>
         </div>

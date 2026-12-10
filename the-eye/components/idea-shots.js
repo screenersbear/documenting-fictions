@@ -15,13 +15,14 @@ window.EyeParts.addIdeaShots = function addIdeaShots(ed) {
   // A kind's name ('Prop'), or '' for none.
   const ideaKindName = key => (Object.prototype.hasOwnProperty.call(KINDS, key) ? KINDS[key] : '');
 
-  // Ref's ideas as The Eye shows them: [{ id, name, kind, note, photoIds }],
-  // not put away, newest change first.
+  // Ref's ideas as The Eye shows them: [{ id, name, kind, note, photoIds,
+  // tags }] (tags: the Ref tags its photos are filed under, read by
+  // data/ref-ideas.js), not put away, newest change first.
   function ideasToShow(ideas) {
     return list(ideas)
       .filter(i => i && text(i.id) && i.putAway !== true)
       .sort((a, b) => text(b.updatedAt).localeCompare(text(a.updatedAt)))
-      .map(i => ({ id: i.id, name: text(i.name) || 'New idea', kind: ideaKindName(i.kind) ? i.kind : '', note: text(i.note), photoIds: list(i.photoIds).filter(x => text(x)) }));
+      .map(i => ({ id: i.id, name: text(i.name) || 'New idea', kind: ideaKindName(i.kind) ? i.kind : '', note: text(i.note), photoIds: list(i.photoIds).filter(x => text(x)), tags: list(i.tags).filter(x => text(x)) }));
   }
 
   // The shot list with the idea as a shot at the end, marked with it, unless
@@ -37,6 +38,33 @@ window.EyeParts.addIdeaShots = function addIdeaShots(ed) {
     const now = list(tried).filter(t => t && text(t.id));
     if (now.some(t => t.id === idea.id)) return now;
     return [...now, { id: idea.id, name: text(idea.name) || 'New idea', at }];
+  }
+
+  // The shoot's tried ideas with how it went written on this one (added as
+  // tried if it wasn't, from a checked shot). '' takes the words off.
+  function withTriedHow(tried, idea, how, at) {
+    const now = withTried(tried, idea, at);
+    const words = text(how).slice(0, 1000);
+    return now.map(t => {
+      if (t.id !== idea.id) return t;
+      const next = { ...t };
+      if (words) next.how = words; else delete next.how;
+      return next;
+    });
+  }
+
+  // The tried ideas to ask "How did it go?" about: not answered yet, the
+  // three tried most recently at most ({ id, name }).
+  function ideasToAskHow(shoot) {
+    const said = list(shoot && shoot.triedIdeas).filter(t => t && text(t.how)).map(t => t.id);
+    return ideasTried(shoot).filter(i => !said.includes(i.id)).slice(-3);
+  }
+
+  // The names of the ideas a final shows, as the shoot knows them (marking
+  // one keeps it as tried there), in the order it was marked.
+  function ideaNamesOn(final, shoot) {
+    const tried = ideasTried(shoot);
+    return list(final && final.ideaIds).map(id => (tried.find(t => t.id === id) || {}).name).filter(Boolean);
   }
 
   // True once the shoot has tried this idea.
@@ -72,5 +100,5 @@ window.EyeParts.addIdeaShots = function addIdeaShots(ed) {
   // The examples sheet's question.
   const exampleQuestion = (name, n) => `${n === 1 ? 'Is this' : 'Were any of these'} an example of ${text(name) || 'this idea'}?`;
 
-  Object.assign(ed, { ideaKindName, ideasToShow, withIdeaShot, withTried, triedHere, ideasTried, withIdeaOn, showsIdea, nextIdea, exampleQuestion });
+  Object.assign(ed, { ideaKindName, ideasToShow, withIdeaShot, withTried, withTriedHow, ideasToAskHow, ideaNamesOn, triedHere, ideasTried, withIdeaOn, showsIdea, nextIdea, exampleQuestion });
 };

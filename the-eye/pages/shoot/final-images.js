@@ -8,10 +8,12 @@ window.EyeParts.addShootFinalImages = function addShootFinalImages(ed) {
     grid.innerHTML = '';
     return ed.idbGetImages(ed.finalImagesKey(ed.currentShootId)).then(images => {
       grid.innerHTML = images.length ? '' : '<p class="empty-hint">No final images yet.</p>';
+      const shoot = ed.state.shoots.find(s => s.id === ed.currentShootId);
       images.forEach((img, idx) => {
         const thumb = document.createElement('div');
         thumb.className = 'moodboard-thumb';
-        thumb.innerHTML = `<img src="${img.src}" alt="" data-idx="${idx}" /><button type="button" class="final-thumb-delete" data-idx="${idx}"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>`;
+        // A final marked as showing an idea wears its mark (pages/shoot/idea-final-mark.js).
+        thumb.innerHTML = `<img src="${img.src}" alt="" data-idx="${idx}" />${ed.finalIdeaMarkHtml(img, shoot)}<button type="button" class="final-thumb-delete" data-idx="${idx}"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>`;
         grid.appendChild(thumb);
       });
       grid.querySelectorAll('.final-thumb-delete').forEach(btn => {

@@ -24,6 +24,7 @@
   window.EyeParts.addProjectCover(ed);
   window.EyeParts.addProfilePhotos(ed);
   window.EyeParts.addIdeaShots(ed);
+  window.EyeParts.addIdeaFit(ed);
   window.EyeParts.addRoundsMatch(ed);
   window.EyeParts.addHelpers(ed);
   // iOS Safari only computes :active styles on elements it thinks have a
@@ -132,6 +133,7 @@
   window.EyeParts.addConceptHelperHelper(ed);
   window.EyeParts.addConceptHelperHelperSteps(ed);
   window.EyeParts.addConceptHelperHelperOutput(ed);
+  window.EyeParts.addIdeaReflectQuestions(ed);
   window.EyeParts.addReflectionHelperHelper(ed);
   window.EyeParts.addShootOpen(ed);
   window.EyeParts.addShootMoodboard(ed);
@@ -173,6 +175,7 @@
   window.EyeParts.addIdeasSheet(ed);
   window.EyeParts.addIdeaExamples(ed);
   window.EyeParts.addIdeaFlag(ed);
+  window.EyeParts.addIdeaFinalMark(ed);
   window.EyeParts.addShootStatusCard(ed);
   window.EyeParts.addSelectsActs(ed);
   window.EyeParts.addRemindSheet(ed);

@@ -30,6 +30,7 @@ window.EyeParts.addImageViewer = function addImageViewer(ed) {
     // talent object) can't offer them.
     imageViewerAddCaptionBtn.hidden = !viewerStorageKey;
     imageViewerCaptionInput.hidden = true;
+    ed.renderViewerIdeas(); // a final's ideas, over it (pages/shoot/idea-final-mark.js)
   }
 
   // onUpdate re-renders whichever grid opened the viewer after a caption

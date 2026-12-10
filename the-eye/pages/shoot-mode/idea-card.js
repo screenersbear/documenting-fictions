@@ -1,7 +1,8 @@
 // Ideas in Shoot mode (Starky, 10 Dec): the Ideas pill beside Wild card
 // shows one idea kept in Ref's Ideas (data/ref-ideas.js) at a time, with its
 // photos, kind and note. The ideas on this shoot's list come first, then the
-// rest; Another shows the next. Tried it keeps it with the shoot
+// rest, the ones that fit the shoot's tags first (components/idea-fit.js);
+// Another shows the next. Tried it keeps it with the shoot
 // (pages/shoot/idea-tried.js), which Ref shows on the idea.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
@@ -13,17 +14,19 @@ window.EyeParts.addShootModeIdeaCard = function addShootModeIdeaCard(ed) {
 
   const shoot = () => ed.state.shoots.find(s => s.id === ed.getShootModeShootId());
 
-  // This shoot's list's ideas first, in list order, then the others.
+  // This shoot's list's ideas first, in list order, then the others, the
+  // ones that fit its tags first.
   function inOrder(all, s) {
+    const sorted = ed.ideasByTags(all, ed.shootTagNames(s));
     const onList = ((s && s.shotList) || []).map(x => x && x.ideaId).filter(Boolean);
-    const first = onList.map(id => all.find(i => i.id === id)).filter(Boolean);
-    return [...new Set(first)].concat(all.filter(i => !onList.includes(i.id)));
+    const first = onList.map(id => sorted.find(i => i.id === id)).filter(Boolean);
+    return [...new Set(first)].concat(sorted.filter(i => !onList.includes(i.id)));
   }
 
   async function draw(idea) {
     shown = idea;
     $('shootModeIdeaName').textContent = idea ? idea.name : 'No ideas yet';
-    $('shootModeIdeaKind').textContent = idea ? ed.ideaKindName(idea.kind) : '';
+    $('shootModeIdeaKind').textContent = idea ? [ed.ideaKindName(idea.kind), ed.fitsWords(idea.fits)].filter(Boolean).join(' · ') : '';
     $('shootModeIdeaNote').textContent = idea ? idea.note
       : "Keep the shots you want to try in Ref's Ideas, and they show up here.";
     $('shootModeIdeaAnotherBtn').hidden = ideas.length < 2;

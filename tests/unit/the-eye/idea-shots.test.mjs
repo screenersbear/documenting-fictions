@@ -33,8 +33,8 @@ describe('ideasToShow', () => {
       { id: 'c', name: '', kind: 'nope', updatedAt: '2026-12-05' },
     ]);
     expect(got).toEqual([
-      { id: 'c', name: 'New idea', kind: '', note: '', photoIds: [] },
-      { id: 'a', name: 'A', kind: 'prop', note: 'n', photoIds: ['p'] },
+      { id: 'c', name: 'New idea', kind: '', note: '', photoIds: [], tags: [] },
+      { id: 'a', name: 'A', kind: 'prop', note: 'n', photoIds: ['p'], tags: [] },
     ]);
   });
   it('leaves out records with no id', () => {
@@ -43,6 +43,9 @@ describe('ideasToShow', () => {
   it('none for nothing', () => {
     expect(ed.ideasToShow(undefined)).toEqual([]);
     expect(ed.ideasToShow([])).toEqual([]);
+  });
+  it('keeps the Ref tags it was given, without blanks', () => {
+    expect(ed.ideasToShow([{ id: 'x', tags: ['Fashion', '', null, 'Rooftop'] }])[0].tags).toEqual(['Fashion', 'Rooftop']);
   });
   it('one with no change date goes last', () => {
     expect(ed.ideasToShow([{ id: 'x' }, { id: 'y', updatedAt: '2026-01-01' }]).map(i => i.id)).toEqual(['y', 'x']);
@@ -145,4 +148,65 @@ describe('exampleQuestion', () => {
   it('asks about one final', () => { expect(ed.exampleQuestion('Mirror', 1)).toBe('Is this an example of Mirror?'); });
   it('asks about several', () => { expect(ed.exampleQuestion(' Mirror ', 3)).toBe('Were any of these an example of Mirror?'); });
   it('says this idea with no name', () => { expect(ed.exampleQuestion('', 2)).toBe('Were any of these an example of this idea?'); });
+});
+
+describe('withTriedHow', () => {
+  const idea = { id: 'i1', name: 'Mirror' };
+  it('writes how it went on the tried idea', () => {
+    expect(ed.withTriedHow([{ id: 'i1', name: 'Mirror', at: 'a' }], idea, ' Worked low ', 'b'))
+      .toEqual([{ id: 'i1', name: 'Mirror', at: 'a', how: 'Worked low' }]);
+  });
+  it('adds the idea as tried when it was only a ticked shot', () => {
+    expect(ed.withTriedHow([], idea, 'Fine', 'T')).toEqual([{ id: 'i1', name: 'Mirror', at: 'T', how: 'Fine' }]);
+  });
+  it('leaves the other tried ideas as they are', () => {
+    const other = { id: 'i2', name: 'Smoke', at: 'x', how: 'Too much' };
+    expect(ed.withTriedHow([other], idea, 'Fine', 'T')).toEqual([other, { id: 'i1', name: 'Mirror', at: 'T', how: 'Fine' }]);
+  });
+  it('blank words take it off', () => {
+    expect(ed.withTriedHow([{ id: 'i1', name: 'Mirror', at: 'a', how: 'Old' }], idea, '  ', 'b')).toEqual([{ id: 'i1', name: 'Mirror', at: 'a' }]);
+    expect(ed.withTriedHow([{ id: 'i1', name: 'Mirror', at: 'a' }], idea, undefined, 'b')).toEqual([{ id: 'i1', name: 'Mirror', at: 'a' }]);
+  });
+  it('keeps 1000 characters at most', () => {
+    expect(ed.withTriedHow([], idea, 'x'.repeat(1200), 'T')[0].how).toHaveLength(1000);
+  });
+  it('does not change the list it was given', () => {
+    const tried = [{ id: 'i1', name: 'Mirror', at: 'a' }];
+    ed.withTriedHow(tried, idea, 'Fine', 'b');
+    expect(tried).toEqual([{ id: 'i1', name: 'Mirror', at: 'a' }]);
+  });
+});
+
+describe('ideasToAskHow', () => {
+  it('the tried ideas not answered yet', () => {
+    const shoot = { triedIdeas: [{ id: 'a', name: 'A', how: 'Done' }, { id: 'b', name: 'B' }], shotList: [{ checked: true, ideaId: 'c', ideaName: 'C' }] };
+    expect(ed.ideasToAskHow(shoot)).toEqual([{ id: 'b', name: 'B' }, { id: 'c', name: 'C' }]);
+  });
+  it('three at most, the latest', () => {
+    const shoot = { triedIdeas: ['a', 'b', 'c', 'd'].map(id => ({ id, name: id })) };
+    expect(ed.ideasToAskHow(shoot).map(i => i.id)).toEqual(['b', 'c', 'd']);
+  });
+  it('an answer of only spaces is no answer', () => {
+    expect(ed.ideasToAskHow({ triedIdeas: [{ id: 'a', name: 'A', how: '  ' }] })).toEqual([{ id: 'a', name: 'A' }]);
+  });
+  it('none for a shoot that tried nothing, or no shoot', () => {
+    expect(ed.ideasToAskHow({})).toEqual([]);
+    expect(ed.ideasToAskHow(null)).toEqual([]);
+    expect(ed.ideasToAskHow({ triedIdeas: [null] })).toEqual([]);
+  });
+});
+
+describe('ideaNamesOn', () => {
+  const shoot = { triedIdeas: [{ id: 'a', name: 'Mirror' }, { id: 'b', name: 'Smoke' }] };
+  it('names the ideas a final shows, in the order it was marked', () => {
+    expect(ed.ideaNamesOn({ ideaIds: ['b', 'a'] }, shoot)).toEqual(['Smoke', 'Mirror']);
+  });
+  it('leaves out one the shoot does not know', () => {
+    expect(ed.ideaNamesOn({ ideaIds: ['z', 'a'] }, shoot)).toEqual(['Mirror']);
+  });
+  it('none for a final that shows none, or no final or shoot', () => {
+    expect(ed.ideaNamesOn({}, shoot)).toEqual([]);
+    expect(ed.ideaNamesOn(null, shoot)).toEqual([]);
+    expect(ed.ideaNamesOn({ ideaIds: ['a'] }, null)).toEqual([]);
+  });
 });
