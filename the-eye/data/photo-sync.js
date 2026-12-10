@@ -150,14 +150,16 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
     ed.hydratePhotos().then(filled => { if (filled) ed.renderAll(); }).catch(() => {});
   }
 
-  // One turn for the photos: the rows, then a few pictures each way. True
-  // when anything came in.
+  // One turn for the photos: the rows, then pictures each way. True when
+  // anything came in; ed.photosLeft says whether some are still to move.
   async function photoTurn() {
     changed = [];
     await freshIndex();
+    ed.photosLeft = false;
     const r = await window.DFSync.syncNow(source);
     if (r.off) return false;
     const moved = await window.DFSync.movePhotos(pics);
+    ed.photosLeft = !!moved.more; // pictures still to move: data/sync.js runs again at once
     if (moved.got) changed.push(...(await writeWaiting((await P().getMeta(WAITING, {})) || {}, (await P().getMeta(PICS, {})) || {})));
     if (changed.length) drawChanged(changed);
     return changed.length > 0;

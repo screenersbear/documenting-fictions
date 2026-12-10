@@ -217,19 +217,19 @@ describe('autoSync', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(run).toHaveBeenCalledTimes(1);
     a.soon();
-    await vi.advanceTimersByTimeAsync(3999);
+    await vi.advanceTimersByTimeAsync(1499);
     expect(run).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(run).toHaveBeenCalledTimes(2);
     expect(results).toEqual([{ changedHere: false }, { changedHere: false }]);
     a.stop();
   });
-  it('looks every 15 s while in front, not while hidden', async () => {
+  it('looks every 5 s while in front, not while hidden', async () => {
     vi.useFakeTimers();
     const p = page();
     const run = vi.fn(async () => ({}));
     const a = D.autoSync(run, () => {}, { win: p.win, doc: p.doc });
-    await vi.advanceTimersByTimeAsync(15001);
+    await vi.advanceTimersByTimeAsync(5001);
     expect(run).toHaveBeenCalledTimes(2);
     p.doc.visibilityState = 'hidden';
     await vi.advanceTimersByTimeAsync(30000);
@@ -300,6 +300,44 @@ describe('autoSync', () => {
     await flush();
     expect(results).toEqual([{ error: err }, undefined]);
     a.stop();
+  });
+  it('while pictures are still moving, the next turn starts at once', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    let left = 3;
+    const run = vi.fn(async () => { left -= 1; return { more: left > 0 }; });
+    const results = [];
+    const a = D.autoSync(run, (r) => results.push(r), { win: p.win, doc: p.doc, every: 1e9 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(299);
+    expect(run).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(run).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(run).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(run).toHaveBeenCalledTimes(3);
+    expect(results).toEqual([{ more: true }, { more: true }, { more: false }]);
+    a.stop();
+  });
+  it('a save during a turn keeps its own wait; stop() ends the turns straight after too', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    let finish;
+    const run = vi.fn(() => new Promise((r) => { finish = r; }));
+    const a = D.autoSync(run, () => {}, { win: p.win, doc: p.doc, every: 1e9, next: 100 });
+    await vi.advanceTimersByTimeAsync(0);
+    a.soon();
+    finish({ more: true });
+    await vi.advanceTimersByTimeAsync(1499);
+    expect(run).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(run).toHaveBeenCalledTimes(2);
+    a.stop();
+    finish({ more: true });
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(run).toHaveBeenCalledTimes(2);
   });
   it('runs one at a time, never two at once', async () => {
     vi.useFakeTimers();
