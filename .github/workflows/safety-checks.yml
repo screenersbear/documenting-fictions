@@ -90,6 +90,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: e2e-report, path: reports/playwright, retention-days: 14 }
+      # The pictures tests/e2e/ipad.spec.mjs takes of every notebook at iPad sizes, to look at.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ipad-pictures, path: reports/ipad, retention-days: 14, if-no-files-found: ignore }
 
   performance:
     name: Performance budgets
