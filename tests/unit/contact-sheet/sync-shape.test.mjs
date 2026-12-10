@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   SYNC_STORES, isBinary, placedIds, draftToSynced, photoToSynced, draftFromSynced, photoFromSynced,
-  syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy,
+  syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, holdMissing, withHeld,
 } from '../../../contact-sheet/data/sync-shape.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -135,5 +135,67 @@ describe('syncBusy', () => {
     expect(syncBusy(doc(null, { tagName: 'BUTTON' }))).toBe(false);
     expect(syncBusy(doc(null, null))).toBe(false);
     expect(syncBusy(doc(null, { tagName: 'INPUTS' }))).toBe(false);
+  });
+});
+
+// The bug of 2026-12-10: a layout made on the Mac reached the phone before 7 of
+// its 13 pictures; opening it on the phone emptied those frames and saved, so
+// the Mac's frames were emptied too.
+describe('holdMissing', () => {
+  const frames = () => [{ id: 'a', photoId: 'p1' }, { id: 'b', photoId: 'p2' }, { id: 'c', photoId: null }, { id: 'd' }];
+  it('takes out only the photos not here yet, by frame', () => {
+    const fr = frames();
+    const held = holdMissing(fr, (id) => id === 'p1');
+    expect(held).toEqual({ b: 'p2' });
+    expect(fr.map((f) => f.photoId)).toEqual(['p1', null, null, undefined]);
+  });
+  it('holds nothing when every photo is here', () => {
+    const fr = frames();
+    expect(holdMissing(fr, () => true)).toEqual({});
+    expect(fr[1].photoId).toBe('p2');
+  });
+  it('holds every placed photo when none is here', () => {
+    expect(holdMissing(frames(), () => false)).toEqual({ a: 'p1', b: 'p2' });
+  });
+  it('takes no frames, empty frames and bad input', () => {
+    expect(holdMissing([], () => false)).toEqual({});
+    expect(holdMissing(undefined, () => false)).toEqual({});
+    expect(holdMissing([null, { id: 'x', photoId: 0 }], () => false)).toEqual({ x: 0 });
+  });
+});
+
+describe('withHeld', () => {
+  it('saves a held frame with its photo, and keeps holding it', () => {
+    const p = { id: 'L', updatedAt: 't', frames: [{ id: 'a', photoId: 'p1' }, { id: 'b', photoId: null }] };
+    const r = withHeld(p, { b: 'p2' });
+    expect(r.project.frames.map((f) => f.photoId)).toEqual(['p1', 'p2']);
+    expect(r.project.id).toBe('L');
+    expect(r.held).toEqual({ b: 'p2' });
+    expect(p.frames[1].photoId).toBe(null); // the editor's own copy stays as drawn
+  });
+  it('lets go of a held frame given a photo here', () => {
+    const r = withHeld({ frames: [{ id: 'b', photoId: 'new' }] }, { b: 'p2' });
+    expect(r.project.frames[0].photoId).toBe('new');
+    expect(r.held).toEqual({});
+  });
+  it('lets go of a held frame that is gone', () => {
+    const r = withHeld({ frames: [{ id: 'a', photoId: null }] }, { b: 'p2' });
+    expect(r.project.frames[0].photoId).toBe(null);
+    expect(r.held).toEqual({});
+  });
+  it('changes nothing with nothing held, no frames or bad input', () => {
+    const p = { frames: [{ id: 'a', photoId: null }] };
+    expect(withHeld(p, {}).project.frames).toEqual(p.frames);
+    expect(withHeld(p, null).held).toEqual({});
+    expect(withHeld({}, { a: 'x' }).project.frames).toEqual([]);
+    expect(withHeld(undefined, { a: 'x' }).held).toEqual({});
+    expect(withHeld({ frames: [null, { id: 'a', photoId: null }] }, { a: 'x' }).project.frames).toEqual([null, { id: 'a', photoId: 'x' }]);
+  });
+  it('round trip: opening with pictures missing and saving loses no photo', () => {
+    const saved = { id: 'L', frames: Array.from({ length: 13 }, (_, i) => ({ id: 'f' + i, photoId: 'p' + i })) };
+    const open = JSON.parse(JSON.stringify(saved));
+    const held = holdMissing(open.frames, (id) => Number(id.slice(1)) < 6);
+    expect(open.frames.filter((f) => f.photoId).length).toBe(6);
+    expect(withHeld(open, held).project).toEqual(saved);
   });
 });
