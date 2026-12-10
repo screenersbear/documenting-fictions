@@ -87,3 +87,35 @@ export function syncBusy(doc) {
   const el = doc.activeElement;
   return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable === true);
 }
+
+// A photo placed on another device can reach this one before its picture does
+// (pictures come six at a time). The editor shows that frame empty until the
+// picture is here, but it must never save it empty, or the empty frame goes
+// back to every device and the photo is lost there too (Starky, 2026-12-10).
+// holdMissing takes those photos out of the frames (for drawing) and returns
+// them by frame id. has(id): this device has that photo.
+export function holdMissing(frames, has) {
+  const held = {};
+  for (const f of Array.isArray(frames) ? frames : []) {
+    if (f && f.photoId != null && !has(f.photoId)) {
+      held[f.id] = f.photoId;
+      f.photoId = null;
+    }
+  }
+  return held;
+}
+
+// The draft as it's saved: each held frame that's still there and still empty
+// gets its photo back. A held frame that's gone, or that was given a photo
+// here, lets go of its held one. Returns { project, held }.
+export function withHeld(project, held) {
+  const frames = Array.isArray(project && project.frames) ? project.frames : [];
+  const still = {};
+  const out = frames.map((f) => {
+    if (!f || !held || held[f.id] == null) return f;
+    if (f.photoId != null) return f;
+    still[f.id] = held[f.id];
+    return { ...f, photoId: held[f.id] };
+  });
+  return { project: { ...project, frames: out }, held: still };
+}
