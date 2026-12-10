@@ -83,29 +83,60 @@ test('Layouts editor: double-tapping an empty box opens the photos at once', asy
   await ctx.close();
 });
 
-test('Layouts editor: a picked box moves with the finger and keeps its size', async ({ browser }, testInfo) => {
+// Starky, 10 Dec: "when you tap a box, you should be able to move the picture
+// without pinching instead of moving the box. The template placing should
+// stay where it is; the only change to it should be the Fit button."
+test('Layouts editor: dragging a picked box moves its photo, never the box', async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await newLayout(browser, testInfo);
+  // A wide photo in the tall box, so there is room to slide it sideways.
+  await page.evaluate(async () => {
+    const c = document.createElement('canvas');
+    c.width = 240; c.height = 80;
+    c.getContext('2d').fillRect(0, 0, 240, 80);
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+    await window.__editor.importInto([new File([blob], 'wide.png', { type: 'image/png' })], []);
+  });
+  const frameOf = () => page.evaluate(() => window.__editor.p.frames[0]).then((f) => ({ x: f.x, y: f.y, w: f.w, h: f.h, cx: f.crop.cx ?? 0.5 }));
+  await expect.poll(() => page.evaluate(() => !!window.__editor.p.frames[0].photoId)).toBe(true);
+  const fr = page.locator('.strip-frames .fr').first();
+  await fr.click();
+  await expect(page.locator('.sel')).toBeVisible();
+  // No handles to resize it by, and no x on it (Empty this box is in Swap).
+  await expect(page.locator('.sel .handle, [data-h], .sel-x, [data-act="take-out"]')).toHaveCount(0);
+  const before = await frameOf();
+  const r = await fr.boundingBox();
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width / 2 + 40, r.y + r.height / 2 + 30, { steps: 6 });
+  await page.mouse.up();
+  const after = await frameOf();
+  // The box is where the template put it; the photo slid right (less of its
+  // left side hidden), without Adjust or a pinch.
+  expect({ x: after.x, y: after.y, w: after.w, h: after.h }).toEqual({ x: before.x, y: before.y, w: before.w, h: before.h });
+  expect(after.cx).toBeLessThan(before.cx);
+  // The arrows move the photo too, and leave the box alone.
+  await page.keyboard.press('Shift+ArrowLeft');
+  await expect.poll(() => frameOf().then((f) => f.cx)).toBeGreaterThan(after.cx);
+  expect(await frameOf()).toMatchObject({ x: before.x, y: before.y, w: before.w, h: before.h });
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+test('Layouts editor: dragging a picked empty box scrolls, the box stays put', async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await newLayout(browser, testInfo);
   await page.mouse.click(4, 300);
   await page.locator('[data-act="add-frame"]').click();
   const sizeOf = () => page.evaluate(() => window.__editor.p.frames.at(-1)).then((f) => ({ x: f.x, y: f.y, w: f.w, h: f.h }));
   const before = await sizeOf();
-  // No handles to resize it by, and no x on it (Empty this box is in Swap).
   await expect(page.locator('.sel')).toBeVisible();
-  await expect(page.locator('.sel .handle, [data-h], .sel-x, [data-act="take-out"]')).toHaveCount(0);
   const r = await page.locator('.strip-frames .fr').last().boundingBox();
   await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await page.mouse.down();
   await page.mouse.move(r.x + r.width / 2 - 30, r.y + r.height / 2 + 40, { steps: 6 });
   await page.mouse.up();
-  const after = await sizeOf();
-  expect(after.w).toBe(before.w);
-  expect(after.h).toBe(before.h);
-  expect(after.x).toBeLessThan(before.x);
-  expect(after.y).toBeGreaterThan(before.y);
-  // The arrows move it too, and keep its size.
+  expect(await sizeOf()).toEqual(before);
   await page.keyboard.press('Shift+ArrowRight');
-  await expect.poll(sizeOf).toMatchObject({ w: before.w, h: before.h });
-  expect((await sizeOf()).x).toBeGreaterThan(after.x);
+  expect(await sizeOf()).toEqual(before);
   expect(problems).toEqual([]);
   await ctx.close();
 });
