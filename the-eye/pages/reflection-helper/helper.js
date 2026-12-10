@@ -20,7 +20,7 @@ window.EyeParts.addReflectionHelperHelper = function addReflectionHelperHelper(e
   // what went right, what could've gone better, lessons — three each.
   const REFLECTION_FLOWS = window.EyeWords.reflectionFlows;
 
-  // { flow, questions (the flow's, plus any wild card ones), index,
+  // { flow, questions (the flow's, plus any wild card and tried idea ones), index,
   //   answers: [text per question], voiceTip }
   ed.reflectHelper = null;
 
@@ -138,6 +138,8 @@ window.EyeParts.addReflectionHelperHelper = function addReflectionHelperHelper(e
     // (see askConfirm) and fill twice.
     if (!h || h.asking) return;
     storeReflectAnswer();
+    // How a tried idea went is kept with it whatever the boxes keep (pages/reflection-helper/idea-questions.js).
+    ed.keepIdeaAnswers(h.questions, h.answers);
     const fills = Object.keys(REFLECTION_FIELDS).map(key => {
       const field = document.getElementById(REFLECTION_FIELDS[key].fieldId);
       const text = h.questions
@@ -176,6 +178,9 @@ window.EyeParts.addReflectionHelperHelper = function addReflectionHelperHelper(e
     const questions = [...flow.questions];
     const firstBetter = questions.findIndex(q => q.field !== 'right');
     questions.splice(firstBetter === -1 ? questions.length : firstBetter, 0, ...wildCardReflectQuestions());
+    // Tried ideas' "How did it go?" go before the flow's own lessons.
+    const firstLesson = questions.findIndex(q => q.field === 'lessons');
+    questions.splice(firstLesson === -1 ? questions.length : firstLesson, 0, ...ed.ideaReflectQuestions());
     ed.reflectHelper = { flow, questions, index: 0, answers: [], voiceTip };
     renderReflectHelper();
     document.getElementById('reflectHelperOverlay').hidden = false;

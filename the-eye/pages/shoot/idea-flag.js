@@ -53,9 +53,11 @@ window.EyeParts.addIdeaFlag = function addIdeaFlag(ed) {
     finals[index] = ed.withIdeaOn(finals[index], id, on);
     await ed.idbSetImages(key, finals);
     if (on) ed.markIdeaTried(shootId, idea);
+    if (ed.shootPageOpenOn(shootId)) ed.renderFinalImages(); // its mark
     if (!open) return;
     open.final = finals[index];
     ed.viewerImages = finals;
+    ed.renderViewerIdeas();
     draw();
   }
 

@@ -50,14 +50,15 @@ export const withoutPhoto = (idea, id) => ({ ...idea, photoIds: list(idea.photoI
 // The idea, remembering a board started from it.
 export const withBoard = (idea, boardId) => ({ ...idea, boardIds: ids([...list(idea.boardIds), boardId]) });
 
-// The shoots in The Eye where it was tried, newest first: [{ shootId, name, at }].
+// The shoots in The Eye where it was tried, newest first: [{ shootId, name,
+// at, how }] (how: how it went, from The Eye's reflection, or '').
 // name(shoot): the shoot's name as The Eye says it.
 export function triedOn(ideaId, shoots, name) {
   const out = [];
   for (const s of list(shoots)) {
     if (!s || !text(s.id)) continue;
     const t = list(s.triedIdeas).find((x) => x && x.id === ideaId);
-    if (t) out.push({ shootId: s.id, name: name(s), at: text(t.at) });
+    if (t) out.push({ shootId: s.id, name: name(s), at: text(t.at), how: text(t.how) });
   }
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }

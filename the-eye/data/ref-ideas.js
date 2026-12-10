@@ -2,6 +2,7 @@
 // on the same website, the way data/rounds-photos.js reads Rounds: only
 // read, and never made (a phone that has never opened Ref has nothing here,
 // and nothing is left behind). The ideas to show (components/idea-shots.js),
+// each with the Ref tags its photos are filed under (for components/idea-fit.js),
 // and their photos as data addresses: the small ones for the sheets, the
 // big ones for the mood board.
 // (Loaded before app.js, which runs it in its turn.)
@@ -36,13 +37,31 @@ window.EyeParts.addRefIdeas = function addRefIdeas(ed) {
     fr.readAsDataURL(blob);
   });
 
-  // The ideas to show, newest first; [] when Ref has none here.
+  // The names of the Ref tags (its folders) these photos are filed under, each once.
+  async function tagNames(db, photoIds, folders) {
+    const out = [];
+    if (!db.objectStoreNames.contains('photos')) return out;
+    for (const id of photoIds) {
+      const p = await read(db, 'photos', s => s.get(id));
+      for (const f of (p && Array.isArray(p.folderIds) ? p.folderIds : [])) {
+        const n = folders.get(f);
+        if (n && !out.includes(n)) out.push(n);
+      }
+    }
+    return out;
+  }
+
+  // The ideas to show, newest first, with their tags; [] when Ref has none here.
   async function refIdeas() {
     const db = await openRef();
     if (!db) return [];
     try {
       if (!db.objectStoreNames.contains('ideas')) return [];
-      return ed.ideasToShow(await read(db, 'ideas', s => s.getAll()));
+      const shown = ed.ideasToShow(await read(db, 'ideas', s => s.getAll()));
+      const all = db.objectStoreNames.contains('folders') ? await read(db, 'folders', s => s.getAll()) : [];
+      const folders = new Map((Array.isArray(all) ? all : []).filter(f => f && f.id && typeof f.name === 'string').map(f => [f.id, f.name.trim()]));
+      for (const idea of shown) idea.tags = await tagNames(db, idea.photoIds, folders);
+      return shown;
     } finally {
       db.close();
     }

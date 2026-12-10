@@ -1,6 +1,6 @@
 // IDEAS beside + Add shot (Starky, 10 Dec): a look at the ideas kept in
 // Ref (data/ref-ideas.js), each with its first photos, its kind and its
-// note. ADD TO SHOT LIST puts it on this shoot's list as a shot marked as
+// note, the ones that fit this shoot's tags first (components/idea-fit.js). ADD TO SHOT LIST puts it on this shoot's list as a shot marked as
 // coming from it (components/idea-shots.js); then, if it has photos, the
 // app asks whether they go on the mood board too, each as its own image.
 // (Loaded before app.js, which runs it in its turn.)
@@ -11,20 +11,23 @@ window.EyeParts.addIdeasSheet = function addIdeasSheet(ed) {
   const overlay = $('ideasSheetOverlay');
   let open = null; // { ideas, thumbs: Map photo id -> address }
 
-  // One idea as a card: up to four photos, its name and kind, its note.
+  // One idea as a card: up to four photos, its name and kind, the shoot's
+  // tags it fits, its note.
   function ideaCardHtml(idea, thumbs, action) {
     const pics = idea.photoIds.slice(0, 4).map(id => thumbs.get(id)).filter(Boolean);
     const kind = ed.ideaKindName(idea.kind);
     return `<div class="ideas-sheet-card">
       ${pics.length ? `<div class="ideas-sheet-strip">${pics.map(src => `<img src="${src}" alt="" />`).join('')}</div>` : ''}
       <p class="ideas-sheet-name">${ed.escapeHtml(idea.name)}${kind ? ` <span class="ideas-sheet-kind">${kind}</span>` : ''}</p>
+      ${idea.fits && idea.fits.length ? `<p class="ideas-sheet-fits">${ed.escapeHtml(ed.fitsWords(idea.fits))}</p>` : ''}
       ${idea.note ? `<p class="ideas-sheet-note">${ed.escapeHtml(idea.note)}</p>` : ''}
       ${action}
     </div>`;
   }
 
   async function openSheet() {
-    const ideas = await ed.refIdeas();
+    // The tags as the page holds them now, saved or not.
+    const ideas = ed.ideasByTags(await ed.refIdeas(), ed.shootTagNames(ed.gatherShootFormData()));
     const thumbs = await ed.refIdeaPictures([...new Set(ideas.flatMap(i => i.photoIds.slice(0, 4)))]);
     open = { ideas, thumbs };
     draw();
@@ -33,8 +36,9 @@ window.EyeParts.addIdeasSheet = function addIdeasSheet(ed) {
 
   function draw() {
     const { ideas, thumbs } = open;
+    const fit = ideas.some(i => i.fits.length);
     $('ideasSheetLine').textContent = ideas.length
-      ? 'Tap Add to put one on this shot list.'
+      ? `${fit ? "The ones that fit this shoot's tags come first. " : ''}Tap Add to put one on this shot list.`
       : "No ideas yet. Keep the shots you want to try in Ref's Ideas, and they show up here.";
     $('ideasSheetList').innerHTML = ideas.map((idea) => {
       const on = ed.currentShotList.some(s => s && s.ideaId === idea.id);

@@ -2,7 +2,8 @@
    name, its kind as a flag and the counts, as Mood boards' cards
    (board-rows.css) but shorter; the ones put away paler. One idea's page:
    the three kinds as pills to tap, the note, its photos four across, START
-   A BOARD, where it was tried and the finals that show it. */
+   A BOARD, where it was tried (with how it went, said in The Eye's
+   reflection) and the finals that show it. */
 .ideas-adds { margin: 16px 0 20px; }
 .ideas-away-head { margin-top: 28px; }
 .idea-card { padding: 16px 0 14px; border-bottom: 1px solid #E1E1DC; }
@@ -33,5 +34,7 @@
 .idea-boards { margin: 0 2px 22px; font: 400 15px/21px var(--ui); color: var(--dim); }
 .idea-boards a { color: var(--text); text-decoration: underline; }
 .idea-tried { list-style: none; margin: 8px 0 18px; padding: 0; }
-.idea-tried li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #E1E1DC; font: 400 17px/22px var(--ui); color: var(--text); }
+.idea-tried li { padding: 10px 0; border-bottom: 1px solid #E1E1DC; font: 400 17px/22px var(--ui); color: var(--text); }
+.idea-tried-row { display: flex; justify-content: space-between; gap: 12px; }
+.idea-how { display: block; margin-top: 4px; font: 400 15px/21px var(--ui); color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
 .idea-when { color: var(--dim); font-variant-numeric: tabular-nums; }

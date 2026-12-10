@@ -25,6 +25,7 @@ window.EyeParts.addIdeaExamples = function addIdeaExamples(ed) {
     });
     if (n) await ed.idbSetImages(key, next);
     if (on && n) ed.markIdeaTried(shootId, idea);
+    if (n && ed.shootPageOpenOn(shootId)) ed.renderFinalImages(); // their marks
     return n;
   }
 

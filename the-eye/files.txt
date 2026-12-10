@@ -233,6 +233,7 @@ built/app.js smaller
   components/project-cover.js
   components/profile-photos.js
   components/idea-shots.js
+  components/idea-fit.js
   components/rounds-match.js
   components/helpers.js
   components/held-upright.js
@@ -320,6 +321,7 @@ built/app.js smaller
   pages/concept-helper/helper.js
   pages/concept-helper/helper-steps.js
   pages/concept-helper/helper-output.js
+  pages/reflection-helper/idea-questions.js
   pages/reflection-helper/helper.js
   pages/shoot/shoot-open.js
   pages/shoot/moodboard.js
@@ -360,6 +362,7 @@ built/app.js smaller
   pages/shoot/ideas-sheet.js
   pages/shoot/idea-examples.js
   pages/shoot/idea-flag.js
+  pages/shoot/idea-final-mark.js
   pages/shoot/status-card.js
   pages/selects/selects-acts.js
   pages/selects/remind-sheet.js

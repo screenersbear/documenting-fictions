@@ -2,11 +2,12 @@
 // triedIdeas (components/idea-shots.js), which Ref reads to show where each
 // idea was tried. It's tried when its shot is checked, on the shoot page or
 // in Shoot mode, when Tried it is tapped on its card in Shoot mode, or when
-// a final is marked as showing it. A shot's mark, beside its words.
+// a final is marked as showing it. How it went, from the reflection helper,
+// is kept on it too (its how). A shot's mark, beside its words.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addIdeaTried = function addIdeaTried(ed) {
-  Object.assign(ed, { markIdeaTried, ideaMarkHtml });
+  Object.assign(ed, { markIdeaTried, noteIdeaHow, ideaMarkHtml });
 
   // Saved on the shoot itself; the open shoot page saves first, so a new
   // shoot is there to keep it, and its next save keeps it too.
@@ -16,6 +17,18 @@ window.EyeParts.addIdeaTried = function addIdeaTried(ed) {
     const shoot = ed.state.shoots.find(s => s.id === shootId);
     if (!shoot || ed.triedHere(shoot, idea.id)) return false;
     shoot.triedIdeas = ed.withTried(shoot.triedIdeas, idea, new Date().toISOString());
+    ed.saveState();
+    return true;
+  }
+
+  // How it went, in his words, on the shoot's tried idea (tried from now if
+  // it wasn't, as a ticked shot).
+  function noteIdeaHow(shootId, idea, how) {
+    if (!idea || !idea.id) return false;
+    if (ed.shootPageOpenOn(shootId)) ed.saveShootNow();
+    const shoot = ed.state.shoots.find(s => s.id === shootId);
+    if (!shoot) return false;
+    shoot.triedIdeas = ed.withTriedHow(shoot.triedIdeas, idea, how, new Date().toISOString());
     ed.saveState();
     return true;
   }

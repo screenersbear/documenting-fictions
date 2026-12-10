@@ -114,7 +114,7 @@ describe('withPhotos, withoutPhoto and withBoard', () => {
 describe('triedOn', () => {
   const name = (s) => s.title || 'Untitled shoot';
   const shoots = [
-    { id: 's1', title: 'Rooftop', triedIdeas: [{ id: 'i1', at: '2026-12-01' }] },
+    { id: 's1', title: 'Rooftop', triedIdeas: [{ id: 'i1', at: '2026-12-01', how: ' Worked, low angle ' }] },
     { id: 's2', title: 'Studio', triedIdeas: [{ id: 'i2', at: '2026-12-05' }, { id: 'i1', at: '2026-12-04' }] },
     { id: 's3', triedIdeas: [{ id: 'i1' }] },
     { id: 's4' },
@@ -124,9 +124,9 @@ describe('triedOn', () => {
   ];
   it('the shoots it was tried on, newest first', () => {
     expect(triedOn('i1', shoots, name)).toEqual([
-      { shootId: 's2', name: 'Studio', at: '2026-12-04' },
-      { shootId: 's1', name: 'Rooftop', at: '2026-12-01' },
-      { shootId: 's3', name: 'Untitled shoot', at: '' },
+      { shootId: 's2', name: 'Studio', at: '2026-12-04', how: '' },
+      { shootId: 's1', name: 'Rooftop', at: '2026-12-01', how: 'Worked, low angle' },
+      { shootId: 's3', name: 'Untitled shoot', at: '', how: '' },
     ]);
   });
   it('none for an idea never tried', () => {
