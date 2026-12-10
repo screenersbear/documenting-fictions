@@ -88,16 +88,21 @@ test('Layouts editor: double-tapping an empty box opens the photos at once', asy
 // stay where it is; the only change to it should be the Fit button."
 test('Layouts editor: dragging a picked box moves its photo, never the box', async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await newLayout(browser, testInfo);
-  // A wide photo in the tall box, so there is room to slide it sideways.
+  // A wide photo in the tall box, so there is room to slide it sideways. It
+  // goes straight into the editor's memory: WebKit's test browser can't keep
+  // a picture in the database, so a real import would leave the box empty.
   await page.evaluate(async () => {
     const c = document.createElement('canvas');
     c.width = 240; c.height = 80;
     c.getContext('2d').fillRect(0, 0, 240, 80);
     const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
-    await window.__editor.importInto([new File([blob], 'wide.png', { type: 'image/png' })], []);
+    const ed = window.__editor;
+    ed.photos.wide = { id: 'wide', projectId: ed.p.id, name: 'wide.png', type: 'image/png', width: 240, height: 80, preview: blob, previewW: 240, previewH: 80, thumb: blob };
+    ed.p.photoIds.push('wide');
+    Object.assign(ed.p.frames[0], { photoId: 'wide', crop: { cx: 0.5, cy: 0.5, zoom: 1, rot: 0 } });
+    ed.render();
   });
   const frameOf = () => page.evaluate(() => window.__editor.p.frames[0]).then((f) => ({ x: f.x, y: f.y, w: f.w, h: f.h, cx: f.crop.cx ?? 0.5 }));
-  await expect.poll(() => page.evaluate(() => !!window.__editor.p.frames[0].photoId)).toBe(true);
   const fr = page.locator('.strip-frames .fr').first();
   await fr.click();
   await expect(page.locator('.sel')).toBeVisible();
