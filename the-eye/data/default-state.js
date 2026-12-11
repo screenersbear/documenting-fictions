@@ -58,6 +58,7 @@ window.EyeParts.addDefaultState = function addDefaultState(ed) {
       dismissedLightingSetupKeys: [],
       photographer: emptyPhotographer(),
       selectsReminder: '', // the selects reminder's words, '' for the starter (selects-wait.js)
+      starterLists: {}, // changed or deleted starter lists, by kind (components/starter-lists.js)
     };
   }
 

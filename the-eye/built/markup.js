@@ -499,6 +499,8 @@
       <svg class="folder-tab-deco" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path class="folder-tab-fill" d="M0,4 L192,4 L208,26 L400,26 L400,0 L0,0 Z"/><path class="folder-tab-line" d="M0,4 L192,4 L208,26 L400,26"/></svg>
       <h3 class="shoot-section-heading status-group-heading heading-navy" id="shotListHeading">Shot list</h3>
       <div id="shotListBody">
+        <!-- START FROM THE <KIND> LIST, while the shot list is empty (pages/shoot/starter-chip.js). -->
+        <div id="shotStarterSlot" class="starter-slot"></div>
         <div id="shotListItems" class="shot-list-items"></div>
         <!-- IDEAS beside it (10 Dec): the shots kept in Ref's Ideas, to bring in (pages/shoot/ideas-sheet.js). -->
         <div class="shot-list-adds">
@@ -1409,6 +1411,7 @@
       <div class="opt-rows">
         <button type="button" class="opt-row" id="photographerInfoBtn"><span class="opt-row-words"><span class="opt-row-name">Photographer information</span><span class="opt-row-sub">Prints first on every PDF</span></span><svg class="opt-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
         <button type="button" class="opt-row" id="savedListsBtn"><span class="opt-row-words"><span class="opt-row-name">Saved lists</span><span class="opt-row-sub">Talent, team, locations, lighting, categories, frameworks</span></span><svg class="opt-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
+        <button type="button" class="opt-row" id="starterListsBtn"><span class="opt-row-words"><span class="opt-row-name">Starter lists</span><span class="opt-row-sub">A shot list to start from, by kind of shoot</span></span><svg class="opt-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
         <button type="button" class="opt-row" id="selectsReminderBtn"><span class="opt-row-words"><span class="opt-row-name">Selects reminder</span><span class="opt-row-sub">Offered when you're waiting on selects</span></span><svg class="opt-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
       </div>
       <span class="opt-label opt-gap">Backups</span>
@@ -1466,6 +1469,36 @@
       <textarea class="remind-text" id="selectsReminderText" rows="4"></textarea>
       <p class="selects-reminder-hint">[name] is their first name, [shoot] the shoot. Left empty, it goes back to the starter.</p>
       <button type="button" class="selects-reminder-save" id="selectsReminderSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+<div id="starterListsOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet" role="dialog" aria-modal="true" aria-labelledby="starterListsTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="starterListsTitle">Starter lists</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="starterListsCloseBtn" aria-label="Back"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <p class="starter-intro">While a shoot's shot list is empty, it can start from its kind's list. Drafts to start from: change them to yours.</p>
+      <div class="opt-rows" id="starterListsRows"></div>
+    </div>
+  </div>
+</div>
+<div id="starterListOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet" role="dialog" aria-modal="true" aria-labelledby="starterListTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="starterListTitle">Starter list</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="starterListCloseBtn" aria-label="Back"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <label class="remind-label" for="starterShotsText">Shots</label>
+      <textarea class="remind-text starter-text" id="starterShotsText" rows="9"></textarea>
+      <p class="selects-reminder-hint">A shot a line. A * in front makes it a must-have.</p>
+      <label class="remind-label starter-gap" for="starterBeforeText">Before the day</label>
+      <textarea class="remind-text starter-text" id="starterBeforeText" rows="5"></textarea>
+      <p class="selects-reminder-hint">A line each. They go at the end of the shoot's Shooting notes.</p>
+      <button type="button" class="selects-reminder-save" id="starterListSaveBtn">Save</button>
+      <button type="button" class="starter-delete" id="starterListDeleteBtn">Delete this list</button>
     </div>
   </div>
 </div>

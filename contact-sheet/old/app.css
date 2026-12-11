@@ -4,6 +4,7 @@
 @supports not (inset:0){.df-slip-head > * + *{margin-left:12px}}
 @supports not (inset:0){.df-slip-tag > * + *{margin-left:6px}}
 @supports not (inset:0){.df-slip-actions > * + *{margin-left:4px}}
+@supports not (inset:0){.df-walk-btns > * + *{margin-left:4px}}
 @supports not (inset:0){.dfb-row > * + *{margin-left:14px}}
 @supports not (inset:0){.dfbn-kind > * + *{margin-left:14px}}
 @supports not (inset:0){.dfbn-recent li > * + *{margin-left:12px}}
@@ -128,6 +129,13 @@ button:active,.draft-open:active,.tpl-open:active{opacity:.6}
 .df-next-line{color:#5c666d;margin:0 0 14px;font-size:15px;line-height:21px}
 .df-next-line .df-next-label{margin-bottom:2px;display:block}
 .df-next{color:#313d45;background:#fff;border-radius:8px;margin-top:12px;padding:14px 14px 10px;box-shadow:0 1px #e1e1dc,0 10px 24px #313d451a}
+.df-walk{z-index:900;box-sizing:border-box;color:#313d45;background:#fff;border-radius:8px;max-width:440px;margin:0 auto;padding:14px 14px 8px;font-family:inherit;position:fixed;bottom:76px;left:12px;right:12px;box-shadow:0 1px #e1e1dc,0 10px 24px #313d452e}
+.df-walk-label{letter-spacing:.12em;text-transform:uppercase;color:#a1062a;font-size:11px;font-weight:700;line-height:14px;display:block}
+.df-walk-title{margin:8px 0 0;font-size:18px;font-weight:500;line-height:23px}
+.df-walk-line{color:#5c666d;margin:4px 0 0;font-size:15px;line-height:21px}
+.df-walk-btns{justify-content:flex-end;align-items:center;gap:4px;margin-top:10px;display:flex}
+.df-walk-main{color:#fff;height:44px;font:inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:#313d45;border:0;border-radius:8px;padding:0 18px;font-size:13px;font-weight:700}
+.df-walk-end{color:#5c666d;height:44px;font:inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:0 0;border:0;padding:0 12px;font-size:12px;font-weight:700}
 .dfb-dim{z-index:2000;background:#313d4500;justify-content:center;align-items:flex-end;transition:background .2s;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}
 .dfb-dim.in{background:#313d4580}
 .dfb-sheet{overscroll-behavior-y:none;box-sizing:border-box;width:100%;max-width:480px;max-height:calc(100% - 40px);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));color:#313d45;text-align:left;background:#fff;border-radius:20px 20px 0 0;transition:transform .22s ease-out;overflow-y:auto;transform:translateY(100%)}

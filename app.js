@@ -143,6 +143,7 @@
   window.ShelfParts.addList(ed);
   window.ShelfParts.addToast(ed);
   window.ShelfParts.addOpening(ed);
+  window.ShelfParts.addSample(ed);
 
   // The books wait for their names' type, their first pages and their
   // stickers before they show: a second and a half at most.

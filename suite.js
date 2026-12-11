@@ -4,6 +4,37 @@
 // book, its own Options. Inside the suite the shelf is the shut book, and each
 // notebook's Options are in its own menu, at the top of its first page.
 (function () {
+  // The sample shoot (shelf, Show me a sample shoot; shared/data/sample-walk.js):
+  // while it's walked, this tab says so (sessionStorage df-sample), and every
+  // notebook here keeps what it reads and writes under the sample's own names,
+  // df-sample: in localStorage and df-sample- for its databases. So the
+  // sample never mixes with your things: not in your notebooks, your
+  // backups, your sync or the shelf, which ends the walk when it opens.
+  var sample = false;
+  try { sample = sessionStorage.getItem('df-sample') === 'on'; } catch (e) { /* no sessionStorage: no sample */ }
+  if (sample) sandbox('df-sample:', 'df-sample-');
+  function sandbox(P, DB) {
+    var ls = window.localStorage;
+    var S = Storage.prototype, get = S.getItem, set = S.setItem, del = S.removeItem, key = S.key, wipe = S.clear;
+    var count = Object.getOwnPropertyDescriptor(S, 'length').get;
+    var own = function (s) { var out = []; for (var i = 0, n = count.call(s); i < n; i++) { var k = key.call(s, i); if (k.indexOf(P) === 0) out.push(k); } return out; };
+    S.getItem = function (k) { return get.call(this, this === ls ? P + k : k); };
+    S.setItem = function (k, v) { return set.call(this, this === ls ? P + k : k, v); };
+    S.removeItem = function (k) { return del.call(this, this === ls ? P + k : k); };
+    S.key = function (i) { if (this !== ls) return key.call(this, i); var k = own(this)[i]; return k === undefined ? null : k.slice(P.length); };
+    S.clear = function () { var s = this; if (s !== ls) return wipe.call(s); own(s).forEach(function (k) { del.call(s, k); }); };
+    Object.defineProperty(S, 'length', { configurable: true, get: function () { return this === ls ? own(this).length : count.call(this); } });
+    var F = IDBFactory.prototype, open = F.open, drop = F.deleteDatabase, list = F.databases;
+    F.open = function (name, version) { return version === undefined ? open.call(this, DB + name) : open.call(this, DB + name, version); };
+    F.deleteDatabase = function (name) { return drop.call(this, DB + name); };
+    if (list) {
+      F.databases = function () {
+        return list.call(this).then(function (all) {
+          return all.filter(function (d) { return d.name.indexOf(DB) === 0; }).map(function (d) { return { name: d.name.slice(DB.length), version: d.version }; });
+        });
+      };
+    }
+  }
   var parts = location.pathname.split('/');
   var id = parts[parts.length - 2];
   var here = parts.slice(0, -1).join('/') + '/';
@@ -45,6 +76,8 @@
     // sheets, with these words, then calls welcomed().
     firstVisit: read(WELCOMED) !== '1' && !handedOff,
     handedOff: handedOff,
+    // The sample shoot is being walked (above): components/shared/sample-walk-card.js shows where.
+    sample: sample,
     welcomed: function () { store(WELCOMED, '1'); this.firstVisit = false; },
     // The notebooks with the notebooks mark at the left of their section bar
     // (round 2, list/: it was the button in the band) say to tap it; the

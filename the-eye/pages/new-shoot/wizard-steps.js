@@ -191,6 +191,7 @@ window.EyeParts.addNewShootWizardSteps = function addNewShootWizardSteps(ed) {
       // the Direction chapter. The shot list is asked on the Visuals page,
       // under the mood board (guide-chapters.js).
       blocks: () => [
+        shootWizardBlock('shotStarterSlot'),
         shootWizardBlock('shotListItems'),
         shootWizardBlock('addShotBtn', '.shot-list-adds'), // with IDEAS beside it
         shootWizardBlock('shootShootingNotes', 'label'),

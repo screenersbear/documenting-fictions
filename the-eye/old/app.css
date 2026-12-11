@@ -4,6 +4,7 @@
 @supports not (inset:0){.df-slip-head > * + *{margin-left:12px}}
 @supports not (inset:0){.df-slip-tag > * + *{margin-left:6px}}
 @supports not (inset:0){.df-slip-actions > * + *{margin-left:4px}}
+@supports not (inset:0){.df-walk-btns > * + *{margin-left:4px}}
 @supports not (inset:0){.dfb-row > * + *{margin-left:14px}}
 @supports not (inset:0){.dfbn-kind > * + *{margin-left:14px}}
 @supports not (inset:0){.dfbn-recent li > * + *{margin-left:12px}}
@@ -183,8 +184,8 @@
 @supports not (inset:0){#shootModeOverlay .shoot-mode-bottom-bar .shoot-mode-bottom-cta > * + *{margin-left:8px}}
 @supports not (inset:0){:-webkit-any(#appMenuOverlay > * + *,#sunMenuOverlay) .opt-color > * + *{margin-top:6px}}
 @supports not (inset:0){#appMenuOverlay .opt-color > * + *,#sunMenuOverlay .opt-color > * + *{margin-top:6px}}
-@supports not (inset:0){:-webkit-any(#appMenuOverlay > * + *,#savedListsOverlay) .opt-row > * + *{margin-left:12px}}
-@supports not (inset:0){#appMenuOverlay .opt-row > * + *,#savedListsOverlay .opt-row > * + *{margin-left:12px}}
+@supports not (inset:0){:-webkit-any(#appMenuOverlay > * + *,#savedListsOverlay > * + *,#starterListsOverlay) .opt-row > * + *{margin-left:12px}}
+@supports not (inset:0){#appMenuOverlay .opt-row > * + *,#savedListsOverlay .opt-row > * + *,#starterListsOverlay .opt-row > * + *{margin-left:12px}}
 @supports not (inset:0){.finals-ref-head > * + *{margin-left:10px}}
 @supports not (inset:0){.finals-ref-tags > * + *{margin-left:8px}}
 @supports not (inset:0){.finals-ref-tag > * + *{margin-left:4px}}
@@ -195,6 +196,7 @@
 @supports not (inset:0){.image-viewer-ideas > * + *{margin-left:6px}}
 @supports not (inset:0){#remindSelectsOverlay .remind-offer > * + *{margin-left:10px}}
 @supports not (inset:0){.remind-ask-btns > * + *{margin-left:8px}}
+@supports not (inset:0){.starter-chip > * + *{margin-left:8px}}
 @supports not (inset:0){.pl-add label > * + *{margin-left:10px}}
 @supports not (inset:0){.pl-head > * + *{margin-left:10px}}
 @supports not (inset:0){.pl-row > * + *{margin-left:12px}}
@@ -264,6 +266,13 @@ to{transform:translate(260%)skew(-20deg)}}
 .df-next-line{color:#5c666d;margin:0 0 14px;font-size:15px;line-height:21px}
 .df-next-line .df-next-label{margin-bottom:2px;display:block}
 .df-next{color:#313d45;background:#fff;border-radius:8px;margin-top:12px;padding:14px 14px 10px;box-shadow:0 1px #e1e1dc,0 10px 24px #313d451a}
+.df-walk{z-index:900;box-sizing:border-box;color:#313d45;background:#fff;border-radius:8px;max-width:440px;margin:0 auto;padding:14px 14px 8px;font-family:inherit;position:fixed;bottom:76px;left:12px;right:12px;box-shadow:0 1px #e1e1dc,0 10px 24px #313d452e}
+.df-walk-label{letter-spacing:.12em;text-transform:uppercase;color:#a1062a;font-size:11px;font-weight:700;line-height:14px;display:block}
+.df-walk-title{margin:8px 0 0;font-size:18px;font-weight:500;line-height:23px}
+.df-walk-line{color:#5c666d;margin:4px 0 0;font-size:15px;line-height:21px}
+.df-walk-btns{justify-content:flex-end;align-items:center;gap:4px;margin-top:10px;display:flex}
+.df-walk-main{color:#fff;height:44px;font:inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:#313d45;border:0;border-radius:8px;padding:0 18px;font-size:13px;font-weight:700}
+.df-walk-end{color:#5c666d;height:44px;font:inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:0 0;border:0;padding:0 12px;font-size:12px;font-weight:700}
 .dfb-dim{z-index:2000;background:#313d4500;justify-content:center;align-items:flex-end;transition:background .2s;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}
 .dfb-dim.in{background:#313d4580}
 .dfb-sheet{overscroll-behavior-y:none;box-sizing:border-box;width:100%;max-width:480px;max-height:calc(100% - 40px);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));color:#313d45;text-align:left;background:#fff;border-radius:20px 20px 0 0;transition:transform .22s ease-out;overflow-y:auto;transform:translateY(100%)}
@@ -2089,28 +2098,28 @@ button.front-card{cursor:pointer}
 #shootModeReviewOverlay.sm-dark #shootModeReviewOkBtn{width:auto;margin:8px 16px calc(var(--sa-bottom,env(safe-area-inset-bottom)) + 8px);flex:none}
 .sm-dark .shoot-mode-bottom-cta.primary{background:var(--accent);color:#313d45}
 .sm-dark .shoot-mode-bottom-cta.shoot-mode-bottom-cta-secondary{background:var(--sm-raised);color:var(--sm-paper)}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay){background:#313d4580;justify-content:center;align-items:flex-end;padding:0}
-#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay{background:#313d4580;justify-content:center;align-items:flex-end;padding:0}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay)>.modal.opt-sheet{width:100%;max-width:620px;max-height:calc(100 * var(--svh) - 64px);box-shadow:none;color:var(--text);font-family:var(--ui);background:#fff;border:0;border-radius:20px 20px 0 0;flex-direction:column;padding:0;display:flex;overflow:hidden}
-#appMenuOverlay>.modal.opt-sheet,#sunMenuOverlay>.modal.opt-sheet,#savedListsOverlay>.modal.opt-sheet,#remindSelectsOverlay>.modal.opt-sheet,#selectsReminderOverlay>.modal.opt-sheet{width:100%;max-width:620px;max-height:calc(100 * var(--svh) - 64px);box-shadow:none;color:var(--text);font-family:var(--ui);background:#fff;border:0;border-radius:20px 20px 0 0;flex-direction:column;padding:0;display:flex;overflow:hidden}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay) .opt-sheet-head{border:0;flex:none;justify-content:space-between;align-items:center;padding:25px 8px 0 16px;display:flex}
-#appMenuOverlay .opt-sheet-head,#sunMenuOverlay .opt-sheet-head,#savedListsOverlay .opt-sheet-head,#remindSelectsOverlay .opt-sheet-head,#selectsReminderOverlay .opt-sheet-head{border:0;flex:none;justify-content:space-between;align-items:center;padding:25px 8px 0 16px;display:flex}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay) .opt-sheet-head .app-menu-header{font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;text-align:left;color:var(--text);text-shadow:none;background:0 0;margin:0;padding:0}
-#appMenuOverlay .opt-sheet-head .app-menu-header,#sunMenuOverlay .opt-sheet-head .app-menu-header,#savedListsOverlay .opt-sheet-head .app-menu-header,#remindSelectsOverlay .opt-sheet-head .app-menu-header,#selectsReminderOverlay .opt-sheet-head .app-menu-header{font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;text-align:left;color:var(--text);text-shadow:none;background:0 0;margin:0;padding:0}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay) .opt-close{width:44px;height:44px;min-height:0;box-shadow:none;color:var(--text);background:0 0;border:0;border-radius:50%;flex:none;justify-content:center;align-items:center;padding:0;display:flex;position:relative}
-#appMenuOverlay .opt-close,#sunMenuOverlay .opt-close,#savedListsOverlay .opt-close,#remindSelectsOverlay .opt-close,#selectsReminderOverlay .opt-close{width:44px;height:44px;min-height:0;box-shadow:none;color:var(--text);background:0 0;border:0;border-radius:50%;flex:none;justify-content:center;align-items:center;padding:0;display:flex;position:relative}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay) .opt-close:before{content:"";border-radius:50%;position:absolute;top:2px;bottom:2px;left:2px;right:2px;box-shadow:inset 0 0 0 1.5px}
-#appMenuOverlay .opt-close:before,#sunMenuOverlay .opt-close:before,#savedListsOverlay .opt-close:before,#remindSelectsOverlay .opt-close:before,#selectsReminderOverlay .opt-close:before{content:"";border-radius:50%;position:absolute;top:2px;bottom:2px;left:2px;right:2px;box-shadow:inset 0 0 0 1.5px}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay) .opt-close .x-icon{width:18px;height:18px}
-#appMenuOverlay .opt-close .x-icon,#sunMenuOverlay .opt-close .x-icon,#savedListsOverlay .opt-close .x-icon,#remindSelectsOverlay .opt-close .x-icon,#selectsReminderOverlay .opt-close .x-icon{width:18px;height:18px}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay) .opt-close .x-icon path{stroke-width:2px}
-#appMenuOverlay .opt-close .x-icon path,#sunMenuOverlay .opt-close .x-icon path,#savedListsOverlay .opt-close .x-icon path,#remindSelectsOverlay .opt-close .x-icon path,#selectsReminderOverlay .opt-close .x-icon path{stroke-width:2px}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay) .opt-sheet-body{padding:8px 16px calc(40px + var(--sa-bottom))}
-#appMenuOverlay .opt-sheet-body,#sunMenuOverlay .opt-sheet-body,#savedListsOverlay .opt-sheet-body,#remindSelectsOverlay .opt-sheet-body,#selectsReminderOverlay .opt-sheet-body{padding:8px 16px calc(40px + var(--sa-bottom))}
-:root.nb-short :-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay) .opt-sheet-body{padding-bottom:40px}
-:root.nb-short #appMenuOverlay .opt-sheet-body,:root.nb-short #sunMenuOverlay .opt-sheet-body,:root.nb-short #savedListsOverlay .opt-sheet-body,:root.nb-short #remindSelectsOverlay .opt-sheet-body,:root.nb-short #selectsReminderOverlay .opt-sheet-body{padding-bottom:40px}
-:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay) button{font-family:var(--ui);letter-spacing:0;text-transform:none}
-#appMenuOverlay button,#sunMenuOverlay button,#savedListsOverlay button,#remindSelectsOverlay button,#selectsReminderOverlay button{font-family:var(--ui);letter-spacing:0;text-transform:none}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay){background:#313d4580;justify-content:center;align-items:flex-end;padding:0}
+#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay{background:#313d4580;justify-content:center;align-items:flex-end;padding:0}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay)>.modal.opt-sheet{width:100%;max-width:620px;max-height:calc(100 * var(--svh) - 64px);box-shadow:none;color:var(--text);font-family:var(--ui);background:#fff;border:0;border-radius:20px 20px 0 0;flex-direction:column;padding:0;display:flex;overflow:hidden}
+#appMenuOverlay>.modal.opt-sheet,#sunMenuOverlay>.modal.opt-sheet,#savedListsOverlay>.modal.opt-sheet,#remindSelectsOverlay>.modal.opt-sheet,#selectsReminderOverlay>.modal.opt-sheet,#starterListsOverlay>.modal.opt-sheet,#starterListOverlay>.modal.opt-sheet{width:100%;max-width:620px;max-height:calc(100 * var(--svh) - 64px);box-shadow:none;color:var(--text);font-family:var(--ui);background:#fff;border:0;border-radius:20px 20px 0 0;flex-direction:column;padding:0;display:flex;overflow:hidden}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay) .opt-sheet-head{border:0;flex:none;justify-content:space-between;align-items:center;padding:25px 8px 0 16px;display:flex}
+#appMenuOverlay .opt-sheet-head,#sunMenuOverlay .opt-sheet-head,#savedListsOverlay .opt-sheet-head,#remindSelectsOverlay .opt-sheet-head,#selectsReminderOverlay .opt-sheet-head,#starterListsOverlay .opt-sheet-head,#starterListOverlay .opt-sheet-head{border:0;flex:none;justify-content:space-between;align-items:center;padding:25px 8px 0 16px;display:flex}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay) .opt-sheet-head .app-menu-header{font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;text-align:left;color:var(--text);text-shadow:none;background:0 0;margin:0;padding:0}
+#appMenuOverlay .opt-sheet-head .app-menu-header,#sunMenuOverlay .opt-sheet-head .app-menu-header,#savedListsOverlay .opt-sheet-head .app-menu-header,#remindSelectsOverlay .opt-sheet-head .app-menu-header,#selectsReminderOverlay .opt-sheet-head .app-menu-header,#starterListsOverlay .opt-sheet-head .app-menu-header,#starterListOverlay .opt-sheet-head .app-menu-header{font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;text-align:left;color:var(--text);text-shadow:none;background:0 0;margin:0;padding:0}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay) .opt-close{width:44px;height:44px;min-height:0;box-shadow:none;color:var(--text);background:0 0;border:0;border-radius:50%;flex:none;justify-content:center;align-items:center;padding:0;display:flex;position:relative}
+#appMenuOverlay .opt-close,#sunMenuOverlay .opt-close,#savedListsOverlay .opt-close,#remindSelectsOverlay .opt-close,#selectsReminderOverlay .opt-close,#starterListsOverlay .opt-close,#starterListOverlay .opt-close{width:44px;height:44px;min-height:0;box-shadow:none;color:var(--text);background:0 0;border:0;border-radius:50%;flex:none;justify-content:center;align-items:center;padding:0;display:flex;position:relative}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay) .opt-close:before{content:"";border-radius:50%;position:absolute;top:2px;bottom:2px;left:2px;right:2px;box-shadow:inset 0 0 0 1.5px}
+#appMenuOverlay .opt-close:before,#sunMenuOverlay .opt-close:before,#savedListsOverlay .opt-close:before,#remindSelectsOverlay .opt-close:before,#selectsReminderOverlay .opt-close:before,#starterListsOverlay .opt-close:before,#starterListOverlay .opt-close:before{content:"";border-radius:50%;position:absolute;top:2px;bottom:2px;left:2px;right:2px;box-shadow:inset 0 0 0 1.5px}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay) .opt-close .x-icon{width:18px;height:18px}
+#appMenuOverlay .opt-close .x-icon,#sunMenuOverlay .opt-close .x-icon,#savedListsOverlay .opt-close .x-icon,#remindSelectsOverlay .opt-close .x-icon,#selectsReminderOverlay .opt-close .x-icon,#starterListsOverlay .opt-close .x-icon,#starterListOverlay .opt-close .x-icon{width:18px;height:18px}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay) .opt-close .x-icon path{stroke-width:2px}
+#appMenuOverlay .opt-close .x-icon path,#sunMenuOverlay .opt-close .x-icon path,#savedListsOverlay .opt-close .x-icon path,#remindSelectsOverlay .opt-close .x-icon path,#selectsReminderOverlay .opt-close .x-icon path,#starterListsOverlay .opt-close .x-icon path,#starterListOverlay .opt-close .x-icon path{stroke-width:2px}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay) .opt-sheet-body{padding:8px 16px calc(40px + var(--sa-bottom))}
+#appMenuOverlay .opt-sheet-body,#sunMenuOverlay .opt-sheet-body,#savedListsOverlay .opt-sheet-body,#remindSelectsOverlay .opt-sheet-body,#selectsReminderOverlay .opt-sheet-body,#starterListsOverlay .opt-sheet-body,#starterListOverlay .opt-sheet-body{padding:8px 16px calc(40px + var(--sa-bottom))}
+:root.nb-short :-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay) .opt-sheet-body{padding-bottom:40px}
+:root.nb-short #appMenuOverlay .opt-sheet-body,:root.nb-short #sunMenuOverlay .opt-sheet-body,:root.nb-short #savedListsOverlay .opt-sheet-body,:root.nb-short #remindSelectsOverlay .opt-sheet-body,:root.nb-short #selectsReminderOverlay .opt-sheet-body,:root.nb-short #starterListsOverlay .opt-sheet-body,:root.nb-short #starterListOverlay .opt-sheet-body{padding-bottom:40px}
+:-webkit-any(#appMenuOverlay,#sunMenuOverlay,#savedListsOverlay,#remindSelectsOverlay,#selectsReminderOverlay,#starterListsOverlay,#starterListOverlay) button{font-family:var(--ui);letter-spacing:0;text-transform:none}
+#appMenuOverlay button,#sunMenuOverlay button,#savedListsOverlay button,#remindSelectsOverlay button,#selectsReminderOverlay button,#starterListsOverlay button,#starterListOverlay button{font-family:var(--ui);letter-spacing:0;text-transform:none}
 :-webkit-any(#appMenuOverlay,#sunMenuOverlay) .opt-label{font:500 11px/14px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 10px;display:block}
 #appMenuOverlay .opt-label,#sunMenuOverlay .opt-label{font:500 11px/14px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 10px;display:block}
 :-webkit-any(#appMenuOverlay,#sunMenuOverlay) .opt-label.opt-gap{margin-top:24px}
@@ -2149,15 +2158,15 @@ button.front-card{cursor:pointer}
 #appMenuOverlay .opt-seg-fit button,#sunMenuOverlay .opt-seg-fit button{white-space:nowrap;flex:auto;height:auto;min-height:0;line-height:18px}
 .opt-rows{margin:0}
 .opt-rows-apart{margin-top:28px}
-:-webkit-any(#appMenuOverlay,#savedListsOverlay) .opt-row{box-sizing:border-box;width:100%;height:auto;min-height:52px;box-shadow:none;color:var(--text);text-align:left;cursor:pointer;background:0 0;border:0;border-bottom:1px solid #e1e1dc;border-radius:0;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:6px 0;display:flex}
-#appMenuOverlay .opt-row,#savedListsOverlay .opt-row{box-sizing:border-box;width:100%;height:auto;min-height:52px;box-shadow:none;color:var(--text);text-align:left;cursor:pointer;background:0 0;border:0;border-bottom:1px solid #e1e1dc;border-radius:0;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:6px 0;display:flex}
+:-webkit-any(#appMenuOverlay,#savedListsOverlay,#starterListsOverlay) .opt-row{box-sizing:border-box;width:100%;height:auto;min-height:52px;box-shadow:none;color:var(--text);text-align:left;cursor:pointer;background:0 0;border:0;border-bottom:1px solid #e1e1dc;border-radius:0;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:6px 0;display:flex}
+#appMenuOverlay .opt-row,#savedListsOverlay .opt-row,#starterListsOverlay .opt-row{box-sizing:border-box;width:100%;height:auto;min-height:52px;box-shadow:none;color:var(--text);text-align:left;cursor:pointer;background:0 0;border:0;border-bottom:1px solid #e1e1dc;border-radius:0;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:6px 0;display:flex}
 .opt-row-words{flex-direction:column;min-width:0;display:flex}
 .opt-row-name{font:400 17px/22px var(--ui)}
 .opt-row-sub{font:400 13px/18px var(--ui);color:var(--dim)}
 .opt-row-sub:empty{display:none}
 .opt-chevron{fill:none;stroke:#9aa3a8;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round;flex:none;width:16px;height:16px}
-:-webkit-any(#appMenuOverlay,#savedListsOverlay) .opt-row.opt-danger{color:#a1062a}
-#appMenuOverlay .opt-row.opt-danger,#savedListsOverlay .opt-row.opt-danger{color:#a1062a}
+:-webkit-any(#appMenuOverlay,#savedListsOverlay,#starterListsOverlay) .opt-row.opt-danger{color:#a1062a}
+#appMenuOverlay .opt-row.opt-danger,#savedListsOverlay .opt-row.opt-danger,#starterListsOverlay .opt-row.opt-danger{color:#a1062a}
 #sunMenuOverlay .opt-wide{width:100%;height:48px;min-height:0;box-shadow:inset 0 0 0 1.5px var(--text);font:400 17px/22px var(--ui);color:var(--text);text-align:center;background:0 0;border:0;border-radius:10px;margin:0;padding:0 12px;display:block}
 #sunMenuOverlay .opt-sticker-kind{font:400 15px/18px var(--ui);color:var(--text);border:0;border-radius:10px;box-shadow:inset 0 0 0 1px #e1e1dc}
 #sunMenuOverlay .opt-shape{background:var(--band)}
@@ -2244,8 +2253,20 @@ button.front-card{cursor:pointer}
 #remindSelectsOverlay .remind-ask-btns .remind-not-yet{height:50px;box-shadow:inset 0 0 0 1.5px var(--text);border-radius:8px;margin:0}
 #remindSelectsOverlay .remind-yes{background:var(--text);color:#fafaf7;height:50px;min-height:0;box-shadow:none;font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border:0;border-radius:8px;margin:0;padding:0 16px}
 .selects-reminder-hint{font:400 13px/18px var(--ui);color:var(--dim);margin:8px 0 0}
-#selectsReminderOverlay .selects-reminder-save{background:var(--text);color:#fafaf7;width:100%;height:50px;min-height:0;box-shadow:none;font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border:0;border-radius:8px;margin:24px 0 0;display:block}
+:-webkit-any(#selectsReminderOverlay,#starterListOverlay) .selects-reminder-save{background:var(--text);color:#fafaf7;width:100%;height:50px;min-height:0;box-shadow:none;font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border:0;border-radius:8px;margin:24px 0 0;display:block}
+#selectsReminderOverlay .selects-reminder-save,#starterListOverlay .selects-reminder-save{background:var(--text);color:#fafaf7;width:100%;height:50px;min-height:0;box-shadow:none;font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border:0;border-radius:8px;margin:24px 0 0;display:block}
 #selectsReminderOverlay .selects-reminder-reset{height:44px;min-height:0;box-shadow:none;color:var(--text);font:700 12px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:0 0;border:0;margin:6px auto 0;padding:0 16px;display:block}
+.starter-slot:empty{display:none}
+.starter-slot{margin:4px 0 12px}
+.starter-chip{border:1.5px solid var(--text);min-height:44px;box-shadow:none;color:var(--text);font:700 12px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:0 0;border-radius:22px;align-items:center;gap:8px;margin:0;padding:0 16px;display:inline-flex}
+.starter-chip svg{fill:none;stroke:currentColor;stroke-width:2px;stroke-linecap:round;flex:none;width:16px;height:16px}
+.starter-chip-note{font:400 13px/18px var(--ui);color:var(--dim);margin:6px 0 0}
+.starter-intro{font:400 15px/21px var(--ui);color:var(--dim);margin:4px 0 12px}
+#starterListsOverlay .opt-row.starter-gone .opt-row-name{color:var(--dim)}
+.starter-text{min-height:0}
+.remind-label.starter-gap{margin-top:22px}
+#starterListOverlay .starter-delete{height:44px;min-height:0;box-shadow:none;color:#a1062a;font:700 12px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:0 0;border:0;margin:6px auto 0;padding:0 16px;display:block}
+#starterListOverlay .starter-delete.starter-draft{color:var(--text);margin-top:0}
 .pending-btn.has-n>span{background:var(--partner);box-shadow:none;color:var(--band)}
 .pl-n{font:700 17px/1 var(--ui,"Figtree", system-ui, sans-serif);font-variant-numeric:tabular-nums;letter-spacing:0}
 .shelf-pending{color:#313d45;cursor:pointer;background:0 0;border:0;justify-content:center;align-items:center;width:44px;height:44px;padding:0;display:flex}

@@ -60,6 +60,8 @@ built/app.js smaller
   pages/shelf-list.js
   components/toast.js
   pages/shelf-open.js
+  pages/shelf-sample.js
+  components/sample-pictures.js
   components/screen-fit.js
   app.js
   shared/data/basics.js
@@ -73,6 +75,9 @@ built/app.js smaller
   shared/data/connect.js
   shared/data/why-notes.js
   shared/data/guide.js
+  shared/data/sample-walk.js
+  data/sample-shoot.js
+  data/sample-store.js
   shared/data/waiting.js
   shared/data/pending.js
   shared/data/year.js

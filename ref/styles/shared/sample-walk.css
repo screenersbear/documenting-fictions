@@ -1,0 +1,12 @@
+/* The sample shoot's card (components/shared/sample-walk-card.js): a slip's
+   box (connect.css .df-slip) fixed at the foot of the notebook, over its bar,
+   with SAMPLE and where the walk is, its words, End the walk and Next. This
+   is the master copy: tools/sync.py shared copies it into each notebook's
+   styles/shared/. */
+.df-walk { position: fixed; left: 12px; right: 12px; bottom: 76px; z-index: 900; box-sizing: border-box; max-width: 440px; margin: 0 auto; padding: 14px 14px 8px; border-radius: 8px; background: #FFFFFF; color: #313D45; box-shadow: 0 1px 0 #E1E1DC, 0 10px 24px rgba(49, 61, 69, .18); font-family: inherit; }
+.df-walk-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .12em; line-height: 14px; text-transform: uppercase; color: #A1062A; }
+.df-walk-title { margin: 8px 0 0; font-size: 18px; font-weight: 500; line-height: 23px; }
+.df-walk-line { margin: 4px 0 0; font-size: 15px; line-height: 21px; color: #5C666D; }
+.df-walk-btns { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; }
+.df-walk-main { height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #313D45; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.df-walk-end { height: 44px; padding: 0 12px; border: 0; background: none; color: #5C666D; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }

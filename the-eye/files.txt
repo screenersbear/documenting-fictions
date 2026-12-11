@@ -21,6 +21,7 @@ built/shared-data.js smaller
   data/shared/connect.js
   data/shared/why-notes.js
   data/shared/guide.js
+  data/shared/sample-walk.js
   data/shared/waiting.js
   data/shared/pending.js
   data/shared/year.js
@@ -42,6 +43,7 @@ built/shared-data.js smaller
   components/shared/restore-sheet.js
   components/shared/pending-sheet.js
   components/shared/way-back.js
+  components/shared/sample-walk-card.js
   components/shared/brain-sheet.js
 
 # How it looks, in the order the rules apply.
@@ -49,6 +51,7 @@ built/app.css smaller
   styles/base.css
   styles/shared/connect.css
   styles/shared/guide.css
+  styles/shared/sample-walk.css
   styles/shared/backup.css
   styles/shared/no-pull.css
   styles/shared/brain.css
@@ -133,6 +136,7 @@ built/app.css smaller
   styles/idea-shots.css
   styles/profile-photos.css
   styles/remind-sheet.css
+  styles/starter-lists.css
   styles/shared/pending.css
   styles/shared/desktop.css
   styles/date-fields.css
@@ -170,6 +174,7 @@ built/markup.js
   pages/app-menu/app-menu.html
   pages/app-menu/saved-lists.html
   pages/app-menu/selects-reminder.html
+  pages/app-menu/starter-lists.html
   pages/selects/remind-sheet.html
   pages/app-menu/delete-all.html
   pages/concept-helper/helper.html
@@ -236,6 +241,8 @@ built/app.js smaller
   components/project-cover.js
   components/profile-photos.js
   components/idea-shots.js
+  components/starter-drafts.js
+  components/starter-lists.js
   components/idea-fit.js
   components/rounds-match.js
   components/helpers.js
@@ -301,6 +308,7 @@ built/app.js smaller
   pages/shoot/shoot-fields.js
   pages/shoot/idea-tried.js
   pages/shoot/shot-list.js
+  pages/shoot/starter-chip.js
   components/drag-reorder.js
   pages/shoot/lighting-suggestions.js
   pages/shoot/lighting.js
@@ -396,6 +404,7 @@ built/app.js smaller
   pages/app-menu/app-menu.js
   pages/app-menu/saved-lists.js
   pages/app-menu/selects-reminder.js
+  pages/app-menu/starter-lists.js
   components/tour.js
   pages/app-menu/options.js
   pages/app-menu/delete-all.js
