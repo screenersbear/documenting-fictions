@@ -67,6 +67,8 @@ window.EyeParts.addNewShootWizard = function addNewShootWizard(ed) {
     document.getElementById('shootWizardStep').textContent = ed.guideCountWords(chapter.key, !!ed.shootWizardOnly);
     document.getElementById('shootWizardTitle').textContent = chapter.title;
     document.getElementById('shootWizardHint').textContent = chapter.question;
+    const why = document.getElementById('shootWizardWhy');
+    if (why) why.innerHTML = window.DFGuide ? window.DFGuide.whyHtml(`eye.guide.${chapter.key}`) : '';
     document.getElementById('shootWizardPlace').textContent = ed.shootWizardAgain ? ed.shootDisplayName(ed.frontShoot()) : 'New shoot';
     // Next names the chapter it goes to; on the last (or the only) one it's
     // Done, and Done for now and Skip step aside.

@@ -1,5 +1,6 @@
 // The notebook in front up close, with its options under it: its colour,
-// stickers for its cover, How they connect, Your year (from December:
+// stickers for its cover, Guide me (next steps and why notes in every
+// notebook, on or off), How they connect, Your year (from December:
 // pages/shelf-year.js), Save as image (pages/shelf-save-image.js), Restore a
 // backup and Back up (the sheets in shared/components/). (Loaded before app.js.)
 window.ShelfParts = window.ShelfParts || {};
@@ -81,6 +82,7 @@ window.ShelfParts.addOptions = function addOptions(ed) {
         ${St ? `<div class="opt-label-row"><span class="opt-label">Stickers</span>${mine.length ? `<button type="button" class="label-btn" data-remove>${TRASH}Remove one</button>` : ''}</div>
         <button type="button" class="add-sticker" data-add>${PLUS}Add a sticker</button>
         <p class="opt-note">Pick a photo, then its shape and edge as you place it.</p>` : ''}
+        ${window.DFGuide ? `<div class="opt-row opt-switch-row"><span id="optGuideLabel">Guide me</span><button type="button" class="df-switch" role="switch" aria-checked="${window.DFGuide.guideOn()}" aria-labelledby="optGuideLabel" data-guide><span></span></button></div>` : ''}
         <button type="button" class="opt-row" data-connect><span>How they connect</span>${CHEV}</button>
         ${ed.yearShownNow() ? `<button type="button" class="opt-row" data-year><span>Your year</span>${CHEV}</button>` : ''}
         <button type="button" class="opt-row" data-image><span>Save as image</span>${CHEV}</button>
@@ -107,6 +109,14 @@ window.ShelfParts.addOptions = function addOptions(ed) {
     const close = () => { hide(); leaveNear(); };
     dim.addEventListener('click', async (e) => {
       if (e.target === dim || e.target.closest('[data-close]')) { close(); return; }
+      // GUIDE ME (shared/data/guide.js): next steps and why notes in every notebook, on or off.
+      const guide = e.target.closest('[data-guide]');
+      if (guide) {
+        const on = guide.getAttribute('aria-checked') !== 'true';
+        window.DFGuide.setGuide(on);
+        guide.setAttribute('aria-checked', String(on));
+        return;
+      }
       if (e.target.closest('[data-connect]')) {
         await hide();
         leaveNear();

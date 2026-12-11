@@ -1,7 +1,8 @@
 // HOW DID THE PITCH GO? on a person's page (round 2, connect/05): the three
 // answers as chips (data/pitch.js), and once a yes has passed to Ref, a
-// card saying so, with OPEN (their board in Ref). Someone who asked to
-// shoot first gets the same Yes from the page's menu, and the same chips.
+// card saying so, with OPEN (their board in Ref), first as a next step.
+// Someone who asked to shoot first gets the same Yes from the page's menu,
+// and the same chips.
 import { esc } from '../components/util.js';
 import { savePerson } from '../data/db.js';
 import { ANSWERS, answerPitch } from '../data/pitch.js';
@@ -12,13 +13,18 @@ import { dayOf } from '../data/dates.js';
 const C = () => window.DFConnect;
 
 // The card for a yes passed to Ref ('' when nothing passed, as with New
-// clients switched off). OPEN only inside the suite, where Ref is.
+// clients switched off). OPEN only inside the suite, where Ref is. With
+// GUIDE ME on (shared/data/guide.js) it's first a next step: NEXT STEP over
+// it and NOT NOW beside OPEN, until either is pressed or Ref opens the slip.
 function passedHtml(person, link) {
   if (!link || !C()) return '';
   const href = window.DFData.notebookUrl('ref', { client: link.id });
-  return `<div class="passed-ref">${C().pairHtml('rounds', 'ref')}
-    <span class="passed-ref-words"><span class="passed-ref-title">Passed to Ref</span><span class="passed-ref-line">${esc(`${firstName(person.name)}'s mood board is waiting there.`)}</span></span>
-    ${href ? `<a class="passed-ref-open" href="${esc(href)}">Open</a>` : ''}</div>`;
+  const G = window.DFGuide;
+  const id = `rounds-ref-${link.id}`;
+  const next = !!href && !!G && G.showNext({ id, key: 'clients', link });
+  return `<div class="passed-ref"${next ? ` data-next="${esc(id)}" data-next-stays` : ''}>${C().pairHtml('rounds', 'ref')}
+    <span class="passed-ref-words">${next ? '<span class="df-next-label" data-next-only>Next step</span>' : ''}<span class="passed-ref-title">Passed to Ref</span><span class="passed-ref-line">${esc(`${firstName(person.name)}'s mood board is waiting there.`)}</span></span>
+    ${href ? `<a class="passed-ref-open" href="${esc(href)}"${next ? ' data-next-open' : ''}>Open</a>` : ''}${next ? '<button type="button" class="df-slip-later passed-ref-later" data-next-later data-next-only>Not now</button>' : ''}</div>`;
 }
 
 export async function pitchHtml(person, pitched) {

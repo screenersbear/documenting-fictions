@@ -272,6 +272,8 @@
         <p class="status-card-wait" id="shootStatusWait"></p>
         <div class="status-card-btns"><button type="button" class="primary" id="shootGotSelectsBtn">Got them</button><button type="button" class="secondary" id="shootRemindSelectsBtn">Remind</button></div>
       </div>
+      <!-- The status's why note, with Guide me on (pages/shoot/status-card.js). -->
+      <div class="status-card-why" id="shootStatusWhy"></div>
       <div class="shoot-front-cards" id="shootFrontCards"></div>
       <h2 class="front-title">The details</h2>
       <div class="detail-rows" id="shootDetailRows"></div>
@@ -569,6 +571,8 @@
               <p class="guide-chapter" id="shootWizardStep"></p>
               <h2 id="shootWizardTitle"></h2>
               <p id="shootWizardHint"></p>
+              <!-- Its why note, with Guide me on (shared/data/guide.js). -->
+              <div id="shootWizardWhy"></div>
             </div>
             <div id="shootWizardBody"></div>
             <!-- A new shoot's first chapter only (see renderShootWizardChrome). -->

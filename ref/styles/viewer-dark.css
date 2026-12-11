@@ -37,3 +37,7 @@
 .color-page > .band-short { height: calc(var(--nb-top) + 56px); padding-top: calc(var(--nb-top) + 6px); }
 .color-page > .band-short .band-line { top: calc(var(--nb-top) + 21px); }
 .color-page .band-line .count { flex: none; min-width: 0; margin: 0; padding: 0; font: 700 11px/14px var(--ui); letter-spacing: .14em; color: var(--band-small); }
+/* The why note under WHAT IS IN IT (shared/data/guide.js), on the dark viewer. */
+.viewer .df-why { margin-top: 8px; }
+.viewer .df-why-btn, .viewer .df-why-text { color: var(--v-quiet); }
+.viewer .df-why-text { border-left-color: var(--v-rule); }

@@ -6,7 +6,8 @@
 // A photo shoot waiting on its selects (selects/02, 16 Nov) goes on under
 // it: "Proofs sent to June 4 days ago." (and the last reminder), with GOT
 // THEM (to Editing, as Change status would) and REMIND JUNE (remind-sheet.js);
-// the first and last stage aren't named then.
+// the first and last stage aren't named then. Under it all, with GUIDE ME
+// on, the status's why note.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootStatusCard = function addShootStatusCard(ed) {
@@ -36,6 +37,17 @@ window.EyeParts.addShootStatusCard = function addShootStatusCard(ed) {
     offLine.textContent = steps.off ? `This shoot is ${now.toLowerCase()}.` : '';
     card.setAttribute('aria-label', `Status: ${now}${steps.count ? `, ${steps.count}` : ''}. Change it`);
     drawSelects(s);
+    drawWhy(s.status);
+  }
+
+  // Under the card, with GUIDE ME on (shared/data/guide.js): why this status
+  // matters. Drawn again only when the status changes, so an open one stays open.
+  const why = document.getElementById('shootStatusWhy');
+  function drawWhy(status) {
+    const html = window.DFGuide ? window.DFGuide.whyHtml(`eye.status.${status}`) : '';
+    if (why.dataset.html === html) return;
+    why.dataset.html = html;
+    why.innerHTML = html;
   }
 
   function drawSelects(s) {

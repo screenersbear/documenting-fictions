@@ -19,6 +19,8 @@ built/shared-data.js smaller
   data/shared/zip-restore.js
   data/shared/links.js
   data/shared/connect.js
+  data/shared/why-notes.js
+  data/shared/guide.js
   data/shared/waiting.js
   data/shared/pending.js
   data/shared/year.js
@@ -46,6 +48,7 @@ built/shared-data.js smaller
 built/app.css smaller
   styles/base.css
   styles/shared/connect.css
+  styles/shared/guide.css
   styles/shared/backup.css
   styles/shared/no-pull.css
   styles/shared/brain.css

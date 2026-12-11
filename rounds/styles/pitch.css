@@ -12,3 +12,6 @@
 .passed-ref-line { display: block; margin-top: 2px; font: 400 14px/19px var(--ui); color: var(--dim); }
 .passed-ref-open { display: inline-flex; align-items: center; height: 44px; margin-right: -8px; padding: 0 8px; font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--text); text-decoration: none; }
 .pitch-chips + .person-next, .passed-ref + .person-next, .pitch-chips + .person-rest, .passed-ref + .person-rest { margin-top: 24px; }
+/* With Guide me on, the card is first a next step (pages/person-pitch.js). */
+.passed-ref .df-next-label { display: block; margin-bottom: 2px; }
+.passed-ref-later { margin-right: -8px; padding: 0 8px; }

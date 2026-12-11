@@ -16,12 +16,14 @@ window.EyeParts.addShootStageCards = function addShootStageCards(ed) {
   // Later puts the reflection card away for as long as the app's open. An
   // archived shoot isn't fresh any more: its reflection is a row below.
   const later = new Set();
+  // A why note, with GUIDE ME on (shared/data/guide.js).
+  const why = key => (window.DFGuide ? window.DFGuide.whyHtml(key) : '');
 
   function reflectionCard(s) {
     if (s.archived || ed.hasReflection(s) || later.has(s.id)) return '';
     return `<div class="front-card front-reflect">${MARK}<div class="front-reflect-words">
       <span class="front-card-title">Reflection</span>
-      <p class="front-card-text front-card-big">While it's fresh: what went right, what could've gone better, and one lesson for next time.</p>
+      <p class="front-card-text front-card-big">While it's fresh: what went right, what could've gone better, and one lesson for next time.</p>${why('eye.after.reflection')}
       <div class="front-card-btns"><button type="button" class="text-act" data-act="reflect">Walk me through it</button><button type="button" class="text-act text-act-quiet" data-act="later">Later</button></div>
     </div></div>`;
   }
@@ -52,7 +54,7 @@ window.EyeParts.addShootStageCards = function addShootStageCards(ed) {
     const first = (s.talents || []).map(t => (t.name || '').trim().split(/\s+/)[0]).find(Boolean);
     return `<div class="front-card front-proofs">
       <div class="front-card-head"><span class="front-card-title">Proofs</span><span class="front-card-meta">${esc(shotAgo(s))}</span></div>
-      <p class="front-card-text">Send ${esc(first || 'your talent')} the proofs. Marking them sent moves the shoot to Waiting for selects.</p>
+      <p class="front-card-text">Send ${esc(first || 'your talent')} the proofs. Marking them sent moves the shoot to Waiting for selects.</p>${why('eye.after.proofs')}
       <button type="button" class="outline-btn" data-act="proofs">Mark proofs sent</button>
       ${deadlineRow(s)}
     </div>`;

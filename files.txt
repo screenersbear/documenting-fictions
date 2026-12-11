@@ -18,6 +18,7 @@ built/app.css smaller
   styles/toast.css
   styles/sheet-words.css
   styles/shared/connect.css
+  styles/shared/guide.css
   styles/shared/backup.css
   styles/shared/no-pull.css
   styles/shared/pending.css
@@ -70,6 +71,8 @@ built/app.js smaller
   shared/data/zip-restore.js
   shared/data/links.js
   shared/data/connect.js
+  shared/data/why-notes.js
+  shared/data/guide.js
   shared/data/waiting.js
   shared/data/pending.js
   shared/data/year.js
