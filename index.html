@@ -3,6 +3,31 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<!-- Older Safari (iOS 12, Starky's iPad mini 3) can't read today's code: old/ holds a copy it can (tools/old-copy.mjs).
+     Only a browser that can't read today's code, or ?old in the address, switches to it: today's files from built/
+     then never start, and each one's copy from old/ takes its place (window.dfOld, below and after each script). -->
+<script>
+(function () {
+  var old = /[?&]old\b/.test(location.search);
+  try { new Function('a', 'class B { static c = 1; #d = 2 } return a?.b ?? (a ||= B)'); } catch (e) { old = true; }
+  if (!old) return;
+  var mine = /(^|\/)built\/[\w.-]+\.(js|css)$/;
+  window.dfOld = function (src) { document.write('<script src="' + src + '"><\/script>'); };
+  document.documentElement.className += ' df-old';
+  new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      Array.prototype.forEach.call(m.addedNodes, function (n) {
+        var script = n.nodeName === 'SCRIPT';
+        var src = script ? n.getAttribute('src') : n.nodeName === 'LINK' && n.rel === 'stylesheet' ? n.getAttribute('href') : null;
+        if (!src || !mine.test(src)) return;
+        if (script) n.type = 'df/old-copy-instead';
+        else n.href = src.replace('built/', 'old/');
+      });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  window.dfOld('old/fixes.js');
+})();
+</script>
 <title>Documenting Fictions</title>
 
 <link rel="manifest" href="manifest.json" />
@@ -56,5 +81,6 @@
 </main>
 <!-- What it does: the scripts listed in files.txt, joined in order into one file. -->
 <script src="built/app.js"></script>
+<script>window.dfOld && dfOld('old/app.js')</script>
 </body>
 </html>

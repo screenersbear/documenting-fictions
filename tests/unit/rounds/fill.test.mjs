@@ -88,4 +88,18 @@ describe('unfill', () => {
     expect(unfill(null, values)).toBe('');
     expect(unfill('Hi Maya', { name: 'Maya', when: undefined })).toBe('Hi [name]');
   });
+  it("works in a Safari that can't look behind in a pattern (iOS 12, Starky's iPad)", () => {
+    const Real = globalThis.RegExp;
+    globalThis.RegExp = function OldRegExp(source, flags) {
+      if (/\(\?<[!=]/.test(String(source))) throw new SyntaxError('Invalid regular expression: invalid group specifier name');
+      return new Real(source, flags);
+    };
+    try {
+      expect(unfill('Maya, Maya and Mayan art; Maya', { name: 'Maya' })).toBe('[name], [name] and Mayan art; [name]');
+      expect(unfill('Al,Al Also', { name: 'Al' })).toBe('[name],[name] Also');
+      expect(unfill('', { name: 'Al' })).toBe('');
+    } finally {
+      globalThis.RegExp = Real;
+    }
+  });
 });

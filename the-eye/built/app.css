@@ -6226,7 +6226,7 @@ padding: 0 0 max(8px, calc(env(safe-area-inset-bottom) - 2px)); background: #FAF
 html:not(.df-suite) :is(.way-back, .way-back-rule, .way-back-bar) { display: none; }
 
 /* ---- styles/shared/desktop.css ---- */
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
 :root { --rail: 104px; --desk-side: 48px; }
 :is(.tabbar, .nav-bar, .way-back-bar) {
 top: 0; bottom: 0; left: 0; right: auto; width: var(--rail); height: auto; max-width: none; margin: 0;
@@ -6249,7 +6249,7 @@ input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-dat
 
 /* ---- styles/desktop.css ---- */
 .overview-col { display: contents; }
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
 #app { --page-side: 48px; max-width: none; margin: 0 0 0 var(--rail); padding-left: 48px; padding-right: 48px; padding-bottom: 64px; }
 .band { padding-left: 48px; padding-right: 40px; }
 .band-mark { left: 48px; }
@@ -6268,6 +6268,9 @@ display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); col
 #shootModalOverlay .shoot-next { padding-left: max(48px, calc(50% - 440px)); padding-right: max(48px, calc(50% - 440px)); }
 .modal-overlay:not(#shootModalOverlay):not(#shootModeOverlay) { align-items: center; justify-content: center; }
 .modal-overlay:not(#shootModalOverlay):not(#shootModeOverlay) > .modal { max-width: 620px; border-radius: 14px; }
+}
+@media (max-width: 999px) and (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
+#view-overview { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- styles/mother-strip.css ---- */

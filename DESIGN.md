@@ -623,8 +623,10 @@ styles/shared/pending.css.
 
 ### 9.11 On a computer monitor (Live, 4 Dec, Starky: "keep the same pages and aesthetic but make a layout that makes sense for a computer monitor")
 
-Only on a window at least 1100px wide with a mouse (the Mac app, a browser on a computer); a phone and an iPad held in the
-hand are as above. The same pages, parts, words and colours.
+On a window at least 1100px wide with a mouse (the Mac app, a browser on a computer), and on an iPad held whole, either
+way round (10 Dec, Starky: "just like you did for the stickers app"; a touch screen at least 700px wide and 600px tall).
+A phone, and an iPad sharing its screen at under 700px, are as above. On an iPad upright The Eye's Overview is one column.
+The same pages, parts, words and colours.
 
 - **The section bar is a rail down the left (104px):** the way back to the notebooks on top, a 36px hairline, then each
   section's mark over its name, on paper with a 1px `line` rule at its right. Layouts' rail holds the way back, LAYOUTS and INCOMING.
