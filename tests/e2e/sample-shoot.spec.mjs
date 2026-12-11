@@ -40,7 +40,7 @@ test('the walk: Rounds, Ref, The Eye, Layouts, Rounds, then back to a shelf that
 
   // 3. The Eye, at the delivered shoot.
   await next(page, 'Sample · 3 of 5 · The Eye');
-  await expect(page.locator('#shootFrontTitle')).toContainText("Noor's portraits");
+  await expect(page.locator('#shootFrontTitle')).toHaveText('Noor Haddad');
   await expect(page.locator('#shootLessonsLearned')).toHaveValue('Start with a few minutes of talk about their work before the first frame.');
 
   // 4. Layouts makes the two posts from her finals.

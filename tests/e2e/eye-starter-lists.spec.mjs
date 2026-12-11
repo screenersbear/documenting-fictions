@@ -25,15 +25,6 @@ async function openShoot(browser, testInfo, id) {
   await page.locator('#shootFront [data-page="shotListHeading"]').first().click();
   return { ctx, page, problems };
 }
-// The Eye reopens the last shoot by itself, so it's closed with its own Back.
-async function closeShoot(page) {
-  const shoot = page.locator('#shootModalOverlay');
-  for (let i = 0; i < 4 && await shoot.isVisible(); i++) {
-    await page.locator('#shootBandBack').click();
-    await page.waitForTimeout(400);
-  }
-  await expect(shoot).toBeHidden();
-}
 const saved = (page, id) => page.evaluate((sid) => JSON.parse(localStorage.getItem('dailies_state_v1')).shoots.find((s) => s.id === sid), id);
 
 test('an empty shot list starts from its kind\'s list, and the chip goes', async ({ browser }, testInfo) => {
@@ -52,9 +43,10 @@ test('an empty shot list starts from its kind\'s list, and the chip goes', async
 });
 
 test('a list changed in Options is the one a shoot starts from, and a deleted list stays deleted', async ({ browser }, testInfo) => {
-  const { ctx, page, problems } = await openShoot(browser, testInfo, 'f1');
-  await expect(page.locator('#shotStarterSlot .starter-chip')).toHaveText('Start from the family list');
-  await closeShoot(page);
+  // Options first: The Eye reopens the last shoot opened, over its Options.
+  const { ctx, page, problems } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
+  await ctx.addInitScript(seed);
+  await page.reload();
   await page.click('#appMenuBtn');
   await page.click('#starterListsBtn');
   const rows = page.locator('#starterListsRows');
@@ -72,6 +64,7 @@ test('a list changed in Options is the one a shoot starts from, and a deleted li
 
   await page.goto('/the-eye/?shoot=f1');
   await page.locator('#shootFront [data-page="shotListHeading"]').first().click();
+  await expect(page.locator('#shotStarterSlot .starter-chip')).toHaveText('Start from the family list');
   await page.locator('#shotStarterSlot .starter-chip').click();
   await expect(page.locator('#shotListItems .shot-text')).toHaveCount(2);
   await expect(page.locator('#shootShootingNotes')).toHaveValue('Bring the grey paper.\n\nBefore the day\n- Ask about naps');
