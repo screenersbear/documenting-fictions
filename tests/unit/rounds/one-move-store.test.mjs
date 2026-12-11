@@ -62,6 +62,15 @@ describe('saveOneMove: another move', () => {
     expect(await saved('a')).toEqual(p);
     expect(await db.listMoves()).toEqual([]);
   });
+  it('done on an earlier day (WHEN, 11 Dec): its line is that day; a day to come is today', async () => {
+    const p = ana({ next: { kind: 'checkin', due: '2026-11-20', step: 0 } });
+    await db.savePerson(p);
+    const done = await S.saveOneMove(p, 'hello', { ...FIELDS, day: '2026-11-14' });
+    expect(done.line).toMatchObject({ kind: 'hello', day: '2026-11-14', extra: true });
+    expect((await saved('a')).lastMove).toBe('2026-11-14');
+    const later = await S.saveOneMove(await saved('a'), 'hello', { ...FIELDS, day: '2026-11-30' });
+    expect(later.line.day).toBe(TODAY);
+  });
   it('one that moves nothing saves only its line (Other, for someone with a pitch next)', async () => {
     const p = ana({ next: { kind: 'pitch', due: '2026-11-20', step: 0 }, lastMove: TODAY });
     await db.savePerson(p);

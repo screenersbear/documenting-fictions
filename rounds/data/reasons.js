@@ -14,7 +14,7 @@ export function reasonFor(person, today) {
     case 'thanks':
       return person.lastShot ? `You shot together ${on(whenWords(person.lastShot, today))}. A quick thank you while it's fresh.` : "A quick thank you while it's fresh.";
     case 'yes':
-      return "They said yes to a shoot. A quick thank you while it's fresh.";
+      return 'They said yes to a shoot. Need a mood board? Set a date for it.';
     case 'photos':
       return n.shoot ? `The ${n.shoot} set is up, and they're tagged in it.` : "Their photos are up, and they're tagged in them.";
     case 'delivered':

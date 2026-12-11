@@ -11,7 +11,7 @@ describe('the kinds', () => {
     const rows = KIND_KEYS.map((k) => [k, KINDS[k].name, KINDS[k].bg, KINDS[k].fg, KINDS[k].mark]);
     expect(rows).toEqual([
       ['thanks', 'Say thanks', '#FFD100', '#313D45', 'sun'],
-      ['yes', 'Say thanks for the yes', '#FFD100', '#313D45', 'sun'],
+      ['yes', 'Plan the mood board', '#FFD100', '#313D45', 'sun'],
       ['delivered', 'Follow up on the photos', '#FFD100', '#313D45', 'sun'],
       ['photos', 'Your photos are up', '#FFD100', '#313D45', 'sun'],
       ['hello', 'Say hello', '#13803F', '#FFD100', 'rise'],
@@ -33,14 +33,14 @@ describe('the kinds', () => {
     expect(KINDS.followup.starter).toBe('Just following up on my note from [when]. Happy to send ideas.');
     expect(KINDS.pitch.starter).toBe("Hi [name], I'm a portrait photographer in [city]. I'd love to make some pictures with you. Could I send a few ideas?");
   });
-  it('have a thank-you for a yes, and Your photos are up with its starter from connect/NOTES.md', () => {
-    expect(KINDS.yes.starter).toBe("Thank you for the yes, [name]! I can't wait. I'll send a few ideas for the shoot soon.");
+  it('have no message for a yes (Plan the mood board, 11 Dec), and Your photos are up with its starter from connect/NOTES.md', () => {
+    expect(KINDS.yes.starter).toBe('');
     expect(KINDS.photos.starter).toBe('The [shoot] set is up. Thank you again, feel free to share it.');
     expect(KINDS.delivered.starter).toBe("Hi [name]! Hope you're loving the photos from [shoot]. It was so good making them with you. Want to plan the next one?");
   });
-  it('are all listed on Messages, in the mockup order', () => {
-    expect(MESSAGE_ORDER).toEqual(['thanks', 'yes', 'delivered', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup']);
-    expect([...MESSAGE_ORDER].sort()).toEqual([...KIND_KEYS].sort());
+  it('are all listed on Messages, in the mockup order, but Plan the mood board (no message: 11 Dec)', () => {
+    expect(MESSAGE_ORDER).toEqual(['thanks', 'delivered', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup']);
+    expect([...MESSAGE_ORDER, 'yes'].sort()).toEqual([...KIND_KEYS].sort());
   });
   it('draw their marks from the suite shapes', () => {
     expect(MARKS).toEqual({
@@ -78,7 +78,8 @@ describe('kindFromName', () => {
     expect(kindFromName('thanks')).toBe('thanks');
     expect(kindFromName('PITCH')).toBe('pitch');
     expect(kindFromName('Your photos are up')).toBe('photos');
-    expect(kindFromName('say thanks for the YES')).toBe('yes');
+    expect(kindFromName('plan the MOOD board')).toBe('yes');
+    expect(kindFromName('say thanks for the YES')).toBe(null);
   });
   it('gives null for anything else', () => {
     expect(kindFromName('')).toBe(null);

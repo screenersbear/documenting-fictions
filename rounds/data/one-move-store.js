@@ -9,7 +9,7 @@ import { doMove, undoMove, markInPick, shelfAgain } from './moves.js';
 import { doesDue, kindFor, extraMove, afterDelete, undoesDue } from './one-move.js';
 import { withMovePromise, keptBy, promiseFor } from './move-promise.js';
 import { changeSaved } from './promise-store.js';
-import { dayOf } from './dates.js';
+import { dayOf, doneDay } from './dates.js';
 import { uuid } from '../components/util.js';
 
 // The person saved only when the line changed them.
@@ -37,7 +37,7 @@ export async function saveOneMove(person, chip, fields, { promise = null, keeps 
 }
 async function saveMove(person, chip, fields) {
   if (doesDue(person, chip)) return doMove(person, fields.said, fields);
-  const { person: after, line } = extraMove(person, kindFor(person, chip), dayOf(), fields, uuid(), Date.now());
+  const { person: after, line } = extraMove(person, kindFor(person, chip), doneDay(fields.day, dayOf()), fields, uuid(), Date.now());
   await logMove(line);
   await keep(person, after);
   return { before: person, after, line };

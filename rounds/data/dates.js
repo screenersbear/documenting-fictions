@@ -19,6 +19,9 @@ export function addDays(day, n) {
 export const daysBetween = (a, b) => Math.round((dateOf(b) - dateOf(a)) / 86400000);
 // The later of two days ('' for none).
 export const later = (a, b) => (a > b ? a : b);
+// A day picked for something done already (Starky, 11 Dec: a thank-you sent
+// a day late): that day, or today when it's cleared, not a day, or to come.
+export const doneDay = (value, today) => (isDay(value) && value <= today ? value : today);
 const short = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 // A day, short: 3 Nov ('' for none).
 export const shortDay = (day) => (isDay(day) ? short(dateOf(day)) : '');

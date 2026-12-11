@@ -42,7 +42,7 @@ describe('nextUpWords', () => {
   it('each kind in words', () => {
     const say = (kind, o = {}) => nextUpWords([p('June', kind, '2026-11-17', o)], ANY_DAY, T);
     expect(['thanks', 'yes', 'photos', 'hello', 'checkin', 'intros', 'refresh', 'followup', 'pitch', 'odd'].map((k) => say(k).replace('Next up tomorrow: ', ''))).toEqual([
-      'a thank-you to June.', 'a thank-you for the yes to June.', 'telling June the photos are up.', 'a hello to June.',
+      'a thank-you to June.', 'the mood board for June.', 'telling June the photos are up.', 'a hello to June.',
       'a check-in with June.', 'asking June for intros.', 'a refresh offer to June.', 'a follow-up with June.', 'a pitch to June.', 'a move with June.',
     ]);
     expect(nextUpWords([{ ...p('June', 'checkin', '2026-11-17'), next: { kind: 'checkin', due: '2026-11-17', step: 0, year: 2025 } }], ANY_DAY, T)).toBe('Next up tomorrow: a final for June, a year on.');

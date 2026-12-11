@@ -22,6 +22,9 @@ describe('happened', () => {
     expect(happened(june, kinds.slice(5).map((k, i) => line(k, `2026-01-0${i + 1}`))).map((h) => h.words)).toEqual([
       'you pitched June', 'you followed up', 'you offered June a refresh', 'you asked June for intros',
     ]);
+    // A yes planned since 11 Dec: a mood board date set, or none.
+    expect(happened(june, [{ ...line('yes', '2026-12-11'), board: '2026-12-18' }, { ...line('yes', '2026-12-10'), board: 'none' }, { ...line('checkin', '2026-12-09'), board: 'none' }]).map((h) => h.words))
+      .toEqual(['you set a mood board date', 'you said no mood board', 'you checked in']);
   });
   it('words Follow up on the photos, Working together, and a collaborator\'s yes (7 Dec)', () => {
     expect(happened(june, [line('delivered', '2026-12-10'), line('together', '2026-12-09')]).map((h) => h.words)).toEqual(['you followed up on the photos', 'you asked June to work together']);
