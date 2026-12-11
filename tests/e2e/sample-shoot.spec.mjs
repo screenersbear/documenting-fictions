@@ -40,8 +40,8 @@ test('the walk: Rounds, Ref, The Eye, Layouts, Rounds, then back to a shelf that
 
   // 3. The Eye, at the delivered shoot.
   await next(page, 'Sample · 3 of 5 · The Eye');
-  await expect(page.getByText("Noor's portraits").first()).toBeVisible();
-  await expect(page.getByText('Start with a few minutes of talk about their work before the first frame.').first()).toBeVisible();
+  await expect(page.locator('#shootFrontTitle')).toContainText("Noor's portraits");
+  await expect(page.locator('#shootLessonsLearned')).toHaveValue('Start with a few minutes of talk about their work before the first frame.');
 
   // 4. Layouts makes the two posts from her finals.
   await next(page, 'Sample · 4 of 5 · Layouts');
@@ -58,7 +58,8 @@ test('the walk: Rounds, Ref, The Eye, Layouts, Rounds, then back to a shelf that
 
   // Finish: the shelf, the walk over, the sample kept until it's cleared.
   await card(page).locator('[data-walk-main]').click();
-  await expect(page).toHaveURL(/\/(index\.html)?(#.*)?$/);
+  await expect.poll(() => new URL(page.url()).pathname).toMatch(/^\/(index\.html)?$/);
+  await expect(page.locator('#optionsBtn')).toBeVisible();
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('df-sample'))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('rounds-book'))).toBe('fern');
   expect(await sampleDbs(page)).toContain('df-sample-rounds');
