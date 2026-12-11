@@ -5,9 +5,8 @@
 :root {
   --paper: #FAFAF7; --card: #FFFFFF; --text: #313D45; --dim: #5C666D; --line: #E1E1DC; --off-1: #9AA3A8; --off-2: #D6DADD;
   --teal: #14BFA0; --crimson: #A1062A;
-  /* The band: berry blade black with mango (the Black pair), and its four
-     steps. Inside only: the cover on the shelf is teal (rounds/NOTES.md). */
-  --band: #313D45; --partner: #FFD100; --band-small: #FAFAF7; --step1: #636C72; --step2: #969C9E; --step3: #C8CBCA; --step4: #E6E7E5;
+  /* The band's colour, its partner and its four steps: styles/band-colors.css,
+     the same as Rounds' cover on the shelf. */
   --ink: var(--band); --on-ink: var(--band-small);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.14'/%3E%3C/svg%3E");
   --ui: "Figtree", "Helvetica Neue", Arial, sans-serif;

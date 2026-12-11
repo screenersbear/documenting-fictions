@@ -1,0 +1,21 @@
+/* The band's colours follow Rounds' cover on the shelf (Starky, 11 Dec: "make
+   the inside look like the notebook on the outside"). The cover's colour is
+   picked in the shelf's Options (data-book on <html>, set in index.html from
+   rounds-book); teal when nothing is picked. On each, the arc and title are in
+   the cover's own ink (components/books.js inks) and its two side stops in
+   --stop; the middle stop is always white. --ink-mark is the text on a
+   notebook-coloured button below the band (DESIGN.md 4.2). */
+:root, :root[data-book="leaf"] { --band: #14BFA0; --partner: #313D45; --band-small: #313D45; --stop: #FFD100; --ink-mark: #313D45;
+  --step1: #4ECEB6; --step2: #87DCCC; --step3: #C0EBE1; --step4: #E3F4EE; }
+:root[data-book="orange"] { --band: #FF8A3D; --partner: #313D45; --band-small: #313D45; --stop: #FFFFFF; --ink-mark: #313D45;
+  --step1: #FEA66C; --step2: #FCC29A; --step3: #FBDEC8; --step4: #FAEFE4; }
+:root[data-book="mango"] { --band: #FFD100; --partner: #313D45; --band-small: #313D45; --stop: #FFFFFF; --ink-mark: #313D45;
+  --step1: #FEDB3E; --step2: #FCE67C; --step3: #FBF0B9; --step4: #FAF6DE; }
+:root[data-book="berry"] { --band: #CC2E8A; --partner: #E2E600; --band-small: #FFFFFF; --stop: #FFD100; --ink-mark: #FFFFFF;
+  --step1: #D861A5; --step2: #E394C0; --step3: #EEC7DC; --step4: #F5E6EC; }
+:root[data-book="fern"] { --band: #13803F; --partner: #FFD100; --band-small: #FFFFFF; --stop: #FFFFFF; --ink-mark: #FFFFFF;
+  --step1: #4D9E6D; --step2: #86BD9B; --step3: #C0DCC9; --step4: #E3EEE5; }
+:root[data-book="ocean"] { --band: #0A4FD6; --partner: #FFAFAB; --band-small: #FFFFFF; --stop: #FFD100; --ink-mark: #FFFFFF;
+  --step1: #467ADE; --step2: #82A4E6; --step3: #BECFEF; --step4: #E2E9F4; }
+:root[data-book="ink"] { --band: #313D45; --partner: #FFD100; --band-small: #FAFAF7; --stop: #14BFA0; --ink-mark: #FFD100;
+  --step1: #636C72; --step2: #969C9E; --step3: #C8CBCA; --step4: #E6E7E5; }

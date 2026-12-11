@@ -40,6 +40,7 @@ built/app.css smaller
   styles/shared/no-pull.css
   styles/shared/brain.css
   styles/base.css
+  styles/band-colors.css
   styles/screen.css
   styles/band.css
   styles/section-bar.css

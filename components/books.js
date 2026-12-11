@@ -19,7 +19,7 @@
   // tabs: [label, top %, height %, width (of W), depth (of T), light?, where it opens]
   // inks (Rounds only): on these covers, what's drawn on it (p) and the arc's
   // stops (s), in place of the cover's own partner colour. Rounds' teal cover
-  // has an ink arc and name with mango stops (rounds/NOTES.md, deliberate).
+  // has an ink arc and name with mango stops; its inside follows (rounds/styles/band-colors.css).
   window.ShelfBooks = [
     {
       id: 'ref', name: 'ref, do something', short: 'Ref', line: 'Tag photos, build mood boards', key: 'ref-notebook-book', color: 'ocean',
