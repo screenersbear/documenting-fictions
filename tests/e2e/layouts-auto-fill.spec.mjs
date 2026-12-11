@@ -2,12 +2,19 @@
 // fill be a button after adding images or the selection for each layout".
 // It lays the tray out the way Moebius does, never moves a photo already in
 // a box, and Undo takes it back.
-import { test, expect } from '@playwright/test';
+import { test, expect, chromium } from '@playwright/test';
 import { freshPage } from './_helpers.mjs';
 
+// Layouts keeps photos as Blobs in the phone's database, as Safari does on
+// an iPhone; Playwright's WebKit can't keep a Blob there at all (its test
+// windows are private ones). So on the iPhone project these run in Chromium
+// made to look like that iPhone, as layouts-from-eye does.
 // A phone-sized screen, then a new blank Feed 3:4 layout (as layouts-editor-fill).
 async function newLayout(browser, testInfo) {
-  const { ctx, page, problems } = await freshPage(browser, testInfo, '/contact-sheet/#/contents', { returning: true });
+  const own = browser.browserType().name() === 'webkit' ? await chromium.launch() : null;
+  const opened = await freshPage(own || browser, testInfo, '/contact-sheet/#/contents', { returning: true });
+  const { page, problems } = opened;
+  const ctx = { close: async () => { await opened.ctx.close(); if (own) await own.close(); } };
   await page.setViewportSize({ width: 390, height: 664 });
   await page.locator('.list-head .list-act', { hasText: 'New layout' }).click();
   await expect(page.locator('.sheet-guide')).toBeVisible();
