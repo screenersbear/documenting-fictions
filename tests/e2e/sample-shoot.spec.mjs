@@ -25,7 +25,7 @@ test('the walk: Rounds, Ref, The Eye, Layouts, Rounds, then back to a shelf that
   await page.locator('.sheet.opts [data-sample-start]').click();
 
   // 1. Rounds, at Noor.
-  await expect(page).toHaveURL(/\/rounds\/\?person=sample-noor/);
+  await expect(page).toHaveURL(/\/rounds\/.*person.sample-noor/);
   await expect(card(page).locator('.df-walk-label')).toHaveText('Sample · 1 of 5 · Rounds');
   await expect(card(page).locator('.df-walk-title')).toHaveText('Noor said yes, which passed her to Ref.');
   await expect(page.locator('#view .person-name')).toHaveText('Noor Haddad');

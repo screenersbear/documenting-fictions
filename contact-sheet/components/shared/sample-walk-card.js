@@ -20,6 +20,21 @@
     el.style.bottom = `${Math.max(12, window.innerHeight - top + 10)}px`;
   }
 
+  // Room under each notebook's long scrolling parts, the card's height, so
+  // their last rows can come up above the card. Looked at again whenever the
+  // notebook draws something new.
+  const FIELD = /^(TEXTAREA|SELECT|INPUT)$/;
+  function room(el) {
+    document.documentElement.style.setProperty('--df-walk-room', `${el.offsetHeight + 12}px`);
+    for (const box of document.body.querySelectorAll('*')) {
+      if (box.dataset.walkRoom || FIELD.test(box.tagName) || box.clientHeight < window.innerHeight / 3 || el.contains(box)) continue;
+      const cs = getComputedStyle(box);
+      if (!/auto|scroll/.test(cs.overflowY)) continue;
+      box.dataset.walkRoom = '1';
+      box.style.paddingBottom = `calc(${cs.paddingBottom} + var(--df-walk-room))`;
+    }
+  }
+
   function draw() {
     const c = W.card(W.stopNow(ss), S.id);
     const el = document.createElement('section');
@@ -31,7 +46,9 @@
     document.body.appendChild(el);
     place(el);
     window.addEventListener('resize', () => place(el));
-    setTimeout(() => place(el), 600); // once the notebook has drawn its bar
+    setTimeout(() => { place(el); room(el); }, 600); // once the notebook has drawn its bar
+    let later = 0;
+    new MutationObserver(() => { clearTimeout(later); later = setTimeout(() => room(el), 200); }).observe(document.body, { childList: true, subtree: true });
     el.addEventListener('click', (e) => {
       if (e.target.closest('[data-walk-end]')) { W.end(ss); S.home(); return; }
       if (!e.target.closest('[data-walk-main]')) return;
