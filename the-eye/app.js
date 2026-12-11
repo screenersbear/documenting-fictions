@@ -24,6 +24,8 @@
   window.EyeParts.addProjectCover(ed);
   window.EyeParts.addProfilePhotos(ed);
   window.EyeParts.addIdeaShots(ed);
+  window.EyeParts.addStarterDrafts(ed);
+  window.EyeParts.addStarterLists(ed);
   window.EyeParts.addIdeaFit(ed);
   window.EyeParts.addRoundsMatch(ed);
   window.EyeParts.addHelpers(ed);
@@ -110,6 +112,7 @@
   window.EyeParts.addShootFields(ed);
   window.EyeParts.addIdeaTried(ed);
   window.EyeParts.addShootShotList(ed);
+  window.EyeParts.addStarterChip(ed);
   window.EyeParts.addDragReorder(ed);
   window.EyeParts.addShootLightingSuggestions(ed);
   window.EyeParts.addShootLighting(ed);
@@ -202,6 +205,7 @@
   window.EyeParts.addAppMenu(ed);
   window.EyeParts.addAppMenuSavedLists(ed);
   window.EyeParts.addAppMenuSelectsReminder(ed);
+  window.EyeParts.addAppMenuStarterLists(ed);
   window.EyeParts.addTour(ed);
   window.EyeParts.addAppMenuOptions(ed);
   window.EyeParts.addAppMenuDeleteAll(ed);

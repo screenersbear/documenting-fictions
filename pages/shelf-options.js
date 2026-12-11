@@ -84,6 +84,7 @@ window.ShelfParts.addOptions = function addOptions(ed) {
         <p class="opt-note">Pick a photo, then its shape and edge as you place it.</p>` : ''}
         ${window.DFGuide ? `<div class="opt-row opt-switch-row"><span id="optGuideLabel">Guide me</span><button type="button" class="df-switch" role="switch" aria-checked="${window.DFGuide.guideOn()}" aria-labelledby="optGuideLabel" data-guide><span></span></button></div>` : ''}
         <button type="button" class="opt-row" data-connect><span>How they connect</span>${CHEV}</button>
+        ${ed.sampleRowsHtml ? ed.sampleRowsHtml(CHEV) : ''}
         ${ed.yearShownNow() ? `<button type="button" class="opt-row" data-year><span>Your year</span>${CHEV}</button>` : ''}
         <button type="button" class="opt-row" data-image><span>Save as image</span>${CHEV}</button>
         ${window.DFRestore ? `<button type="button" class="opt-row" data-restore><span>Restore a backup</span>${CHEV}</button>` : ''}
@@ -117,6 +118,9 @@ window.ShelfParts.addOptions = function addOptions(ed) {
         guide.setAttribute('aria-checked', String(on));
         return;
       }
+      // The sample shoot (pages/shelf-sample.js).
+      if (e.target.closest('[data-sample-start]')) { ed.startSample(); return; }
+      if (e.target.closest('[data-sample-clear]')) { await ed.clearSample(); drawMain(); return; }
       if (e.target.closest('[data-connect]')) {
         await hide();
         leaveNear();

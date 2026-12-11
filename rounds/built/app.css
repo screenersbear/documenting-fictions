@@ -40,6 +40,15 @@
 .df-next-line .df-next-label { display: block; margin-bottom: 2px; }
 .df-next { margin-top: 12px; padding: 14px 14px 10px; border-radius: 8px; background: #FFFFFF; color: #313D45; box-shadow: 0 1px 0 #E1E1DC, 0 10px 24px rgba(49, 61, 69, .10); }
 
+/* ---- styles/shared/sample-walk.css ---- */
+.df-walk { position: fixed; left: 12px; right: 12px; bottom: 76px; z-index: 900; box-sizing: border-box; max-width: 440px; margin: 0 auto; padding: 14px 14px 8px; border-radius: 8px; background: #FFFFFF; color: #313D45; box-shadow: 0 1px 0 #E1E1DC, 0 10px 24px rgba(49, 61, 69, .18); font-family: inherit; }
+.df-walk-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .12em; line-height: 14px; text-transform: uppercase; color: #A1062A; }
+.df-walk-title { margin: 8px 0 0; font-size: 18px; font-weight: 500; line-height: 23px; }
+.df-walk-line { margin: 4px 0 0; font-size: 15px; line-height: 21px; color: #5C666D; }
+.df-walk-btns { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; }
+.df-walk-main { height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #313D45; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.df-walk-end { height: 44px; padding: 0 12px; border: 0; background: none; color: #5C666D; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+
 /* ---- styles/shared/backup.css ---- */
 .dfb-dim { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-end; justify-content: center; background: rgba(49, 61, 69, 0); transition: background .2s; }
 .dfb-dim.in { background: rgba(49, 61, 69, .5); }

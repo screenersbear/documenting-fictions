@@ -1,0 +1,31 @@
+<!-- Starter lists, from Options (pages/app-menu/starter-lists.js): a row for each kind's list, then one list to change: its shots, a line each (a * for a must-have), and what to do before the day. -->
+<div id="starterListsOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet" role="dialog" aria-modal="true" aria-labelledby="starterListsTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="starterListsTitle">Starter lists</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="starterListsCloseBtn" aria-label="Back"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <p class="starter-intro">While a shoot's shot list is empty, it can start from its kind's list. Drafts to start from: change them to yours.</p>
+      <div class="opt-rows" id="starterListsRows"></div>
+    </div>
+  </div>
+</div>
+<div id="starterListOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet" role="dialog" aria-modal="true" aria-labelledby="starterListTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="starterListTitle">Starter list</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="starterListCloseBtn" aria-label="Back"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <label class="remind-label" for="starterShotsText">Shots</label>
+      <textarea class="remind-text starter-text" id="starterShotsText" rows="9"></textarea>
+      <p class="selects-reminder-hint">A shot a line. A * in front makes it a must-have.</p>
+      <label class="remind-label starter-gap" for="starterBeforeText">Before the day</label>
+      <textarea class="remind-text starter-text" id="starterBeforeText" rows="5"></textarea>
+      <p class="selects-reminder-hint">A line each. They go at the end of the shoot's Shooting notes.</p>
+      <button type="button" class="selects-reminder-save" id="starterListSaveBtn">Save</button>
+      <button type="button" class="starter-delete" id="starterListDeleteBtn">Delete this list</button>
+    </div>
+  </div>
+</div>

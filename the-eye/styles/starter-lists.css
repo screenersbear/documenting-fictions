@@ -1,0 +1,21 @@
+/* Starter lists (the guided layer): START FROM THE <KIND> LIST over an empty
+   shot list (pages/shoot/starter-chip.js), and the lists in Options
+   (pages/app-menu/starter-lists.js). */
+.starter-slot:empty { display: none; }
+.starter-slot { margin: 4px 0 12px; }
+.starter-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 16px; border: 1.5px solid var(--text); border-radius: 22px;
+  background: none; box-shadow: none; color: var(--text); font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+}
+.starter-chip svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.starter-chip-note { margin: 6px 0 0; font: 400 13px/18px var(--ui); color: var(--dim); }
+
+.starter-intro { margin: 4px 0 12px; font: 400 15px/21px var(--ui); color: var(--dim); }
+#starterListsOverlay .opt-row.starter-gone .opt-row-name { color: var(--dim); }
+.starter-text { min-height: 0; }
+.remind-label.starter-gap { margin-top: 22px; }
+#starterListOverlay .starter-delete {
+  display: block; height: 44px; min-height: 0; margin: 6px auto 0; padding: 0 16px; border: 0; background: none; box-shadow: none;
+  color: #A1062A; font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+}
+#starterListOverlay .starter-delete.starter-draft { margin-top: 0; color: var(--text); }
