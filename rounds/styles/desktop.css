@@ -1,9 +1,9 @@
 /* Rounds on a computer monitor (Starky, 2026-12-04). The rail and popups as
    cards are every notebook's (styles/shared/desktop.css); here the page
    fills the window beside the rail, the band runs its width, Today and the promises keep a
-   measure a monitor can read, and the people fill the width as tiles. Only on a wide window with a mouse; a
-   phone and an iPad are as they were. */
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+   measure a monitor can read, and the people fill the width as tiles. On a wide window with a mouse, and on an
+   iPad held whole (Starky, 10 Dec); a phone is as it was. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
   .frame { left: var(--rail); right: 0; }
   body:has(> .nav-bar[hidden]) .frame { left: 0; } /* a page with no section bar: the whole window */
   .scroll { padding: 0 var(--desk-side) 48px; }

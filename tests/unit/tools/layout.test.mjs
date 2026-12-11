@@ -9,9 +9,9 @@ import { join, relative, sep } from 'node:path';
 // The tests run from the suite's top folder.
 const ROOT = process.cwd();
 const NOTEBOOKS = ['ref', 'the-eye', 'contact-sheet', 'rounds'];
-// Not ours (lib/, ml/, vendor/), made by tools/join.mjs (built/), or not app
+// Not ours (lib/, ml/, vendor/), made by tools/join.mjs (built/, old/), or not app
 // files at all (pictures, fonts, mockups, the tests and tools themselves).
-const SKIP = new Set(['lib', 'ml', 'vendor', 'built', 'art', 'fonts', 'icons', 'node_modules', 'tests', 'tools', 'reports', 'docs', 'mockups']);
+const SKIP = new Set(['lib', 'ml', 'vendor', 'built', 'old', 'art', 'fonts', 'icons', 'node_modules', 'tests', 'tools', 'reports', 'docs', 'mockups']);
 const CODE = /\.(m?js|css|html)$/;
 
 // Every code file of an app: its path inside the app folder.
