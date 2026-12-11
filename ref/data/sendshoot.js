@@ -125,6 +125,12 @@ export async function boardShoots() {
 }
 
 // ---------- Send to shoot ----------
+// With GUIDE ME on (shared/data/guide.js), the Sent sheet says what comes next.
+function nextLine() {
+  const G = window.DFGuide;
+  return G && G.guideOn() ? '<p class="df-next-line"><span class="df-next-label">Next step</span>Plan the shoot in The Eye. The board is on its page there.</p>' : '';
+}
+
 export async function sendToShoot(board) {
   if (!D) return;
   if (!D.inSuite()) { await sendAsFile(board); return; }
@@ -144,7 +150,7 @@ export async function sendToShoot(board) {
   const sh = openSheet({
     title: 'Sent',
     className: 'sheet-small',
-    body: `<p class="sheet-message"><b>${esc(board.name)}</b> is on <b>${esc(shoot.name)}</b>${shoot.date ? ` (${esc(shootDay(shoot.date))})` : ''} in The Eye. It keeps up with your changes here until the shoot is shot.</p>
+    body: `<p class="sheet-message"><b>${esc(board.name)}</b> is on <b>${esc(shoot.name)}</b>${shoot.date ? ` (${esc(shootDay(shoot.date))})` : ''} in The Eye. It keeps up with your changes here until the shoot is shot.</p>${nextLine()}
       <div class="sheet-actions"><button type="button" class="btn secondary" data-done>Done</button><button type="button" class="btn primary" data-open>Open the shoot</button></div>`,
   });
   sh.body.querySelector('[data-done]').addEventListener('click', () => sh.close());

@@ -16,3 +16,5 @@
 .connect-name { display: block; font-size: 17px; line-height: 22px; }
 .connect-line { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; color: var(--dim); }
 
+/* GUIDE ME in Options: a row like the others, with a switch at its end. */
+.opt-switch-row { cursor: default; }

@@ -4,7 +4,7 @@
 // editor, and SAVE AND SHARE: the caption copied, then Export, which saves
 // the slides and opens the share sheet. Nothing is posted for you. Sharing
 // a post tells Rounds who's tagged in it (a 'post-people' link), so the
-// people it knows get "Your photos are up".
+// people it knows get "Your photos are up", and a next step says so.
 import { getProject, saveProject } from '../data/db.js';
 import { postsOf } from '../data/from-eye.js';
 import { openSheet } from '../components/sheet.js';
@@ -69,13 +69,26 @@ function followDots(post) {
 }
 
 // Rounds hears who's tagged in a shared post: once, until Rounds takes it.
+// Gives the link, or null when nothing went.
 async function tellRounds(p, shoot) {
-  if (!D() || !C() || !C().connectOn('posts')) return;
+  if (!D() || !C() || !C().connectOn('posts')) return null;
   const handles = C().handlesIn(p.caption);
-  if (!handles.length) return;
+  if (!handles.length) return null;
   const [had] = await D().linksWhere({ fromApp: 'contact-sheet', fromId: p.id, type: 'post-people' });
-  if (had && had.takenAt) return;
-  await D().saveLink({ ...(had || {}), fromApp: 'contact-sheet', fromId: p.id, toApp: 'rounds', toId: '', type: 'post-people', title: shoot, handles, sharedAt: new Date().toISOString() });
+  if (had && had.takenAt) return null;
+  return D().saveLink({ ...(had || {}), fromApp: 'contact-sheet', fromId: p.id, toApp: 'rounds', toId: '', type: 'post-people', title: shoot, handles, sharedAt: new Date().toISOString() });
+}
+
+// With GUIDE ME on (shared/data/guide.js), a shared post that told Rounds
+// gets a next step under it: one tap to Rounds (its slip is on Today), or NOT NOW.
+function showNextStep(el, link) {
+  const G = window.DFGuide;
+  const id = link ? `layouts-rounds-${link.id}` : '';
+  if (!link || !G || el.querySelector('[data-next]') || !G.showNext({ id, key: 'posts', link })) return;
+  el.insertAdjacentHTML('beforeend', G.nextHtml({
+    id, from: 'contact-sheet', to: 'rounds', title: 'Let the people in it know', line: 'Rounds has a note ready for each one it knows.',
+    main: 'Open Rounds', href: D().notebookUrl('rounds') || '',
+  }));
 }
 
 async function copyCaption(text) {
@@ -103,7 +116,7 @@ export async function openPosts(linkId) {
     <div class="page-scroll">
       <div class="posts-tag">${C().tagHtml(link.fromApp)}</div>
       <h1 class="page-title posts-title">${esc(C().postsTitle(posts.length, link.title))}</h1>
-      <p class="page-ask posts-ask">Picked from the finals, in the order you added them. Credits come from the shoot's team.</p>
+      <p class="page-ask posts-ask">Picked from the finals, in the order you added them. Credits come from the shoot's team.</p>${window.DFGuide ? window.DFGuide.whyHtml('layouts.two-posts') : ''}
       ${posts.map(postHtml).join('')}
     </div>`;
   posts.forEach((post) => {
@@ -124,7 +137,7 @@ export async function openPosts(linkId) {
       // then); Export opens whether or not it could.
       if (post.p.caption) copyCaption(post.p.caption).then((ok) => ok && toast('Caption copied, to paste in with the post.'));
       saveProject(post.p).catch(() => {});
-      tellRounds(post.p, link.title).catch(() => {});
+      tellRounds(post.p, link.title).then((told) => showNextStep(el, told)).catch(() => {});
       openExport(post.p, Object.fromEntries(post.photos.map((ph) => [ph.id, ph])));
     });
   });

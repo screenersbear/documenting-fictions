@@ -35,7 +35,7 @@ export function openViewer(ids, start, onChange) {
       <p class="v-label">Tags</p>
       <div class="v-chips v-tags"></div>
       <p class="v-label">What is in it <span>(found by Ref, edit any)</span></p>
-      <div class="v-chips v-found"></div>
+      <div class="v-chips v-found"></div>${window.DFGuide ? window.DFGuide.whyHtml('ref.tagging') : ''}
       <div class="v-palette"></div>
       <p class="v-hint">Tap a color to see every photo with it</p>
     </div>

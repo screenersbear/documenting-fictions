@@ -26,7 +26,7 @@ export function whoHtml(W) {
       <span class="who-face">${p && p.photo ? `<img src="${esc(p.photo)}" alt="" />` : SOMEONE}</span>
       <span class="who-name${p ? '' : ' empty'}">${p ? esc(p.name || `@${p.instagram || p.tiktok}`) : 'Pick someone'}</span>
       <span class="who-change">${p ? 'Change' : 'Pick'}</span></button>
-    <p class="who-hint">Pick someone, or add a new person. The board shows on their next shoot in The Eye.</p>
+    <p class="who-hint">Pick someone, or add a new person. The board shows on their next shoot in The Eye.</p>${window.DFGuide ? window.DFGuide.whyHtml('ref.who') : ''}
     ${notes.length ? `<p class="guide-label">Next time, from The Eye</p>
     <div class="who-notes">${notes.map((n) => `<div class="who-note"><p class="who-note-head">${window.DFConnect.miniHtml('the-eye')}<span>${esc(noteSource(n))}</span></p>
       <p class="who-note-text">${esc(n.text)}</p></div>`).join('')}

@@ -71,6 +71,20 @@ html.ios-app { --safe-t: calc(var(--status-bar) + min(52px, var(--status-bar) * 
 .df-switch[aria-checked="true"] { background: var(--text); }
 .df-switch[aria-checked="true"] span { transform: translateX(20px); }
 
+/* ---- styles/shared/guide.css ---- */
+.df-next-label { font-size: 12px; font-weight: 500; letter-spacing: .12em; line-height: 16px; text-transform: uppercase; color: #5C666D; }
+.df-next-main { display: inline-flex; align-items: center; text-decoration: none; }
+.df-why { margin-top: 6px; }
+.df-why-btn { min-height: 32px; padding: 0; border: 0; background: none; color: #5C666D; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.df-why-btn::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 0 2px 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+.df-why-btn[aria-expanded="true"]::after { margin-bottom: -2px; transform: rotate(225deg); }
+.df-why-text { margin: 2px 0 8px; padding-left: 12px; border-left: 2px solid #E1E1DC; font-size: 15px; line-height: 21px; color: #313D45; }
+.df-why-text.df-why-empty { color: #5C666D; }
+@media (prefers-reduced-motion: reduce) { .df-why-btn::after { transition: none; } }
+.df-next-line { margin: 0 0 14px; font-size: 15px; line-height: 21px; color: #5C666D; }
+.df-next-line .df-next-label { display: block; margin-bottom: 2px; }
+.df-next { margin-top: 12px; padding: 14px 14px 10px; border-radius: 8px; background: #FFFFFF; color: #313D45; box-shadow: 0 1px 0 #E1E1DC, 0 10px 24px rgba(49, 61, 69, .10); }
+
 /* ---- styles/shared/backup.css ---- */
 .dfb-dim { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-end; justify-content: center; background: rgba(49, 61, 69, 0); transition: background .2s; }
 .dfb-dim.in { background: rgba(49, 61, 69, .5); }
@@ -755,6 +769,9 @@ font: 700 11px/14px var(--ui); letter-spacing: .08em; text-transform: uppercase;
 .color-page > .band-short { height: calc(var(--nb-top) + 56px); padding-top: calc(var(--nb-top) + 6px); }
 .color-page > .band-short .band-line { top: calc(var(--nb-top) + 21px); }
 .color-page .band-line .count { flex: none; min-width: 0; margin: 0; padding: 0; font: 700 11px/14px var(--ui); letter-spacing: .14em; color: var(--band-small); }
+.viewer .df-why { margin-top: 8px; }
+.viewer .df-why-btn, .viewer .df-why-text { color: var(--v-quiet); }
+.viewer .df-why-text { border-left-color: var(--v-rule); }
 
 /* ---- styles/option-cards.css ---- */
 .opt-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }

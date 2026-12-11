@@ -66,6 +66,7 @@ export async function openOneMove(person, { chip, line = null, after = () => {},
       ${!line && person.next?.year ? finalHtml(person.next.year) : ''}
       <p class="label one-label">What kind</p>
       <div class="pick-chips">${kinds.map(([k, n]) => chipHtml('data-kind', k, n, k === pick)).join('')}</div>
+      <div class="one-why"></div>
       <p class="move-draft" hidden>Draft waiting in Gmail, written by Claude.</p>
       <label class="label one-label" for="oneSaid">What did you say?</label>
       <textarea class="move-text one-said" id="oneSaid" rows="3">${esc(line?.said || '')}</textarea>
@@ -98,7 +99,14 @@ export async function openOneMove(person, { chip, line = null, after = () => {},
   const promised = wireOnePromise(s.body, today, had);
 
   // What follows the kind: the message offered, a draft in Gmail, the button.
+  // With GUIDE ME on (shared/data/guide.js), the kind's why note, under its chips.
+  const whyBox = s.body.querySelector('.one-why');
+  function drawWhy() {
+    const html = window.DFGuide && KINDS[kind()] ? window.DFGuide.whyHtml(`rounds.${kind()}`) : '';
+    if (whyBox.dataset.html !== html) { whyBox.dataset.html = html; whyBox.innerHTML = html; }
+  }
   function draw() {
+    drawWhy();
     offerShown();
     offer.querySelector('span').textContent = `Use your ${messageWord(kind())} message`;
     s.body.querySelector('.move-draft').hidden = !drafted();

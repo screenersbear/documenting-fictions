@@ -43,6 +43,19 @@ window.EyeParts.addShootPassedOn = function addShootPassedOn(ed) {
     const html = last.shootId === ed.currentShootId ? last.html : '';
     return `<div class="passed-on" id="shootPassedOn"${html ? ' data-drawn' : ' hidden'}>${html}</div>`;
   }
+  // With GUIDE ME on (shared/data/guide.js), finals just passed to Layouts
+  // first come as a next step over the record: one tap to Layouts, or NOT NOW.
+  // It settles too once Layouts opens them.
+  function nextHtml(links, shootId) {
+    const G = window.DFGuide;
+    const finals = links.find(l => l.fromApp === 'the-eye' && l.fromId === shootId && l.type === 'finals');
+    const id = finals ? `eye-finals-${finals.id}` : '';
+    if (!finals || !G || !G.showNext({ id, key: 'finals', link: finals })) return '';
+    return G.nextHtml({
+      id, from: 'the-eye', to: 'contact-sheet', title: 'Make the posts in Layouts', line: 'Your finals are waiting there, with posts to start from.',
+      main: 'Open Layouts', href: D().notebookUrl('contact-sheet', { posts: finals.id }) || '',
+    });
+  }
   async function renderPassedOn() {
     const shootId = ed.currentShootId;
     const delivered = document.getElementById('shootStatus').value === 'delivered';
@@ -56,7 +69,7 @@ window.EyeParts.addShootPassedOn = function addShootPassedOn(ed) {
       const { passed, came } = C().passedOnRows(links, shootId);
       const withHref = rows => rows.map(r => ({ ...r, href: r.params ? D().notebookUrl(r.app, r.params) || '' : '' }));
       const part = (title, rows) => (rows.length ? ed.frontTitle(title) + C().recordHtml(withHref(rows)) : '');
-      html = part('Passed on', passed) + part('Came in', came);
+      html = nextHtml(links, shootId) + part('Passed on', passed) + part('Came in', came);
     }
     const same = last.shootId === shootId && last.html === html;
     last = { shootId, html };
