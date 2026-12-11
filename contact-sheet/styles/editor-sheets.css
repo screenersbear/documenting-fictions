@@ -89,6 +89,10 @@
 .slide-acts .mini-btn { width: 32px; height: 36px; }
 .slide-acts .mini-btn svg { width: 18px; height: 18px; }
 
+/* AUTO FILL above a slide's grids, while photos wait in the tray. */
+.layout-auto { margin-bottom: 14px; }
+.layout-auto .btn { width: 100%; }
+.layout-auto .field-hint { margin-top: 6px; }
 .layout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
 .layout-opt {
   display: flex;
