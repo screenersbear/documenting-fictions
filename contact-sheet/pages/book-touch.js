@@ -1,12 +1,13 @@
 // Touching the notebook: turning it by hand while it's shut, swiping the
-// home page sideways (left to Incoming, right back to Layouts and then
-// shut), the keys, and its buttons.
+// home page sideways (right to Incoming and then shut, left back to
+// Layouts), the keys, and its buttons.
 import { sheetIsOpen } from '../components/sheet.js';
 import { makeTurnable } from './cover-spin.js';
 import { TIP_KEY } from './book-sizes.js';
 import { openOptions } from './options.js';
 import { layoutMenu } from './layout-menu.js';
 import { openPosts } from './posts.js';
+import { clearIncoming } from './incoming-clear.js';
 
 export function addTouch(ed) {
   Object.assign(ed, { onKey });
@@ -90,13 +91,18 @@ export function addTouch(ed) {
     }
     // The way back to the notebooks, at the left of the section bar, shuts
     // the notebook (back to the shelf); NEW LAYOUT starts a new one; LOOK
-    // THEM OVER in Incoming opens a hand-off's posts.
+    // THEM OVER in Incoming opens a hand-off's posts, and CLEAR clears it.
     if (e.target.closest('[data-books]')) {
       location.hash = '#/';
       return;
     }
     if (e.target.closest('[data-toc="new"]')) {
       ed.startNew();
+      return;
+    }
+    const clear = e.target.closest('[data-in-clear]');
+    if (clear) {
+      if (!sheetIsOpen()) clearIncoming(clear.dataset.inClear).then((done) => done && !ed.destroyed && ed.drawToc());
       return;
     }
     const posts = e.target.closest('[data-in-open]');

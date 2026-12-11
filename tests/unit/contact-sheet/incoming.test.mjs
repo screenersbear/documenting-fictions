@@ -1,7 +1,7 @@
 // contact-sheet/data/incoming.js: what's in Layouts' INCOMING section (Starky,
 // 6 Dec): every hand-off of finals from The Eye made into posts, newest first.
 import { describe, it, expect } from 'vitest';
-import { incomingOf, incomingLine } from '../../../contact-sheet/data/incoming.js';
+import { incomingOf, incomingLine, clearedLink, clearLine } from '../../../contact-sheet/data/incoming.js';
 
 const hand = (id, createdAt, more = {}) => ({ id, type: 'finals', fromApp: 'the-eye', toApp: 'contact-sheet', createdAt, madeAt: createdAt, postIds: ['a', 'b'], ...more });
 
@@ -27,6 +27,15 @@ describe('incomingOf', () => {
       hand('kept', '2026-12-01'),
     ]);
     expect(got.map((l) => l.id)).toEqual(['kept']);
+  });
+
+  it('leaves out ones cleared away, and keeps the rest', () => {
+    const got = incomingOf([hand('gone', '2026-12-02', { openedAt: '2026-12-02', clearedAt: '2026-12-10' }), hand('kept', '2026-12-01', { tuckedAt: '2026-12-01' })]);
+    expect(got.map((l) => l.id)).toEqual(['kept']);
+  });
+
+  it('keeps one whose clear mark is empty', () => {
+    expect(incomingOf([hand('kept', '2026-12-01', { clearedAt: '' })]).map((l) => l.id)).toEqual(['kept']);
   });
 
   it('orders by when it was made when it has no date of its own', () => {
@@ -81,5 +90,45 @@ describe('incomingLine', () => {
 
   it('copes with very large counts', () => {
     expect(incomingLine(1e6, 1e6)).toBe('1000000 finals · 1000000 posts');
+  });
+});
+
+describe('clearedLink', () => {
+  it('marks only the hand-off as cleared, keeping all else', () => {
+    const l = hand('x', '2026-12-01', { openedAt: '2026-12-02', title: 'Rooftop' });
+    const got = clearedLink(l, '2026-12-10T12:00:00Z');
+    expect(got).toEqual({ ...l, clearedAt: '2026-12-10T12:00:00Z' });
+    expect(got.postIds).toEqual(['a', 'b']);
+    expect(l.clearedAt).toBeUndefined();
+  });
+
+  it('stamps now when no time is given', () => {
+    const got = clearedLink(hand('x', '2026-12-01'));
+    expect(Number.isNaN(Date.parse(got.clearedAt))).toBe(false);
+  });
+
+  it('takes a cleared one off the list', () => {
+    expect(incomingOf([clearedLink(hand('x', '2026-12-01'), '2026-12-10')])).toEqual([]);
+  });
+});
+
+describe('clearLine', () => {
+  it('says the posts stay', () => {
+    expect(clearLine(2)).toBe('It comes off Incoming. Its 2 posts stay in your layouts, photos and all.');
+  });
+
+  it('says one post', () => {
+    expect(clearLine(1)).toBe('It comes off Incoming. Its post stays in your layouts, photos and all.');
+  });
+
+  it('says only that it comes off with none or bad counts', () => {
+    expect(clearLine(0)).toBe('It comes off Incoming.');
+    expect(clearLine(-3)).toBe('It comes off Incoming.');
+    expect(clearLine(NaN)).toBe('It comes off Incoming.');
+    expect(clearLine(undefined)).toBe('It comes off Incoming.');
+  });
+
+  it('counts whole posts', () => {
+    expect(clearLine(3.7)).toBe('It comes off Incoming. Its 3 posts stay in your layouts, photos and all.');
   });
 });

@@ -134,8 +134,8 @@ export function mountBook(view, startMode, onNew) {
   }
   addContents(ed);
 
-  // Swiping left goes on to Incoming; right goes back to Layouts, and from
-  // Layouts shuts the notebook.
+  // Incoming is on the left (Starky, 10 Dec): swiping right from Layouts
+  // goes to Incoming, and from Incoming shuts the notebook; left goes back.
   const step = (dir) => {
     const to = stepFrom(hereNow(), dir);
     if (to) location.hash = to;

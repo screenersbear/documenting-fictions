@@ -19,9 +19,10 @@ export function repoOf(text) {
   return t.split('/').slice(0, 2).join('/');
 }
 
-async function call(cfg, path, { accept = 'application/vnd.github+json', ...opts } = {}) {
+async function call(cfg, path, { accept = 'application/vnd.github+json', etag = null, ...opts } = {}) {
   const headers = { Authorization: `Bearer ${cfg.token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' };
   if (opts.body) headers['Content-Type'] = 'application/json';
+  if (etag) headers['If-None-Match'] = etag;
   try {
     return await fetch(`${GITHUB}${path}`, { cache: 'no-store', ...opts, headers });
   } catch {
@@ -51,9 +52,17 @@ export function fromBase64(b64) {
 
 // A file's text and version ({ sha, text }); text null when there's no file
 // yet (the repository is there). No repository, or no key for it, throws.
+// The last answer for each file, kept while the page is open: a look at a
+// file that hasn't changed is answered "not modified", which costs nothing
+// against GitHub's limits, so Rounds can look often.
+const seen = new Map();
+export const forgetSeen = () => seen.clear();
+
 export async function readFile(cfg, name) {
   const path = `/repos/${cfg.repo}/contents/${name}`;
-  const res = await call(cfg, path);
+  const was = seen.get(`${cfg.repo}/${name}`);
+  const res = await call(cfg, path, { etag: was ? was.etag : null });
+  if (res.status === 304 && was) return { sha: was.sha, text: was.text };
   if (res.status === 404) {
     const repo = await call(cfg, `/repos/${cfg.repo}`);
     if (repo.ok) return { sha: null, text: null };
@@ -61,11 +70,17 @@ export async function readFile(cfg, name) {
   }
   if (!res.ok) throw explain(res, cfg);
   const meta = await res.json();
-  if (meta.encoding === 'base64' && meta.content) return { sha: meta.sha, text: fromBase64(meta.content) };
-  // Over 1 MB GitHub leaves the content out; ask for the file itself.
-  const raw = await call(cfg, path, { accept: 'application/vnd.github.raw' });
-  if (!raw.ok) throw explain(raw, cfg);
-  return { sha: meta.sha, text: await raw.text() };
+  let text;
+  if (meta.encoding === 'base64' && meta.content) text = fromBase64(meta.content);
+  else {
+    // Over 1 MB GitHub leaves the content out; ask for the file itself.
+    const raw = await call(cfg, path, { accept: 'application/vnd.github.raw' });
+    if (!raw.ok) throw explain(raw, cfg);
+    text = await raw.text();
+  }
+  const etag = res.headers.get('etag');
+  if (etag) seen.set(`${cfg.repo}/${name}`, { etag, sha: meta.sha, text });
+  return { sha: meta.sha, text };
 }
 
 // Writes a file on top of the version read (sha). Its new version, or null
@@ -76,5 +91,6 @@ export async function writeFile(cfg, name, text, sha) {
   const res = await call(cfg, `/repos/${cfg.repo}/contents/${name}`, { method: 'PUT', body: JSON.stringify(body) });
   if (res.status === 409 || res.status === 422) return null;
   if (!res.ok) throw explain(res, cfg);
+  seen.delete(`${cfg.repo}/${name}`);
   return (await res.json()).content.sha;
 }

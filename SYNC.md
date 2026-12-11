@@ -24,10 +24,45 @@ its own file or folder in it:
 3. `sync-key.js` keeps the key, the agreed copy and how the last sync went in the device's own `df-sync` database,
    never in a backup. Until a key is given there, Rounds' key is used, so a phone that syncs Rounds syncs The Eye too.
 4. `sync-run.js`: one sync (read, put together, take in, write back on the version read, up to 4 tries), run when the
-   notebook opens, 4 s after a save, every 15 s while it's in front, coming back to the front and when the connection
-   returns.
-5. `sync-photos.js`: pictures, each as its own file, sent once and fetched once, six each way per turn
-   (Ref and Layouts). A photo is never changed after it's added, so it's never sent twice.
+   notebook opens, 1.5 s after a save, every 5 s while it's in front, coming back to the front, when the connection
+   returns, and straight away again while pictures are still moving. A look at a file that hasn't changed is answered
+   "not modified" and costs nothing against GitHub's limits, so looking every 5 s is free.
+5. `sync-photos.js`: pictures, each as its own file, sent once and fetched once (Ref, Layouts and The Eye). Up to 30
+   sent a turn, one after another (GitHub turns down two writes to the repository at the same moment), and up to 40
+   fetched a turn, four at a time; while more are left the next turn starts at once. A photo is never changed after
+   it's added, so it's never sent twice.
+
+### How fast, and GitHub's limits (Starky, 2026-12-10: "I want to speed up everything")
+
+| | Before | Now |
+|---|---|---|
+| After a save | 4 s | 1.5 s |
+| Looking for the other device's changes, notebook in front | every 15 s (Rounds: 2 minutes) | every 5 s (Rounds: 10 s) |
+| Pictures sent | 6 every 15 s (24 a minute) | up to 60 a minute, about one a second |
+| Pictures fetched | 6 every 15 s (24 a minute) | 40 a turn, four at a time, turn after turn |
+
+GitHub allows a key 5,000 calls an hour, and at most 80 writes a minute and 500 an hour. Looks at an unchanged file are
+free (Rounds' `data/github.js` now asks that way too). Pictures written are kept to 60 a minute and 400 an hour, which
+leaves room for the notebooks' own files. When GitHub asks to slow down anyway, pictures wait the time it gives
+(`askedWait` in `sync-github.js`) and the words carry on. So a big batch (say 500 photos added on the Mac) takes
+about 9 minutes to send, and each other device fetches it in a few minutes once it's sent. The device the photos were
+added on has to stay open while they go; the others can be off and catch up whenever they open.
+
+## Personal sync (Starky's own, 2026-12-10)
+
+This sync is for Starky's own devices. It only runs with his key and his private repository (`rounds-data`), given
+once in Rounds > Options > Sync; without a key every notebook works on its own device and makes no call at all. When
+the notebooks go out to other people, a public build leaves sync out by leaving out these files, and nothing else
+changes:
+
+- `shared/data/sync-*.js` (and each notebook's copy in `data/shared/`), which set up `window.DFSync`;
+- each notebook's sync hook: `the-eye/data/sync.js` and `photo-sync.js`, `ref/data/sync.js`,
+  `contact-sheet/data/sync.js`, and Rounds' `data/sync.js`, `auto-sync.js` and `github.js`.
+
+The Eye, Ref and Layouts start sync only when `window.DFSync` is there (`if (!window.DFSync ...) return`), so
+without those files they just don't sync. Rounds' sync does nothing without a key (its `syncNow` answers "off"), and
+a public build drops the `startAutoSync` line in `rounds/app.js` along with its files. Leaving sync out is a change
+to make when the public build is made, not now.
 
 Starky's pick for Ref and Layouts (2026-12-03): **the boards and drafts with the photos in them, never the library.**
 A Ref photo travels only while it's on a board, without its folders or favorite; sync never takes a photo out of a

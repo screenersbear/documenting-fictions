@@ -1,7 +1,8 @@
 // Layouts in two sections (Starky, 6 Dec): LAYOUTS, every layout, and
 // INCOMING, the posts made from a shoot's finals in The Eye, each hand-off
 // with LOOK THEM OVER. The section bar at the foot (DESIGN.md 9.4) switches;
-// a swipe left goes on to Incoming, right comes back. And the strip by the
+// Incoming is on the left (Starky, 10 Dec), so a swipe right goes to
+// Incoming, left comes back. And the strip by the
 // clock is the band's colour, not white: iOS 26 takes it from the notebook
 // fixed at the top of the screen.
 import { test, expect, chromium } from '@playwright/test';
@@ -47,7 +48,7 @@ const here = (page) => page.locator('.cs-sections .sec[aria-current="page"]');
 test('the section bar: LAYOUTS and INCOMING, a tap switches, and the band says where you are', async ({ browser }, testInfo) => {
   const { page, problems, close } = await openLayouts(browser, testInfo);
   const bar = page.locator('.cs-sections');
-  await expect(bar.locator('.sec')).toHaveText(['Layouts', 'Incoming']);
+  await expect(bar.locator('.sec')).toHaveText(['Incoming', 'Layouts']);
   await expect(here(page)).toHaveText('Layouts');
   await expect(page.locator('.band-line b')).toHaveText('All layouts');
   await bar.locator('.sec-incoming').click();
@@ -71,7 +72,7 @@ test('opened straight at Incoming, it shows Incoming', async ({ browser }, testI
   await close();
 });
 
-test('a swipe left goes on to Incoming, right comes back; the arrow keys too', async ({ browser }, testInfo) => {
+test('a swipe right goes to Incoming, left comes back; the arrow keys too', async ({ browser }, testInfo) => {
   const { page, problems, close } = await openLayouts(browser, testInfo);
   await expect(page.locator('.list-head')).toBeVisible();
   const swipe = async (from, to) => {
@@ -80,16 +81,16 @@ test('a swipe left goes on to Incoming, right comes back; the arrow keys too', a
     for (let k = 1; k <= 8; k++) await page.mouse.move(from + ((to - from) * k) / 8, 402);
     await page.mouse.up();
   };
-  await swipe(330, 40);
+  await swipe(40, 330);
   await expect(page).toHaveURL(/#\/incoming$/);
+  await swipe(330, 40);
+  await expect(page).toHaveURL(/#\/contents$/);
   await swipe(330, 40); // on from the last: stays
   await page.waitForTimeout(300);
-  await expect(page).toHaveURL(/#\/incoming$/);
-  await swipe(40, 330);
   await expect(page).toHaveURL(/#\/contents$/);
-  await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(/#\/incoming$/);
   await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL(/#\/incoming$/);
+  await page.keyboard.press('ArrowRight');
   await expect(page).toHaveURL(/#\/contents$/);
   expect(problems).toEqual([]);
   await close();
@@ -136,6 +137,42 @@ test("Incoming: a shoot's finals as its posts, newest first, still there once lo
   await page.locator('.cs-sections .sec-incoming').click();
   await page.locator('.in-group .toc-open').first().click();
   await expect(page).toHaveURL(/#\/edit\//);
+  expect(problems).toEqual([]);
+  await close();
+});
+
+test('CLEAR asks first, then takes a hand-off off Incoming; its posts stay in Layouts with their photos', async ({ browser }, testInfo) => {
+  const { page, problems, close } = await openLayouts(browser, testInfo);
+  await expect(page.locator('.list-head')).toBeVisible();
+  await passFinals(page, 6);
+  await page.reload();
+  await expect(page.locator('.toc-list .toc-row')).toHaveCount(2, { timeout: 15000 });
+  await page.locator('.cs-sections .sec-incoming').click();
+  await page.locator('.toc-page .df-slip [data-slip-later]').click();
+  const group = page.locator('.in-group');
+  await expect(group).toHaveCount(1);
+  // No: nothing changes.
+  await group.locator('[data-in-clear]').click();
+  const sheet = page.locator('.sheet-small');
+  await expect(sheet.locator('.sheet-message')).toHaveText('It comes off Incoming. Its 2 posts stay in your layouts, photos and all.');
+  // A sheet ignores taps for its first 450ms (components/sheet.js).
+  await page.waitForTimeout(500);
+  await sheet.locator('[data-no]').click();
+  await expect(sheet).toHaveCount(0);
+  await expect(group).toHaveCount(1);
+  // Yes: off Incoming, for good.
+  await group.locator('[data-in-clear]').click();
+  await expect(sheet).toHaveCount(1);
+  await page.waitForTimeout(500);
+  await page.locator('.sheet-small [data-yes]').click();
+  await expect(group).toHaveCount(0);
+  await expect(page.locator('.in-empty')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.in-group')).toHaveCount(0);
+  // The posts are still in Layouts, with their strips.
+  await page.locator('.cs-sections .sec-layouts').click();
+  await expect(page.locator('.toc-list .toc-row')).toHaveCount(2);
+  await expect(page.locator('.toc-list .toc-strip img')).toHaveCount(2);
   expect(problems).toEqual([]);
   await close();
 });

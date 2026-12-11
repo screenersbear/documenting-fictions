@@ -1,12 +1,12 @@
 // What's in Incoming (Starky, 6 Dec): every hand-off of a shoot's finals
 // from The Eye that has been made into posts, newest first, whether or not
-// its slip was looked over or tucked away. Hand-offs still being made, or
-// whose posts are all gone, aren't listed.
+// its slip was looked over or tucked away. Hand-offs still being made, whose
+// posts are all gone, or cleared away (10 Dec), aren't listed.
 export function incomingOf(links) {
   if (!Array.isArray(links)) return [];
   const when = (l) => String(l.createdAt || l.madeAt);
   return links
-    .filter((l) => l && l.type === 'finals' && l.toApp === 'contact-sheet' && l.madeAt && Array.isArray(l.postIds) && l.postIds.length > 0)
+    .filter((l) => l && l.type === 'finals' && l.toApp === 'contact-sheet' && l.madeAt && !l.clearedAt && Array.isArray(l.postIds) && l.postIds.length > 0)
     .sort((a, b) => when(b).localeCompare(when(a)));
 }
 
@@ -15,4 +15,17 @@ export function incomingLine(finals, posts) {
   const n = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
   const words = (v, one, many) => `${n(v)} ${n(v) === 1 ? one : many}`;
   return `${words(finals, 'final', 'finals')} · ${words(posts, 'post', 'posts')}`;
+}
+
+// A hand-off cleared off Incoming (Starky, 10 Dec): only the hand-off is
+// marked. Its posts stay in the list of layouts, with their photos.
+export function clearedLink(link, now = new Date().toISOString()) {
+  return { ...link, clearedAt: now };
+}
+
+// The clear sheet's line: "Its 2 posts stay in your layouts, photos and all."
+export function clearLine(posts) {
+  const n = Number.isFinite(posts) && posts > 0 ? Math.floor(posts) : 0;
+  if (!n) return 'It comes off Incoming.';
+  return `It comes off Incoming. ${n === 1 ? 'Its post stays' : `Its ${n} posts stay`} in your layouts, photos and all.`;
 }

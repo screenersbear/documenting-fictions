@@ -157,16 +157,19 @@
 
   // ---------- Finals into posts (Layouts, connect/03) ----------
   // Which finals go in the two posts, by their place in The Eye's list (the
-  // order they were added): a carousel of up to 5 starting with the first
-  // (the cover), the rest spread through the set so it isn't five of one
-  // look; the single is the first one left over. One final makes only the
-  // single; up to five make only the carousel.
-  function pickPosts(n) {
+  // order they were added): a carousel of up to `most` (5 unless asked)
+  // starting with the first (the cover), the rest spread through the set so
+  // it isn't all one look; the single is the first one left over. One final
+  // makes only the single; up to five make only the carousel.
+  function pickPosts(n, most = 5) {
     const count = Math.max(0, Math.floor(Number(n) || 0));
+    // Up to `most` in the carousel, but past five one is always kept back
+    // for the single, as when the carousel held five.
+    const size = Math.min(Math.max(1, Math.floor(Number(most) || 0)), Math.max(5, count - 1));
     if (count === 0) return { carousel: [], single: null };
     if (count === 1) return { carousel: [], single: 0 };
-    if (count <= 5) return { carousel: [...Array(count).keys()], single: null };
-    const carousel = [0, 1, 2, 3, 4].map((i) => Math.round((i * count) / 5));
+    if (count <= size) return { carousel: [...Array(count).keys()], single: null };
+    const carousel = [...Array(size).keys()].map((i) => Math.round((i * count) / size));
     return { carousel, single: [...Array(count).keys()].find((i) => !carousel.includes(i)) };
   }
   const postsWord = (n) => (n === 1 ? 'A post' : n === 2 ? 'Two posts' : `${n} posts`);

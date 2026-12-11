@@ -58,13 +58,13 @@ describe('startAutoSync', () => {
     await tick(0);
     expect(handler).toHaveBeenCalledWith({ error: err });
   });
-  it('4 s after a save, once however many saves', async () => {
+  it('1.5 s after a save, once however many saves', async () => {
     auto.startAutoSync(handler);
     await tick(0);
     fake.heard();
-    await tick(2000);
+    await tick(1000);
     fake.heard();
-    await tick(3999);
+    await tick(1499);
     expect(sync.syncNow).toHaveBeenCalledTimes(1);
     await tick(1);
     expect(sync.syncNow).toHaveBeenCalledTimes(2);
@@ -75,7 +75,7 @@ describe('startAutoSync', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     await tick(0);
     expect(sync.syncNow).toHaveBeenCalledTimes(1);
-    await tick(16000);
+    await tick(6000);
     document.dispatchEvent(new Event('visibilitychange'));
     await tick(0);
     expect(sync.syncNow).toHaveBeenCalledTimes(2);
@@ -86,7 +86,7 @@ describe('startAutoSync', () => {
     window.dispatchEvent(new Event('focus'));
     await tick(0);
     expect(sync.syncNow).toHaveBeenCalledTimes(1);
-    await tick(16000);
+    await tick(6000);
     window.dispatchEvent(new Event('focus'));
     await tick(0);
     expect(sync.syncNow).toHaveBeenCalledTimes(2);
@@ -110,11 +110,11 @@ describe('startAutoSync', () => {
     await tick(0);
     expect(sync.syncNow).toHaveBeenCalledTimes(2);
   });
-  it('every 2 minutes while on screen', async () => {
+  it('every 10 s while on screen', async () => {
     auto.startAutoSync(handler);
     await tick(0);
     // (A timer set while timers run starts a millisecond later.)
-    await tick(120000);
+    await tick(10000);
     await tick(1);
     expect(sync.syncNow).toHaveBeenCalledTimes(2);
     visibility('hidden');

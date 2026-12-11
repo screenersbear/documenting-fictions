@@ -50,7 +50,10 @@ window.EyeParts.addSync = function addSync(ed) {
     const why = ed.syncWhy(document);
     if (why === 'typing' || why === 'popup') return { off: true };
     const r = await window.DFSync.syncNow(source);
-    if (!r.off && !why && window.DFSync.movePhotos) await ed.photoTurn();
+    if (!r.off && !why && window.DFSync.movePhotos) {
+      await ed.photoTurn();
+      return Object.assign({}, r, { more: !!ed.photosLeft });
+    }
     return r;
   }
 

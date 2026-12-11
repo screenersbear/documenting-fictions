@@ -5,6 +5,7 @@
 // stay in the list as drafts. It shows once.
 import { getProject, getPhoto } from '../data/db.js';
 import { esc } from '../components/util.js';
+import { shotsIn } from '../data/auto-layout.js';
 
 const C = () => window.DFConnect;
 
@@ -24,7 +25,7 @@ function postThumb({ p, url }) {
   const many = p.post !== 'single';
   const face = `<span class="cs-slip-face">${url ? `<img src="${url}" alt="" draggable="false" />` : ''}</span>`;
   return `<span class="cs-slip-post"><span class="cs-slip-stack${many ? ' is-many' : ''}" aria-hidden="true">${face}</span>
-    <span class="cs-slip-what">${many ? `Carousel · ${p.slides}` : 'Single'}</span></span>`;
+    <span class="cs-slip-what">${many ? `Carousel · ${shotsIn(p)}` : 'Single'}</span></span>`;
 }
 
 // Every slip waiting here, as markup (their pictures' addresses go in `urls`).

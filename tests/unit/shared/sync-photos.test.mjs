@@ -22,11 +22,13 @@ describe('photoPlan', () => {
   it('never sends a picture that is not listed, nor fetches one that is waiting', () => {
     expect(S.photoPlan(['a', 'c'], ['a', 'x'], [], ['c'])).toEqual({ send: ['a'], fetch: [] });
   });
-  it('at most `most` each way, six by default', () => {
-    const ids = Array.from({ length: 20 }, (_, i) => `p${i}`);
-    expect(S.photoPlan(ids, ids.slice(0, 10), []).send).toHaveLength(6);
-    expect(S.photoPlan(ids, [], []).fetch).toHaveLength(6);
+  it('at most `most` each way: 30 sent and 40 fetched by default', () => {
+    const ids = Array.from({ length: 50 }, (_, i) => `p${i}`);
+    expect(S.photoPlan(ids, ids, []).send).toHaveLength(30);
+    expect(S.photoPlan(ids, [], []).fetch).toHaveLength(40);
     expect(S.photoPlan(ids, [], [], [], 2).fetch).toEqual(['p0', 'p1']);
+    expect(S.photoPlan(ids, ids.slice(0, 5), [], [], { send: 1, fetch: 3 })).toEqual({ send: ['p0'], fetch: ['p5', 'p6', 'p7'] });
+    expect(S.photoPlan(ids, [], [], [], { send: Infinity, fetch: Infinity }).fetch).toHaveLength(50);
   });
   it('nothing from nothing, and lists given twice count once', () => {
     expect(S.photoPlan([], [], [])).toEqual({ send: [], fetch: [] });
@@ -71,20 +73,20 @@ function notebook({ listed = [], here = {} } = {}) {
 describe('movePhotos', () => {
   it('with no key does nothing', async () => {
     const { f } = pictures();
-    expect(await S.movePhotos(notebook().pics)).toEqual({ sent: 0, got: 0 });
+    expect(await S.movePhotos(notebook().pics)).toEqual({ sent: 0, got: 0, more: false });
     expect(f).not.toHaveBeenCalled();
   });
   it('sends this device\'s pictures once, and fetches the missing ones once', async () => {
     await key();
     const repo = pictures({ 'ref/photos/b.jpg': new Uint8Array([9]) });
     const n = notebook({ listed: ['a', 'b'], here: { a: new Uint8Array([1, 2]) } });
-    expect(await S.movePhotos(n.pics)).toEqual({ sent: 1, got: 1 });
+    expect(await S.movePhotos(n.pics)).toEqual({ sent: 1, got: 1, more: false });
     expect([...repo.files['ref/photos/a.jpg']]).toEqual([1, 2]);
     expect(n.kept).toEqual({ b: [9] });
     expect(await S.getMeta('sent-ref')).toEqual(['a', 'b']);
     repo.f.mockClear();
     n.pics.here = async () => ['a', 'b'];
-    expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 0 });
+    expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 0, more: false });
     expect(repo.f).not.toHaveBeenCalled();
   });
   it('a picture no device has sent yet is looked for again only after a wait', async () => {
@@ -92,30 +94,188 @@ describe('movePhotos', () => {
     const repo = pictures();
     const n = notebook({ listed: ['c'] });
     let now = 1000;
-    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 0, got: 0 });
+    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 0, got: 0, more: false });
     expect(repo.f).toHaveBeenCalledTimes(1);
     await S.movePhotos(n.pics, () => now);
     expect(repo.f).toHaveBeenCalledTimes(1);
     now += 10 * 60 * 1000;
     repo.files['ref/photos/c.jpg'] = new Uint8Array([3]);
-    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 0, got: 1 });
+    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 0, got: 1, more: false });
   });
   it('a send that clashed with another write is tried again next turn', async () => {
     await key();
     pictures({}, { put: 409 });
     const n = notebook({ listed: ['a'], here: { a: new Uint8Array([1]) } });
-    expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 0 });
+    expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 0, more: false });
     expect(await S.getMeta('sent-ref', [])).toEqual([]);
   });
   it('a picture that cannot be read here is skipped', async () => {
     await key();
     const { f } = pictures();
     const n = notebook({ listed: ['a'], here: { a: null } });
-    expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 0 });
+    expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 0, more: false });
     expect(f).not.toHaveBeenCalled();
   });
   it('is on window.DFSync for the notebooks', () => {
     expect(window.DFSync.movePhotos).toBe(S.movePhotos);
+  });
+});
+
+describe('writeRoom', () => {
+  const min = 60 * 1000;
+  it('60 a minute and 400 an hour by default', () => {
+    expect(S.writeRoom([], 0)).toBe(60);
+    expect(S.writeRoom(Array(59).fill(0), 1)).toBe(1);
+    expect(S.writeRoom(Array(60).fill(0), 1)).toBe(0);
+    expect(S.writeRoom(Array(60).fill(0), min)).toBe(60);
+    expect(S.writeRoom(Array(390).fill(0), 2 * min)).toBe(10);
+    expect(S.writeRoom(Array(400).fill(0), 2 * min)).toBe(0);
+    expect(S.writeRoom(Array(400).fill(0), 60 * min)).toBe(60);
+  });
+  it('never below nothing, with limits given', () => {
+    expect(S.writeRoom(Array(9).fill(5), 6, 3, 100)).toBe(0);
+    expect(S.writeRoom([0, 1], 2, 5, 4)).toBe(2);
+  });
+});
+
+describe('slowUntil', () => {
+  it('the time GitHub said to wait until, or 0', () => {
+    expect(S.slowUntil({ wait: 5000 }, 100)).toBe(5100);
+    expect(S.slowUntil({ wait: 0 }, 100)).toBe(0);
+    expect(S.slowUntil(new Error('x'), 100)).toBe(0);
+    expect(S.slowUntil(null, 100)).toBe(0);
+  });
+});
+
+describe('movePhotos, faster (Starky, 2026-12-10)', () => {
+  const ids = (n, from = 0) => Array.from({ length: n }, (_, i) => `p${i + from}`);
+  it('sends up to 30 a turn, and says more are left while they are', async () => {
+    await key();
+    const repo = pictures();
+    const here = Object.fromEntries(ids(45).map((id) => [id, new Uint8Array([1])]));
+    const n = notebook({ listed: ids(45), here });
+    let now = 0;
+    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 30, got: 0, more: true });
+    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 15, got: 0, more: false });
+    expect(Object.keys(repo.files)).toHaveLength(45);
+  });
+  it('fetches up to 40 a turn, four at a time, keeping them in order one after another', async () => {
+    await key();
+    const files = Object.fromEntries(ids(50).map((id, i) => [`ref/photos/${id}.jpg`, new Uint8Array([i])]));
+    let open = 0;
+    let most = 0;
+    const reply = (status, body) => ({ status, ok: status < 300, headers: { get: () => null }, arrayBuffer: async () => body });
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      open += 1; most = Math.max(most, open);
+      await new Promise((r) => setTimeout(r, 1));
+      open -= 1;
+      const name = url.split('/contents/')[1];
+      return name in files ? reply(200, files[name].buffer) : reply(404, {});
+    }));
+    const n = notebook({ listed: ids(50) });
+    const order = [];
+    let keeping = 0;
+    n.pics.keep = async (id) => { keeping += 1; expect(keeping).toBe(1); order.push(id); await Promise.resolve(); keeping -= 1; };
+    expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 40, more: true });
+    expect(most).toBe(4);
+    expect(order).toEqual(ids(40));
+    n.pics.here = async () => order;
+    expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 10, more: false });
+  });
+  it('stays under 60 pictures written a minute', async () => {
+    await key();
+    pictures();
+    const here = Object.fromEntries(ids(70).map((id) => [id, new Uint8Array([1])]));
+    const n = notebook({ listed: ids(70), here });
+    let now = 0;
+    expect((await S.movePhotos(n.pics, () => now)).sent).toBe(30);
+    expect((await S.movePhotos(n.pics, () => now)).sent).toBe(30);
+    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 0, got: 0, more: false });
+    now += 60 * 1000;
+    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 10, got: 0, more: false });
+  });
+  it('nothing moved means no turn straight after, even with more left', async () => {
+    await key();
+    pictures({}, { put: 409 });
+    const here = Object.fromEntries(ids(35).map((id) => [id, new Uint8Array([1])]));
+    expect(await S.movePhotos(notebook({ listed: ids(35), here }).pics)).toEqual({ sent: 0, got: 0, more: false });
+  });
+  it('GitHub asking to slow down: pictures wait as long as it said, then go on', async () => {
+    await key();
+    const files = {};
+    let slow = 1;
+    vi.stubGlobal('fetch', vi.fn(async (url, opts) => {
+      const name = url.split('/contents/')[1];
+      if (slow > 0) { slow -= 1; return { status: 429, ok: false, headers: { get: (k) => (k === 'retry-after' ? '30' : null) } }; }
+      files[name] = 1;
+      return { status: 201, ok: true, headers: { get: () => null }, json: async () => ({}) };
+    }));
+    const n = notebook({ listed: ['a', 'b'], here: { a: new Uint8Array([1]), b: new Uint8Array([2]) } });
+    let now = 1000;
+    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 0, got: 0, more: false });
+    now += 29 * 1000;
+    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 0, got: 0, more: false });
+    now += 1000;
+    expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 2, got: 0, more: false });
+  });
+  it('a slow-down while fetching keeps what came before it', async () => {
+    await key();
+    let calls = 0;
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      calls += 1;
+      if (calls === 6) return { status: 403, ok: false, headers: { get: (k) => (k === 'x-ratelimit-remaining' ? '0' : null) } };
+      return { status: 200, ok: true, headers: { get: () => null }, arrayBuffer: async () => new Uint8Array([calls]).buffer };
+    }));
+    const n = notebook({ listed: ids(10) });
+    expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 7, more: false });
+    expect(Object.keys(n.kept)).toHaveLength(7);
+    expect(await S.getMeta('sent-ref')).toHaveLength(7);
+  });
+  it('any other error while fetching is thrown, after keeping the rest of its group', async () => {
+    await key();
+    let calls = 0;
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      calls += 1;
+      if (calls === 2) return { status: 502, ok: false, headers: { get: () => null } };
+      return { status: 200, ok: true, headers: { get: () => null }, arrayBuffer: async () => new Uint8Array([1]).buffer };
+    }));
+    const n = notebook({ listed: ids(8) });
+    await expect(S.movePhotos(n.pics)).rejects.toMatchObject({ kind: 'server' });
+    expect(Object.keys(n.kept)).toEqual(['p0', 'p2', 'p3']);
+    expect(await S.getMeta('sent-ref')).toEqual(['p0', 'p2', 'p3']);
+  });
+  it('any other error while sending is thrown', async () => {
+    await key();
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 401, ok: false, headers: { get: () => null } })));
+    await expect(S.movePhotos(notebook({ listed: ['a'], here: { a: new Uint8Array([1]) } }).pics)).rejects.toMatchObject({ kind: 'auth' });
+  });
+  it('resetPhotoPace starts the limits and any pause over', async () => {
+    await key();
+    pictures();
+    const here = Object.fromEntries(ids(70).map((id) => [id, new Uint8Array([1])]));
+    const n = notebook({ listed: ids(70), here });
+    await S.movePhotos(n.pics, () => 0);
+    await S.movePhotos(n.pics, () => 0);
+    S.resetPhotoPace();
+    expect((await S.movePhotos(n.pics, () => 0)).sent).toBe(10);
+  });
+  it('400 an hour, and an hour on they go again', async () => {
+    await key();
+    pictures();
+    let now = 0;
+    let sent = 0;
+    for (let round = 0; round < 8; round++) {
+      const here = Object.fromEntries(ids(60, round * 60).map((id) => [id, new Uint8Array([1])]));
+      const n = notebook({ listed: Object.keys(here), here });
+      sent += (await S.movePhotos(n.pics, () => now)).sent;
+      sent += (await S.movePhotos(n.pics, () => now)).sent;
+      now += 60 * 1000;
+    }
+    expect(sent).toBe(400);
+    const here = Object.fromEntries(ids(30, 900).map((id) => [id, new Uint8Array([1])]));
+    expect((await S.movePhotos(notebook({ listed: ids(30, 900), here }).pics, () => now)).sent).toBe(0);
+    now = 2 * 60 * 60 * 1000;
+    expect((await S.movePhotos(notebook({ listed: ids(30, 900), here }).pics, () => now)).sent).toBe(30);
   });
 });
 

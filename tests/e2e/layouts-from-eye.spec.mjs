@@ -79,7 +79,9 @@ test.describe('Layouts: posts made from The Eye\'s finals', () => {
     await page.locator('.cs-sections .sec-layouts').click();
     await expect(page.locator('.toc-list .toc-row')).toHaveCount(2);
     expect(await names(page)).toEqual(['Rooftop portraits, carousel', 'Rooftop portraits, single']);
-    await expect(page.locator('.toc-row .toc-meta').first()).toContainText('5 slides');
+    // The carousel laid out the way Moebius lays one out: 5 photos on 4 slides
+    // (opening shot, a breather, a pair, the close; auto-layout.js).
+    await expect(page.locator('.toc-row .toc-meta').first()).toContainText('4 slides');
     await expect(page.locator('.df-slip')).toHaveCount(0);
     await page.locator('.cs-sections .sec-incoming').click();
     await expect(slip).toBeVisible();
@@ -92,9 +94,9 @@ test.describe('Layouts: posts made from The Eye\'s finals', () => {
     await expect(sheet.locator('.posts-title')).toHaveText('Two posts from Rooftop portraits');
     await expect(sheet.locator('.posts-tag .df-slip-tag')).toHaveText('From The Eye');
     await expect(sheet.locator('.posts-post .posts-label:not(.posts-cap-label)')).toHaveText(['Post 1 · Carousel, 5 shots', 'Post 2 · Single']);
-    await expect(sheet.locator('.posts-post').first().locator('canvas.posts-slide')).toHaveCount(5);
+    await expect(sheet.locator('.posts-post').first().locator('canvas.posts-slide')).toHaveCount(4);
     await expect(sheet.locator('.posts-post').nth(1).locator('canvas.posts-slide')).toHaveCount(1);
-    await expect(sheet.locator('.posts-post').first().locator('.posts-dots span')).toHaveCount(5);
+    await expect(sheet.locator('.posts-post').first().locator('.posts-dots span')).toHaveCount(4);
     await expect(sheet.locator('.posts-caption').first()).toHaveValue(CAPTION);
     expect((await link(page, id)).openedAt).toBeTruthy();
     await expect(page.locator('.toc-page .df-slip')).toHaveCount(0);
