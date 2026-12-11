@@ -2,9 +2,9 @@
    band at its top (band.css), then the list: each layout a row 76px high
    with a hairline, a strip of its first slides in a white box, its name
    (18px), "N slides · date" (14px, quiet) and its ... menu. The section bar
-   (LAYOUTS, INCOMING, and in the suite the way back to the notebooks;
-   section-bar.css, 6 Dec) is at the foot: the page stops above it. A swipe
-   left goes to Incoming; a swipe right from Layouts still shuts it. */
+   (INCOMING, LAYOUTS, and in the suite the way back to the notebooks;
+   section-bar.css, 6 Dec; Incoming on the left, 10 Dec) is at the foot: the
+   page stops above it. A swipe right goes to Incoming, and from there shuts it. */
 .nb-toc {
   position: absolute;
   inset: 0;

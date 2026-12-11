@@ -249,6 +249,22 @@ describe('finals into posts', () => {
     expect(C.pickPosts(2)).toEqual({ carousel: [0, 1], single: null });
     expect(C.pickPosts(1)).toEqual({ carousel: [], single: 0 });
   });
+  it('takes a bigger carousel when asked, spread the same way (Layouts asks for 13)', () => {
+    expect(C.pickPosts(19, 13)).toEqual({ carousel: [0, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18], single: 2 });
+    // Past five finals one is always kept back for the single.
+    expect(C.pickPosts(13, 13).carousel).toHaveLength(12);
+    expect(C.pickPosts(13, 13).single).not.toBeNull();
+    expect(C.pickPosts(6, 13)).toEqual(C.pickPosts(6));
+    expect(C.pickPosts(10, 13).carousel).toHaveLength(9);
+    expect(C.pickPosts(5, 13)).toEqual({ carousel: [0, 1, 2, 3, 4], single: null });
+    expect(C.pickPosts(14, 13).carousel).toHaveLength(13);
+    expect(C.pickPosts(14, 13).single).toBe(7);
+  });
+  it('takes a carousel size that is no number, or under one, as one', () => {
+    expect(C.pickPosts(3, 0)).toEqual({ carousel: [0], single: 1 });
+    expect(C.pickPosts(3, 'x')).toEqual({ carousel: [0], single: 1 });
+    expect(C.pickPosts(3, 2.9)).toEqual({ carousel: [0, 2], single: 1 });
+  });
   it('none, or not a number', () => {
     expect(C.pickPosts(0)).toEqual({ carousel: [], single: null });
     expect(C.pickPosts(-3)).toEqual({ carousel: [], single: null });

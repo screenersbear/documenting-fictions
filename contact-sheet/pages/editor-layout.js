@@ -139,16 +139,11 @@ export function addLayout(ed) {
     return clamp(ed.pageLeft + ((k % 2) + 0.5) * SLIDE_W * ed.z - w / 2, 0, max);
   }
 
-  function scrollToX(x, ms = 260) {
+  // Straight there: no page slide between pages (Starky, 10 Dec), as no
+  // page turn between spreads (1 Dec).
+  function scrollToX(x) {
     ed.stopInertia();
-    const from = ed.ws.scrollLeft;
-    const t0 = performance.now();
-    const step = (now) => {
-      const t = clamp((now - t0) / ms, 0, 1);
-      ed.ws.scrollLeft = from + (x - from) * (1 - (1 - t) ** 3);
-      ed.inertia = t < 1 ? requestAnimationFrame(step) : 0;
-    };
-    ed.inertia = requestAnimationFrame(step);
+    ed.ws.scrollLeft = x;
   }
 
   // Goes to a page: turns to its spread if it is on another one.
