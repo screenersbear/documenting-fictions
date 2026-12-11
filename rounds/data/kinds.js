@@ -17,7 +17,9 @@ export const MARKS = {
 const kind = (name, bg, fg, mark, starter) => ({ name, bg, fg, mark, starter });
 export const KINDS = {
   thanks: kind('Say thanks', '#FFD100', '#313D45', 'sun', 'Thank you for today, [name]! It was so good working with you.'),
-  yes: kind('Say thanks for the yes', '#FFD100', '#313D45', 'sun', "Thank you for the yes, [name]! I can't wait. I'll send a few ideas for the shoot soon."),
+  // A yes to a shoot (Starky, 11 Dec: no thank-you for it, the planning starts): need a mood
+  // board, and by when? No message of its own (data/board-plan.js, pages/board-plan.js).
+  yes: kind('Plan the mood board', '#FFD100', '#313D45', 'sun', ''),
   // After a shoot is delivered (Starky, 7 Dec; data/after-delivery.js): how they like them, and the next one.
   delivered: kind('Follow up on the photos', '#FFD100', '#313D45', 'sun', "Hi [name]! Hope you're loving the photos from [shoot]. It was so good making them with you. Want to plan the next one?"),
   photos: kind('Your photos are up', '#FFD100', '#313D45', 'sun', 'The [shoot] set is up. Thank you again, feel free to share it.'),
@@ -37,8 +39,8 @@ export const KIND_KEYS = Object.keys(KINDS);
 export const OTHER = 'other';
 export const OTHER_LOOK = kind('Other', '#C8CBCA', '#313D45', 'tag', '');
 export const lookOf = (key) => KINDS[key] || OTHER_LOOK;
-// The order Messages lists them in (as 05-messages).
-export const MESSAGE_ORDER = ['thanks', 'yes', 'delivered', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup'];
+// The order Messages lists them in (as 05-messages; Plan the mood board has no message).
+export const MESSAGE_ORDER = ['thanks', 'delivered', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup'];
 
 export const isKind = (key) => KIND_KEYS.includes(key);
 

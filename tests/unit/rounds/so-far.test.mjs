@@ -65,6 +65,9 @@ describe('doneSoFar', () => {
   it('names them in the words that need it', () => {
     const lines = ['photos', 'intros', 'refresh', 'yes', 'hello', 'followup'].map((kind, i) => line({ id: kind, at: i, kind }));
     expect(doneSoFar(lindsey, lines).map((r) => r.what)).toEqual(['Followed up', 'Said hello', 'Said thanks for the yes', 'Offered Lindsey a refresh', 'Asked Lindsey for intros', 'Told Lindsey the photos were up']);
+    // A yes planned since 11 Dec (data/board-plan.js): which it was.
+    const planned = [line({ id: 'b1', at: 2, kind: 'yes', board: '2026-12-18' }), line({ id: 'b2', at: 1, kind: 'yes', board: 'none' }), line({ id: 'b3', at: 0, kind: 'hello', board: 'none' })];
+    expect(doneSoFar(lindsey, planned).map((r) => r.what)).toEqual(['Set a mood board date', 'No mood board', 'Said hello']);
     expect(doneSoFar({ id: 'p' }, [line({ kind: 'pitch' })])[0].what).toBe('Pitched them');
     // Follow up on the photos and Working together (7 Dec), and a collaborator's yes.
     expect(doneSoFar(lindsey, [line({ id: 'd', at: 2, kind: 'delivered' }), line({ id: 't', at: 1, kind: 'together' })]).map((r) => r.what)).toEqual(['Followed up on the photos', 'Asked Lindsey to work together']);

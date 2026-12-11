@@ -46,6 +46,13 @@ describe('markDone and markLater', () => {
     expect(person.next).toEqual(move('refresh', '2027-02-12'));
     expect(dana.lastMove).toBe(''); // the old one stays as it was
   });
+  it('done on an earlier day (WHEN, 11 Dec): logged that day, the next planned from it, their last move never going back', () => {
+    const { person, log } = markDone({ ...dana, lastMove: '2026-11-01' }, '2026-11-13');
+    expect(log.day).toBe('2026-11-13');
+    expect(person.lastMove).toBe('2026-11-13');
+    expect(person.next).toEqual(move('refresh', '2027-02-11'));
+    expect(markDone({ ...dana, lastMove: '2026-11-14' }, '2026-11-13').person.lastMove).toBe('2026-11-14');
+  });
   it('logs a move that was waiting with the day it was due and its step', () => {
     const late = { ...newPerson({ id: 'q', name: 'Q', group: 'prospect' }, T), next: move('followup', '2026-11-10', 1) };
     expect(markDone(late, T).log).toEqual({ personId: 'q', kind: 'followup', day: T, due: '2026-11-10', step: 1 });

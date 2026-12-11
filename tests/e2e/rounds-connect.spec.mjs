@@ -1,6 +1,6 @@
 // How the notebooks connect, in Rounds (round 2, connect/05 and NOTES.md):
 // after a pitch (anyone's, since 21 Nov), HOW DID THE PITCH GO? A yes makes a Client and passes them
-// to Ref ("Passed to Ref", OPEN), with Say thanks for the yes next; the
+// to Ref ("Passed to Ref", OPEN), with Plan the mood board next (11 Dec; was Say thanks for the yes); the
 // same Yes from the menu for someone who asks to shoot. A post shared from
 // Layouts gives the people tagged in it Your photos are up, with a slip on
 // Today. The Eye's shoot people are noted for the shoot's record.
@@ -65,7 +65,7 @@ test.describe('Rounds: how the notebooks connect', () => {
     expect(made).toMatchObject({ fromApp: 'rounds', toApp: 'ref', toId: '', name: 'Dana Ortiz', handle: 'danaortiz.studio' });
     expect(made.pitched).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await expect(page.locator('#view .passed-ref-open')).toHaveAttribute('href', `../ref/?client=${made.id}`);
-    await expect(page.locator('#view .person-next-what')).toHaveText('Say thanks for the yes');
+    await expect(page.locator('#view .person-next-what')).toHaveText('Plan the mood board');
     await expect(page.locator('#view .person-next-when')).toHaveText('Today');
     // Changed to No reply yet: a prospect again, the follow up back, and Ref's offer taken back.
     await chip(page, 'No reply yet').click();
@@ -113,7 +113,7 @@ test.describe('Rounds: how the notebooks connect', () => {
     await expect(page.locator('#view .pitch-chip[aria-checked="true"]')).toHaveCount(0);
     await chip(page, "Yes, let's shoot").click();
     await expect(page.locator('#view .person-line')).toHaveText(`Client now. Pitched ${TODAY}.`);
-    await expect(page.locator('#view .person-next-what')).toHaveText('Say thanks for the yes');
+    await expect(page.locator('#view .person-next-what')).toHaveText('Plan the mood board');
     expect(await links(page, { type: 'new-client' })).toHaveLength(1);
     expect(problems).toEqual([]);
     await ctx.close();
@@ -128,7 +128,7 @@ test.describe('Rounds: how the notebooks connect', () => {
     await expect(chip(page, "Yes, let's shoot")).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#view .person-line')).toHaveText('Client now.');
     await expect(page.locator('#view .passed-ref-line')).toHaveText("Ana's mood board is waiting there.");
-    await expect(page.locator('#view .person-next-what')).toHaveText('Say thanks for the yes');
+    await expect(page.locator('#view .person-next-what')).toHaveText('Plan the mood board');
     expect(await links(page, { type: 'new-client' })).toHaveLength(1);
     // The menu still shows it (20 Nov), marked as said.
     await page.click('#view [data-band-more]');

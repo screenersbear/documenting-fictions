@@ -85,6 +85,33 @@ describe('loadToday', () => {
   });
 });
 
+describe('doMove on an earlier day (WHEN on the one sheet, 11 Dec)', () => {
+  it('logs it that day, plans the next from it, and still marks today\'s card done', async () => {
+    const p = person('a', { lastMove: '2026-11-01' });
+    await db.savePerson(p);
+    await db.setSetting('pick', pickOf(['a']));
+    const { line, after } = await M.doMove(p, 'Thanks!', { day: '2026-11-15' });
+    expect(line.day).toBe('2026-11-15');
+    expect(after.lastMove).toBe('2026-11-15');
+    expect(after.next.due).toBe('2026-12-27');
+    expect((await saved('a')).lastMove).toBe('2026-11-15');
+    expect(await db.getSetting('pick', null)).toEqual(pickOf(['a'], { a: 'done' }));
+  });
+  it('a day to come, or nothing, is today', async () => {
+    const p = person('a');
+    await db.savePerson(p);
+    expect((await M.doMove(p, '', { day: '2026-11-20' })).line.day).toBe(TODAY);
+    const q = person('b');
+    await db.savePerson(q);
+    expect((await M.doMove(q, '', { day: '' })).line.day).toBe(TODAY);
+  });
+  it('across a month, back to last month', async () => {
+    const p = person('a');
+    await db.savePerson(p);
+    expect((await M.doMove(p, '', { day: '2026-10-31' })).line.day).toBe('2026-10-31');
+  });
+});
+
 describe('doMove with what you said, and saveHowNote', () => {
   it('keeps what was in the box with the move (nothing for an empty box)', async () => {
     const p = person('a');

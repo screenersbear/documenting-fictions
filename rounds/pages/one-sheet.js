@@ -15,6 +15,8 @@
 // THIS AS YOUR <KIND> MESSAGE under the box (pages/save-message.js).
 // ANYTHING PROMISED? under the note (pages/one-promise.js, 21 Nov), kept
 // with the move; from KEPT IT on a promise (keeps), the promise on top.
+// WHEN (11 Dec): a new move can be logged for an earlier day (a thank-you
+// sent a day late); the header says the day picked.
 import { openSheet } from '../components/sheet.js';
 import { photoHtml, fillPhotos } from '../components/photo.js';
 import { toast } from '../components/toast.js';
@@ -33,7 +35,8 @@ import { getMe, saveHowNote } from '../data/moves.js';
 import { saveOneMove, saveLinePromise } from '../data/one-move-store.js';
 import { promiseFor } from '../data/move-promise.js';
 import { undoChange } from '../data/promise-store.js';
-import { dayOf, longDay } from '../data/dates.js';
+import { dayOf, longDay, doneDay } from '../data/dates.js';
+import { whenBox } from './moment-sheet.js';
 import { finalHtml, showFinal } from './move-final.js';
 import { saveMessageHtml, wireSaveMessage } from './save-message.js';
 import { onePromiseHtml, wireOnePromise, keepsHtml } from './one-promise.js';
@@ -55,7 +58,7 @@ export async function openOneMove(person, { chip, line = null, after = () => {},
   const [messages, me] = await Promise.all([getMessages(), getMe()]);
   let pick = line ? chipOf(line.kind) : chip || startChip(person);
   let how = line ? line.how || '' : '';
-  const day = line ? line.day : today;
+  let day = line ? line.day : today;
   const kinds = line ? KIND_CHIPS.filter(([k]) => k === pick) : KIND_CHIPS; // a logged move keeps its kind
   const had = line ? promiseFor(person, line.id) : null;
   const s = openSheet({
@@ -67,6 +70,8 @@ export async function openOneMove(person, { chip, line = null, after = () => {},
       <p class="label one-label">What kind</p>
       <div class="pick-chips">${kinds.map(([k, n]) => chipHtml('data-kind', k, n, k === pick)).join('')}</div>
       <div class="one-why"></div>
+      ${line ? '' : `<label class="label one-label" for="oneDay">When</label>
+      <span class="moment-when one-when"><span class="moment-when-words"></span><input type="date" id="oneDay" max="${esc(today)}" value="${esc(day)}" /></span>`}
       <p class="move-draft" hidden>Draft waiting in Gmail, written by Claude.</p>
       <label class="label one-label" for="oneSaid">What did you say?</label>
       <textarea class="move-text one-said" id="oneSaid" rows="3">${esc(line?.said || '')}</textarea>
@@ -79,8 +84,19 @@ export async function openOneMove(person, { chip, line = null, after = () => {},
       ${onePromiseHtml(person, today, had)}
       <div class="one-btns"></div>`,
   });
-  s.el.querySelector('.sheet-header h2').innerHTML = `<span class="move-who">${photoHtml(person, 'small')}<span class="move-who-words"><span class="move-name">${esc(person.name)}</span><span class="move-handle">${esc(day === today ? `Today, ${longDay(day)}` : longDay(day))}</span></span></span>`;
+  s.el.querySelector('.sheet-header h2').innerHTML = `<span class="move-who">${photoHtml(person, 'small')}<span class="move-who-words"><span class="move-name">${esc(person.name)}</span><span class="move-handle"></span></span></span>`;
   fillPhotos(s.el, [person]);
+  const drawDay = () => {
+    s.el.querySelector('.move-handle').textContent = day === today ? `Today, ${longDay(day)}` : longDay(day);
+    const words = s.body.querySelector('.moment-when-words');
+    if (words) words.textContent = whenBox(day, today);
+  };
+  drawDay();
+  s.body.querySelector('#oneDay')?.addEventListener('change', (e) => {
+    day = doneDay(e.target.value, today); // cleared, or a day to come: today
+    e.target.value = day;
+    drawDay();
+  });
   if (!line && person.next?.year) showFinal(s.body.querySelector('.move-final'), person.next.year);
   const box = s.body.querySelector('.one-said');
   const note = s.body.querySelector('.one-note');
@@ -135,7 +151,7 @@ export async function openOneMove(person, { chip, line = null, after = () => {},
       pickHow(howFromGo(to.how) || how);
     } else if (b.matches('[data-done]')) {
       b.disabled = true;
-      const fields = { said: box.value, how, note: note.value };
+      const fields = { said: box.value, how, note: note.value, day };
       if (save.wanted()) await saveMessage(save.kind(), unfill(box.value, values, yours(save.kind())));
       const result = line ? await saveHowNote(line, fields) : await saveOneMove(person, pick, fields, { promise: promised.read(), keeps });
       const changed = line ? await saveLinePromise(person, line, promised.read()) : null;

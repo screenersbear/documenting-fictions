@@ -4,7 +4,7 @@
 import { listPeople, savePerson, logMove, listMoves, dropMove, getSetting, setSetting } from './db.js';
 import { pickFor, markPick, unmarkPick, doneOn, PER_DAY } from './today.js';
 import { markDone, markLater, moveDue } from './person.js';
-import { dayOf } from './dates.js';
+import { dayOf, doneDay } from './dates.js';
 import { weekOf } from './work-days.js';
 import { shelfItems } from './shelf-items.js';
 import { uuid } from '../components/util.js';
@@ -38,8 +38,9 @@ export async function markInPick(id, how) {
 // Gives back what UNDO needs. (at: when, for Done today's order.) said:
 // what's in WHAT DID YOU SAY?, kept with it, and how and the note, from
 // the one sheet (pages/one-sheet.js).
-export async function doMove(person, said = '', { how, note } = {}) {
-  const { person: after, log } = markDone(person, dayOf());
+// day: when it was done (WHEN on the one sheet), today when not given.
+export async function doMove(person, said = '', { how, note, day } = {}) {
+  const { person: after, log } = markDone(person, doneDay(day, dayOf()));
   const line = withHowNote({ id: uuid(), at: Date.now(), ...log }, { said, how, note });
   await savePerson(after);
   await logMove(line);

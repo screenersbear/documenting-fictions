@@ -80,7 +80,10 @@ describe('extraMove', () => {
 describe('withWords', () => {
   it('says what was done, with their first name', () => {
     expect(O.withWords({ kind: 'checkin' }, 'Lindsey Tran')).toBe('Checked in with Lindsey');
-    expect(O.withWords({ kind: 'yes' }, 'Lindsey Tran')).toBe('Said thanks to Lindsey for the yes');
+    expect(O.withWords({ kind: 'yes' }, 'Lindsey Tran')).toBe('Said thanks to Lindsey for the yes'); // before 11 Dec
+    expect(O.withWords({ kind: 'yes', board: '2026-12-18' }, 'Lindsey Tran')).toBe('Set a mood board date for Lindsey');
+    expect(O.withWords({ kind: 'yes', board: 'none' }, 'Lindsey Tran')).toBe('No mood board for Lindsey');
+    expect(O.withWords({ kind: 'checkin', board: 'none' }, 'Lindsey')).toBe('Checked in with Lindsey');
     expect(O.withWords({ kind: 'other' }, 'Lindsey')).toBe('Reached out to Lindsey');
     expect(O.withWords({ kind: 'odd' }, '')).toBe('Reached out to them');
     expect(O.withWords({ kind: 'checkin', year: { shootId: 's' } }, 'June')).toBe('Sent June a final, a year on');

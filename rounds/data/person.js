@@ -1,7 +1,7 @@
 // A person as Rounds keeps them, and what happens to them (rounds/NOTES.md):
 // a name and social handles, no phone numbers; an email only to pitch a
 // business or for the email newsletter, an address only for the mail one.
-import { addDays } from './dates.js';
+import { addDays, later } from './dates.js';
 import { cleanHandle, cleanSite } from './contact.js';
 import { firstMove, afterDone, regroup, move, cleanGroups, leadGroup, groupsOf, inGroups } from './plan.js';
 import { isKind } from './kinds.js';
@@ -69,7 +69,7 @@ export function markDone(person, today) {
   const was = kind === 'pitch' ? pitchWas(person) : {};
   const log = { personId: person.id, kind, day: today, due, step, ...(shoot ? { shoot } : {}), ...(year ? { year } : {}), ...(then ? { then } : {}), ...(waits ? { waits } : {}), ...(Object.keys(was).length ? { was } : {}) };
   const { draft, ...rest } = person;
-  const after = { ...rest, lastMove: today, next: afterDone(person, today) };
+  const after = { ...rest, lastMove: later(person.lastMove || '', today), next: afterDone(person, today) };
   if (kind === 'pitch') {
     after.pitched = today;
     delete after.pitch;

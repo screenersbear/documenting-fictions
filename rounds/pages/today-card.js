@@ -37,7 +37,10 @@ export function cardHtml(p, today) {
 export const behindHtml = (p, n) => `<div class="card behind-${n}" aria-hidden="true">${flairHtml(moveLook(p.next))}</div>`;
 
 // WRITE TO DANA; a prospect is usually a business, so WRITE TO THEM.
-export const writeLabel = (p) => (p.group === 'prospect' ? 'Write to them' : `Write to ${firstName(p.name)}`);
+export const writeLabel = (p) => {
+  if (p.next?.kind === 'yes') return 'Plan the mood board'; // a yes: planning, not a message (11 Dec)
+  return p.group === 'prospect' ? 'Write to them' : `Write to ${firstName(p.name)}`;
+};
 
 // The arc and its stops. current: the card on top ('' when the day's done).
 // Never empty (progress/NOTES.md, 15 Nov): the line is ink up to this card's

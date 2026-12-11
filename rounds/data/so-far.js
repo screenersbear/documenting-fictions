@@ -19,6 +19,9 @@ const WHAT = {
   hello: 'Said hello', checkin: 'Checked in', intros: 'Asked [who] for intros',
   refresh: 'Offered [who] a refresh', followup: 'Followed up', pitch: 'Pitched [who]', other: 'Reached out',
 };
+// A yes planned since 11 Dec (data/board-plan.js): its line says which.
+const BOARD = { set: 'Set a mood board date', none: 'No mood board' };
+const whatOf = (l) => (l.kind === 'yes' && l.board ? BOARD[l.board === 'none' ? 'none' : 'set'] : WHAT[l.kind]);
 const YEAR = 'Sent a final, a year on';
 const ANSWERED = { yes: '[who] said yes', collab: '[who] said yes, to shoot again together', no: '[who] said not now' };
 const SHOT = 'Shot in The Eye.';
@@ -28,7 +31,7 @@ const row = (o) => ({ id: '', at: 0, look: '', mark: '', how: '', howWords: '', 
 function lineRow(l, fill, name) {
   if (l.kind === NOTE_KIND) return row({ id: l.id, day: l.day, at: l.at || 0, kind: 'note', look: 'note', mark: 'rounds', what: 'Note', how: l.how || '', howWords: howWords(l), note: l.note || '', noteOnly: true });
   if (l.kind === MOMENT_KIND) return row({ id: l.id, day: l.day, at: l.at || 0, kind: 'moment', look: 'moment', mark: 'rounds', what: momentWhat(l.what, name), how: l.what || 'other', note: l.note || '' });
-  return row({ id: l.id, day: l.day, at: l.at || 0, kind: 'move', look: l.year ? 'photos' : l.kind, what: l.year ? YEAR : fill(WHAT[l.kind]), how: l.how || '', howWords: howWords(l), note: l.note || '' });
+  return row({ id: l.id, day: l.day, at: l.at || 0, kind: 'move', look: l.year ? 'photos' : l.kind, what: l.year ? YEAR : fill(whatOf(l)), how: l.how || '', howWords: howWords(l), note: l.note || '' });
 }
 
 // What a line of the log says was done ("Checked in", "Sent photos"), for

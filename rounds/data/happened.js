@@ -11,6 +11,9 @@ const DONE = {
   hello: 'you said hello', checkin: 'you checked in', together: 'you asked [whom] to work together', intros: 'you asked [whom] for intros',
   refresh: 'you offered [whom] a refresh', followup: 'you followed up', pitch: 'you pitched [whom]', other: 'you reached out',
 };
+// A yes planned since 11 Dec (data/board-plan.js): its line says which.
+const BOARD = { set: 'you set a mood board date', none: 'you said no mood board' };
+const doneOf = (l) => (l.kind === 'yes' && l.board ? BOARD[l.board === 'none' ? 'none' : 'set'] : DONE[l.kind]);
 const ANSWERED = { yes: '[who] said yes', collab: '[who] said yes, to shoot again together', no: '[who] said not now' };
 const MOST = 5;
 
@@ -18,7 +21,7 @@ export function happened(person, lines = []) {
   const first = firstName(person.name);
   const fill = (s) => s.replace('[who]', first || 'they').replace('[whom]', first || 'them');
   const done = lines.filter((l) => l.personId === person.id && DONE[l.kind] && l.day)
-    .map((l) => ({ day: l.day, at: l.at || 0, words: fill(DONE[l.kind]) }));
+    .map((l) => ({ day: l.day, at: l.at || 0, words: fill(doneOf(l)) }));
   const pitch = person.pitch || {};
   const answer = ANSWERED[pitch.answer] && pitch.on ? [{ day: pitch.on, at: Infinity, words: fill(ANSWERED[pitch.answer]) }] : [];
   return [...done, ...answer].sort((a, b) => b.day.localeCompare(a.day) || b.at - a.at).slice(0, MOST).map(({ day, words }) => ({ day, words }));

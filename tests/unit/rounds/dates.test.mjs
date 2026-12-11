@@ -1,6 +1,6 @@
 // rounds/data/dates.js: days as 'YYYY-MM-DD' in the phone's own time, and how they read.
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { dayOf, dateOf, isDay, addDays, daysBetween, later, shortDay, longDay, whenWords, dueWords, movedWords, sinceWords, agoWords } from '../../../rounds/data/dates.js';
+import { dayOf, dateOf, isDay, addDays, daysBetween, later, doneDay, shortDay, longDay, whenWords, dueWords, movedWords, sinceWords, agoWords } from '../../../rounds/data/dates.js';
 
 afterEach(() => vi.useRealTimers());
 const SAT = '2026-11-14'; // a Saturday
@@ -60,6 +60,24 @@ describe('later', () => {
     expect(later('', SAT)).toBe(SAT);
     expect(later(SAT, '')).toBe(SAT);
     expect(later(SAT, SAT)).toBe(SAT);
+  });
+});
+
+describe('doneDay (WHEN on the one sheet, 11 Dec)', () => {
+  it('keeps a day gone by, and today', () => {
+    expect(doneDay('2026-11-13', SAT)).toBe('2026-11-13');
+    expect(doneDay('2025-12-31', SAT)).toBe('2025-12-31'); // across a year
+    expect(doneDay(SAT, SAT)).toBe(SAT);
+  });
+  it('gives today for a day to come', () => {
+    expect(doneDay('2026-11-15', SAT)).toBe(SAT);
+    expect(doneDay('2027-01-01', SAT)).toBe(SAT);
+  });
+  it('gives today for nothing, or what is not a day', () => {
+    expect(doneDay('', SAT)).toBe(SAT);
+    expect(doneDay(undefined, SAT)).toBe(SAT);
+    expect(doneDay('2026-02-30', SAT)).toBe(SAT);
+    expect(doneDay('yesterday', SAT)).toBe(SAT);
   });
 });
 

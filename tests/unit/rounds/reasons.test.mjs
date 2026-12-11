@@ -53,8 +53,8 @@ describe('reasonFor', () => {
     expect(reasonFor(p('pitch', { note: 'A bright storefront.' }), T)).toBe('A bright storefront.');
     expect(reasonFor(p('pitch'), T)).toBe('Someone new to pitch.');
   });
-  it('thanks someone for a yes', () => {
-    expect(reasonFor(p('yes'), T)).toBe("They said yes to a shoot. A quick thank you while it's fresh.");
+  it('asks for a mood board after a yes (11 Dec: no thank-you)', () => {
+    expect(reasonFor(p('yes'), T)).toBe('They said yes to a shoot. Need a mood board? Set a date for it.');
   });
   it('says which set is up, for Your photos are up', () => {
     expect(reasonFor({ ...p('photos'), next: { kind: 'photos', due: T, step: 0, shoot: 'Rooftop portraits' } }, T)).toBe("The Rooftop portraits set is up, and they're tagged in it.");
@@ -72,7 +72,7 @@ describe('phrase', () => {
     expect(phrase('refresh', 'Dana')).toBe('Offer a refresh');
     expect(phrase('thanks', 'Dana')).toBe('Say thanks');
     expect(phrase('followup', 'Dana')).toBe('Follow up');
-    expect(phrase('yes', 'Dana')).toBe('Say thanks for the yes');
+    expect(phrase('yes', 'Dana')).toBe('Plan the mood board');
     expect(phrase('photos', 'Dana')).toBe('Your photos are up');
   });
   it('names A year since as itself, whatever its kind', () => {

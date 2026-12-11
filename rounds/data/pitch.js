@@ -4,7 +4,7 @@
 //   No reply yet: the follow ups (or their usual moves) carry on as they were.
 //   Not now: Rounds lets a prospect go quietly (nothing more planned, as
 //     after the last follow up); anyone else keeps their usual moves.
-//   Yes, let's shoot: they're a Client now, with a thank-you for the yes
+//   Yes, let's shoot: they're a Client now, with the mood board to plan (11 Dec; was a thank-you for the yes)
 //     today, and they pass to Ref for a mood board (data/to-ref.js).
 // Someone who asks to shoot first gets the same Yes from their page's menu.
 // An answer can be changed: each starts from how they were before the first.

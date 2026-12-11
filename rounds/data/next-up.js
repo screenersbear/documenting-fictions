@@ -9,7 +9,7 @@ import { KIND_KEYS } from './kinds.js';
 
 // [who] is their name as Rounds has it.
 const NEXT = {
-  thanks: 'a thank-you to [who]', yes: 'a thank-you for the yes to [who]', delivered: 'following up with [who] on the photos', photos: 'telling [who] the photos are up',
+  thanks: 'a thank-you to [who]', yes: 'the mood board for [who]', delivered: 'following up with [who] on the photos', photos: 'telling [who] the photos are up',
   hello: 'a hello to [who]', checkin: 'a check-in with [who]', together: 'asking [who] to work together', intros: 'asking [who] for intros',
   refresh: 'a refresh offer to [who]', followup: 'a follow-up with [who]', pitch: 'a pitch to [who]',
 };

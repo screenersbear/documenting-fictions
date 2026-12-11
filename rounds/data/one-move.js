@@ -48,7 +48,13 @@ export const WITH = {
   refresh: 'Offered [who] a refresh', followup: 'Followed up with [who]', pitch: 'Pitched [who]', other: 'Reached out to [who]',
 };
 export const YEAR_WITH = 'Sent [who] a final, a year on';
-export const withWhat = (line) => (line.year ? YEAR_WITH : WITH[line.kind] || WITH.other);
+// A yes planned (data/board-plan.js: its line has board, the day or 'none'); before 11 Dec a yes was a thank-you.
+export const BOARD_WITH = { set: 'Set a mood board date for [who]', none: 'No mood board for [who]' };
+export const withWhat = (line) => {
+  if (line.year) return YEAR_WITH;
+  if (line.kind === 'yes' && line.board) return line.board === 'none' ? BOARD_WITH.none : BOARD_WITH.set;
+  return WITH[line.kind] || WITH.other;
+};
 export const withWords = (line, name) => withWhat(line).replace('[who]', firstName(name) || 'them');
 
 // A move deleted (lines: the whole log). An extra one takes back what it

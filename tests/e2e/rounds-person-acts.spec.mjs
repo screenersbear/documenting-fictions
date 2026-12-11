@@ -44,7 +44,7 @@ test('+ PROMISE on their page adds one; due today, it is a card on Today that op
   await ctx.close();
 });
 
-test("SHOOTING TOGETHER SOON? asks, and a yes makes them a Client with the thanks next; then it's gone (Starky, 5 Dec)", async ({ browser }, testInfo) => {
+test("SHOOTING TOGETHER SOON? asks, and a yes makes them a Client with the mood board to plan next (11 Dec); then it's gone (Starky, 5 Dec)", async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await junesPage(browser, testInfo);
   await page.click('#view .person-acts [data-yes]');
   const ask = await opened(page, 'Shooting together soon?');
@@ -55,8 +55,8 @@ test("SHOOTING TOGETHER SOON? asks, and a yes makes them a Client with the thank
   await page.click('#view .person-acts [data-yes]');
   await (await opened(page, 'Shooting together soon?')).locator('[data-key="yes"]').click();
   await expect(page.locator('#view .person-line')).toHaveText('Client now.');
-  await expect(page.locator('#toast')).toContainText('June is a Client now.');
-  await expect(page.locator('#view .person-next-what')).toHaveText('Say thanks for the yes');
+  await expect(page.locator('#toast')).toContainText('June is a Client now. Plan the mood board next.');
+  await expect(page.locator('#view .person-next-what')).toHaveText('Plan the mood board');
   await expect(page.locator('#view .person-act')).toHaveText(['Promise']);
   expect(problems).toEqual([]);
   await ctx.close();
