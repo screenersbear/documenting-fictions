@@ -5,7 +5,7 @@
 // notebooks keep the sample under their own names while it's walked. Back on
 // the shelf the walk ends; CLEAR THE SAMPLE takes it all away. Someone new is
 // offered it once.
-import { test, expect } from '@playwright/test';
+import { test, expect, chromium } from '@playwright/test';
 import { freshPage } from './_helpers.mjs';
 
 const card = (page) => page.locator('.df-walk');
@@ -17,7 +17,12 @@ const sampleDbs = (page) => page.evaluate(async () => (await indexedDB.databases
 
 test('the walk: Rounds, Ref, The Eye, Layouts, Rounds, then back to a shelf that is still yours', async ({ browser }, testInfo) => {
   test.setTimeout(90000);
-  const { ctx, page, problems } = await freshPage(browser, testInfo, '/', { returning: true });
+  // Layouts makes the posts from Blobs it keeps in the phone's database, and
+  // Playwright's WebKit can't keep a Blob there (its windows are private
+  // ones; layouts-from-eye.spec.mjs). So on the iPhone project this runs in
+  // Chromium made to look like that iPhone.
+  const own = browser.browserType().name() === 'webkit' ? await chromium.launch() : null;
+  const { ctx, page, problems } = await freshPage(own || browser, testInfo, '/', { returning: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => localStorage.setItem('rounds-book', 'fern'));
   await page.reload();
@@ -63,8 +68,14 @@ test('the walk: Rounds, Ref, The Eye, Layouts, Rounds, then back to a shelf that
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('df-sample'))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('rounds-book'))).toBe('fern');
   expect(await sampleDbs(page)).toContain('df-sample-rounds');
-  await page.click('#optionsBtn');
-  await page.locator('.sheet.opts [data-sample-clear]').click();
+  // Options waits while the notebook's book is put back on the shelf.
+  const clear = page.locator('.sheet.opts [data-sample-clear]');
+  await expect(async () => {
+    await page.click('#optionsBtn');
+    await expect(clear).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
+  await page.waitForTimeout(500); // a sheet ignores taps for its first 450ms
+  await clear.click();
   await expect.poll(() => sampleDbs(page)).toEqual([]);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('df-sample:')))).toEqual([]);
   await expect(page.locator('.sheet.opts [data-sample-clear]')).toHaveCount(0);
@@ -75,6 +86,7 @@ test('the walk: Rounds, Ref, The Eye, Layouts, Rounds, then back to a shelf that
   await expect(card(page)).toHaveCount(0);
   expect(problems).toEqual([]);
   await ctx.close();
+  if (own) await own.close();
 });
 
 test('END THE WALK goes back to the shelf at any stop', async ({ browser }, testInfo) => {
