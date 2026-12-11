@@ -29,9 +29,10 @@ export { dueLine };
 export const listedAs = (p) => ({ name: p.name, instagram: p.instagram, tiktok: p.tiktok, roundsId: p.id, at: p.updatedAt || '' });
 
 // Their page on the shelf (everything with them in all four), or null:
-// outside the suite, or before the list has them.
+// outside the suite, before the list has them, or while the sample shoot is
+// walked (the shelf is outside the sample, so its page wouldn't have them).
 export async function shelfPageOf(p) {
-  if (!D() || !D().personFor) return null;
+  if (!D() || !D().personFor || window.DF_SUITE?.sample) return null;
   const r = await D().personFor(listedAs(p)).catch(() => null);
   return r ? D().personUrl(r.id) : null;
 }

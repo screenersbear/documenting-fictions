@@ -59,6 +59,9 @@ test('the walk: Rounds, Ref, The Eye, Layouts, Rounds, then back to a shelf that
   await next(page, 'Sample · 5 of 5 · Rounds');
   await expect(page.locator('#view .person-name')).toHaveText('Noor Haddad');
   await expect(page.locator('#view')).toContainText('Your photos are up');
+  // The shelf is outside the sample, so her page there isn't offered.
+  await page.waitForTimeout(500);
+  await expect(page.locator('.person-everything')).toHaveCount(0);
   await expect(card(page).locator('[data-walk-main]')).toHaveText('Finish');
 
   // Finish: the shelf, the walk over, the sample kept until it's cleared.
