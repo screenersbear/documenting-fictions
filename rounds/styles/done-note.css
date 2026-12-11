@@ -10,5 +10,5 @@
 .pick-chip.on { background: var(--text); color: #FFD100; }
 .done-note-btns { display: flex; gap: 4px; align-items: center; margin-top: 24px; }
 .done-note-btns .btn { flex: 1; height: 50px; }
-.done-note-btns .btn.primary { color: var(--partner); } /* SAVE in mango, as in thanks/02 */
+.done-note-btns .btn.primary { color: var(--ink-mark); } /* SAVE in the button's own text colour (mango on the ink one, as in thanks/02) */
 /* Done today: the note under the move, in light type. */

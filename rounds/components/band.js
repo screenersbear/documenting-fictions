@@ -1,13 +1,14 @@
-// The band on top of Today, People and Promises (DESIGN.md 9.1): the title
-// in mango, its two ring buttons (the list, what's pending everywhere:
-// shared/components/pending-sheet.js, 29 Nov; and Options), Rounds' mark (an arc with three stops: a mango arc, teal and
-// white stops, cut by the band's foot), and the label line: where you are,
+// The band on top of Today, People and Promises (DESIGN.md 9.1), in the
+// colours of Rounds' cover (styles/band-colors.css): the title, its two ring
+// buttons (the list, what's pending everywhere: shared/components/pending-sheet.js,
+// 29 Nov; and Options), Rounds' mark (an arc with three stops, as on the cover:
+// on teal an ink arc with mango and white stops, cut by the band's foot), and the label line: where you are,
 // a hairline, today's date. And the short band on a person's page (9.3).
 import { esc } from './util.js';
 import { MENU, BACK, MORE } from './icons.js';
 
 const ring = (label, attr, svg) => `<button type="button" class="ring-btn" ${attr} aria-label="${label}"><span>${svg}</span></button>`;
-const MARK = '<svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><path d="M8 40 A32 32 0 0 1 72 40" fill="none" stroke="#FFD100" stroke-width="6"/><circle cx="12.3" cy="24" r="7" fill="#14BFA0"/><circle cx="40" cy="8" r="5.5" fill="#FFFFFF"/><circle cx="67.7" cy="24" r="4" fill="#14BFA0"/></svg>';
+const MARK = '<svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><path d="M8 40 A32 32 0 0 1 72 40" fill="none" stroke-width="6" style="stroke:var(--partner)"/><circle cx="12.3" cy="24" r="7" style="fill:var(--stop)"/><circle cx="40" cy="8" r="5.5" fill="#FFFFFF"/><circle cx="67.7" cy="24" r="4" style="fill:var(--stop)"/></svg>';
 
 // SAT 14 NOV (the capitals are the band's).
 export const bandDate = (d = new Date()) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');

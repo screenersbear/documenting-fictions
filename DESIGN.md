@@ -102,8 +102,11 @@ The steps are the band colour blended into paper at 75%, 50%, 25% and 10%. The m
 own values; the other four are worked out the same way.
 
 **Defaults per app (Decided, round 2):** The Eye `mango`, Ref `ocean`, Layouts `berry` (was `orange`). **Rounds (14 Nov):**
-inside, the Black pair (band `#313D45` with mango `#FFD100`); its cover on the shelf is `leaf` teal `#14BFA0` with the arc in
-ink and mango stops. It is the one notebook whose inside differs from its cover, on purpose: don't make them match. The shelf has no colour of its own: paper, with each book in its notebook's colour.
+its cover on the shelf is `leaf` teal `#14BFA0` with the arc in ink and mango stops. **Since 11 Dec the inside matches the
+cover** (Starky: "make Rounds inside look more like the notebook on the outside"; until then it was the Black pair on purpose):
+the band is the cover's colour, with the cover's own ink as its partner (on teal: berry blade black, not crimson) and the arc's
+side stops in the cover's stop colour (`rounds/styles/band-colors.css`, `components/books.js` inks). Picking another cover
+colour on the shelf changes the inside too. The shelf has no colour of its own: paper, with each book in its notebook's colour.
 
 ### 4.3 Mark colours
 

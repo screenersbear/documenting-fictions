@@ -8,5 +8,5 @@
 .big-btn-words { flex: 1; min-width: 0; }
 .big-btn-words b { display: block; font: 700 14px/18px var(--ui); letter-spacing: .12em; text-transform: uppercase; }
 .big-btn-words span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/17px var(--ui); opacity: .8; }
-.big-btn-ink { background: var(--ink); color: var(--partner); }
-.big-btn-ink .big-btn-plus { background: var(--partner); color: var(--ink); }
+.big-btn-ink { background: var(--ink); color: var(--ink-mark); }
+.big-btn-ink .big-btn-plus { background: var(--ink-mark); color: var(--ink); }

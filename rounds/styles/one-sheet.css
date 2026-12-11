@@ -26,7 +26,7 @@
 .move-draft[hidden] { display: none; }
 .one-btns { display: flex; gap: 8px; margin-top: auto; padding-top: 20px; }
 .one-btns .btn { flex: 1; min-width: 0; }
-.one-btns .btn.primary { color: var(--partner); } /* DONE in mango, as in rounds/08 */
+.one-btns .btn.primary { color: var(--ink-mark); } /* DONE in the button's own text colour (mango on the ink one, as in rounds/08) */
 /* A year since: one of the shoot's finals, as it is, ready to share. */
 .move-final { display: flex; align-items: flex-end; gap: 12px; margin-top: 12px; }
 .move-final[hidden] { display: none; }
@@ -50,7 +50,7 @@
 .save-msg { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #EFEFEA; cursor: pointer; }
 .save-msg[hidden] { display: none; }
 .save-msg-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.save-msg-box { flex: none; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--text); color: var(--partner); }
+.save-msg-box { flex: none; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--text); color: #FFD100; }
 .save-msg-box svg { visibility: hidden; }
 .save-msg-input:checked + .save-msg-box { background: var(--text); box-shadow: none; }
 .save-msg-input:checked + .save-msg-box svg { visibility: visible; }
