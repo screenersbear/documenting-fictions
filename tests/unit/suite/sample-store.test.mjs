@@ -96,9 +96,12 @@ describe('seed', () => {
   });
   it("matches Rounds' own stores and version", async () => {
     const { readFileSync } = await import('node:fs');
-    const db = readFileSync('rounds/data/db.js', 'utf8');
-    expect(db).toContain("const KEYS = { people: 'id', moves: 'id', photos: 'id', messages: 'kind', settings: 'key', passed: 'id', tombstones: 'id' };");
-    expect(db).toContain('indexedDB.open(DB_NAME, 2)');
+    // Read in the joined copy the phone runs (rounds/data/db.js itself is
+    // rewritten while the mutation tests run).
+    const db = readFileSync('rounds/built/app.js', 'utf8');
+    expect(db).toMatch(/KEYS(\$\d+)?=\{people:`id`,moves:`id`,photos:`id`,messages:`kind`,settings:`key`,passed:`id`,tombstones:`id`\}/);
+    const name = db.match(/const (DB_NAME(\$\d+)?)=`rounds`;/)[1];
+    expect(db).toContain(`indexedDB.open(${name},2)`);
   });
   it('is there once it is put away', async () => {
     expect(St.has(phone())).toBe(false);
