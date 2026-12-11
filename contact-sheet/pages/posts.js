@@ -13,6 +13,7 @@ import { toast } from '../components/toast.js';
 import { esc, debounce, loadImage } from '../components/util.js';
 import { previewCanvas } from '../components/render.js';
 import { openExport } from './export.js';
+import { shotsIn } from '../data/auto-layout.js';
 
 const D = () => window.DFData;
 const C = () => window.DFConnect;
@@ -22,7 +23,8 @@ const NOTE = {
 };
 
 function postHtml({ p }, i) {
-  const what = p.post === 'single' ? 'Single' : `Carousel, ${p.slides} ${p.slides === 1 ? 'shot' : 'shots'}`;
+  const shots = shotsIn(p);
+  const what = p.post === 'single' ? 'Single' : `Carousel, ${shots} ${shots === 1 ? 'shot' : 'shots'}`;
   const dots = p.slides > 1 ? `<div class="posts-dots" aria-hidden="true">${'<span></span>'.repeat(p.slides)}</div>` : '';
   return `<section class="posts-post" data-post="${esc(p.id)}">
     <p class="posts-label">Post ${i + 1} · ${esc(what)}</p>

@@ -1,16 +1,20 @@
 // Finals from The Eye made into posts (round 2, connect/03). When a shoot's
 // finals have been passed on (a 'finals' link in df-links, made by The
 // Eye), Layouts copies them in and makes two drafts, both 3:4: a carousel
-// and a single (which finals go where: DFConnect.pickPosts), each with a
-// caption from the shoot. Nothing is ever posted: they wait in the list.
+// of up to 13 laid out the way Moebius lays them out (auto-layout.js, 10
+// Dec) and a single (which finals go where: DFConnect.pickPosts), each with
+// a caption from the shoot. Nothing is ever posted: they wait in the list.
 // The Eye's finals are only read, from its storage on this phone.
 import { saveProject, photosForProject, listProjects, deleteProject } from './db.js';
 import { importFiles } from './photos.js';
 import { stripLayout } from './templates.js';
+import { autoLayout } from './auto-layout.js';
 import { previewCanvas } from '../components/render.js';
 import { loadImage, canvasToBlob } from '../components/util.js';
 
 const EYE_PHOTOS = 'starky-moodboards';
+// As many finals as Moebius put in each carousel he built (10 Dec).
+export const CAROUSEL_MOST = 13;
 const D = () => window.DFData;
 const C = () => window.DFConnect;
 const ready = () => !!(D() && C() && D().linksWhere);
@@ -81,7 +85,9 @@ async function makePost(link, finals, picks, kind) {
   const files = await Promise.all(picks.map((i) => asFile(finals[i].src, `${title} ${i + 1}.jpg`)));
   const { photos } = await importFiles(p.id, files);
   const ids = photos.map((ph) => ph.id);
-  const made = { ...p, ...stripLayout(ids), photoIds: ids };
+  const sizes = Object.fromEntries(photos.map((ph) => [ph.id, ph]));
+  const laid = kind === 'carousel' ? autoLayout({ ...p, ...stripLayout([]) }, ids, sizes).project : { ...p, ...stripLayout(ids) };
+  const made = { ...laid, photoIds: ids };
   made.thumb = await thumbOf(made, photos);
   return saveProject(made);
 }
@@ -92,7 +98,7 @@ async function postsFor(link) {
   // Layouts shut while it was making them leaves a post or two half made: those go first.
   for (const p of await listProjects()) if (p.fromEye === link.id) await deleteProject(p.id);
   const finals = await eyeFinals(link.fromId);
-  const { carousel, single } = C().pickPosts(finals.length);
+  const { carousel, single } = C().pickPosts(finals.length, CAROUSEL_MOST);
   // The single first, so the carousel sits above it in the list (newest first).
   const one = single !== null ? await makePost(link, finals, [single], 'single') : null;
   const many = carousel.length ? await makePost(link, finals, carousel, 'carousel') : null;

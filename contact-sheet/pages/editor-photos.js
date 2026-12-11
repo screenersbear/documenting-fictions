@@ -10,9 +10,11 @@ import { openSheet } from '../components/sheet.js';
 import { choiceSheet } from '../components/dialogs.js';
 import { toast } from '../components/toast.js';
 import { ICONS } from '../components/icons.js';
+import { addAutoFill } from './editor-auto-fill.js';
 
 export function addPhotosInOut(ed) {
   Object.assign(ed, { importInto, addPhotos, openSwap, trayTap });
+  addAutoFill(ed);
   // ---------- Photos in and out ----------
   // targetIds: the frames to fill first, in order (one id or a list).
   async function importInto(files, targetIds = []) {
@@ -48,10 +50,12 @@ export function addPhotosInOut(ed) {
         message: open ? `${photosLine}, ${open === 1 ? 'one empty box' : `${open} empty boxes`}.` : `${photosLine} without a box.`,
         options: [
           { key: 'slides', label: `Add ${room} ${word}`, detail: open ? `Fills the empty boxes, then one photo on each new ${pageWord(ed.p)}.` : `One photo on each new ${pageWord(ed.p)}.` },
+          ed.autoFillOption(),
           { key: 'tray', label: 'Keep them in the tray', detail: 'Nothing goes on the pages yet.' },
-        ],
+        ].filter(Boolean),
       });
-      if (key === 'slides' && !ed.destroyed) {
+      if (key === 'auto' && !ed.destroyed) ed.autoFill();
+      else if (key === 'slides' && !ed.destroyed) {
         fillEmpty();
         for (let n = 0; n < room && queue.length; n++) {
           ed.apply(insertSlide(ed.p, ed.p.slides));

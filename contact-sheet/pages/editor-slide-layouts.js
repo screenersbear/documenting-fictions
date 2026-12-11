@@ -170,6 +170,7 @@ export function addSlideLayouts(ed) {
         { key: 'borders', label: 'Background and borders', detail: 'The background color, and space around the photos.' },
         { key: 'template', label: 'Save as template', detail: 'Keeps the boxes, not the photos.' },
         ...(isStory(ed.p) || isPrint(ed.p) ? [] : [{ key: 'grid', label: 'Profile preview', detail: 'How the first slide looks in your profile grid.' }]),
+        ...(unused.length ? [ed.autoFillOption()] : []),
         ...(unused.length ? [{ key: 'clear', label: 'Remove unused photos', detail: `${unused.length} in the tray, not in a box.` }] : []),
         { key: 'delete', label: 'Delete layout', detail: 'It and its photos go from this device.', danger: true },
       ],
@@ -179,6 +180,7 @@ export function addSlideLayouts(ed) {
     else if (key === 'borders') openBorders();
     else if (key === 'template') saveAsTemplate();
     else if (key === 'grid') openGrid();
+    else if (key === 'auto') ed.autoFill();
     else if (key === 'clear') {
       ed.p.photoIds = ed.p.photoIds.filter((pid) => ed.usedIds().has(pid));
       ed.renderTray();

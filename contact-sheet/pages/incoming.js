@@ -1,8 +1,9 @@
 // INCOMING (Starky, 6 Dec): the posts made from a shoot's finals in The
 // Eye. Ones not looked over yet are slips at the top (posts-slip.js); below
 // them, each hand-off looked over or tucked away, newest first: who it's from and when, the shoot, how
-// many finals and posts, the posts as rows (open one to edit it), and LOOK
-// THEM OVER, which opens the posts' page (posts.js). Nothing yet: the
+// many finals and posts, the posts as rows (open one to edit it), LOOK
+// THEM OVER, which opens the posts' page (posts.js), and CLEAR, which takes
+// it off Incoming and leaves its posts in the list (incoming-clear.js). Nothing yet: the
 // section's mark, big, with one line under it (DESIGN.md 7).
 import { incomingOf, incomingLine } from '../data/incoming.js';
 import { tocRowHtml } from '../components/toc-row.js';
@@ -33,7 +34,10 @@ export function incomingHtml(links, projects, thumbs, slips = false) {
         <h3 class="in-title">${esc(String(link.title || '').trim() || 'From a shoot')}</h3>
         <p class="in-line">${esc(incomingLine(link.count || 0, posts.length))}</p>
         <div class="in-rows">${posts.map((p) => tocRowHtml(p, thumbs.get(p.id))).join('')}</div>
-        <button type="button" class="in-open" data-in-open="${esc(link.id)}">Look them over</button>
+        <div class="in-acts">
+          <button type="button" class="in-open" data-in-open="${esc(link.id)}">Look them over</button>
+          <button type="button" class="in-clear" data-in-clear="${esc(link.id)}">Clear</button>
+        </div>
       </section>`;
   }).join('');
   return groups || (slips ? '' : EMPTY);
