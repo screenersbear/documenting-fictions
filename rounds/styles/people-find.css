@@ -23,7 +23,7 @@
 .look-alike + [data-people] .people-grid, [data-sort-row] + [data-people] .people-grid { margin-top: 14px; }
 .person-card-line { display: block; margin-top: 2px; font: 400 12px/16px var(--ui); color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .today-count-row { display: flex; align-items: center; gap: 14px; }
-.today-reach { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px 0 12px; border-radius: 20px; background: var(--ink); color: var(--partner);
+.today-reach { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px 0 12px; border-radius: 20px; background: var(--ink); color: var(--ink-mark);
   font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; }
 .today-reach svg { width: 14px; height: 14px; }
 /* Done today: tap the move to see what you said. */
