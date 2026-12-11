@@ -155,11 +155,15 @@ test('CLEAR asks first, then takes a hand-off off Incoming; its posts stay in La
   await group.locator('[data-in-clear]').click();
   const sheet = page.locator('.sheet-small');
   await expect(sheet.locator('.sheet-message')).toHaveText('It comes off Incoming. Its 2 posts stay in your layouts, photos and all.');
+  // A sheet ignores taps for its first 450ms (components/sheet.js).
+  await page.waitForTimeout(500);
   await sheet.locator('[data-no]').click();
   await expect(sheet).toHaveCount(0);
   await expect(group).toHaveCount(1);
   // Yes: off Incoming, for good.
   await group.locator('[data-in-clear]').click();
+  await expect(sheet).toHaveCount(1);
+  await page.waitForTimeout(500);
   await page.locator('.sheet-small [data-yes]').click();
   await expect(group).toHaveCount(0);
   await expect(page.locator('.in-empty')).toBeVisible();

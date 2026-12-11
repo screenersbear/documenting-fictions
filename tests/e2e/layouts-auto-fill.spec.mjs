@@ -21,19 +21,26 @@ async function newLayout(browser, testInfo) {
   return { ctx, page, problems };
 }
 
-// n tall photos added from the phone. Not waited for: it may stop at a sheet.
-const addPhotos = (page, n) => page.evaluate(async (n) => {
-  const files = [];
-  for (let i = 0; i < n; i++) {
-    const c = document.createElement('canvas');
-    c.width = 60; c.height = 80;
-    const g = c.getContext('2d');
-    g.fillStyle = `hsl(${i * 50}, 60%, 50%)`;
-    g.fillRect(0, 0, 60, 80);
-    files.push(new File([await new Promise((ok) => c.toBlob(ok, 'image/png'))], `p${i}.png`, { type: 'image/png' }));
-  }
-  window.__done = window.__editor.importInto(files, []);
-}, n);
+// n tall photos added from the phone, made as layouts-from-eye makes its
+// finals (a JPEG, which the iPhone's browser here takes too). Not waited
+// for: it may stop at a sheet. Resolves once they're in the layout.
+async function addPhotos(page, n) {
+  const had = await page.evaluate(() => window.__editor.p.photoIds.length);
+  await page.evaluate(async (n) => {
+    const files = [];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('canvas');
+      c.width = 60; c.height = 80;
+      const g = c.getContext('2d');
+      g.fillStyle = `hsl(${i * 47} 60% 55%)`;
+      g.fillRect(0, 0, 60, 80);
+      const blob = await (await fetch(c.toDataURL('image/jpeg', 0.8))).blob();
+      files.push(new File([blob], `p${i}.jpg`, { type: 'image/jpeg' }));
+    }
+    window.__done = window.__editor.importInto(files, []);
+  }, n);
+  await expect.poll(() => page.evaluate(() => window.__editor.p.photoIds.length), { timeout: 15000 }).toBe(had + n);
+}
 const state = (page) => page.evaluate(() => {
   const p = window.__editor.p;
   return { slides: p.slides, placed: p.frames.filter((f) => f.photoId).map((f) => f.photoId), photos: p.photoIds.length, frames: p.frames.length };
@@ -43,7 +50,7 @@ test('Layouts editor: AUTO FILL after adding photos lays them all out, opener to
   const { ctx, page, problems } = await newLayout(browser, testInfo);
   await addPhotos(page, 6);
   const sheet = page.locator('.sheet-small');
-  await expect(sheet.locator('h2')).toHaveText('More photos than boxes');
+  await expect(sheet.locator('h2')).toHaveText('More photos than boxes', { timeout: 15000 });
   const auto = sheet.locator('.choice[data-key="auto"]');
   await expect(auto.locator('.choice-label')).toHaveText('Auto fill');
   await expect(auto.locator('.choice-detail')).toHaveText('The 6 photos in the tray laid out: a big opener, a smaller breather, pairs and grids, a big close.');
@@ -70,6 +77,7 @@ test('Layouts editor: AUTO FILL in the ••• menu adds pages at the end and 
   await addPhotos(page, 1);
   await page.evaluate(() => window.__done);
   await addPhotos(page, 3);
+  await expect(page.locator('.sheet-small h2')).toHaveText('More photos than boxes', { timeout: 15000 });
   await page.waitForTimeout(500);
   await page.locator('.sheet-small .choice[data-key="tray"]').click();
   await page.evaluate(() => window.__done);
