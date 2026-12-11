@@ -48,8 +48,9 @@ export function unfill(text, values, had = '') {
     const v = words(k).toLowerCase();
     if (seen.has(v)) continue;
     seen.add(v);
-    const re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(words(k))}(?![\\p{L}\\p{N}])`, 'giu');
-    out = out.split(/(\[\w+\])/).map((part, i) => (i % 2 ? part : part.replace(re, `[${k}]`))).join('');
+    // No look-behind here: Safari 12 (iOS 12) can't read one. The letter before is kept instead.
+    const re = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(words(k))}(?![\\p{L}\\p{N}])`, 'giu');
+    out = out.split(/(\[\w+\])/).map((part, i) => (i % 2 ? part : part.replace(re, (m, before) => `${before}[${k}]`))).join('');
   }
   return out;
 }

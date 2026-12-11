@@ -3,6 +3,31 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<!-- Older Safari (iOS 12, Starky's iPad mini 3) can't read today's code: old/ holds a copy it can (tools/old-copy.mjs).
+     Only a browser that can't read today's code, or ?old in the address, switches to it: today's files from built/
+     then never start, and each one's copy from old/ takes its place (window.dfOld, below and after each script). -->
+<script>
+(function () {
+  var old = /[?&]old\b/.test(location.search);
+  try { new Function('a', 'class B { static c = 1; #d = 2 } return a?.b ?? (a ||= B)'); } catch (e) { old = true; }
+  if (!old) return;
+  var mine = /(^|\/)built\/[\w.-]+\.(js|css)$/;
+  window.dfOld = function (src) { document.write('<script src="' + src + '"><\/script>'); };
+  document.documentElement.className += ' df-old';
+  new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      Array.prototype.forEach.call(m.addedNodes, function (n) {
+        var script = n.nodeName === 'SCRIPT';
+        var src = script ? n.getAttribute('src') : n.nodeName === 'LINK' && n.rel === 'stylesheet' ? n.getAttribute('href') : null;
+        if (!src || !mine.test(src)) return;
+        if (script) n.type = 'df/old-copy-instead';
+        else n.href = src.replace('built/', 'old/');
+      });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  window.dfOld('old/fixes.js');
+})();
+</script>
 <!-- interactive-widget (the page shrinks for the keyboard) only on Android, whose browsers know it: Safari logs an error for it. -->
 <script>if (/Android/i.test(navigator.userAgent)) document.querySelector('meta[name="viewport"]').content += ', interactive-widget=resizes-content';</script>
 <title>The Eye</title>
@@ -11,6 +36,7 @@
 <script src="../suite.js"></script>
 <!-- What the notebooks share, window.DFData: the suite's shared/data/, copied into data/shared/ and joined in order into one file (files.txt lists them). -->
 <script src="built/shared-data.js"></script>
+<script>window.dfOld && dfOld('old/shared-data.js')</script>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#ffffff" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -69,8 +95,9 @@
 <!-- The screens and popups: their markup is in pages/ and components/ (files.txt lists the pieces in order), joined into built/markup.js, which puts it here.
      defer, here and below: both run in this order once the page is read, without holding up the rest of the page. (The page stays hidden until app.js shows it.)
      The PDF maker (lib/jspdf.umd.min.js) isn't loaded here: components/load-lib.js loads it the first time a PDF is made. -->
-<script defer src="built/markup.js"></script><div id="toast" class="toast" hidden></div>
+<script defer src="built/markup.js"></script><script>window.dfOld && dfOld('old/markup.js')</script><div id="toast" class="toast" hidden></div>
 
 <script defer src="built/app.js"></script>
+<script>window.dfOld && dfOld('old/app.js')</script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 /* Ref on a computer monitor (Starky, 2026-12-04). The rail and popups as
    cards are every notebook's (styles/shared/desktop.css); here the page
    fills the window beside the rail, the band runs its width, mood boards
-   sit side by side as tiles and the photo grids get more columns. Only on a
-   wide window with a mouse; a phone and an iPad are as they were. */
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+   sit side by side as tiles and the photo grids get more columns. On a
+   wide window with a mouse, and on an iPad held whole (Starky, 10 Dec); a phone is as it was. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
   .frame { left: var(--rail); right: 0; }
   :is(.tools, .new-board .guide-foot) { left: var(--rail); right: 0; max-width: none; }
   /* A board, the new board guide and other pages with no section bar: no rail, the whole window. */

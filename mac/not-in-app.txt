@@ -25,3 +25,5 @@ safety.config.json
 files.txt
 hub.json
 .gitignore
+# Each app's copy for Safari 12 (an iPad on iOS 12, tools/old-copy.mjs): the Mac app never loads it.
+old/
