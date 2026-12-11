@@ -109,3 +109,38 @@ test('Layouts editor: AUTO FILL in the ••• menu adds pages at the end and 
   expect(problems).toEqual([]);
   await ctx.close();
 });
+
+test('Layouts editor: AUTO FILL on the Grid sheet, while photos wait in the tray (Starky, 11 Dec: "Add it to Grid too")', async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await newLayout(browser, testInfo);
+  // With nothing in the tray, the Grid sheet has only the grids.
+  await page.locator('.ed-tools .tool[data-act="layout"]').click();
+  await expect(page.locator('.sheet-wide .layout-opt').first()).toBeVisible();
+  await expect(page.locator('.sheet-wide [data-auto]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sheet-wide')).toHaveCount(0);
+  // One photo in the box, three kept in the tray.
+  await addPhotos(page, 1);
+  await page.evaluate(() => window.__done);
+  await addPhotos(page, 3);
+  await expect(page.locator('.sheet-small h2')).toHaveText('More photos than boxes', { timeout: 15000 });
+  await page.waitForTimeout(500);
+  await page.locator('.sheet-small .choice[data-key="tray"]').click();
+  await page.evaluate(() => window.__done);
+  const first = await page.evaluate(() => ({ ...window.__editor.p.frames[0] }));
+  await page.locator('.ed-tools .tool[data-act="layout"]').click();
+  const auto = page.locator('.sheet-wide .layout-auto');
+  await expect(auto.locator('[data-auto]')).toHaveText('Auto fill');
+  await expect(auto.locator('.field-hint')).toHaveText('The 3 photos in the tray laid out on new slides at the end: a big opener, a smaller breather, pairs and grids, a big close.');
+  await page.waitForTimeout(500);
+  await auto.locator('[data-auto]').click();
+  await expect(page.locator('.sheet-wide')).toHaveCount(0);
+  const after = await state(page);
+  expect(after.slides).toBe(4);
+  expect(after.placed).toHaveLength(4);
+  expect(await page.evaluate(() => window.__editor.p.frames[0])).toEqual(first);
+  await expect(page.locator('#toast')).toContainText('3 photos laid out on 3 new slides. Undo takes it back.');
+  await page.evaluate(() => window.__editor.undo());
+  expect(await state(page)).toMatchObject({ slides: 1, placed: [first.photoId], photos: 4 });
+  expect(problems).toEqual([]);
+  await ctx.close();
+});

@@ -25,8 +25,10 @@ export function addSlideLayouts(ed) {
   }
 
   // Resolves with the chosen layout, or null. k is the slide to change, or
-  // null for a new slide at the end.
-  function pickLayout(k) {
+  // null for a new slide at the end. With withAuto, a slide's sheet also
+  // offers AUTO FILL while photos wait in the tray (Starky, 11 Dec: "Add it
+  // to Grid too"), and resolves with 'auto' when it's picked.
+  function pickLayout(k, withAuto = false) {
     const isNew = k === null;
     const word = pageWord(ed.p);
     const q = isNew ? insertSlide(ed.p, ed.p.slides) : ed.p;
@@ -35,12 +37,14 @@ export function addSlideLayouts(ed) {
     if (isNew && framesWithinSlide(ed.p, ed.p.slides - 1).length) options.push(layoutOfSlide(ed.p, ed.p.slides - 1));
     options.push(...SLIDE_LAYOUTS);
     const hasPhotos = !isNew && framesWithinSlide(ed.p, k).some((f) => f.photoId);
+    const auto = withAuto && !isNew ? ed.autoFillOption() : null;
     return new Promise((resolve) => {
       let chosen = null;
       const s = openSheet({
         title: isNew ? `New ${word}` : `${word} ${k + 1} grid`,
         className: 'sheet-wide',
         body: `
+          ${auto ? `<div class="layout-auto"><button type="button" class="btn secondary" data-auto>${esc(auto.label)}</button><p class="field-hint">${esc(auto.detail)}</p></div>` : ''}
           ${hasPhotos ? `<p class="sheet-message">Its photos move into the new boxes, in order.</p>` : ''}
           <div class="layout-grid">
             ${options.map((o, n) => `<button type="button" class="layout-opt" data-n="${n}">${layoutSvg(q, at, o)}<span>${esc(o.name)}</span></button>`).join('')}
@@ -49,6 +53,11 @@ export function addSlideLayouts(ed) {
         onClose: () => resolve(chosen),
       });
       s.body.addEventListener('click', (e) => {
+        if (e.target.closest('[data-auto]')) {
+          chosen = 'auto';
+          s.close();
+          return;
+        }
         const b = e.target.closest('[data-n]');
         if (!b) return;
         chosen = options[Number(b.dataset.n)];
@@ -66,8 +75,12 @@ export function addSlideLayouts(ed) {
   // The Grid button: a new grid of boxes for the slide on screen.
   async function layoutThisSlide() {
     const k = ed.visibleSlide();
-    const l = await pickLayout(k);
+    const l = await pickLayout(k, true);
     if (!l || ed.destroyed) return;
+    if (l === 'auto') {
+      ed.autoFill();
+      return;
+    }
     ed.apply(applySlideLayout(ed.p, k, l));
     if (ed.sel && !ed.frameById(ed.sel)) {
       ed.sel = null;

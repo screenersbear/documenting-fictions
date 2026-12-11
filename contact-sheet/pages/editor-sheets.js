@@ -56,8 +56,12 @@ export function addSheets(ed) {
       }
       if (d.layout !== undefined || d.add !== undefined) {
         const k = d.layout !== undefined ? +d.layout : null;
-        ed.pickLayout(k).then((l) => {
+        ed.pickLayout(k, true).then((l) => {
           if (!l || ed.destroyed || !s.overlay.isConnected) return;
+          if (l === 'auto') {
+            if (ed.autoFill()) draw();
+            return;
+          }
           if (k === null) ed.addSlideWith(l);
           else ed.apply(applySlideLayout(ed.p, k, l));
           if (ed.sel && !ed.frameById(ed.sel)) ed.sel = null;
