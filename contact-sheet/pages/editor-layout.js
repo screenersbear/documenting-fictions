@@ -1,6 +1,6 @@
 // The editor's zoom and layout: how big the notebook is, where its pages sit,
 // and going from one spread to the next (no page turn or slide: it just changes).
-import { SLIDE_W, pageWord } from '../data/formats.js';
+import { SLIDE_W, MAX_SLIDES, pageWord } from '../data/formats.js';
 import { spreadOf, spreadCount } from '../data/spreads.js';
 import { clamp } from '../components/util.js';
 import { OUT, RIM, GAP, PEEK, bookSize, bookLeft } from '../components/frame.js';
@@ -103,6 +103,7 @@ export function addLayout(ed) {
       : `${pageWord(ed.p, true)} ${first + 1} and ${last + 1} of ${n}`;
     const count = spreadCount(ed.p);
     ed.dotsEl.innerHTML = count > 1 ? Array.from({ length: count }, (_, i) => `<i${i === ed.spread ? ' class="on"' : ''}></i>`).join('') : '';
+    if (ed.addSlideEl) ed.addSlideEl.disabled = n >= MAX_SLIDES;
   }
 
   function setZoom(nz, cx, cy) {

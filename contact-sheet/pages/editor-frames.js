@@ -1,14 +1,14 @@
 // What a frame can do: take a photo, fit it, swap, lose its photo, go.
-import { pageWord } from '../data/formats.js';
+import { pageWord, MAX_SLIDES } from '../data/formats.js';
 import { newFrame, defaultCrop } from '../data/templates.js';
 import { clampedCrop, rotatedCrop } from '../components/placement.js';
-import { anchorSlide, removeSlide } from '../data/slides.js';
+import { anchorSlide, removeSlide, copySlideLayout } from '../data/slides.js';
 import { slideBox } from '../data/slide-layouts.js';
 import { choiceSheet } from '../components/dialogs.js';
 import { clamp } from '../components/util.js';
 
 export function addFrameActions(ed) {
-  Object.assign(ed, { select, deselect, putPhoto, emptyFrames, addFrame, rotateSel, fitSel, deleteSlide, deleteSel, frameMore });
+  Object.assign(ed, { select, deselect, putPhoto, emptyFrames, addFrame, rotateSel, fitSel, addSlideNow, deleteSlide, deleteSel, frameMore });
   // ---------- Frame actions ----------
   function select(fid) {
     if (ed.sel !== fid) ed.photoMode = false;
@@ -85,6 +85,21 @@ export function addFrameActions(ed) {
     f.crop = { ...defaultCrop(), rot: f.crop.rot || 0 };
     ed.render();
     ed.commit();
+  }
+
+  // The + under the slides: one tap makes a new slide right after the one
+  // on screen, with the same empty boxes, and goes to it (Starky, 11 Dec:
+  // "an easy one button way to add a new slide").
+  function addSlideNow() {
+    if (ed.p.slides >= MAX_SLIDES) return;
+    const k = ed.visibleSlide();
+    ed.apply(copySlideLayout(ed.p, k));
+    ed.sel = null;
+    ed.photoMode = false;
+    ed.fitIfNeeded();
+    ed.render();
+    ed.commit();
+    ed.showSlide(k + 1);
   }
 
   function deleteSlide(k) {

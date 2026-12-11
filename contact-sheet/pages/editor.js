@@ -8,7 +8,8 @@
 // and everything drawn over the photos stays grey, white or black, so the
 // colours of the photos are never thrown off by the app's own.
 // Its parts are in the editor-*.js files beside this one.
-import { slideH } from '../data/formats.js';
+import { slideH, pageWord } from '../data/formats.js';
+import { ICONS } from '../components/icons.js';
 import { defaultCrop } from '../data/templates.js';
 import { clampedCrop } from '../components/placement.js';
 import { keepInSpreads } from '../data/spreads.js';
@@ -203,10 +204,11 @@ export async function mountEditor(view, id) {
       <div class="ed-under" data-name>
         <button type="button" class="ed-name-btn" data-act="rename" aria-label="Rename this layout"><span>${esc(p.name)}</span></button>
         <span class="ed-dots" data-dots aria-hidden="true"></span>
+        <button type="button" class="ed-add-slide" data-act="add-slide" aria-label="Add a ${esc(pageWord(p))}">${ICONS.plus}</button>
       </div>
       <div class="ed-adjust" data-adjust hidden>
         <span class="ed-adjust-label">Zoom</span>
-        <input type="range" min="1" max="5" step="0.01" value="1" data-zoom aria-label="Photo zoom" />
+        <input type="range" min="0.5" max="5" step="0.01" value="1" data-zoom aria-label="Photo zoom" />
         <button type="button" class="small-btn primary" data-act="adjust-done">Done</button>
       </div>
       <div class="tray" data-tray></div>
@@ -230,6 +232,7 @@ export async function mountEditor(view, id) {
   const zoomInput = $('[data-zoom]'); ed.zoomInput = zoomInput;
   ed.whereEl = $('[data-where]');
   ed.dotsEl = $('[data-dots]');
+  ed.addSlideEl = $('[data-act="add-slide"]');
   ed.shadowEl = $('[data-shadow]');
   const nameEl = $('[data-name]'); ed.nameEl = nameEl;
   const trayEl = $('[data-tray]'); ed.trayEl = trayEl;
@@ -268,7 +271,7 @@ export async function mountEditor(view, id) {
   if (!p.thumb) thumbSoon();
 
   // Testing aid only: lets a test drive the editor without a camera roll.
-  window.__editor = { p, photos, importInto: ed.importInto, render: ed.render, commit, undo, redo, get z() { return ed.z; }, get spread() { return ed.spread; }, get flipping() { return ed.flipping; }, setZoom: ed.setZoom, fitTo: ed.fitTo, select: ed.select, openSwap: ed.openSwap, flipTo: ed.flipTo, showSlide: ed.showSlide };
+  window.__editor = { p, photos, importInto: ed.importInto, render: ed.render, commit, undo, redo, get z() { return ed.z; }, get spread() { return ed.spread; }, get flipping() { return ed.flipping; }, setZoom: ed.setZoom, fitTo: ed.fitTo, select: ed.select, openSwap: ed.openSwap, flipTo: ed.flipTo, showSlide: ed.showSlide, addSlideNow: ed.addSlideNow };
 
   return function destroy() {
     ed.destroyed = true;

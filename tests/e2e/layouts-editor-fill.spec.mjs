@@ -28,9 +28,10 @@ test('Layouts editor: on a phone one slide fills the width, in the middle', asyn
   // Most of the 390px screen, with the same room on each side.
   expect(fr.width).toBeGreaterThan(280);
   expect(Math.abs(fr.x - (390 - fr.x - fr.width))).toBeLessThan(3);
-  // Only the name sits under it: Add a slide is in SLIDES (Starky, 1 Dec).
+  // The name sits under it, and the + that adds a slide (Starky, 11 Dec;
+  // until then Add a slide was only in SLIDES).
   await expect(page.locator('.ed-name-btn')).toBeVisible();
-  await expect(page.locator('[data-act="add-slide"], .ed-add')).toHaveCount(0);
+  await expect(page.locator('.ed-under [data-act="add-slide"]')).toBeVisible();
   expect(problems).toEqual([]);
   await ctx.close();
 });

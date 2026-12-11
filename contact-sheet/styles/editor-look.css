@@ -39,6 +39,11 @@
 .ed-dots:empty { display: none; }
 .ed-dots i { width: 6px; height: 6px; border-radius: 3px; background: #D6DADD; }
 .ed-dots i.on { width: 18px; background: var(--text); }
+/* The + (Starky, 11 Dec): one tap adds a slide after the one on screen.
+   A 32px ink disc, the plus in the paper colour. */
+.ed-add-slide { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--on-ink); }
+.ed-add-slide svg { width: 18px; height: 18px; stroke-width: 2.5; }
+.ed-add-slide:disabled { opacity: .35; }
 
 /* The tray: + PHOTOS ringed in the notebook's colour, the shots 52px. */
 .tray { gap: 6px; margin: 0; padding: 10px 16px 12px; border-top: 1px solid #E1E1DC; background: var(--paper); }

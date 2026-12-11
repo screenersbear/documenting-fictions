@@ -797,6 +797,9 @@ body[data-route=edit]{background:var(--paper)}
 .ed-dots:empty{display:none}
 .ed-dots i{background:#d6dadd;border-radius:3px;width:6px;height:6px}
 .ed-dots i.on{background:var(--text);width:18px}
+.ed-add-slide{background:var(--ink);width:32px;height:32px;color:var(--on-ink);border:0;border-radius:50%;flex:none;place-items:center;padding:0;display:grid}
+.ed-add-slide svg{stroke-width:2.5px;width:18px;height:18px}
+.ed-add-slide:disabled{opacity:.35}
 .tray{background:var(--paper);border-top:1px solid #e1e1dc;gap:6px;margin:0;padding:10px 16px 12px}
 .tray-add{width:52px;height:52px;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--band-on-paper,var(--ink));font:700 10px/12px var(--ui);letter-spacing:.06em;text-transform:uppercase;background:0 0;border:0;border-radius:4px;gap:2px}
 .tray-add svg{width:18px;height:18px}

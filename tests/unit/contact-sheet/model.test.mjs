@@ -336,10 +336,27 @@ describe('placement', () => {
   it('scales by the zoom and lets the centre travel further', () => {
     expect(M.placement(square({ zoom: 2, cx: 0, cy: 0 }), wide)).toEqual({ s: 2, rw: 2000, rh: 1000, cx: 0.125, cy: 0.25, rot: 0, px: -750, py: -250 });
   });
-  it('never zooms out below covering the frame', () => {
-    expect(M.placement(square({ zoom: 0.5 }), wide).s).toBe(1);
+  it('zooms out below covering the frame, leaving space around the photo', () => {
+    expect(M.placement(square({ zoom: 0.5 }), wide)).toEqual({ s: 0.5, rw: 2000, rh: 1000, cx: 0.5, cy: 0.5, rot: 0, px: 0, py: 0 });
+    expect(M.placement(square({ zoom: 0.25 }), wide).s).toBe(0.25);
+  });
+  it('never zooms out past half of showing the whole photo', () => {
+    expect(M.placement(square({ zoom: 0.1 }), wide).s).toBe(0.25);
+    expect(M.placement(square({ zoom: -3 }), wide).s).toBe(0.25);
+  });
+  it('treats a missing or zero zoom as covering the frame', () => {
     expect(M.placement(square({ zoom: 0 }), wide).s).toBe(1);
     expect(M.placement(square({ zoom: undefined }), wide).s).toBe(1);
+  });
+  it('lets a smaller photo move only as far as the frame edge', () => {
+    // At 0.25 the photo is 500 x 250 in a 1000 box: its centre goes 250 sideways, 375 up or down.
+    expect(M.placement(square({ zoom: 0.25, cx: 0, cy: 2 }), wide)).toMatchObject({ cx: 0, cy: 2, px: -1000, py: 1500 });
+    expect(M.placement(square({ zoom: 0.25, cx: -1, cy: 3 }), wide)).toMatchObject({ cx: 0, cy: 2 });
+    expect(M.placement(square({ zoom: 0.25, cx: 2, cy: -5 }), wide)).toMatchObject({ cx: 1, cy: -1 });
+    expect(M.placement(square({ zoom: 0.25, cx: 0.7, cy: 0.2 }), wide)).toMatchObject({ cx: 0.7, cy: 0.2 });
+  });
+  it('keeps a photo exactly as wide as the frame centred on that axis', () => {
+    expect(M.placement(square({ zoom: 0.5, cx: 0, cy: 0 }), wide)).toMatchObject({ cx: 0.5, cy: 0 });
   });
   it('treats a missing turn as upright', () => {
     const f = { x: 0, y: 0, w: 1000, h: 1000, crop: { zoom: 1, cx: 0.5, cy: 0.5 } };
@@ -348,6 +365,32 @@ describe('placement', () => {
   it('fails without a photo or a crop', () => {
     expect(() => M.placement(square(), undefined)).toThrow(TypeError);
     expect(() => M.placement({ w: 1, h: 1 }, wide)).toThrow(TypeError);
+  });
+});
+
+describe('minZoom and clampZoom', () => {
+  const wide = { width: 2000, height: 1000 };
+  const square = (c) => ({ x: 0, y: 0, w: 1000, h: 1000, crop: crop(c) });
+  it('is half of the zoom that shows the whole photo', () => {
+    expect(M.MIN_FIT).toBe(0.5);
+    expect(M.minZoom(square(), wide)).toBe(0.25);
+    expect(M.minZoom(square(), { width: 500, height: 500 })).toBe(0.5);
+  });
+  it('turns with the photo', () => {
+    expect(M.minZoom(square({ rot: 90 }), wide)).toBe(0.25);
+    expect(M.minZoom({ x: 0, y: 0, w: 2000, h: 1000, crop: crop({ rot: 90 }) }, wide)).toBe(0.125);
+    expect(M.minZoom({ x: 0, y: 0, w: 2000, h: 1000, crop: crop() }, wide)).toBe(0.5);
+  });
+  it('keeps a zoom between the smallest and the largest', () => {
+    expect(M.MAX_ZOOM).toBe(8);
+    expect(M.clampZoom(square(), wide, 2)).toBe(2);
+    expect(M.clampZoom(square(), wide, 0.1)).toBe(0.25);
+    expect(M.clampZoom(square(), wide, 0.25)).toBe(0.25);
+    expect(M.clampZoom(square(), wide, 20)).toBe(8);
+    expect(M.clampZoom(square(), wide, 8)).toBe(8);
+  });
+  it('fails without a photo', () => {
+    expect(() => M.minZoom(square(), undefined)).toThrow(TypeError);
   });
 });
 
