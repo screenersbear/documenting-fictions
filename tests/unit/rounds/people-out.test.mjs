@@ -211,6 +211,13 @@ describe('shelfPageOf', () => {
     delete window.DF_SUITE;
     expect(await R.shelfPageOf(person())).toBeNull(); // on its own, Rounds has no shelf
   });
+  it('gives nothing while the sample shoot is walked: the shelf is outside the sample', async () => {
+    window.DF_SUITE = { get: () => null, sample: true };
+    await D.gatherPeople([R.listedAs(person())]);
+    expect(await R.shelfPageOf(person())).toBeNull();
+    window.DF_SUITE.sample = false;
+    expect(await R.shelfPageOf(person())).toMatch(/^\.\.\/\?person=/);
+  });
   it("gives nothing without the shared files, or when the list can't be read", async () => {
     window.DF_SUITE = { get: () => null };
     vi.spyOn(D, 'personFor').mockRejectedValue(new Error('blocked'));
