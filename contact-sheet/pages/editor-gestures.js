@@ -1,7 +1,7 @@
 // Fingers on the strip: tap, pan, pinch, and holding a photo to drag it
 // onto another frame (they swap).
 import { defaultCrop } from '../data/templates.js';
-import { placement, clampedCrop } from '../components/placement.js';
+import { placement, clampedCrop, clampZoom } from '../components/placement.js';
 import { clamp } from '../components/util.js';
 import { SNAP_PX } from './editor-sizes.js';
 
@@ -107,7 +107,7 @@ export function addGestures(ed) {
     const fc = { x: r.left + (f.x + f.w / 2) * ed.z, y: r.top + (f.y + f.h / 2) * ed.z };
     const pl0 = placement({ ...f, crop: ed.g.crop0 }, ph);
     const q = { x: pl0.px + (ed.g.mid0.x - fc.x) / ed.z / pl0.s, y: pl0.py + (ed.g.mid0.y - fc.y) / ed.z / pl0.s };
-    const zoom = clamp(ed.g.zoom0 * (d / ed.g.d0), 1, 8);
+    const zoom = clampZoom(f, ph, ed.g.zoom0 * (d / ed.g.d0));
     const pl1 = placement({ ...f, crop: { ...ed.g.crop0, zoom } }, ph);
     const px = q.x - (mid.x - fc.x) / ed.z / pl1.s;
     const py = q.y - (mid.y - fc.y) / ed.z / pl1.s;
@@ -126,8 +126,8 @@ export function addGestures(ed) {
     // and a line shows it. An axis the photo can't move along has no catch.
     const wide = pl.s * pl.rw;
     const tall = pl.s * pl.rh;
-    const onX = wide > f.w + 0.5 && Math.abs(f.crop.cx - 0.5) * wide * ed.z < SNAP_PX;
-    const onY = tall > f.h + 0.5 && Math.abs(f.crop.cy - 0.5) * tall * ed.z < SNAP_PX;
+    const onX = Math.abs(wide - f.w) > 0.5 && Math.abs(f.crop.cx - 0.5) * wide * ed.z < SNAP_PX;
+    const onY = Math.abs(tall - f.h) > 0.5 && Math.abs(f.crop.cy - 0.5) * tall * ed.z < SNAP_PX;
     if (onX) f.crop.cx = 0.5;
     if (onY) f.crop.cy = 0.5;
     f.crop = clampedCrop(f, ph);

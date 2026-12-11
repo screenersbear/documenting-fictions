@@ -2,6 +2,7 @@
 import { pageTitle } from '../data/formats.js';
 import { ICONS } from '../components/icons.js';
 import { esc } from '../components/util.js';
+import { minZoom } from '../components/placement.js';
 
 export function addTools(ed) {
   Object.assign(ed, { renderTools, renderAdjust, usedIds, renderTray });
@@ -42,7 +43,10 @@ export function addTools(ed) {
     const f = ed.selFrame();
     const on = !!(ed.photoMode && f && f.photoId);
     ed.adjustEl.hidden = !on;
-    if (on) ed.zoomInput.value = String(f.crop.zoom || 1);
+    if (!on) return;
+    // The slider goes down past covering the box, to leave space around.
+    ed.zoomInput.min = String(minZoom(f, ed.photos[f.photoId]));
+    ed.zoomInput.value = String(f.crop.zoom || 1);
   }
 
   // ---------- Tray ----------

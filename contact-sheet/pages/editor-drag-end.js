@@ -1,7 +1,7 @@
 // When a drag on the strip ends: snap to a page, turn the page, or coast;
 // and a trackpad pinch zooms.
 import { SLIDE_W } from '../data/formats.js';
-import { clampedCrop } from '../components/placement.js';
+import { clampedCrop, clampZoom } from '../components/placement.js';
 import { spreadOf, spreadCount } from '../data/spreads.js';
 import { clamp } from '../components/util.js';
 
@@ -114,7 +114,7 @@ export function addDragEnd(ed) {
       const f = ed.selFrame();
       const over = e.target.closest('.fr');
       if (ed.photoMode && f && f.photoId && over && over.dataset.id === f.id) {
-        f.crop = { ...f.crop, zoom: clamp((f.crop.zoom || 1) * Math.exp(-e.deltaY * 0.01), 1, 8) };
+        f.crop = { ...f.crop, zoom: clampZoom(f, ed.photos[f.photoId], (f.crop.zoom || 1) * Math.exp(-e.deltaY * 0.01)) };
         f.crop = clampedCrop(f, ed.photos[f.photoId]);
         ed.placeFrame(f);
         ed.zoomInput.value = String(f.crop.zoom);

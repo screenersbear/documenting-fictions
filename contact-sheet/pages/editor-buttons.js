@@ -1,5 +1,5 @@
 // The editor's buttons: what each one does when it's tapped.
-import { clampedCrop } from '../components/placement.js';
+import { clampedCrop, clampZoom } from '../components/placement.js';
 import { openExport } from './export.js';
 
 export function addButtons(ed) {
@@ -22,6 +22,7 @@ export function addButtons(ed) {
         openExport(ed.p, ed.photos);
       } else if (a === 'add-frame') ed.addFrame();
       else if (a === 'slides') ed.openSlides();
+      else if (a === 'add-slide') ed.addSlideNow();
       else if (a === 'layout') ed.layoutThisSlide();
       else if (a === 'adjust') {
         ed.photoMode = !ed.photoMode;
@@ -49,7 +50,7 @@ export function addButtons(ed) {
   ed.zoomInput.addEventListener('input', () => {
     const f = ed.selFrame();
     if (!f || !f.photoId) return;
-    f.crop = { ...f.crop, zoom: Number(ed.zoomInput.value) };
+    f.crop = { ...f.crop, zoom: clampZoom(f, ed.photos[f.photoId], Number(ed.zoomInput.value)) };
     f.crop = clampedCrop(f, ed.photos[f.photoId]);
     ed.placeFrame(f);
   });

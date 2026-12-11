@@ -4,21 +4,46 @@ import { clamp } from './util.js';
 
 // ---------- Photo placement ----------
 
-// How a photo sits in its frame. The photo always covers the frame (zoom 1
-// is the smallest that does); cx, cy is the point of the turned photo that
-// sits at the frame's centre, as fractions of its width and height.
+// Zoom 1 is the smallest that covers the frame. Below it the photo can
+// shrink, leaving the background around it (Starky, 11 Dec: "zoom out
+// enough where they can leave white space"), down to MIN_FIT of the size
+// that shows all of it inside the frame.
+export const MIN_FIT = 0.5;
+export const MAX_ZOOM = 8;
+
+// The turned photo's width and height.
+function turnedSize(frame, photo) {
+  const turned = (frame.crop.rot || 0) % 180 !== 0;
+  return turned ? [photo.height, photo.width] : [photo.width, photo.height];
+}
+
+// The smallest zoom the photo can have in this frame.
+export function minZoom(frame, photo) {
+  const [rw, rh] = turnedSize(frame, photo);
+  const cover = Math.max(frame.w / rw, frame.h / rh);
+  const inside = Math.min(frame.w / rw, frame.h / rh);
+  return (inside / cover) * MIN_FIT;
+}
+
+// A zoom kept between minZoom and MAX_ZOOM.
+export function clampZoom(frame, photo, zoom) {
+  return clamp(zoom, minZoom(frame, photo), MAX_ZOOM);
+}
+
+// How a photo sits in its frame. cx, cy is the point of the turned photo
+// that sits at the frame's centre, as fractions of its width and height.
+// Bigger than the frame, the photo can't show an edge inside it; smaller,
+// it can't go past the frame's edge.
 // Returns s (frame units per photo pixel) and px, py (that point, in photo
 // pixels from the photo's centre).
 export function placement(frame, photo) {
   const rot = frame.crop.rot || 0;
-  const turned = rot % 180 !== 0;
-  const rw = turned ? photo.height : photo.width;
-  const rh = turned ? photo.width : photo.height;
-  const s = Math.max(frame.w / rw, frame.h / rh) * Math.max(1, frame.crop.zoom || 1);
+  const [rw, rh] = turnedSize(frame, photo);
+  const s = Math.max(frame.w / rw, frame.h / rh) * Math.max(minZoom(frame, photo), frame.crop.zoom || 1);
   const hx = frame.w / (2 * s) / rw;
   const hy = frame.h / (2 * s) / rh;
-  const cx = clamp(frame.crop.cx, hx, 1 - hx);
-  const cy = clamp(frame.crop.cy, hy, 1 - hy);
+  const cx = clamp(frame.crop.cx, Math.min(hx, 1 - hx), Math.max(hx, 1 - hx));
+  const cy = clamp(frame.crop.cy, Math.min(hy, 1 - hy), Math.max(hy, 1 - hy));
   return { s, rw, rh, cx, cy, rot, px: (cx - 0.5) * rw, py: (cy - 0.5) * rh };
 }
 
