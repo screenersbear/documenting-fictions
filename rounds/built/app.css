@@ -684,7 +684,7 @@ padding: 0 0 max(8px, calc(env(safe-area-inset-bottom) - 2px)); background: #FAF
 html:not(.df-suite) :is(.way-back, .way-back-rule, .way-back-bar) { display: none; }
 
 /* ---- styles/shared/desktop.css ---- */
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
 :root { --rail: 104px; --desk-side: 48px; }
 :is(.tabbar, .nav-bar, .way-back-bar) {
 top: 0; bottom: 0; left: 0; right: auto; width: var(--rail); height: auto; max-width: none; margin: 0;
@@ -702,7 +702,7 @@ padding: 28px 0; border-top: 0; border-right: 1px solid #E1E1DC; box-shadow: non
 }
 
 /* ---- styles/desktop.css ---- */
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
 .frame { left: var(--rail); right: 0; }
 body:has(> .nav-bar[hidden]) .frame { left: 0; }
 .scroll { padding: 0 var(--desk-side) 48px; }

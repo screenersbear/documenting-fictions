@@ -28,8 +28,13 @@ export function oldScript(text, module = false) {
     ? `(function () {\n'use strict';\nvar __dfModuleUrl = new URL('built/app.js', document.baseURI).href;\n${text}\n})();\n`
     : String(text);
   const out = transformSync(code, {
-    loader: 'js', target: 'safari12', minify: true, legalComments: 'none', charset: 'utf8', logLevel: 'silent',
+    // A plain script's own names stay the page's, so the helpers it gets keep their long names (__privateGet …):
+    // short ones would land on the window too and could take a name another script uses.
+    loader: 'js', target: 'safari12', minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: module,
+    legalComments: 'none', charset: 'utf8', logLevel: 'silent',
     define: module ? { 'import.meta.url': '__dfModuleUrl' } : {},
+    // esbuild counts Safari 12 out for destructuring over an edge case the app never meets; Safari 10 on reads it.
+    supported: { destructuring: true },
   });
   return out.code;
 }

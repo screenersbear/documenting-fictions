@@ -1,3 +1,4 @@
+// @vitest-environment node
 // tools/old-copy.mjs: each app's copy for Safari 12 (Starky's iPad mini 3, iOS 12) in old/, written from built/, and
 // the check that every app's old/ folder is up to date.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -60,9 +61,11 @@ describe('oldCss', () => {
     expect(css).toContain(NO_FLEX_GAP);
     expect(css).toContain('margin-left:4px');
     expect(css).toContain('top:0');
-    expect(css).not.toContain('inset:');
+    expect(css).not.toMatch(/[{;]inset:/);
     expect(css).not.toContain(':is(');
-    expect(fixes.touch.map((t) => t[1])).toEqual(['none']);
+    // lightningcss writes .b:is(.c,.d) both as :-webkit-any() and spelled out; either way the drag is held.
+    expect([...new Set(fixes.touch.map((t) => t[1]))]).toEqual(['none']);
+    expect(fixes.touch.map((t) => t[0])).toContain('.b.c,.b.d');
     expect(fixes.aspect).toEqual([['.e', 2, null]]);
   });
   it('lets lightningcss do the nesting and the prefixes first', () => {
