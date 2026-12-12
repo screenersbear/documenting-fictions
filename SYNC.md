@@ -30,7 +30,15 @@ its own file or folder in it:
 5. `sync-photos.js`: pictures, each as its own file, sent once and fetched once (Ref, Layouts and The Eye). Up to 30
    sent a turn, one after another (GitHub turns down two writes to the repository at the same moment), and up to 40
    fetched a turn, four at a time; while more are left the next turn starts at once. A photo is never changed after
-   it's added, so it's never sent twice.
+   it's added, so it's never sent twice. A picture whose details came before the picture itself (a layout's words
+   arrive first, and its pictures follow one by one) is looked for again 10 s later, then 20 s, 40 s and so on, at most
+   5 minutes apart, until it's there (Starky, 2026-12-12: it used to wait 10 minutes, so a phone open while the Mac was
+   still sending showed empty boxes). If the words can't be written in a turn (two devices writing at once), the
+   pictures still move that turn.
+6. `sync-merge.js`: the same records in another order are not a change, so two devices open together don't keep
+   writing the file back and forth over the order alone (2026-12-12).
+7. Layouts shows on each layout's row how many of its photos are still moving: "8 photos on their way" (in its boxes,
+   not on this device yet) or "3 still sending" (here, not in the repository yet). It's gone once they've all moved.
 
 ### How fast, and GitHub's limits (Starky, 2026-12-10: "I want to speed up everything")
 
@@ -46,7 +54,8 @@ free (Rounds' `data/github.js` now asks that way too). Pictures written are kept
 leaves room for the notebooks' own files. When GitHub asks to slow down anyway, pictures wait the time it gives
 (`askedWait` in `sync-github.js`) and the words carry on. So a big batch (say 500 photos added on the Mac) takes
 about 9 minutes to send, and each other device fetches it in a few minutes once it's sent. The device the photos were
-added on has to stay open while they go; the others can be off and catch up whenever they open.
+added on has to stay open while they go (the pictures live only there until they're sent; Layouts' "still
+sending" count on that device shows when it's done); the others can be off and catch up whenever they open.
 
 ## Personal sync (Starky's own, 2026-12-10)
 

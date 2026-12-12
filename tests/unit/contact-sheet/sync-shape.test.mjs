@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   SYNC_STORES, isBinary, placedIds, draftToSynced, photoToSynced, draftFromSynced, photoFromSynced,
-  syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, holdMissing, withHeld,
+  syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, holdMissing, withHeld, movingCounts, movingWords,
 } from '../../../contact-sheet/data/sync-shape.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -197,5 +197,50 @@ describe('withHeld', () => {
     const held = holdMissing(open.frames, (id) => Number(id.slice(1)) < 6);
     expect(open.frames.filter((f) => f.photoId).length).toBe(6);
     expect(withHeld(open, held).project).toEqual(saved);
+  });
+});
+
+describe('movingCounts (Starky, 12 Dec: how many of a layout\'s photos are still moving)', () => {
+  const lay = (id, ids) => ({ id, frames: ids.map((p) => ({ photoId: p })) });
+  it('counts photos on their way here and photos still to send', () => {
+    const r = movingCounts([lay('L', ['a', 'b', 'c', 'd'])], ['a', 'b', 'c'], ['a']);
+    expect(r).toEqual({ L: { coming: 1, sending: 2 } });
+  });
+  it('leaves out layouts with nothing moving, and counts a photo in two boxes once', () => {
+    const r = movingCounts([lay('A', ['a', 'a']), lay('B', ['b', 'b'])], ['a'], ['a']);
+    expect(r).toEqual({ B: { coming: 1, sending: 0 } });
+  });
+  it('gives nothing for no layouts, empty boxes or bad input', () => {
+    expect(movingCounts([], [], [])).toEqual({});
+    expect(movingCounts([lay('L', [])], [], [])).toEqual({});
+    expect(movingCounts([{ id: 'L', frames: [{ photoId: null }] }], null, undefined)).toEqual({});
+    expect(movingCounts(null, ['a'], ['a'])).toEqual({});
+    expect(movingCounts([null, lay('L', ['x'])], undefined, null)).toEqual({ L: { coming: 1, sending: 0 } });
+  });
+  it('matches ids given as numbers or strings', () => {
+    expect(movingCounts([lay('L', [1, '2'])], ['1', 2], [1, '2'])).toEqual({});
+  });
+  it('handles a very large layout', () => {
+    const ids = Array.from({ length: 5000 }, (_, i) => 'p' + i);
+    const r = movingCounts([lay('L', ids)], ids.slice(0, 4000), ids.slice(0, 1000));
+    expect(r).toEqual({ L: { coming: 1000, sending: 3000 } });
+  });
+});
+
+describe('movingWords', () => {
+  it('says photos on their way, one or many', () => {
+    expect(movingWords({ coming: 1, sending: 0 })).toBe('1 photo on its way');
+    expect(movingWords({ coming: 8, sending: 0 })).toBe('8 photos on their way');
+  });
+  it('says photos still sending, one or many, and both together', () => {
+    expect(movingWords({ coming: 0, sending: 1 })).toBe('1 photo still sending');
+    expect(movingWords({ coming: 0, sending: 3 })).toBe('3 photos still sending');
+    expect(movingWords({ coming: 2, sending: 3 })).toBe('2 photos on their way, 3 still sending');
+  });
+  it('says nothing with nothing moving or bad input', () => {
+    expect(movingWords({ coming: 0, sending: 0 })).toBe('');
+    expect(movingWords(null)).toBe('');
+    expect(movingWords({})).toBe('');
+    expect(movingWords({ coming: -2, sending: NaN })).toBe('');
   });
 });

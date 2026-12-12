@@ -18,7 +18,12 @@
   const AT_ONCE = 4; // fetched side by side
   const PER_MINUTE = 60; // pictures written, at most
   const PER_HOUR = 400;
-  const WAIT = 10 * 60 * 1000; // a photo no device has sent yet is looked for again after this
+  // A photo no device has sent yet is looked for again 10 s later, then
+  // twice as long after each miss, up to 5 minutes (Starky, 12 Dec: a new
+  // layout's words came before its pictures were sent, and the phone then
+  // waited ten minutes before looking again).
+  const FIRST_WAIT = 10 * 1000;
+  const LONGEST_WAIT = 5 * 60 * 1000;
 
   // The photos to move. listed: the photo ids in the notebook's records;
   // here: the ids whose picture this device has; sent: the ids this device
@@ -37,8 +42,15 @@
     };
   }
 
-  // The ids still waiting at `now` from { id: when it was last looked for }.
-  const waitingAt = (looked, now) => Object.keys(looked).filter((id) => now - looked[id] < WAIT);
+  // How long to wait after `misses` looks that found nothing.
+  function waitFor(misses) {
+    const n = Math.max(1, Math.floor(Number(misses) || 0));
+    return Math.min(LONGEST_WAIT, FIRST_WAIT * 2 ** Math.min(n - 1, 20));
+  }
+
+  // The ids still waiting at `now` from { id: { at, misses } }: when GitHub
+  // last had nothing for it, and how many times in a row.
+  const waitingAt = (looked, now) => Object.keys(looked).filter((id) => now - looked[id].at < waitFor(looked[id].misses));
 
   // How many pictures may be written now, given when the last ones were
   // (times, newest last), under `perMinute` and `perHour`.
@@ -67,8 +79,8 @@
       const answers = await Promise.all(group.map((id) => S.getBytes(cfg, `${pics.folder}/${id}.jpg`).then((bytes) => ({ id, bytes }), (err) => ({ id, err }))));
       for (const a of answers) {
         if (a.err) error = error || a.err;
-        else if (!a.bytes) mine[a.id] = now();
-        else { await pics.keep(a.id, a.bytes); got.push(a.id); }
+        else if (!a.bytes) mine[a.id] = { at: now(), misses: ((mine[a.id] && mine[a.id].misses) || 0) + 1 };
+        else { await pics.keep(a.id, a.bytes); got.push(a.id); delete mine[a.id]; }
       }
     }
     return { got, error };
@@ -119,6 +131,9 @@
   // Between tests: the limits and any pause start over.
   function resetPhotoPace() { wrote.length = 0; pausedUntil = 0; Object.keys(looked).forEach((k) => delete looked[k]); }
 
-  Object.assign(S, { photoPlan, waitingAt, writeRoom, slowUntil, movePhotos, resetPhotoPace });
+  // The photos of a notebook GitHub had nothing for yet, as above.
+  const lookedFor = (app) => looked[app] || {};
+
+  Object.assign(S, { photoPlan, waitFor, waitingAt, writeRoom, slowUntil, movePhotos, resetPhotoPace, lookedFor });
   if (window.DFSync) window.DFSync.movePhotos = movePhotos;
 })();

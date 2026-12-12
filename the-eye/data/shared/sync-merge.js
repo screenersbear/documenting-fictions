@@ -101,7 +101,11 @@
       data[s] = r.list;
       clashes += r.clashes;
     }
-    const pick = (d) => stores.map((s) => (d || {})[s] || []);
+    // Each list in id order, so the same records in another order count as
+    // the same (Starky, 12 Dec: the phone and the Mac, both open, rewrote
+    // layouts.json back and forth every few seconds over the order alone).
+    const inOrder = (list) => (Array.isArray(list) && list.every(hasId) ? [...list].sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1)) : list || []);
+    const pick = (d) => stores.map((s) => inOrder((d || {})[s]));
     return {
       data,
       changedHere: !same(pick(mine), pick(data)),
