@@ -140,7 +140,10 @@ describe('movePhotos', () => {
     await key();
     const repo = pictures();
     const n = notebook({ listed: ['c'] });
+    expect(S.lookedFor('ref')).toEqual({}); // nothing looked for yet
+    expect(S.lookedFor('no-such-notebook')).toEqual({});
     await S.movePhotos(n.pics, () => 0);
+    expect(S.lookedFor('ref')).toEqual({ c: { at: 0, misses: 1 } });
     repo.files['ref/photos/c.jpg'] = new Uint8Array([4]);
     expect(await S.movePhotos(n.pics, () => 10 * 1000)).toEqual({ sent: 0, got: 1, more: false });
     expect(S.waitingAt(S.lookedFor('ref'), 10 * 1000)).toEqual([]);
