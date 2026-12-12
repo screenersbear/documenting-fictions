@@ -26,16 +26,16 @@ describe('dayWords', () => {
 });
 
 describe('clientSlip', () => {
-  it('says who said yes, their handle and when they were pitched', () => {
-    expect(clientSlip(yes)).toEqual({ title: 'Dana Ortiz said yes', line: 'A new board for the shoot, named for Dana.', handle: '@danaortiz.studio', when: 'Pitched 3 Nov.' });
+  it('says who the shoot is with, their handle and when they were pitched', () => {
+    expect(clientSlip(yes)).toEqual({ title: 'Shooting with Dana Ortiz', line: 'A new board for the shoot, named for Dana.', handle: '@danaortiz.studio', when: 'Pitched 3 Nov.' });
   });
-  it('says the day they said yes for someone who asked first', () => {
+  it('says the day they agreed for someone who asked first', () => {
     const asked = { ...yes, pitched: '', createdAt: new Date(2026, 10, 14, 9).toISOString() };
-    expect(clientSlip(asked).when).toBe('Said yes 14 Nov.');
+    expect(clientSlip(asked).when).toBe('Agreed 14 Nov.');
     expect(clientSlip({ ...asked, createdAt: undefined }).when).toBe('');
   });
   it('gets by without a name or handle', () => {
-    expect(clientSlip({ name: '  ' })).toEqual({ title: 'Someone said yes', line: 'A new board for the shoot, named for Someone.', handle: '', when: '' });
+    expect(clientSlip({ name: '  ' })).toEqual({ title: 'Shooting with someone', line: 'A new board for the shoot, named for Someone.', handle: '', when: '' });
   });
 });
 

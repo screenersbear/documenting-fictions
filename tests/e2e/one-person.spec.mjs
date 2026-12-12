@@ -123,7 +123,7 @@ test.describe('One person through the notebooks', () => {
     await expect.poll(async () => (await yesLinks(page)).map((l) => l.name)).toEqual(['June Park']);
     // Ref offers June's board only, in its Incoming (7 Dec).
     await page.goto('/ref/#/incoming');
-    await expect(page.locator('.df-slip .df-slip-title')).toHaveText('June Park said yes');
+    await expect(page.locator('.df-slip .df-slip-title')).toHaveText('Shooting with June Park');
     expect(problems).toEqual([]);
     await ctx.close();
   });

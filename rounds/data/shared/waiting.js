@@ -53,7 +53,7 @@
   const slipAt = (l) => (l.toApp === 'ref' && l.type === 'new-client' ? 'incoming' : SLIP_AT[l.toApp]);
   function handoffTitle(l) {
     if (l.type === 'finals') return C.postsTitle(((l.postIds || []).length) || 2, l.title);
-    if (l.type === 'new-client') return `${text(l.name) || 'Someone'} said yes`;
+    if (l.type === 'new-client') return `Shooting with ${text(l.name) || 'someone'}`;
     return text(l.title) || C.handoff(l.type).waiting;
   }
   function handoffRow(l) {

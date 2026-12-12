@@ -44,7 +44,7 @@ test.describe('Ref: a new client from Rounds', () => {
     const slip = page.locator('.df-slip');
     await expect(slip).toBeVisible();
     await expect(slip.locator('.df-slip-tag')).toHaveText('From Rounds');
-    await expect(slip.locator('.df-slip-title')).toHaveText('Dana Ortiz said yes');
+    await expect(slip.locator('.df-slip-title')).toHaveText('Shooting with Dana Ortiz');
     await expect(slip.locator('.df-slip-line')).toHaveText('A new board for the shoot, named for Dana.');
     await expect(slip.locator('.ref-slip-handle')).toHaveText('@danaortiz.studio');
     await expect(slip.locator('.ref-slip-when')).toHaveText('Pitched 3 Nov.');
@@ -69,7 +69,7 @@ test.describe('Ref: a new client from Rounds', () => {
     const { ctx, page } = await openRef(browser, testInfo, '/ref/#/incoming');
     const id = await passYes(page, { pitched: '' });
     await page.reload();
-    await expect(page.locator('.df-slip .ref-slip-when')).toContainText('Said yes');
+    await expect(page.locator('.df-slip .ref-slip-when')).toContainText('Agreed');
     await page.locator('.df-slip [data-slip-later]').click();
     await expect(page.locator('.df-slip')).toHaveCount(0);
     expect((await link(page, id)).tuckedAt).toBeTruthy();

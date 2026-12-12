@@ -114,7 +114,7 @@ describe("a notebook row's line", () => {
 
 describe("the sheet's groups", () => {
   const byApp = {
-    ref: [{ kind: 'handoff', title: 'Dana said yes', line: 'From Rounds, today' }],
+    ref: [{ kind: 'handoff', title: 'Shooting with Dana', line: 'From Rounds, today' }],
     'contact-sheet': [{ kind: 'own', title: 'Holiday prints', line: 'Not finished', late: '2026-11-13' }],
     rounds: [],
     'the-eye': [{ kind: 'own', title: 'Garden', line: 'Shoot day', set: '2026-11-14' }],
@@ -153,7 +153,7 @@ describe('gathering', () => {
     expect(groups.map((g) => g.id)).toEqual(['yours', 'rounds', 'ref']);
     expect(groups[0].rows.map((r) => r.title)).toEqual(['Call the shop']);
     expect(groups[1].rows[0]).toMatchObject({ kind: 'own', title: 'June Park', line: 'Say hello', params: { person: 'p1', move: 1 } });
-    expect(groups[2].rows[0]).toMatchObject({ kind: 'handoff', title: 'Dana Ortiz said yes', params: { at: 'incoming' } });
+    expect(groups[2].rows[0]).toMatchObject({ kind: 'handoff', title: 'Shooting with Dana Ortiz', params: { at: 'incoming' } });
     expect((await P.gather({ today: '2026-11-16' })).count).toBe(3);
     expect((await P.gather({ today: '2026-11-16' })).groups.map((g) => g.id)).toEqual(['yours', 'ref', 'the-eye']);
   });

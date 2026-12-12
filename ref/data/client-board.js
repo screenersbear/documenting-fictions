@@ -24,16 +24,17 @@ export function dayWords(v) {
 const nameOf = (link) => String(link.name ?? '').trim();
 const firstName = (name) => name.split(/\s+/)[0];
 
-// The slip's words: "Dana Ortiz said yes", its line, the handle, and when.
+// The slip's words: "Shooting with Dana Ortiz" (Starky, 12 Dec: "said yes"
+// was too dramatic), its line, the handle, and when.
 export function clientSlip(link) {
   const name = nameOf(link) || 'Someone';
   const pitched = dayWords(link.pitched);
   const said = dayWords(link.createdAt);
   return {
-    title: `${name} said yes`,
+    title: `Shooting with ${nameOf(link) || 'someone'}`,
     line: `A new board for the shoot, named for ${firstName(name)}.`,
     handle: link.handle ? `@${link.handle}` : '',
-    when: pitched ? `Pitched ${pitched}.` : said ? `Said yes ${said}.` : '',
+    when: pitched ? `Pitched ${pitched}.` : said ? `Agreed ${said}.` : '',
   };
 }
 
