@@ -104,7 +104,7 @@ export function openOptions() {
     if (e.target.closest('[data-restore-backup]')) restoreBackup(() => s.close(), BOOK_KEY);
   });
   clientOffers().then((offers) => {
-    const rows = offers.map((l) => row(`data-offer="${esc(l.id)}"`, `Start a board for ${esc(l.name || 'a new client')}`, 'Said yes in Rounds')).join('');
+    const rows = offers.map((l) => row(`data-offer="${esc(l.id)}"`, `Start a board for ${esc(l.name || 'a new client')}`, 'Agreed to a shoot in Rounds')).join('');
     if (rows) s.body.querySelector('[data-board-rows]').insertAdjacentHTML('afterbegin', rows);
   }).catch(() => {});
   s.body.querySelector('[data-recognize]').addEventListener('change', (e) => {

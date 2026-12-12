@@ -1,5 +1,5 @@
 // A yes from Rounds in Incoming (round 2, connect/06; Mood boards until 7 Dec): one slip at the
-// top, FROM ROUNDS, "Dana Ortiz said yes", their photo, handle and pitch
+// top, FROM ROUNDS, "Shooting with Dana Ortiz", their photo, handle and pitch
 // day, then START THE BOARD (a board named for them: data/client-board.js)
 // or NOT NOW, which tucks it away: the offer stays in Options, under
 // Boards, until the board's started. Rounds' OPEN (?client=<link id>)

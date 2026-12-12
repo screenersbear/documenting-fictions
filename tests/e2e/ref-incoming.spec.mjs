@@ -36,12 +36,12 @@ test.describe('Ref: Incoming', () => {
     await expect(page.locator('.df-slip')).toHaveCount(0);
     await page.goto('/ref/#/incoming');
     const slip = page.locator('.df-slip');
-    await expect(slip.locator('.df-slip-title')).toHaveText('Dana Ortiz said yes');
+    await expect(slip.locator('.df-slip-title')).toHaveText('Shooting with Dana Ortiz');
     await expect(page.locator('.in-empty')).toHaveCount(0);
     await slip.locator('[data-slip-later]').click();
     await expect(page.locator('.df-slip')).toHaveCount(0);
     const row = page.locator('.in-ask');
-    await expect(row.locator('.in-ask-name')).toHaveText('Dana Ortiz said yes');
+    await expect(row.locator('.in-ask-name')).toHaveText('Shooting with Dana Ortiz');
     await expect(row.locator('.in-ask-meta')).toHaveText('@danaortiz.studio · Pitched 3 Nov.');
     await expect(page.locator('.list-head h2')).toContainText('Set aside');
     await row.locator('[data-ask-start]').click();
