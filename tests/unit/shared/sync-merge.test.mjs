@@ -162,6 +162,33 @@ describe('planSync', () => {
     expect(p.changedHere).toBe(true);
     expect(p.changedThere).toBe(false);
   });
+  // Starky, 12 Dec: two devices open at once rewrote layouts.json back and
+  // forth every few seconds, each putting the same photos in its own order.
+  it('the same records in another order: nothing to take in, nothing to send', () => {
+    const mac = { shoots: [{ id: 'a' }, { id: 'b' }, { id: 'c' }], settings: [{ id: 'k', value: 1 }] };
+    const phone = { shoots: [{ id: 'c' }, { id: 'a' }, { id: 'b' }], settings: [{ id: 'k', value: 1 }] };
+    const p = S.planSync(STORES, mac, phone, S.baseOf(mac));
+    expect(p.changedHere).toBe(false);
+    expect(p.changedThere).toBe(false);
+    expect(p.data.shoots.map((r) => r.id)).toEqual(['a', 'b', 'c']);
+  });
+  it('another order with one record changed there: only that change is taken in, nothing sent', () => {
+    const base = S.baseOf({ shoots: [{ id: 'a', t: 1 }, { id: 'b', t: 1 }] });
+    const p = S.planSync(['shoots'], { shoots: [{ id: 'a', t: 1 }, { id: 'b', t: 1 }] }, { shoots: [{ id: 'b', t: 2 }, { id: 'a', t: 1 }] }, base);
+    expect(p.changedHere).toBe(true);
+    expect(p.changedThere).toBe(false);
+    expect(p.data.shoots).toEqual([{ id: 'a', t: 1 }, { id: 'b', t: 2 }]);
+  });
+  it('another order with a record gone here: that still goes there', () => {
+    const base = S.baseOf({ shoots: [{ id: 'a' }, { id: 'b' }] });
+    const p = S.planSync(['shoots'], { shoots: [{ id: 'b' }] }, { shoots: [{ id: 'b' }, { id: 'a' }] }, base);
+    expect(p.changedHere).toBe(false);
+    expect(p.changedThere).toBe(true);
+    expect(p.data.shoots).toEqual([{ id: 'b' }]);
+  });
+  it('records without an id still count, in their order', () => {
+    expect(S.planSync(['shoots'], { shoots: [{ x: 1 }] }, { shoots: [{ x: 2 }] }, {}).changedThere).toBe(true);
+  });
   it('nothing new on either side: nothing to take in, nothing to send', () => {
     const both = { shoots: [{ id: 'a', t: 1 }], settings: [] };
     const p = S.planSync(STORES, both, JSON.parse(JSON.stringify(both)), S.baseOf(both));

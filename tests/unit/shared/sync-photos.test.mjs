@@ -36,12 +36,40 @@ describe('photoPlan', () => {
   });
 });
 
+describe('waitFor', () => {
+  // Starky, 12 Dec: the words of a new layout reached the phone before its
+  // pictures were sent, and the phone then waited ten minutes before looking
+  // again. Now it looks again after 10 s, then 20 s, 40 s... up to 5 minutes.
+  it('10 s after the first miss, twice as long after each one after', () => {
+    expect(S.waitFor(1)).toBe(10 * 1000);
+    expect(S.waitFor(2)).toBe(20 * 1000);
+    expect(S.waitFor(3)).toBe(40 * 1000);
+    expect(S.waitFor(5)).toBe(160 * 1000);
+  });
+  it('never longer than 5 minutes, however many misses', () => {
+    expect(S.waitFor(6)).toBe(5 * 60 * 1000);
+    expect(S.waitFor(1000)).toBe(5 * 60 * 1000);
+  });
+  it('no misses, or bad counts, wait the shortest time', () => {
+    expect(S.waitFor(0)).toBe(10 * 1000);
+    expect(S.waitFor(-3)).toBe(10 * 1000);
+    expect(S.waitFor(NaN)).toBe(10 * 1000);
+    expect(S.waitFor(undefined)).toBe(10 * 1000);
+  });
+});
+
 describe('waitingAt', () => {
-  it('waits ten minutes after GitHub had nothing', () => {
-    expect(S.waitingAt({ a: 0, b: 1000 }, 10 * 60 * 1000 - 1)).toEqual(['a', 'b']);
-    expect(S.waitingAt({ a: 0, b: 1000 }, 10 * 60 * 1000)).toEqual(['b']);
+  it('a photo waits after GitHub had nothing, longer after each miss', () => {
+    const looked = { a: { at: 0, misses: 1 }, b: { at: 0, misses: 2 } };
+    expect(S.waitingAt(looked, 10 * 1000 - 1)).toEqual(['a', 'b']);
+    expect(S.waitingAt(looked, 10 * 1000)).toEqual(['b']);
+    expect(S.waitingAt(looked, 20 * 1000)).toEqual([]);
   });
   it('none when nothing is waiting', () => { expect(S.waitingAt({}, 5)).toEqual([]); });
+  it('a record without its misses counts as one miss', () => {
+    expect(S.waitingAt({ a: { at: 100 } }, 100 + 9999)).toEqual(['a']);
+    expect(S.waitingAt({ a: { at: 100 } }, 100 + 10000)).toEqual([]);
+  });
 });
 
 // A repository of pictures behind fetch.
@@ -89,18 +117,34 @@ describe('movePhotos', () => {
     expect(await S.movePhotos(n.pics)).toEqual({ sent: 0, got: 0, more: false });
     expect(repo.f).not.toHaveBeenCalled();
   });
-  it('a picture no device has sent yet is looked for again only after a wait', async () => {
+  it('a picture no device has sent yet is looked for again soon, then less often', async () => {
     await key();
     const repo = pictures();
     const n = notebook({ listed: ['c'] });
     let now = 1000;
     expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 0, got: 0, more: false });
     expect(repo.f).toHaveBeenCalledTimes(1);
-    await S.movePhotos(n.pics, () => now);
+    await S.movePhotos(n.pics, () => now + 9999);
     expect(repo.f).toHaveBeenCalledTimes(1);
-    now += 10 * 60 * 1000;
+    now += 10 * 1000; // 10 s on: looked for again, still not there
+    await S.movePhotos(n.pics, () => now);
+    expect(repo.f).toHaveBeenCalledTimes(2);
+    await S.movePhotos(n.pics, () => now + 19999); // now it waits 20 s
+    expect(repo.f).toHaveBeenCalledTimes(2);
+    now += 20 * 1000;
     repo.files['ref/photos/c.jpg'] = new Uint8Array([3]);
     expect(await S.movePhotos(n.pics, () => now)).toEqual({ sent: 0, got: 1, more: false });
+    expect(n.kept).toEqual({ c: [3] });
+  });
+  it('a picture that arrives is not waited for any more', async () => {
+    await key();
+    const repo = pictures();
+    const n = notebook({ listed: ['c'] });
+    await S.movePhotos(n.pics, () => 0);
+    repo.files['ref/photos/c.jpg'] = new Uint8Array([4]);
+    expect(await S.movePhotos(n.pics, () => 10 * 1000)).toEqual({ sent: 0, got: 1, more: false });
+    expect(S.waitingAt(S.lookedFor('ref'), 10 * 1000)).toEqual([]);
+    expect(S.lookedFor('ref')).toEqual({});
   });
   it('a send that clashed with another write is tried again next turn', async () => {
     await key();

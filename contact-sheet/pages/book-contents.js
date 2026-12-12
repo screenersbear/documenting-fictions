@@ -10,7 +10,8 @@ import { slipsHtml, wireSlips } from './posts-slip.js';
 import { openPosts } from './posts.js';
 import { incomingLinks, incomingHtml } from './incoming.js';
 import { bandHtml, PLUS } from '../components/band.js';
-import { tocRowHtml } from '../components/toc-row.js';
+import { tocRowHtml, movingText } from '../components/toc-row.js';
+import { movingNow } from '../data/sync.js';
 import { markSection } from '../components/section-bar.js';
 import { sectionOfHash } from '../components/sections.js';
 import { isIOS, isStandalone } from '../components/util.js';
@@ -22,6 +23,14 @@ export function addContents(ed) {
   ed.slipUrls = [];
   ed.incoming = [];
   ed.section = 'layouts';
+  ed.moving = {};
+  // Pictures moved between devices: each row's count, put right in place.
+  const onMoved = async () => {
+    if (ed.destroyed) { window.removeEventListener('df-layout-photos-moved', onMoved); return; }
+    ed.moving = await movingNow().catch(() => ({}));
+    ed.leftEl.querySelectorAll('[data-moving-for]').forEach((el) => { el.textContent = movingText(ed.moving[el.dataset.movingFor]); });
+  };
+  window.addEventListener('df-layout-photos-moved', onMoved);
   wireSlips(ed.leftEl, () => drawToc(), openPosts);
   // Every layout on one page that scrolls; the tip at the end.
   function pageHtml() {
@@ -29,7 +38,7 @@ export function addContents(ed) {
       ${bandHtml({ title: 'Layouts', place: 'Incoming' })}
       ${ed.slips}
       ${incomingHtml(ed.incoming, ed.chapters, ed.thumbs, !!ed.slips)}`;
-    const rows = ed.chapters.map((p) => tocRowHtml(p, ed.thumbs.get(p.id))).join('');
+    const rows = ed.chapters.map((p) => tocRowHtml(p, ed.thumbs.get(p.id), ed.moving[p.id])).join('');
     return `
       ${bandHtml({ title: 'Layouts', place: 'All layouts' })}
       <div class="list-head"><h2>Newest first <span>${ed.chapters.length}</span></h2><button type="button" class="list-act" data-toc="new">${PLUS}New layout</button></div>
@@ -60,11 +69,13 @@ export function addContents(ed) {
     const [projects, urls] = [await listProjects(), []];
     const slips = await slipsHtml(urls).catch(() => '');
     const incoming = await incomingLinks().catch(() => []);
+    const moving = await movingNow().catch(() => ({}));
     if (ed.destroyed) { urls.forEach((u) => URL.revokeObjectURL(u)); return; }
     releaseThumbs();
     ed.slips = slips;
     ed.slipUrls = urls;
     ed.incoming = incoming;
+    ed.moving = moving;
     ed.chapters = projects;
     ed.chapters.forEach((p) => p.thumb && ed.thumbs.set(p.id, URL.createObjectURL(p.thumb)));
     ed.showTip = (() => {

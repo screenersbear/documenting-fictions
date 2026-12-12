@@ -8,7 +8,7 @@
 // data/sync-shape.js). With no sync key (Rounds' Options) nothing happens.
 import * as db from './db.js';
 import { stillsFromBytes } from './photos.js';
-import { SYNC_STORES, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, placedIds, photoToSynced } from './sync-shape.js';
+import { SYNC_STORES, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, placedIds, photoToSynced, movingCounts } from './sync-shape.js';
 import { toast } from '../components/toast.js';
 
 const parts = () => window.DFSyncParts;
@@ -62,21 +62,43 @@ async function turn() {
   if (syncBusy(document)) return { off: true };
   const lists = await db.listForSync();
   source.fresh = () => syncFresh(lists);
-  const r = await window.DFSync.syncNow(source);
+  let r;
+  try {
+    r = await window.DFSync.syncNow(source);
+  } catch (err) {
+    // The words didn't go this turn (both devices writing at once, say):
+    // the pictures still move, so a clash never holds them up (12 Dec).
+    await window.DFSync.movePhotos(pics).then(sayMoved, () => null);
+    throw err;
+  }
   if (r.off) return r;
-  const p = await window.DFSync.movePhotos(pics);
+  const p = sayMoved(await window.DFSync.movePhotos(pics));
   return { ...r, came: r.changedHere || p.got > 0, more: p.more };
 }
 
+// Pictures moved: the rows' "photos on their way" counts are looked at again.
+function sayMoved(p) {
+  if (p && (p.sent > 0 || p.got > 0)) window.dispatchEvent(new CustomEvent('df-layout-photos-moved'));
+  return p;
+}
+
+// How many of each layout's photos are still moving between devices, by
+// layout id (data/sync-shape.js); nothing with no sync key.
+export async function movingNow() {
+  if (!parts() || !parts().syncKey || !(await parts().syncKey())) return {};
+  const [projects, here, sent] = await Promise.all([db.listProjects(), db.previewIds(), parts().getMeta('sent-contact-sheet', [])]);
+  return movingCounts(projects, here, sent);
+}
+
 let auto = null;
-let told = false; // a key GitHub turned down is said once, not every turn
+let saidKey = false; // a key GitHub turned down is said once, not every turn
 
 // Starts sync; onCame() draws the screen again when anything came in.
 export function startSync(onCame) {
   if (!window.DFSync || !window.DFSync.movePhotos || auto) return;
   auto = window.DFSync.autoSync(turn, (r) => {
     if (r.error) {
-      if (r.error.kind === 'auth' && !told) { told = true; toast(`Sync: ${r.error.message}`, { ms: 6000 }); }
+      if (r.error.kind === 'auth' && !saidKey) { saidKey = true; toast(`Sync: ${r.error.message}`, { ms: 6000 }); }
       return;
     }
     if (r.came) onCame();

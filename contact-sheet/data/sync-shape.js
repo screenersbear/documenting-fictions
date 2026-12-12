@@ -119,3 +119,30 @@ export function withHeld(project, held) {
   });
   return { project: { ...project, frames: out }, held: still };
 }
+
+// How many of each layout's photos are still moving (Starky, 12 Dec), by
+// layout id, leaving out layouts with none: coming, placed in a box but not
+// on this device yet; sending, here but not in the sync repository yet.
+export function movingCounts(projects, hereIds, sentIds) {
+  const here = new Set((hereIds || []).map(String));
+  const sent = new Set((sentIds || []).map(String));
+  const out = {};
+  for (const p of projects || []) {
+    if (!p) continue;
+    const ids = placedIds(p);
+    const coming = ids.filter((id) => !here.has(id)).length;
+    const sending = ids.filter((id) => here.has(id) && !sent.has(id)).length;
+    if (coming || sending) out[p.id] = { coming, sending };
+  }
+  return out;
+}
+
+// The words for a layout's row: "8 photos on their way", "3 still sending".
+export function movingWords(c) {
+  const coming = c && c.coming > 0 ? c.coming : 0;
+  const sending = c && c.sending > 0 ? c.sending : 0;
+  const parts = [];
+  if (coming) parts.push(coming === 1 ? '1 photo on its way' : `${coming} photos on their way`);
+  if (sending) parts.push(`${sending} ${coming ? '' : sending === 1 ? 'photo ' : 'photos '}still sending`);
+  return parts.join(', ');
+}
