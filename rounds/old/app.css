@@ -270,6 +270,7 @@ html.is-short{--nb-foot:max(11px, calc(var(--safe-b) - 13px - var(--short-by,0px
 .handle-at{font:400 17px/23px var(--ui);color:var(--ink);flex:none}
 .field .handle-box input{min-width:0;box-shadow:none;background:0 0;flex:1;margin:0;padding-left:1px}
 .field input:focus,.field textarea:focus{box-shadow:inset 0 0 0 1.5px var(--text)}
+.field .handle-box input:focus{box-shadow:none}
 .field-row{border-bottom:1px solid var(--line);text-align:left;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:14px;padding:6px 0;display:flex}
 .field-row .choice-text{flex:1}
 .field-row .field-value{font:400 17px/22px var(--ui)}
