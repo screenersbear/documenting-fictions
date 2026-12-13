@@ -50,7 +50,7 @@ window.EyeParts.addMultiDayMirroring = function addMultiDayMirroring(ed) {
     return ed.hashString(JSON.stringify([
       // Trimmed like the form saves them (Shoot mode stores text as typed).
       ['title', 'teamRequired', 'talentDirections', 'teamDirections', 'locationDirections',
-        'premise', 'character', 'worldNotes', 'shootGoals', 'elevatorPitch', 'shootingNotes',
+        'premise', 'character', 'worldNotes', 'shootGoals', 'elevatorPitch', 'shootingNotes', 'story', 'secondShooterBrief',
         'deliverables', 'deliverableDestinations', 'deadline'].map(k => (typeof s[k] === 'string' ? s[k].trim() : '')),
       // A category the form has no option for (e.g. an old shoot's 'client')
       // reads back from the form as none at all.
@@ -73,7 +73,7 @@ window.EyeParts.addMultiDayMirroring = function addMultiDayMirroring(ed) {
   // equivalent, the same as flipping the category in the form does.
   function applyLeadDetails(lead, day) {
     ['title', 'category', 'teamRequired', 'talentDirections', 'teamDirections', 'locationDirections',
-      'premise', 'character', 'worldNotes', 'shootGoals', 'elevatorPitch', 'shootingNotes',
+      'premise', 'character', 'worldNotes', 'shootGoals', 'elevatorPitch', 'shootingNotes', 'story', 'secondShooterBrief',
       'deliverables', 'deliverableDestinations', 'deadline'].forEach(k => { day[k] = lead[k] || ''; });
     day.teamFinalized = !!lead.teamFinalized;
     day.moodboardComplete = !!lead.moodboardComplete;

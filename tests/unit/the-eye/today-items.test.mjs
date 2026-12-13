@@ -328,3 +328,33 @@ describe('runTodayAct', () => {
     expect(called(ed)).toEqual([]);
   });
 });
+
+describe('notes from Claude on the Today card', () => {
+  const waiting = (...ids) => ids.map((id, i) => ({ entry: { id: `e${i}` }, shoot: id ? { id } : null }));
+  it('counts the notes waiting for shoots that are here, before the look back', () => {
+    const ed = app([shoot({ title: 'A' }), shoot({ title: 'B' })], { mondayBriefDue: () => true, claudeInboxWaiting: waiting('A', 'B', 'A') });
+    expect(ed.todayItems()).toEqual([{ kind: 'claude', id: '', count: 3 }, { kind: 'brief', id: '' }]);
+  });
+  it('leaves out notes with no shoot, or for a shoot not here', () => {
+    const ed = app([shoot({ title: 'A' })], { claudeInboxWaiting: waiting(null, 'Gone', 'A') });
+    expect(ed.todayItems()).toEqual([{ kind: 'claude', id: '', count: 1 }]);
+    expect(app([shoot({ title: 'A' })], { claudeInboxWaiting: waiting('A', 'A') }).todayItems()).toEqual([{ kind: 'claude', id: '', count: 2 }]);
+    expect(app([shoot({ title: 'A' })], { claudeInboxWaiting: waiting('Gone') }).todayItems()).toEqual([]);
+  });
+  it('has no line when none are waiting, or the list was never made', () => {
+    expect(app([shoot({ title: 'A' })], { claudeInboxWaiting: [] }).todayItems()).toEqual([]);
+    expect(app([shoot({ title: 'A' })]).todayItems()).toEqual([]);
+    expect(app([], { claudeInboxWaiting: waiting(null) }).todayItems()).toEqual([]);
+  });
+  it('asks to review them, one note or several', () => {
+    const ed = app();
+    expect(ed.todayItemHtml({ kind: 'claude', id: '', count: 1 })).toBe(
+      '<div class="today-item"><p>Claude left <b>1 note</b> for your shoots.</p><div class="today-btns"><button type="button" class="primary" data-act="claude-inbox" data-id="">Review</button></div></div>');
+    expect(ed.todayItemHtml({ kind: 'claude', id: '', count: 4 })).toContain('Claude left <b>4 notes</b> for your shoots.');
+  });
+  it('opens the notes from Claude', () => {
+    const ed = app([], { openClaudeInbox: vi.fn() });
+    ed.runTodayAct('claude-inbox', '');
+    expect(ed.openClaudeInbox).toHaveBeenCalledTimes(1);
+  });
+});

@@ -129,6 +129,8 @@ window.EyeParts.addMigrate = function addMigrate(ed) {
       talentCallTime: s.talentCallTime || '',
       premise: s.premise !== undefined ? s.premise : (s.concept || ''),
       character: s.character || '',
+      story: s.story || '',
+      secondShooterBrief: s.secondShooterBrief || '',
       shootGoals: s.shootGoals || '',
       elevatorPitch: s.elevatorPitch || '',
       deliverables: s.deliverables || '',

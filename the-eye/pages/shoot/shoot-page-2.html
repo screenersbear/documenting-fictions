@@ -3,6 +3,19 @@
       <h3 class="shoot-section-heading status-group-heading heading-navy" id="directionHeading">Direction</h3>
       <div id="directionBody">
         <div id="formSection2">
+          <!-- Every shoot starts with a story (Starky, 11 Dec): any kind of
+               shoot, paid or not. The story shows on the shoot's row and in
+               Shoot mode (components/story-boxes.js storyLine). Empty is fine. -->
+          <div id="shootStoryBlock">
+            <label id="shootStoryField">The story
+              <span class="field-hint">Every shoot starts with one, even a headshot. One line is enough.</span>
+              <textarea id="shootStory" rows="2" maxlength="150" placeholder="Who is this person, and what just happened?" readonly></textarea>
+            </label>
+            <label id="shootSecondBriefField">Brief for the second shooter
+              <textarea id="shootSecondBrief" rows="3" maxlength="1000" placeholder="A few creative angles and the feeling you want, for a videographer or a second camera" readonly></textarea>
+            </label>
+          </div>
+
           <label>Shoot goals
             <textarea id="shootGoals" rows="6" maxlength="1000" placeholder="What this shoot needs to accomplish" readonly></textarea>
           </label>

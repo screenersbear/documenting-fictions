@@ -128,6 +128,8 @@ window.EyeParts.addShootOpen = function addShootOpen(ed) {
     ed.renderTalents();
     document.getElementById('shootCategory').value = s ? (s.category || '') : '';
     ed.updateCategoryTierUI();
+    document.getElementById('shootStory').value = s ? (s.story || '') : '';
+    document.getElementById('shootSecondBrief').value = s ? (s.secondShooterBrief || '') : '';
     document.getElementById('shootPremise').value = s ? (s.premise || '') : '';
     document.getElementById('shootCharacter').value = s ? (s.character || '') : '';
     document.getElementById('shootWorldNotes').value = s ? (s.worldNotes || '') : '';

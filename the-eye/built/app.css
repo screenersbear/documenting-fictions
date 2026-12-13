@@ -1237,6 +1237,7 @@ display: none;
 }
 #formSection2[hidden],
 #narrativeFieldsBlock[hidden],
+#shootStoryBlock[hidden],
 #shootCharacterField[hidden],
 #shootWorldNotesField[hidden],
 #shootPremiseField[hidden],
@@ -1266,6 +1267,7 @@ display: none;
 #teamMemberForm,
 #photographerForm,
 #narrativeFieldsBlock,
+#shootStoryBlock,
 #videoDeliverablesBlock,
 #postShootContent,
 #postShootBody,
@@ -5318,6 +5320,9 @@ background: #EFEFEA; box-shadow: none;
 display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
 font: 300 21px/26px var(--ui); letter-spacing: 0;
 }
+.shoot-row-story {
+margin-top: 2px; font: 400 14px/18px var(--ui); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .shoot-row-meta {
 margin-top: 4px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums;
 }
@@ -5424,6 +5429,7 @@ clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0
 font: 700 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .next-shoot-name { margin-top: 6px; font: 300 22px/26px var(--ui); overflow-wrap: anywhere; }
+.next-shoot-story { margin-top: 2px; font: 400 15px/20px var(--ui); color: var(--dim); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .next-shoot-with { font: 400 15px/20px var(--ui); }
 .next-shoot-meta { font: 500 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums; }
 .next-shoot-status { margin-top: auto; }
@@ -5869,6 +5875,8 @@ flex: none; height: 36px; min-height: 0; margin: 0; padding: 0 16px; border: 0; 
 color: var(--sm-paper); font: 700 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
 }
 #shootModeOverlay #shootModeTitle { margin: 4px 0 0; font: 300 26px/32px var(--ui); letter-spacing: 0; text-transform: none; color: var(--sm-paper); text-shadow: none; }
+#shootModeOverlay .shoot-mode-story { margin: 4px 0 0; font: 400 15px/20px var(--ui); color: var(--sm-paper); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#shootModeOverlay .shoot-mode-story[hidden] { display: none; }
 #shootModeOverlay .shoot-mode-clock { display: flex; flex-wrap: nowrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 10px 0 0; }
 .shoot-mode-left { display: flex; flex-direction: column; min-width: 0; margin: 0; }
 .shoot-mode-left[hidden] { display: none; }
@@ -5984,25 +5992,25 @@ font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase;
 .sm-dark .shoot-mode-bottom-cta.shoot-mode-bottom-cta-secondary { background: var(--sm-raised); color: var(--sm-paper); }
 
 /* ---- styles/options-sheet.css ---- */
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) { align-items: flex-end; justify-content: center; padding: 0; background: rgba(49, 61, 69, .5); }
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) > .modal.opt-sheet {
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) { align-items: flex-end; justify-content: center; padding: 0; background: rgba(49, 61, 69, .5); }
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) > .modal.opt-sheet {
 display: flex; flex-direction: column; width: 100%; max-width: 620px; max-height: calc(100 * var(--svh) - 64px); padding: 0; overflow: hidden;
 border: 0; border-radius: 20px 20px 0 0; background: #FFFFFF; box-shadow: none; color: var(--text); font-family: var(--ui);
 }
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) .opt-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 25px 8px 0 16px; border: 0; }
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) .opt-sheet-head .app-menu-header {
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) .opt-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 25px 8px 0 16px; border: 0; }
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) .opt-sheet-head .app-menu-header {
 margin: 0; padding: 0; background: none; font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; text-align: left; color: var(--text); text-shadow: none;
 }
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) .opt-close {
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) .opt-close {
 position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 0; padding: 0;
 border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--text);
 }
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) .opt-close::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) .opt-close .x-icon { width: 18px; height: 18px; }
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) .opt-close .x-icon path { stroke-width: 2; }
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) .opt-sheet-body { padding: 8px 16px calc(40px + var(--sa-bottom)); }
-:root.nb-short :is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) .opt-sheet-body { padding-bottom: 40px; }
-:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay) button { font-family: var(--ui); letter-spacing: 0; text-transform: none; }
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) .opt-close::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) .opt-close .x-icon { width: 18px; height: 18px; }
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) .opt-close .x-icon path { stroke-width: 2; }
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) .opt-sheet-body { padding: 8px 16px calc(40px + var(--sa-bottom)); }
+:root.nb-short :is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) .opt-sheet-body { padding-bottom: 40px; }
+:is(#appMenuOverlay, #sunMenuOverlay, #savedListsOverlay, #remindSelectsOverlay, #selectsReminderOverlay, #starterListsOverlay, #starterListOverlay, #claudeInboxOverlay) button { font-family: var(--ui); letter-spacing: 0; text-transform: none; }
 :is(#appMenuOverlay, #sunMenuOverlay) .opt-label { display: block; margin: 0 0 10px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
 :is(#appMenuOverlay, #sunMenuOverlay) .opt-label.opt-gap { margin-top: 24px; }
 :is(#appMenuOverlay, #sunMenuOverlay) .opt-label.opt-gap:has(+ .opt-rows) { margin-top: 28px; }
@@ -6166,6 +6174,16 @@ font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase;
 #selectsReminderOverlay .selects-reminder-reset {
 display: block; height: 44px; min-height: 0; margin: 6px auto 0; padding: 0 16px; border: 0; background: none; box-shadow: none;
 color: var(--text); font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+}
+.claude-inbox-list { display: flex; flex-direction: column; }
+#claudeInboxOverlay .claude-inbox-line { align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 400; cursor: pointer; }
+#claudeInboxOverlay .claude-inbox-line input { margin: 2px 0 0; }
+.claude-inbox-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.claude-inbox-where { font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.claude-inbox-what { font: 400 16px/21px var(--ui); color: var(--text); overflow-wrap: anywhere; }
+:is(#claudeInboxOverlay) .selects-reminder-save {
+display: block; width: 100%; height: 50px; min-height: 0; margin: 24px 0 0; border: 0; border-radius: 8px; background: var(--text); color: #FAFAF7; box-shadow: none;
+font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
 }
 
 /* ---- styles/starter-lists.css ---- */

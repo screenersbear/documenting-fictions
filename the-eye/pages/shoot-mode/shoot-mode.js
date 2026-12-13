@@ -2,7 +2,7 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootMode = function addShootMode(ed) {
-  Object.assign(ed, { renderShootModeMoodboard, openShootMode, exitShootMode });
+  Object.assign(ed, { renderShootModeMoodboard, openShootMode, exitShootMode, showShootModeStory });
   let shootModeBoardDraw = 0; // the latest drawing of the mood board wins
   let shootModeBoardUrls = []; // its Ref board pages, let go of when it's drawn again
   function renderShootModeMoodboard(shoot) {
@@ -57,6 +57,13 @@ window.EyeParts.addShootMode = function addShootMode(ed) {
     });
   }
 
+  // The shoot's story under its name (Starky, 11 Dec); nothing when it has none.
+  function showShootModeStory(shoot) {
+    const story = document.getElementById('shootModeStory');
+    story.textContent = ed.storyLine(shoot);
+    story.hidden = !story.textContent;
+  }
+
   function openShootMode(shootId) {
     // Close (and thus autosave) the edit form BEFORE looking the shoot up —
     // autosaveShoot() replaces state.shoots[idx] with a new merged object
@@ -69,6 +76,7 @@ window.EyeParts.addShootMode = function addShootMode(ed) {
     if (!shoot) { ed.setShootModeShootId(null); return false; }
     ed.setShootModeShootId(shootId);
     document.getElementById('shootModeTitle').textContent = ed.shootDisplayName(shoot);
+    showShootModeStory(shoot);
     ed.renderShootModeShots(shoot);
     renderShootModeMoodboard(shoot);
     document.getElementById('shootModeShootingNotes').value = shoot.shootingNotes || '';

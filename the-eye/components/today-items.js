@@ -2,7 +2,8 @@
 // of the daily report, so the two never disagree (round 5: the report said
 // "Nothing to report today" while the card had things on it). A shoot ready
 // to shoot today, a shoot whose day went by without an answer, selects
-// waited on 3 days or more (selects-wait.js), deadlines gone by, and
+// waited on 3 days or more (selects-wait.js), deadlines gone by, notes from
+// Claude to look at (claude-inbox.js), and
 // Monday's look back, most urgent first. The shoots in, plain
 // items and their markup out (no page, no saved data), so it's unit tested
 // (tests/unit/the-eye/today-items.test.mjs).
@@ -58,6 +59,10 @@ window.EyeParts.addTodayItems = function addTodayItems(ed) {
       }
     });
 
+    // Notes from Claude waiting, for shoots that are here (data/claude-inbox-sync.js).
+    const fromClaude = (ed.claudeInboxWaiting || []).filter(w => w.shoot && shoots.some(s => s.id === w.shoot.id)).length;
+    if (fromClaude) list.push({ kind: 'claude', id: '', count: fromClaude });
+
     // On a Monday: last week, looked back on, until it's been read.
     if (ed.mondayBriefDue()) list.push({ kind: 'brief', id: '' });
     return list;
@@ -83,6 +88,8 @@ window.EyeParts.addTodayItems = function addTodayItems(ed) {
           answer('got-selects', item.id, 'Got them', 'primary')
           + (item.who ? answer('remind-selects', item.id, `Remind ${ed.escapeHtml(item.who)}`, 'secondary') : '')
           + answer('still-waiting', item.id, 'Still waiting', 'quiet'));
+      case 'claude':
+        return ask(`Claude left ${b(item.count === 1 ? '1 note' : `${item.count} notes`)} for your shoots.`, answer('claude-inbox', '', 'Review', 'primary'));
       case 'late':
         return link(item.act, item.id, `${b(item.name)} is <span class="today-late">${ed.escapeHtml(item.late)}</span> its deadline.`);
       default:
@@ -120,6 +127,7 @@ window.EyeParts.addTodayItems = function addTodayItems(ed) {
       case 'shoot': ed.openShootModal(id); break;
       case 'project': ed.openProjectPopup(id); break;
       case 'brief': ed.maybeShowMondayBrief(); break;
+      case 'claude-inbox': ed.openClaudeInbox(); break;
       // Anything else: nothing.
     }
   }

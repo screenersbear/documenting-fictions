@@ -1,8 +1,8 @@
-// App options: how shoots show, the new-shoot guide, the daily report, the look tags.
+// App options: how shoots show, the new-shoot guide, the daily report, the look tags, notes from Claude.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addAppMenuOptions = function addAppMenuOptions(ed) {
-  Object.assign(ed, { updateDisplayChoiceHighlight, updateNewShootGuideChoice, updateDailyReportChoice, updateLookTagsChoice });
+  Object.assign(ed, { updateDisplayChoiceHighlight, updateNewShootGuideChoice, updateDailyReportChoice, updateLookTagsChoice, updateClaudeInboxChoice });
   // ---------- Shoot display options (app-wide talent/title preference) ----------
   const markChoice = (id, on) => {
     const btn = document.getElementById(id);
@@ -72,4 +72,13 @@ window.EyeParts.addAppMenuOptions = function addAppMenuOptions(ed) {
   }
   document.getElementById('lookTagsOffBtn').addEventListener('click', () => setLookTagsOn(false));
   document.getElementById('lookTagsOnBtn').addEventListener('click', () => setLookTagsOn(true));
+
+  // ---------- Notes from Claude: off, or read at each sync ----------
+  function updateClaudeInboxChoice() {
+    const on = ed.claudeInboxOn();
+    markChoice('claudeInboxOffBtn', !on);
+    markChoice('claudeInboxOnBtn', on);
+  }
+  document.getElementById('claudeInboxOffBtn').addEventListener('click', () => { ed.setClaudeInboxOn(false); updateClaudeInboxChoice(); });
+  document.getElementById('claudeInboxOnBtn').addEventListener('click', () => { ed.setClaudeInboxOn(true); updateClaudeInboxChoice(); });
 };

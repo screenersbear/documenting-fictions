@@ -7,6 +7,8 @@ window.EyeParts.addShootExpandField = function addShootExpandField(ed) {
   // These fields are readonly on the small form; tapping one opens a bigger
   // writing surface in a modal instead of typing directly in the compressed box.
   const EXPAND_FIELD_LABELS = {
+    shootStory: 'The story',
+    shootSecondBrief: 'Brief for the second shooter',
     shootGoals: 'Shoot goals',
     shootElevatorPitch: 'Elevator pitch',
     shootWentRight: 'What went right',
@@ -90,6 +92,7 @@ window.EyeParts.addShootExpandField = function addShootExpandField(ed) {
   });
 
   [
+    'shootStory', 'shootSecondBrief',
     'shootPremise', 'shootCharacter', 'shootWorldNotes', 'shootGoals',
     'shootElevatorPitch',
     'shootWentRight', 'shootCouldBeBetter', 'shootLessonsLearned',

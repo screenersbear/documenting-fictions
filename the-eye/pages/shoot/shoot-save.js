@@ -27,6 +27,8 @@ window.EyeParts.addShootSave = function addShootSave(ed) {
       // someone saved before it, so their shoot reads as it always did.
       talents: ed.currentTalents.map(t => ({ id: t.id, name: t.name.trim(), socialHandles: [...t.socialHandles], photo: t.photo || '', ...(typeof t.bookedMe === 'boolean' ? { bookedMe: t.bookedMe } : {}) })),
       category: document.getElementById('shootCategory').value,
+      story: document.getElementById('shootStory').value.trim(),
+      secondShooterBrief: document.getElementById('shootSecondBrief').value.trim(),
       premise: document.getElementById('shootPremise').value.trim(),
       character: document.getElementById('shootCharacter').value.trim(),
       shootGoals: document.getElementById('shootGoals').value.trim(),
@@ -82,7 +84,7 @@ window.EyeParts.addShootSave = function addShootSave(ed) {
     return !ed.hasText(data.title) && locationEffectivelyBlank && !ed.hasText(data.startTime) && !ed.hasText(data.endTime)
       && !ed.hasText(data.crewCallTime) && !ed.hasText(data.talentCallTime)
       && !ed.hasText(data.deliverables) && data.aspectRatios.length === 0 && !ed.hasText(data.deliverableDestinations)
-      && data.talents.every(t => !ed.hasText(t.name) && t.socialHandles.length === 0 && !ed.hasText(t.photo)) && !ed.hasText(data.premise) && !ed.hasText(data.character) && !ed.hasText(data.shootGoals) && !ed.hasText(data.elevatorPitch)
+      && data.talents.every(t => !ed.hasText(t.name) && t.socialHandles.length === 0 && !ed.hasText(t.photo)) && !ed.hasText(data.story) && !ed.hasText(data.secondShooterBrief) && !ed.hasText(data.premise) && !ed.hasText(data.character) && !ed.hasText(data.shootGoals) && !ed.hasText(data.elevatorPitch)
       && !ed.hasText(data.worldNotes) && !ed.hasText(data.deadline)
       && !ed.hasText(data.whatWentRight) && !ed.hasText(data.couldBeBetter) && !ed.hasText(data.lessonsLearned)
       && !ed.hasText(data.talentDirections) && !ed.hasText(data.teamDirections) && !ed.hasText(data.locationDirections)

@@ -35,6 +35,7 @@ window.EyeParts.addAppMenu = function addAppMenu(ed) {
     ed.updateNewShootGuideChoice();
     ed.updateDailyReportChoice();
     ed.updateLookTagsChoice();
+    ed.updateClaudeInboxChoice();
     drawLookChoices();
     showStorageUsed();
     appMenuOverlay.hidden = false;

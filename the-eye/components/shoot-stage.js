@@ -25,7 +25,7 @@ window.EyeParts.addShootStage = function addShootStage(ed) {
 
   const has = v => typeof v === 'string' && v.trim() !== '';
   const hasPlace = loc => !!loc && ['name', 'street', 'city'].some(k => has(loc[k]));
-  const DIRECTION_FIELDS = ['shootGoals', 'premise', 'character', 'worldNotes', 'elevatorPitch', 'deliverables'];
+  const DIRECTION_FIELDS = ['story', 'secondShooterBrief', 'shootGoals', 'premise', 'character', 'worldNotes', 'elevatorPitch', 'deliverables'];
   const notSure = (s, key) => Array.isArray(s.notSure) && s.notSure.includes(key);
   const hasTeam = s => s.teamRequired === 'no' || (s.teamMembers || []).length > 0;
   // Filled in for real, so "not sure" no longer applies.
