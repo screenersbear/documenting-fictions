@@ -11,3 +11,6 @@ mockups/
 
 # Finder's own notes on folders, never part of the app
 .DS_Store
+
+# Second Look: its report card (never in git)
+.second-look/
