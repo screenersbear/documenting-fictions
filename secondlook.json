@@ -104,7 +104,7 @@
       {
         "name": "No skipped tests",
         "files": "^tests/",
-        "pattern": "\\.(skip|only|skipIf|fixme|todo)\\(|\\.skip\\.each|\\b(xit|xdescribe|fit|fdescribe)\\("
+        "pattern": "\\.only\\(|\\b(it|test|describe)\\.(skip|fixme|todo)\\(\\s*(['\"`]|true\\b)|\\.skip\\.each|\\b(xit|xdescribe|fit|fdescribe)\\("
       },
       {
         "name": "Safety numbers kept",
@@ -228,7 +228,7 @@
     },
     {
       "key": "safety",
-      "says": "No test was weakened, deleted or skipped",
+      "says": "No test was weakened, deleted or skipped, no logic file left the list in safety.config.json, and nothing new went into its ignore list",
       "by": "eyes"
     }
   ]

@@ -56,7 +56,7 @@ fresh-look step: every check in rule 5 plus the Mac app's self-test, a secret ch
 change to safety.config.json beyond a new logic file, then a fresh Claude reads the change against the rules above,
 DESIGN.md and SYNC.md. Install it once in its own venv: `python3 -m venv ~/.second-look &&
 ~/.second-look/bin/python -m pip install "git+https://github.com/screenersbear/second-look@32d59a6d4af2944e2aeaedb0fadb5f0294b47b87"`.
-When a change is ready to merge, after `npm install`, run
-`echo '{}' | PATH="$HOME/.second-look/bin:$PATH" python3 -m secondlook run secondlook.json --card .second-look/report-card.html`
+When a change is ready to merge, after `npm ci`, run
+`echo '{}' | PATH="$HOME/.second-look/bin:$HOME/.local/node/bin:$PATH" python3 -m secondlook run secondlook.json --card .second-look/report-card.html`
 (the last commit; `{"branch": "...", "base": "main"}` for a branch). It runs rule 5's checks itself, so run them once,
 through it. Ship merges; hold or fix lists what to look at. The Mac app's self-test runs only on the Mac.
