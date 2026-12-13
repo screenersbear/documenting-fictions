@@ -25,16 +25,16 @@ export function addSlideLayouts(ed) {
   }
 
   // Resolves with the chosen layout, or null. k is the slide to change, or
-  // null for a new slide at the end. With withAuto, a slide's sheet also
+  // null for a new slide, which goes in at `at` (the end unless given). With withAuto, a slide's sheet also
   // offers AUTO FILL while photos wait in the tray (Starky, 11 Dec: "Add it
   // to Grid too"), and resolves with 'auto' when it's picked.
-  function pickLayout(k, withAuto = false) {
+  function pickLayout(k, withAuto = false, newAt = ed.p.slides) {
     const isNew = k === null;
     const word = pageWord(ed.p);
-    const q = isNew ? insertSlide(ed.p, ed.p.slides) : ed.p;
-    const at = isNew ? ed.p.slides : k;
+    const q = isNew ? insertSlide(ed.p, newAt) : ed.p;
+    const at = isNew ? newAt : k;
     const options = [];
-    if (isNew && framesWithinSlide(ed.p, ed.p.slides - 1).length) options.push(layoutOfSlide(ed.p, ed.p.slides - 1));
+    if (isNew && newAt > 0 && framesWithinSlide(ed.p, newAt - 1).length) options.push(layoutOfSlide(ed.p, newAt - 1));
     options.push(...SLIDE_LAYOUTS);
     const hasPhotos = !isNew && framesWithinSlide(ed.p, k).some((f) => f.photoId);
     const auto = withAuto && !isNew ? ed.autoFillOption() : null;
@@ -66,9 +66,9 @@ export function addSlideLayouts(ed) {
     });
   }
 
-  function addSlideWith(layout) {
-    ed.apply(insertSlide(ed.p, ed.p.slides));
-    ed.apply(applySlideLayout(ed.p, ed.p.slides - 1, layout));
+  function addSlideWith(layout, at = ed.p.slides) {
+    ed.apply(insertSlide(ed.p, at));
+    ed.apply(applySlideLayout(ed.p, at, layout));
   }
 
 

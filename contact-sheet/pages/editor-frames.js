@@ -2,7 +2,7 @@
 import { pageWord, MAX_SLIDES } from '../data/formats.js';
 import { newFrame, defaultCrop } from '../data/templates.js';
 import { clampedCrop, rotatedCrop } from '../components/placement.js';
-import { anchorSlide, removeSlide, copySlideLayout } from '../data/slides.js';
+import { anchorSlide, removeSlide } from '../data/slides.js';
 import { slideBox } from '../data/slide-layouts.js';
 import { choiceSheet } from '../components/dialogs.js';
 import { clamp } from '../components/util.js';
@@ -87,13 +87,17 @@ export function addFrameActions(ed) {
     ed.commit();
   }
 
-  // The + under the slides: one tap makes a new slide right after the one
-  // on screen, with the same empty boxes, and goes to it (Starky, 11 Dec:
-  // "an easy one button way to add a new slide").
-  function addSlideNow() {
+  // The + under the slides: shows the layouts for a new slide right after
+  // the one on screen, then adds it with the one picked and goes to it
+  // (Starky, 11 Dec: "an easy one button way to add a new slide"; 13 Dec:
+  // "when you add a new slide with the plus button, it should show the
+  // layout options"). Closing the sheet adds nothing.
+  async function addSlideNow() {
     if (ed.p.slides >= MAX_SLIDES) return;
     const k = ed.visibleSlide();
-    ed.apply(copySlideLayout(ed.p, k));
+    const l = await ed.pickLayout(null, false, k + 1);
+    if (!l || ed.destroyed || ed.p.slides >= MAX_SLIDES) return;
+    ed.addSlideWith(l, k + 1);
     ed.sel = null;
     ed.photoMode = false;
     ed.fitIfNeeded();
