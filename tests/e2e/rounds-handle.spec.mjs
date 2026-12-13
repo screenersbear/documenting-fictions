@@ -32,6 +32,10 @@ test.describe('Rounds: the @ in the handle boxes', () => {
     expect(look.color).toBe(await page.evaluate((hex) => { const d = document.createElement('span'); d.style.color = hex; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, look.ink));
     await box.locator('.handle-at').click();
     await expect(ig).toBeFocused();
+    // Focused, only the box gets the dark ring: the input inside draws no
+    // second ring of its own, which showed as a line through the box after the @.
+    await expect(ig).toHaveCSS('box-shadow', 'none');
+    expect(await box.evaluate((b) => getComputedStyle(b).boxShadow)).not.toBe('none');
     // Typed with its @: the @ goes.
     await ig.pressSequentially('@june.park');
     await expect(ig).toHaveValue('june.park');
