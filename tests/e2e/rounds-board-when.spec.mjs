@@ -2,10 +2,11 @@
 // logged that day), and a yes asks for a mood board and its date in place
 // of a thank-you (pages/board-plan.js; data/board-plan.js is unit tested).
 import { test, expect } from '@playwright/test';
-import { openRounds, goTo, opened, importCsv } from './_rounds.mjs';
+import { openRounds, goTo, opened, importCsv, weekdayNow } from './_rounds.mjs';
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const daysOn = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
+// Counted from the page's today: on a Sunday the page is moved on to Monday.
+const daysOn = (n) => { const d = weekdayNow(); d.setDate(d.getDate() + n); return d; };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const short = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 
@@ -28,7 +29,7 @@ test('WHEN on the one sheet: a move logged for yesterday is down for yesterday; 
   await expect(s.locator('.one-when .moment-when-words')).toContainText('Today, ');
   await s.locator('#oneDay').fill(iso(daysOn(3)));
   await s.locator('#oneDay').dispatchEvent('change');
-  await expect(s.locator('#oneDay')).toHaveValue(iso(new Date()));
+  await expect(s.locator('#oneDay')).toHaveValue(iso(daysOn(0)));
   await s.locator('#oneDay').fill(iso(daysOn(-1)));
   await s.locator('#oneDay').dispatchEvent('change');
   await expect(s.locator('.one-when .moment-when-words')).toContainText('Yesterday, ');

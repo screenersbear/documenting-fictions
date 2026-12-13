@@ -1,5 +1,6 @@
-// Layouts: the + under the slides adds one in a single tap (Starky, 11 Dec:
-// "there needs to be an easy one button way to add a new slide"), and a
+// Layouts: the + under the slides adds one (Starky, 11 Dec: "there needs
+// to be an easy one button way to add a new slide"), showing the layouts
+// to pick from first (13 Dec), and a
 // photo can be zoomed out smaller than its box, leaving space around it
 // ("zoom out enough where they can leave white space round the image").
 import { test, expect } from '@playwright/test';
@@ -19,18 +20,38 @@ async function newLayout(browser, testInfo) {
   return { ctx, page, problems };
 }
 
-test('Layouts: one tap on + adds a slide after this one, with the same boxes, and goes to it', async ({ browser }, testInfo) => {
+// Taps + and waits for the layouts sheet to finish opening.
+async function tapPlus(page) {
+  await page.locator('.ed-under [data-act="add-slide"]').click();
+  await expect(page.locator('.sheet-wide .layout-opt').first()).toBeVisible();
+  await page.waitForTimeout(500);
+}
+
+test('Layouts: + shows the layouts for a new slide after this one, adds the one picked, and goes to it', async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await newLayout(browser, testInfo);
   const plus = page.locator('.ed-under [data-act="add-slide"]');
   await expect(plus).toHaveAttribute('aria-label', 'Add a slide');
-  await plus.click();
-  // No sheet to pick from: the slide is just there.
+  // Starky, 13 Dec: "when you add a new slide with the plus button, it
+  // should show the layout options".
+  await tapPlus(page);
+  const sheet = page.locator('.sheet-wide');
+  await expect(sheet.locator('h2')).toHaveText(/New slide/);
+  await expect(sheet.locator('.layout-opt').first()).toHaveText(/Same as slide 1/);
+  await sheet.locator('.layout-opt', { hasText: 'Grid of 4' }).click();
   await expect(page.locator('.sheet-overlay')).toHaveCount(0);
   await expect(page.locator('.ed-line [data-where]')).toHaveText(/2 of 2/);
-  await expect(page.locator('.strip-frames .fr')).toHaveCount(2);
-  await plus.click();
+  await expect(page.locator('.strip-frames .fr')).toHaveCount(5);
+  // Closing the sheet adds nothing.
+  await tapPlus(page);
+  await expect(sheet.locator('.layout-opt').first()).toHaveText(/Same as slide 2/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sheet-overlay')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__editor.p.slides)).toBe(2);
+  // Same as the slide on screen copies its boxes.
+  await tapPlus(page);
+  await sheet.locator('.layout-opt').first().click();
   await expect(page.locator('.ed-line [data-where]')).toHaveText(/3 of 3/);
-  expect(await page.evaluate(() => window.__editor.p.slides)).toBe(3);
+  await expect(page.locator('.strip-frames .fr')).toHaveCount(9);
   // It's saved: undo takes it away again.
   await page.locator('.ed-tools [data-act="undo"]').click();
   expect(await page.evaluate(() => window.__editor.p.slides)).toBe(2);
@@ -41,10 +62,15 @@ test('Layouts: one tap on + adds a slide after this one, with the same boxes, an
 test('Layouts: + stops at the most slides a layout can have', async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await newLayout(browser, testInfo);
   const plus = page.locator('.ed-under [data-act="add-slide"]');
-  for (let n = 1; n < 20; n++) await page.evaluate(() => window.__editor.addSlideNow());
+  for (let n = 1; n < 20; n++) {
+    await tapPlus(page);
+    await page.locator('.sheet-wide .layout-opt').first().click();
+    await expect(page.locator('.sheet-overlay')).toHaveCount(0);
+  }
   await expect(page.locator('.ed-line [data-where]')).toHaveText(/of 20/);
   await expect(plus).toBeDisabled();
   await page.evaluate(() => window.__editor.addSlideNow());
+  await expect(page.locator('.sheet-overlay')).toHaveCount(0);
   expect(await page.evaluate(() => window.__editor.p.slides)).toBe(20);
   expect(problems).toEqual([]);
   await ctx.close();
