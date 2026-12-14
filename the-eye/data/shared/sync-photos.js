@@ -66,6 +66,7 @@
   const looked = {}; // per notebook: { id: when GitHub last had nothing for it }, for this visit
   const wrote = []; // when pictures were written from this page, for the limits
   let pausedUntil = 0; // GitHub asked to slow down: pictures wait until then
+  let lastPics = null; // the notebook's pictures as last moved, for photosLeft
 
   // Fetches ids AT_ONCE at a time, and keeps them one after another, in
   // order, since keeping reads and writes the notebook's own lists. One
@@ -90,6 +91,7 @@
   // { sent, got, more }: how many moved each way, and whether more are left
   // to move now (the next turn starts at once).
   async function movePhotos(pics, now = Date.now) {
+    lastPics = pics;
     const cfg = await S.syncKey();
     if (!cfg) return { sent: 0, got: 0, more: false };
     if (now() < pausedUntil) return { sent: 0, got: 0, more: false };
@@ -129,11 +131,26 @@
   }
 
   // Between tests: the limits and any pause start over.
-  function resetPhotoPace() { wrote.length = 0; pausedUntil = 0; Object.keys(looked).forEach((k) => delete looked[k]); }
+  function resetPhotoPace() { wrote.length = 0; pausedUntil = 0; lastPics = null; Object.keys(looked).forEach((k) => delete looked[k]); }
+
+  // How many of this notebook's photos this device still has to send. The
+  // Mac app asks when its window is closed, and stays open sending until
+  // it's 0 (Starky, 14 Dec, mac/keep-sending.swift). 0 with no key.
+  async function photosLeft() {
+    if (!lastPics || !(await S.syncKey())) return 0;
+    const sent = await S.getMeta(`sent-${lastPics.app}`, []);
+    return photoPlan(await lastPics.listed(), await lastPics.here(), sent, [], { send: Infinity, fetch: 0 }).send.length;
+  }
+
+  // One turn now (the window is closed, so no timer runs one), then how many are left.
+  async function sendLeft() {
+    if (typeof S.runNow === 'function') await S.runNow();
+    return photosLeft();
+  }
 
   // The photos of a notebook GitHub had nothing for yet, as above.
   const lookedFor = (app) => looked[app] || {};
 
-  Object.assign(S, { photoPlan, waitFor, waitingAt, writeRoom, slowUntil, movePhotos, resetPhotoPace, lookedFor });
-  if (window.DFSync) window.DFSync.movePhotos = movePhotos;
+  Object.assign(S, { photoPlan, waitFor, waitingAt, writeRoom, slowUntil, movePhotos, resetPhotoPace, lookedFor, photosLeft, sendLeft });
+  if (window.DFSync) Object.assign(window.DFSync, { movePhotos, photosLeft, sendLeft });
 })();

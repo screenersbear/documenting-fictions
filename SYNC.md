@@ -55,8 +55,12 @@ free (Rounds' `data/github.js` now asks that way too). Pictures written are kept
 leaves room for the notebooks' own files. When GitHub asks to slow down anyway, pictures wait the time it gives
 (`askedWait` in `sync-github.js`) and the words carry on. So a big batch (say 500 photos added on the Mac) takes
 about 9 minutes to send, and each other device fetches it in a few minutes once it's sent. The device the photos were
-added on has to stay open while they go (the pictures live only there until they're sent; Layouts' "still
+added on has to stay on while they go (the pictures live only there until they're sent; Layouts' "still
 sending" count on that device shows when it's done); the others can be off and catch up whenever they open.
+On the Mac the window can be closed (or the app quit) while photos are still going: the app stays, its Dock icon
+shows how many are left, and it quits once they've all gone (`mac/keep-sending.swift`, asking the page with
+`window.DFSync.sendLeft`; Starky, 2026-12-14). Clicking the Dock icon brings the window back; quitting from the Dock
+while it sends quits at once, and the rest go next time. It gives up after 3 hours; logging out never waits.
 
 ## Personal sync (Starky's own, 2026-12-10)
 

@@ -321,6 +321,50 @@ describe('autoSync', () => {
     expect(results).toEqual([{ more: true }, { more: true }, { more: false }]);
     a.stop();
   });
+  it('runNow runs a turn at once, after any turn under way, and hands back its result (14 Dec)', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const run = vi.fn(async () => ({ more: false }));
+    const results = [];
+    const a = D.autoSync(run, (r) => results.push(r), { win: p.win, doc: p.doc, every: 1e9 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(window.DFSyncParts.runNow).toBe(a.now);
+    p.doc.visibilityState = 'hidden'; // the Mac window closed: no timers, only runNow
+    expect(await a.now()).toEqual({ more: false });
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(results).toHaveLength(2);
+    a.stop();
+  });
+  it('runNow hands on an error, and says nothing when sync is off', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const err = new Error('x');
+    const run = vi.fn().mockResolvedValueOnce({ off: true }).mockResolvedValueOnce({ off: true }).mockRejectedValueOnce(err);
+    const results = [];
+    const a = D.autoSync(run, (r) => results.push(r), { win: p.win, doc: p.doc, every: 1e9 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await a.now()).toEqual({ off: true });
+    expect(await a.now()).toEqual({ error: err });
+    expect(results).toEqual([{ error: err }]);
+    a.stop();
+  });
+  it('runNow after stop() runs nothing, and the next start takes its place', async () => {
+    vi.useFakeTimers();
+    const p = page();
+    const run = vi.fn(async () => ({}));
+    const a = D.autoSync(run, () => {}, { win: p.win, doc: p.doc, every: 1e9 });
+    await vi.advanceTimersByTimeAsync(0);
+    a.stop();
+    expect(window.DFSyncParts.runNow).toBeUndefined();
+    expect(await a.now()).toBeUndefined();
+    expect(run).toHaveBeenCalledTimes(1);
+    const b = D.autoSync(run, () => {}, { win: p.win, doc: p.doc, every: 1e9 });
+    const c = D.autoSync(run, () => {}, { win: p.win, doc: p.doc, every: 1e9 });
+    expect(window.DFSyncParts.runNow).toBe(c.now);
+    b.stop();
+    expect(window.DFSyncParts.runNow).toBe(c.now); // stopping an older one leaves the newest
+    c.stop();
+  });
   it('a save during a turn keeps its own wait; stop() ends the turns straight after too', async () => {
     vi.useFakeTimers();
     const p = page();
@@ -372,5 +416,23 @@ describe('autoSync', () => {
     expect(add).toHaveBeenCalledWith('online', expect.any(Function));
     a.stop();
     add.mockRestore();
+  });
+});
+
+describe('windowClosing (the Mac app, 14 Dec)', () => {
+  it("runs the notebook's own step before the window goes", () => {
+    window.DFSyncParts.onClosing = vi.fn();
+    D.windowClosing();
+    expect(window.DFSyncParts.onClosing).toHaveBeenCalledTimes(1);
+  });
+  it('does nothing when the notebook has none, or a bad one', () => {
+    delete window.DFSyncParts.onClosing;
+    expect(() => D.windowClosing()).not.toThrow();
+    window.DFSyncParts.onClosing = 'not a step';
+    expect(() => D.windowClosing()).not.toThrow();
+  });
+  it("a step that fails doesn't stop the window going", () => {
+    window.DFSyncParts.onClosing = () => { throw new Error('x'); };
+    expect(() => D.windowClosing()).not.toThrow();
   });
 });
