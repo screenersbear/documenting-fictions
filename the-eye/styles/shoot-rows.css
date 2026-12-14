@@ -20,6 +20,10 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
   font: 300 21px/26px var(--ui); letter-spacing: 0;
 }
+/* The shoot's story, one line in quotes (Starky, 11 Dec). */
+.shoot-row-story {
+  margin-top: 2px; font: 400 14px/18px var(--ui); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .shoot-row-meta {
   margin-top: 4px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums;
 }

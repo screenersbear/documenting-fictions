@@ -44,7 +44,7 @@ window.EyeParts.addStoryBoxes = function addStoryBoxes(ed) {
     lighting_test: NONE,
     video: NONE,
   };
-  Object.assign(ed, { storyBoxes, storyBoxApplies, storyBoxLabel, STORY_BOX_KEYS });
+  Object.assign(ed, { storyBoxes, storyBoxApplies, storyBoxLabel, storyLine, STORY_BOX_KEYS });
 
   // { character?: {label, hint}, worldNotes?: {label, hint} }: only the
   // boxes this kind of shoot has. Anything not listed (editorial, test
@@ -64,5 +64,14 @@ window.EyeParts.addStoryBoxes = function addStoryBoxes(ed) {
   function storyBoxLabel(category, key) {
     const box = storyBoxes(category)[key] || STORY[key];
     return box ? box.label : '';
+  }
+
+  // Every shoot starts with a story (Starky, 11 Dec): the shoot's one line
+  // (who is this person, and what just happened?), on one line and in
+  // quotes, for its row and Shoot mode. '' when there's none: an empty
+  // story is allowed and shows nothing.
+  function storyLine(shoot) {
+    const words = shoot && typeof shoot.story === 'string' ? shoot.story.replace(/\s+/g, ' ').trim() : '';
+    return words ? `\u201C${words}\u201D` : '';
   }
 };

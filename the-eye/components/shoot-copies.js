@@ -23,6 +23,8 @@ window.EyeParts.addShootCopies = function addShootCopies(ed) {
       location: ed.normalizeLocation({ country: ed.state.defaultCountry || '' }),
       talents: [],
       category: '',
+      story: '',
+      secondShooterBrief: '',
       premise: '',
       character: '',
       shootGoals: '',
@@ -94,6 +96,8 @@ window.EyeParts.addShootCopies = function addShootCopies(ed) {
 
     // The brief — the part both modes share.
     shoot.category = source.category || '';
+    shoot.story = source.story || '';
+    shoot.secondShooterBrief = source.secondShooterBrief || '';
     shoot.premise = source.premise || '';
     shoot.character = source.character || '';
     shoot.worldNotes = source.worldNotes || '';

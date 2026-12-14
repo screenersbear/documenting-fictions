@@ -10,8 +10,8 @@ window.EyeParts.addStoryBoxes(ed);
 const keys = (category) => Object.keys(ed.storyBoxes(category));
 
 describe('addStoryBoxes', () => {
-  it('adds the three lookups and the field list, and nothing else', () => {
-    expect(Object.keys(ed).sort()).toEqual(['STORY_BOX_KEYS', 'storyBoxApplies', 'storyBoxLabel', 'storyBoxes']);
+  it('adds the three lookups, the story line and the field list, and nothing else', () => {
+    expect(Object.keys(ed).sort()).toEqual(['STORY_BOX_KEYS', 'storyBoxApplies', 'storyBoxLabel', 'storyBoxes', 'storyLine']);
     expect(ed.STORY_BOX_KEYS).toEqual(['character', 'worldNotes']);
   });
   it('keeps the parts already on window.EyeParts', async () => {
@@ -95,5 +95,30 @@ describe('storyBoxLabel', () => {
   it('is blank for a field that is not a story box', () => {
     expect(ed.storyBoxLabel('editorial', 'premise')).toBe('');
     expect(ed.storyBoxLabel('', undefined)).toBe('');
+  });
+});
+
+describe('storyLine (every shoot starts with a story, 11 Dec)', () => {
+  it('puts the story in quotes', () => {
+    expect(ed.storyLine({ story: 'A bride who just lost the ring' })).toBe('\u201CA bride who just lost the ring\u201D');
+  });
+  it('keeps it to one line: line breaks and runs of spaces become one space, ends trimmed', () => {
+    expect(ed.storyLine({ story: '  She just quit.\n\nShe is   free.  ' })).toBe('\u201CShe just quit. She is free.\u201D');
+  });
+  it('is empty for an empty, blank or missing story', () => {
+    expect(ed.storyLine({ story: '' })).toBe('');
+    expect(ed.storyLine({ story: ' \n\t ' })).toBe('');
+    expect(ed.storyLine({})).toBe('');
+  });
+  it('is empty for bad input: no shoot, or a story that is not words', () => {
+    expect(ed.storyLine(null)).toBe('');
+    expect(ed.storyLine(undefined)).toBe('');
+    expect(ed.storyLine({ story: 42 })).toBe('');
+    expect(ed.storyLine({ story: ['a'] })).toBe('');
+  });
+  it('keeps a single character and a very long story whole (the row cuts it on screen)', () => {
+    expect(ed.storyLine({ story: 'x' })).toBe('\u201Cx\u201D');
+    const long = 'word '.repeat(400).trim();
+    expect(ed.storyLine({ story: long })).toBe(`\u201C${long}\u201D`);
   });
 });

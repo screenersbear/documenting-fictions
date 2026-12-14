@@ -88,7 +88,7 @@ describe('setupChapters', () => {
     expect(doneKeys({ teamMembers: [] })).not.toContain('team');
   });
   it('counts any of the direction fields', () => {
-    ['shootGoals', 'premise', 'character', 'worldNotes', 'elevatorPitch', 'deliverables'].forEach((k) => {
+    ['story', 'secondShooterBrief', 'shootGoals', 'premise', 'character', 'worldNotes', 'elevatorPitch', 'deliverables'].forEach((k) => {
       expect(doneKeys({ [k]: 'words' })).toContain('direction');
       expect(doneKeys({ [k]: ' ' })).not.toContain('direction');
     });

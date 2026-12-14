@@ -4,6 +4,8 @@ window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootModeQuickReview = function addShootModeQuickReview(ed) {
   // ---------- Shoot mode: Quick review (editable Direction / Lighting setups) ----------
   const SHOOT_MODE_DIRECTION_FIELDS = [
+    ['story', 'The story', 150],
+    ['secondShooterBrief', 'Brief for the second shooter', 1000],
     // Concept's limit comes from the field itself (raised to 300 so the
     // concept helper's summaries fit), so the two can't drift apart.
     ['premise', 'Concept', () => document.getElementById('shootPremise').maxLength || 300],
@@ -67,6 +69,7 @@ window.EyeParts.addShootModeQuickReview = function addShootModeQuickReview(ed) {
     const refresh = () => openShootModeReview(kind, true);
     const commit = () => {
       ed.saveState();
+      ed.showShootModeStory(shoot);
       refresh();
       ed.renderAll();
     };

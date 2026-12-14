@@ -24,6 +24,8 @@
   color: var(--sm-paper); font: 700 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
 }
 #shootModeOverlay #shootModeTitle { margin: 4px 0 0; font: 300 26px/32px var(--ui); letter-spacing: 0; text-transform: none; color: var(--sm-paper); text-shadow: none; }
+#shootModeOverlay .shoot-mode-story { margin: 4px 0 0; font: 400 15px/20px var(--ui); color: var(--sm-paper); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#shootModeOverlay .shoot-mode-story[hidden] { display: none; }
 
 /* The clock: time left big at the left, the wrap time at the right. */
 #shootModeOverlay .shoot-mode-clock { display: flex; flex-wrap: nowrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 10px 0 0; }

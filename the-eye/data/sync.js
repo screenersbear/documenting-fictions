@@ -50,6 +50,9 @@ window.EyeParts.addSync = function addSync(ed) {
     const why = ed.syncWhy(document);
     if (why === 'typing' || why === 'popup') return { off: true };
     const r = await window.DFSync.syncNow(source);
+    // Notes from Claude, when they're turned on (data/claude-inbox-sync.js):
+    // read only, so a page open doesn't hold them back.
+    if (!r.off) await ed.claudeInboxTurn().catch(() => {});
     if (!r.off && !why && window.DFSync.movePhotos) {
       await ed.photoTurn();
       return Object.assign({}, r, { more: !!ed.photosLeft });

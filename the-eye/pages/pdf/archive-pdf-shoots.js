@@ -96,6 +96,8 @@ window.EyeParts.addArchivePdfShoots = async function addArchivePdfShoots(ed, pdf
 
       // ---- Direction ----
       const directionFields = [
+        ['The story: ', s.story, 'story'],
+        ['Brief for the second shooter: ', s.secondShooterBrief, 'secondShooterBrief'],
         ['Concept: ', s.premise, 'premise'],
         ['Elevator pitch: ', s.elevatorPitch, 'elevatorPitch'],
         [`${ed.storyBoxLabel(s.category, 'character')}: `, s.character, 'character'],

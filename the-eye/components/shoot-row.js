@@ -63,6 +63,7 @@ window.EyeParts.addShootRow = function addShootRow(ed) {
     const meta = overdue
       ? ed.metaLine([ed.overdueWords(s.deadline, today), status])
       : ed.metaLine([status, o.dueOnly ? '' : shootDateWords(s, today), info ? `Day ${info.day} of ${info.total}` : '', owes ? ed.dueWords(s.deadline, today) : '']);
+    const story = ed.storyLine(s);
     const showFlags = o.showBadge !== false;
     const flags = showFlags ? shootFlagWords(s) : [];
     const div = document.createElement('div');
@@ -71,6 +72,7 @@ window.EyeParts.addShootRow = function addShootRow(ed) {
       ${shootThumbHtml(s)}
       <div class="shoot-row-body">
         <span class="shoot-row-title">${ed.escapeHtml(name)}</span>
+        ${story ? `<span class="shoot-row-story">${ed.escapeHtml(story)}</span>` : ''}
         <span class="shoot-row-meta${overdue ? ' overdue' : ''}">${ed.escapeHtml(meta)}</span>
         <span class="shoot-flags"${flags.length ? '' : ' hidden'}>${flagsHtml(flags)}</span>
       </div>

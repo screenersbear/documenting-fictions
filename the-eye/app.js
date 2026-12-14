@@ -76,6 +76,7 @@
   window.EyeParts.addPageTurn(ed);
   window.EyeParts.addSlideSteps(ed);
   window.EyeParts.addStoryBoxes(ed);
+  window.EyeParts.addClaudeInbox(ed);
   window.EyeParts.addSectionSlide(ed);
   window.EyeParts.addLastPlace(ed);
   window.EyeParts.addScreenSize(ed);
@@ -205,6 +206,7 @@
   window.EyeParts.addAppMenu(ed);
   window.EyeParts.addAppMenuSavedLists(ed);
   window.EyeParts.addAppMenuSelectsReminder(ed);
+  window.EyeParts.addClaudeInboxSheet(ed);
   window.EyeParts.addAppMenuStarterLists(ed);
   window.EyeParts.addTour(ed);
   window.EyeParts.addAppMenuOptions(ed);
@@ -245,6 +247,7 @@
   window.EyeParts.addSyncShape(ed);
   window.EyeParts.addSyncImages(ed);
   window.EyeParts.addPhotoSync(ed);
+  window.EyeParts.addClaudeInboxSync(ed);
   window.EyeParts.addSync(ed);
   if (selectsStamped) ed.saveState();
   // The one list of people: a name changed on its page comes in first, then

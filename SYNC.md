@@ -9,6 +9,7 @@ its own file or folder in it:
 | `rounds.json`, `inbox.json` | Rounds | `rounds/data/sync.js` (as before) |
 | `the-eye/the-eye.json` | The Eye | `the-eye/data/sync.js` over `shared/data/sync-*.js` |
 | `the-eye/photos.json`, `the-eye/photos/<name>.jpg` | The Eye's photos: covers, talent, mood boards, finals, Reflections pictures (Starky, 2026-12-04) | `the-eye/data/photo-sync.js` |
+| `the-eye/inbox.json`, `the-eye/inbox/<file>` | Notes from Claude for The Eye's shoots (below); Claude writes, The Eye takes handled ones off | `the-eye/data/claude-inbox-sync.js` |
 | `ref/ref.json`, `ref/photos/<id>.jpg` | Ref: the mood boards and the photos on them | `ref/data/sync.js` |
 | `layouts/layouts.json`, `layouts/photos/<id>.jpg` | Layouts: the drafts and the photos placed in them | `contact-sheet/data/sync.js` |
 | (later) `stkrs/scraps/` | STKRS | moved from `bandwagon-scraps` once the rest is proven |
@@ -103,3 +104,28 @@ sheet, file pickers and dialogs are the Mac's. `Setup.command` builds it (`mac/b
 after each merged change. Once, in Rounds > Options > Sync, give it the repository and the key; The Eye uses the same
 key. `npm run test:mac` builds it into a temp folder and runs its self-test (every notebook opens with no script
 error or missing file); it needs a Mac, so GitHub doesn't run it.
+
+## Notes from Claude for The Eye (2026-12-13, Moebius's ask)
+
+The same arrangement Rounds has with `inbox.json`, for The Eye, in the same repository (one sync repo, Starky's pick of
+2026-12-02). It's off until Starky turns on **Options > Notes from Claude**; off, The Eye never reads it, and The Eye works
+fully without it. Claude never touches `the-eye/the-eye.json`.
+
+`the-eye/inbox.json` is a JSON list. Each entry: `id` (unique), `added`, `from` (who wrote it, shown on the line), `shoot`
+(`{ "id": "<shoot id from the-eye/the-eye.json>" }`, or `{ "title": "<title or a talent's name>", "date": "YYYY-MM-DD" }`,
+which must fit exactly one shoot), `type`, and by type:
+
+| type | fields | what it does once added |
+|---|---|---|
+| `shots` | `shots: ["Wide by the window", "* Must-have"]` | onto the end of the shot list; a leading `*` makes it a must-have |
+| `notes` | `text` | added under the shooting notes |
+| `talent` | `name`, `instagram` (optional, with or without @, or a profile link) | a new talent, or the Instagram added to someone already on the shoot |
+| `board` | `files: ["the-eye/inbox/board.pdf"]` and/or `link: "https://..."` | the files (JPEG, PNG or PDF, put in the repository first) onto the mood board, each PDF page a photo; the link into References |
+| `deadline` | `date: "YYYY-MM-DD"` | the shoot's deadline |
+
+At each sync The Eye reads the file; the Today card says "Claude left N notes for your shoots." with REVIEW: a ticked line
+each, under the shoot's name and day. ADD THE TICKED adds the ticked ones; the unticked are skipped. Both come off the
+file at the next sync. An entry The Eye can't do (unknown type, missing fields, a date that isn't a real day) comes off
+unseen. One whose shoot isn't on this device yet waits for it. Board files can be deleted from `the-eye/inbox/` once
+the entry is gone from the file.
+

@@ -28,6 +28,8 @@ export async function fakeGitHub(ctx, files = {}) {
     if (req.method() === 'GET') {
       gh.reads[m[1]] = (gh.reads[m[1]] || 0) + 1;
       if (!f) return reply(route, 404, { message: 'Not Found' });
+      // A picture asked for as itself (getBytes), put in with gh.files[name] = { raw: Buffer }.
+      if (f.raw && (req.headers().accept || '').includes('raw')) return route.fulfill({ status: 200, headers: CORS, body: f.raw });
       return reply(route, 200, { sha: f.sha, encoding: 'base64', content: Buffer.from(f.text, 'utf8').toString('base64') });
     }
     const body = JSON.parse(req.postData());

@@ -143,12 +143,13 @@ window.EyeParts.addNewShootWizardSteps = function addNewShootWizardSteps(ed) {
         return boxes.worldNotes && boxes.character && boxes.character.label === 'Character/Personality'
           ? "Who the talent is being, and the world they're in." : '';
       },
-      blocks: () => [shootWizardBlock('narrativeFieldsBlock')],
-      // Only once a kind of shoot is picked (Starky, 1 Dec: a headshot never
-      // gets world-building), and only kinds with a story box, the same
-      // switch that shows them on the page (updateCategoryTierUI).
-      when: () => Boolean(document.getElementById('shootCategory').value)
-        && !document.getElementById('narrativeFieldsBlock').hidden,
+      // The story line and the second shooter's brief first: every kind of
+      // shoot has those (Starky, 11 Dec). Then this kind's story boxes, if
+      // it has any (Starky, 1 Dec: a headshot never gets world-building);
+      // the page hides the block when it has none (updateCategoryTierUI).
+      blocks: () => [shootWizardBlock('shootStoryBlock'), shootWizardBlock('narrativeFieldsBlock')],
+      // Only once a kind of shoot is picked.
+      when: () => Boolean(document.getElementById('shootCategory').value),
     },
     // Visual language isn't asked here (user, 11-12): its tags stay on the
     // shoot page. The mood board comes before References (user, 11-12).

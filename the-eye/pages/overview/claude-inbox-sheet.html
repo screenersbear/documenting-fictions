@@ -1,0 +1,14 @@
+<!-- Notes from Claude (pages/overview/claude-inbox-sheet.js): each line Claude left for a shoot, ticked to add; unticked ones are skipped. -->
+<div id="claudeInboxOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet" role="dialog" aria-modal="true" aria-labelledby="claudeInboxTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="claudeInboxTitle">From Claude</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="claudeInboxCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <div class="claude-inbox-list" id="claudeInboxList"></div>
+      <p class="selects-reminder-hint">Untick any you don't want. Those are skipped, and Claude won't offer them again.</p>
+      <button type="button" class="selects-reminder-save" id="claudeInboxAddBtn">Add the ticked</button>
+    </div>
+  </div>
+</div>

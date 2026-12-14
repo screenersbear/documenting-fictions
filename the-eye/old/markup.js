@@ -406,6 +406,19 @@
       <h3 class="shoot-section-heading status-group-heading heading-navy" id="directionHeading">Direction</h3>
       <div id="directionBody">
         <div id="formSection2">
+          <!-- Every shoot starts with a story (Starky, 11 Dec): any kind of
+               shoot, paid or not. The story shows on the shoot's row and in
+               Shoot mode (components/story-boxes.js storyLine). Empty is fine. -->
+          <div id="shootStoryBlock">
+            <label id="shootStoryField">The story
+              <span class="field-hint">Every shoot starts with one, even a headshot. One line is enough.</span>
+              <textarea id="shootStory" rows="2" maxlength="150" placeholder="Who is this person, and what just happened?" readonly></textarea>
+            </label>
+            <label id="shootSecondBriefField">Brief for the second shooter
+              <textarea id="shootSecondBrief" rows="3" maxlength="1000" placeholder="A few creative angles and the feeling you want, for a videographer or a second camera" readonly></textarea>
+            </label>
+          </div>
+
           <label>Shoot goals
             <textarea id="shootGoals" rows="6" maxlength="1000" placeholder="What this shoot needs to accomplish" readonly></textarea>
           </label>
@@ -1408,6 +1421,12 @@
         <button type="button" id="lookTagsOffBtn">Hidden</button>
         <button type="button" id="lookTagsOnBtn">On the shoot page</button>
       </div>
+      <!-- Notes from Claude (data/claude-inbox-sync.js): off until turned on; the app works the same without it. -->
+      <span class="opt-label opt-gap">Notes from Claude</span>
+      <div class="opt-seg">
+        <button type="button" id="claudeInboxOffBtn">Off</button>
+        <button type="button" id="claudeInboxOnBtn">On, through sync</button>
+      </div>
       <span class="opt-label opt-gap">You</span>
       <div class="opt-rows">
         <button type="button" class="opt-row" id="photographerInfoBtn"><span class="opt-row-words"><span class="opt-row-name">Photographer information</span><span class="opt-row-sub">Prints first on every PDF</span></span><svg class="opt-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
@@ -1470,6 +1489,19 @@
       <textarea class="remind-text" id="selectsReminderText" rows="4"></textarea>
       <p class="selects-reminder-hint">[name] is their first name, [shoot] the shoot. Left empty, it goes back to the starter.</p>
       <button type="button" class="selects-reminder-save" id="selectsReminderSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+<div id="claudeInboxOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet" role="dialog" aria-modal="true" aria-labelledby="claudeInboxTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="claudeInboxTitle">From Claude</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="claudeInboxCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <div class="claude-inbox-list" id="claudeInboxList"></div>
+      <p class="selects-reminder-hint">Untick any you don't want. Those are skipped, and Claude won't offer them again.</p>
+      <button type="button" class="selects-reminder-save" id="claudeInboxAddBtn">Add the ticked</button>
     </div>
   </div>
 </div>
@@ -1752,6 +1784,8 @@
           <button type="button" class="shoot-mode-exit" id="shootModeExitBtn" aria-label="Exit shoot mode">Exit</button>
         </div>
         <h2 id="shootModeTitle"></h2>
+        <!-- The shoot's story, in front of him while shooting (Starky, 11 Dec). -->
+        <p class="shoot-mode-story" id="shootModeStory" hidden></p>
         <!-- The shoot's clock (pages/shoot-mode/clock.js): how long is left
              as the big figure, the wrap time at the right. The time input
              lies invisibly over the wrap time, so a tap opens the phone's

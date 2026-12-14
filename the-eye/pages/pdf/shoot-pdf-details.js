@@ -44,6 +44,8 @@ window.EyeParts.addPdfDetails = function addPdfDetails(ed, pdf) {
     // Only fields this kind of shoot has (directionFieldApplies), so an
     // event never prints a concept or pitch.
     const directionFields = [
+      ['The story: ', pdf.s.story, 'story'],
+      ['Brief for the second shooter: ', pdf.s.secondShooterBrief, 'secondShooterBrief'],
       ['Concept: ', pdf.s.premise, 'premise'],
       ['Elevator pitch: ', pdf.s.elevatorPitch, 'elevatorPitch'],
       [`${ed.storyBoxLabel(pdf.s.category, 'character')}: `, pdf.s.character, 'character'],
