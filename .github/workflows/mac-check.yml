@@ -17,7 +17,8 @@ concurrency:
 jobs:
   mac:
     name: Mac app builds and checks itself
-    runs-on: macos-latest
+    # GitHub's Apple-chip Macs were too busy to take the job twice on 14 Dec; its Intel Macs are queued separately.
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
