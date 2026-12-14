@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   var web: WKWebView!
   var page: Page!
   var server: FileServer!
+  var keep: KeepSending!                 // photos still sending once the window is closed (mac/keep-sending.swift)
   private var titleWatch: NSKeyValueObservation?
   let selftest = ProcessInfo.processInfo.environment["DF_SELFTEST"]
   private var linked: URL?               // a documentingfictions:// link that came before the window (AppLink)
@@ -27,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
     page = Page(downloads: Downloads(folder: saveTo))
     web = makeWebView()
+    keep = KeepSending(web: web, quit: { NSApp.terminate(nil) })
     makeWindow()
     NSApp.mainMenu = Menus.make(target: self)
     if let dir = selftest {
@@ -43,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     guard let page = urls.compactMap(AppLink.page).first else { return }
     guard let web else { linked = page; return }
     web.load(URLRequest(url: page))
+    keep?.stop()
     window?.makeKeyAndOrderFront(nil)
     NSApp.activate(ignoringOtherApps: true)
   }
@@ -78,6 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                             remember: !offscreen)
     window = frame.window
     if offscreen { window.orderBack(nil); return }
+    frame.shouldClose = { [weak self] in self?.windowClosing() ?? true }
     if !window.setFrameUsingName("main") { window.center() }
     window.setFrameAutosaveName("main")
     window.makeKeyAndOrderFront(nil)
@@ -105,7 +109,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     UserDefaults.standard.set(Double(web.pageZoom), forKey: "zoom")
   }
 
-  func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
+  // MARK: closing while photos are still sending (mac/keep-sending.swift)
+  /// The window goes at once; the app stays only while the page still has photos to send.
+  func windowClosing() -> Bool {
+    window.orderOut(nil)
+    keep.start()
+    return false
+  }
+
+  /// The Dock icon while it sends with the window gone: the window comes back, and the page sends on its own.
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    if !window.isVisible {
+      keep.stop()
+      window.makeKeyAndOrderFront(nil)
+    }
+    return true
+  }
+
+  /// Quit (Command-Q) is the same as closing: the photos left go first. Quitting again while it sends, logging
+  /// out, restarting or shutting down quit at once.
+  func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    if selftest != nil || keep.finishing || keep.active { return .terminateNow }
+    let why = AEKeyword(0x7768_793F) // 'why?': only logging out, restarting and shutting down give a reason
+    if NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: why) != nil { return .terminateNow }
+    _ = windowClosing()
+    return .terminateCancel
+  }
+
+  func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { !keep.active }
 }
 
 extension Double {

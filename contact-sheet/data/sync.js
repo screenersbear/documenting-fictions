@@ -103,6 +103,9 @@ export function startSync(onCame) {
     }
     if (r.came) onCame();
   });
+  // The Mac app's window closing while a layout is open: the layout is shut,
+  // as the back button would, so its words go with its photos (14 Dec).
+  if (parts()) parts().onClosing = () => { if ((location.hash || '').startsWith('#/edit/')) location.hash = '#/contents'; };
   db.onSaved(() => auto.soon());
   window.addEventListener('hashchange', () => auto.soon()); // a layout shut: its changes go
 }

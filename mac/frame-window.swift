@@ -106,6 +106,10 @@ final class FrameController: NSObject, NSWindowDelegate {
 
   var bar: FrameBar { view.bar }
 
+  /// Asked when the window is about to close; false keeps it (mac/keep-sending.swift: the app hides it instead).
+  var shouldClose: () -> Bool = { true }
+  func windowShouldClose(_ sender: NSWindow) -> Bool { shouldClose() }
+
   // MARK: the two forms
   private func formChanged() {
     small = FrameRules.isSmall(window.frame.size)

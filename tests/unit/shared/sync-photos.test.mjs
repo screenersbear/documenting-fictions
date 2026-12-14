@@ -168,6 +168,50 @@ describe('movePhotos', () => {
   });
 });
 
+describe('photosLeft and sendLeft (Starky, 14 Dec: the Mac keeps sending after its window is closed)', () => {
+  it('counts the photos this device still has to send', async () => {
+    await key();
+    pictures({}, { put: 409 });
+    const n = notebook({ listed: ['a', 'b', 'c'], here: { a: new Uint8Array([1]), b: new Uint8Array([2]), x: new Uint8Array([3]) } });
+    await S.movePhotos(n.pics);
+    expect(await S.photosLeft()).toBe(2); // a and b; c isn't here, x isn't in a box
+    pictures();
+    await S.movePhotos(n.pics);
+    expect(await S.photosLeft()).toBe(0);
+  });
+  it('is 0 before any photos were moved, with no key, and after a reset', async () => {
+    expect(await S.photosLeft()).toBe(0);
+    const n = notebook({ listed: ['a'], here: { a: new Uint8Array([1]) } });
+    await S.movePhotos(n.pics);
+    expect(await S.photosLeft()).toBe(0); // no key: nothing goes anywhere
+    await key();
+    expect(await S.photosLeft()).toBe(1);
+    S.resetPhotoPace();
+    expect(await S.photosLeft()).toBe(0);
+  });
+  it('sendLeft runs a turn now, then says how many are left', async () => {
+    await key();
+    pictures();
+    const n = notebook({ listed: ['a'], here: { a: new Uint8Array([1]) } });
+    S.runNow = vi.fn(async () => S.movePhotos(n.pics));
+    expect(await S.sendLeft()).toBe(0);
+    expect(S.runNow).toHaveBeenCalledTimes(1);
+  });
+  it('sendLeft with no sync running only counts', async () => {
+    await key();
+    pictures({}, { put: 409 });
+    const n = notebook({ listed: ['a', 'b'], here: { a: new Uint8Array([1]), b: new Uint8Array([2]) } });
+    await S.movePhotos(n.pics);
+    delete S.runNow;
+    expect(await S.sendLeft()).toBe(2);
+  });
+  it('are on window.DFSync for the Mac app', () => {
+    expect(typeof S.photosLeft).toBe('function');
+    expect(window.DFSync.photosLeft).toBe(S.photosLeft);
+    expect(window.DFSync.sendLeft).toBe(S.sendLeft);
+  });
+});
+
 describe('writeRoom', () => {
   const min = 60 * 1000;
   it('60 a minute and 400 an hour by default', () => {

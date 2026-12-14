@@ -88,6 +88,17 @@
         }, (error) => onResult({ error }));
       }, delay);
     };
+    // A turn straight away, after any under way, its result handed back: the
+    // Mac app runs turns this way once its window is closed (14 Dec).
+    const now = () => {
+      if (stopped) return Promise.resolve(undefined);
+      lastRun = Date.now();
+      const turn = chain.then(run).then((r) => { if (!r || !r.off) onResult(r); return r; }, (error) => { onResult({ error }); return { error }; });
+      chain = turn;
+      return turn;
+    };
+    S.runNow = now;
+    stops.push(() => { if (S.runNow === now) delete S.runNow; });
     const listen = (target, type, fn) => { target.addEventListener(type, fn); stops.push(() => target.removeEventListener(type, fn)); };
     const front = () => doc.visibilityState === 'visible';
     listen(doc, 'visibilitychange', () => {
@@ -100,12 +111,19 @@
     request(0);
     return {
       soon: () => request(soon),
+      now,
       stop: () => { stopped = true; stops.splice(0).forEach((f) => f()); clearTimeout(timer); timer = null; },
     };
   }
 
+  // The Mac app's window is closing: the notebook's own step first (Layouts
+  // shuts a layout open on screen, so its words can go). Never stops the close.
+  function windowClosing() {
+    try { if (typeof S.onClosing === 'function') S.onClosing(); } catch (e) { /* the window goes anyway */ }
+  }
+
   window.DFSync = {
-    syncNow, autoSync, fileText, readText,
+    syncNow, autoSync, fileText, readText, windowClosing,
     syncKey: S.syncKey, setSyncKey: S.setSyncKey, getStatus: S.getStatus, repoOf: S.repoOf,
   };
   Object.assign(S, { fileText, readText, syncWith, syncNow, autoSync });

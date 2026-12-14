@@ -80,6 +80,11 @@ final class SelfTest: NSObject, WKScriptMessageHandler {
     check("downloads: a name without an ending gets a number", Downloads.freeName("Notes", in: dir, exists: exists).lastPathComponent == "Notes 2")
     check("downloads: slashes can't make folders", Downloads.freeName("a/b.txt", in: dir, exists: exists).lastPathComponent == "a-b.txt")
     check("downloads: an empty name is Download", Downloads.freeName("  ", in: dir, exists: exists).lastPathComponent == "Download")
+    check("keep sending: photos left, it sends again", KeepRules.next(left: 3, since: 10) == .again)
+    check("keep sending: none left, it quits", KeepRules.next(left: 0, since: 10) == .quit)
+    check("keep sending: the page can't say, it quits", KeepRules.next(left: nil, since: 10) == .quit)
+    check("keep sending: after 3 hours it stops and quits", KeepRules.next(left: 3, since: KeepRules.longest) == .quit)
+    check("keep sending: the Dock shows how many", KeepRules.badge(12) == "12" && KeepRules.badge(0) == nil && KeepRules.badge(nil) == nil)
   }
 
   // Each page: opened, given time to draw, then checked.
@@ -144,16 +149,30 @@ final class SelfTest: NSObject, WKScriptMessageHandler {
       DispatchQueue.main.async { [self] in
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
           check("sync: GitHub answers the page (skipped: offline)", true)
-          return finish()
+          return tryPhotosLeft()
         }
         let js = "const r = await fetch('\(url.absoluteString)', { cache: 'no-store' }); return r.status;"
         app.web.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page) { [self] result in
           let status = (try? result.get()) as? Int
           check("sync: GitHub answers the page", status == 200, "\(String(describing: try? result.get()))")
-          finish()
+          tryPhotosLeft()
         }
       }
     }.resume()
+  }
+
+  // Closing the window keeps the app sending only while Layouts says photos are left (mac/keep-sending.swift):
+  // with no sync key, as here, none, so it quits as before.
+  func tryPhotosLeft() {
+    app.web.load(URLRequest(url: URL(string: "df://app/contact-sheet/")!))
+    waitForLoad { [self] in
+      let js = "return window.DFSync && window.DFSync.sendLeft ? await window.DFSync.sendLeft() : -1;"
+      app.web.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page) { [self] result in
+        let left = ((try? result.get()) as? NSNumber)?.intValue
+        check("keep sending: Layouts says how many photos are left (none without a key)", left == 0, "\(String(describing: left))")
+        finish()
+      }
+    }
   }
 
   func finish() {
