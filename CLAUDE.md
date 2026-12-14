@@ -47,3 +47,16 @@ When Starky says just "handoff" (or "build the handoff", "check the handoff", "a
 means: read `mockups/round-2/CODE-INSTRUCTIONS.md` and follow it. Build every entry in that folder's
 `CHANGES.md` above the `Built up to here` line, check each against its mockups, commit, then move that line up. Don't ask
 what he means. If nothing is above the line, say so in one sentence.
+
+## Second Look (2026-12-13)
+
+Starky's words: "send it to all my current projects including mother and have it apply it to the last build it had or
+whatever it's currently working on". `secondlook.json` is this suite's check set for Second Look, his shared check and
+fresh-look step: every check in rule 5 plus the Mac app's self-test, a secret check, watches for skipped tests and any
+change to safety.config.json beyond a new logic file, then a fresh Claude reads the change against the rules above,
+DESIGN.md and SYNC.md. Install it once in its own venv: `python3 -m venv ~/.second-look &&
+~/.second-look/bin/python -m pip install "git+https://github.com/screenersbear/second-look@32d59a6d4af2944e2aeaedb0fadb5f0294b47b87"`.
+When a change is ready to merge, after `npm ci`, run
+`echo '{}' | PATH="$HOME/.second-look/bin:$HOME/.local/node/bin:$PATH" python3 -m secondlook run secondlook.json --card .second-look/report-card.html`
+(the last commit; `{"branch": "...", "base": "main"}` for a branch). It runs rule 5's checks itself, so run them once,
+through it. Ship merges; hold or fix lists what to look at. The Mac app's self-test runs only on the Mac.
