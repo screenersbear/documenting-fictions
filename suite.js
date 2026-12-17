@@ -93,6 +93,11 @@
       };
     },
   };
+  // Back after 45 minutes or more, the shelf instead of this notebook, with
+  // this one in front (data/reopen.js; it notes when the app is put away).
+  var reopen = document.createElement('script');
+  reopen.src = '../data/reopen.js';
+  document.head.appendChild(reopen);
   // A reload shouldn't do it all again.
   if (location.search) history.replaceState(history.state, '', here + location.hash);
 })();

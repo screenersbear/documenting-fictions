@@ -2,9 +2,9 @@
 // worker for its own folder (registered from the shelf, see app.js); this one
 // answers for the shelf itself and the first pages it shows.
 // Bump CACHE_NAME with every deploy so installed copies pick up new files.
-const CACHE_NAME = 'df-suite-v69';
+const CACHE_NAME = 'df-suite-v70';
 const ASSETS = [
-  './', './index.html', './built/app.css', './built/app.js', './suite.js', './manifest.json', './icon-180.png', './icon-512.png',
+  './', './index.html', './built/app.css', './built/app.js', './suite.js', './data/reopen.js', './manifest.json', './icon-180.png', './icon-512.png',
   './ref/fonts/figtree-latin.woff2',
   // Cut out's worker and its sums, loaded by their address (the model itself, in ml/, looks after itself).
   './data/cut-out-worker.js', './components/cut-out.js',
