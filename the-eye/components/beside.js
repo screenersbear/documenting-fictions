@@ -24,12 +24,44 @@ window.EyeParts.addBeside = function addBeside(ed) {
     document.querySelectorAll('#app [data-shoot]').forEach((row) => row.classList.toggle('is-open', !!open && row.dataset.shoot === open));
   }
 
-  // The section that starts the front page's second column.
+  // The front page's two columns. Every part of it (the status card and its
+  // why, each card, The details) is marked left or right of where the page
+  // splits; the styles set them half the width, the right ones at the right,
+  // and lift the first right one up beside the first left one (--front-left,
+  // set here until their tops meet). Plain blocks moved over:
+  // the same in every browser, and the phone's one column when it's narrow.
+  const front = document.getElementById('shootFront');
+  const HEAD = '.shoot-front-title, .shoot-front-when, .shoot-front-cards';
+  const frontParts = () => [...front.children].flatMap(el => (el === cards ? [...cards.children] : el.matches(HEAD) ? [] : [el]));
   function markSplit() {
-    const heads = [...document.querySelectorAll('#shootFrontCards > .front-title-row, #shootFront > .front-title')];
-    const at = ed.frontSplit(heads.map(h => (h.querySelector('.front-title') || h).textContent));
-    heads.forEach((h, i) => h.classList.toggle('col-two', i === at));
+    const parts = frontParts();
+    const heads = parts.filter(el => el.matches('.front-title-row, .front-title'));
+    const first = heads[ed.frontSplit(heads.map(h => (h.querySelector('.front-title') || h).textContent))];
+    const at = first ? parts.indexOf(first) : parts.length;
+    parts.forEach((el, i) => {
+      el.classList.toggle('col-left', i < at);
+      el.classList.toggle('col-right', i >= at);
+      el.classList.toggle('col-two', i === at);
+    });
+    measureSplit();
   }
+  let lift = 0;
+  function measureSplit() {
+    const parts = frontParts().filter(el => el.getClientRects().length);
+    const left = parts.filter(el => el.classList.contains('col-left'));
+    const two = parts.find(el => el.classList.contains('col-two'));
+    // Only while the styles have the page in two columns (the right parts moved over).
+    if (!left.length || !two || getComputedStyle(two).marginLeft === '0px') return;
+    const top = left[0].getBoundingClientRect().top;
+    const off = two.getBoundingClientRect().top - top; // how far the right column's top still is from the left's
+    if (Math.abs(off) > 0.5) {
+      lift += off;
+      front.style.setProperty('--front-left', `${lift.toFixed(1)}px`);
+    }
+    const tall = left[left.length - 1].getBoundingClientRect().bottom - front.getBoundingClientRect().top;
+    front.style.setProperty('--front-tall', `${Math.ceil(tall)}px`);
+  }
+  if (window.ResizeObserver) new ResizeObserver(measureSplit).observe(front);
 
   // The list keeps its place: scrolled as the page was when the shoot opened.
   function placeColumn() {
@@ -52,6 +84,7 @@ window.EyeParts.addBeside = function addBeside(ed) {
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-view'] });
   ['shootList', 'archiveList'].forEach(id => new MutationObserver(markRow).observe(document.getElementById(id), { childList: true, subtree: true }));
   new MutationObserver(markSplit).observe(cards, { childList: true });
+  new MutationObserver(measureSplit).observe(front, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   markSplit();
 
   // Scrolling the list beside a shoot is scrolling the page under it: the

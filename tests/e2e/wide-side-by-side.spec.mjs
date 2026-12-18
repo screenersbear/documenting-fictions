@@ -84,7 +84,7 @@ test.describe('The Eye on a wide window', () => {
     const finals = await box(page, '#shootFrontCards .col-two');
     await expect(page.locator('#shootFrontCards .col-two')).toContainText('Final images');
     expect(finals.x).toBeGreaterThan(status.right);
-    expect(Math.abs(finals.y - status.y)).toBeLessThan(30);
+    expect(Math.abs(finals.y - status.y)).toBeLessThan(3);
     const details = await box(page, '#shootDetailRows');
     expect(details.x).toBe(finals.x);
     expect((await box(page, '#shootFrontCards .front-title-row >> nth=0')).x, 'the reflection stays in the left column').toBe(status.x);
@@ -386,8 +386,11 @@ test('Ref on a wide window: a board has its tray at the left, the page in the mi
   await page.locator('.editor .tray-head .chip', { hasText: 'Pages' }).click();
   const pageTiles = await page.locator('.editor .tray-page').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(pageTiles).size).toBe(1);
-  await page.locator('.editor .tray-page').nth(1).click();
-  await expect(page.locator('.editor [data-at]')).toHaveText('Page 2 of 2');
+  // (A press held 420ms lifts a page to move it, and a slow machine can hold a click that long: tried again then.)
+  await expect(async () => {
+    await page.locator('.editor .tray-page[data-goto="1"]').click();
+    await expect(page.locator('.editor [data-at]')).toHaveText('Page 2 of 2', { timeout: 1500 });
+  }).toPass({ timeout: 15000 });
   await page.locator('.editor .tray-page').nth(0).click();
   await page.locator('.editor .tray-head .chip', { hasText: 'All' }).click();
   // The tools still open their sheets.

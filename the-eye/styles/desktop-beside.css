@@ -45,14 +45,16 @@
   /* A part of the page keeps a width a line can be read at. */
   html[data-beside] #shootModalOverlay:not(.on-front) #shootForm { max-width: 760px; }
 
-  /* ---- The front page in two columns, here and across the whole window ---- */
+  /* ---- The front page in two columns, here and across the whole window ----
+     Each part is half the width; the right column's parts stand at the right,
+     the first of them lifted up beside the top of the left column by its
+     height (components/beside.js marks them and measures it). */
   #shootModalOverlay.on-front > .modal:not(#df-x) { --shoot-side: max(48px, calc(50% - 560px)); }
-  #shootModalOverlay.on-front #shootFront { column-count: 2; column-gap: 40px; }
-  #shootModalOverlay.on-front #shootFront > :is(.shoot-front-title, .shoot-front-when) { column-span: all; }
+  #shootModalOverlay.on-front #shootFront { min-height: var(--front-tall, 0px); }
   #shootModalOverlay.on-front #shootFront > .shoot-front-when { margin-bottom: 18px; }
-  #shootModalOverlay.on-front #shootFront .col-two { break-before: column; -webkit-column-break-before: always; margin-top: 0; }
-  #shootModalOverlay.on-front #shootFront > :not(.shoot-front-cards), #shootModalOverlay.on-front #shootFrontCards > * { break-inside: avoid; }
-  #shootModalOverlay.on-front #shootFront > .status-card { width: 100%; }
+  #shootModalOverlay.on-front #shootFront :is(.col-left, .col-right) { box-sizing: border-box; width: calc(50% - 20px); }
+  #shootModalOverlay.on-front #shootFront .col-right { margin-left: calc(50% + 20px); }
+  #shootModalOverlay.on-front #shootFront .col-two { margin-top: calc(-1 * var(--front-left, 0px)); }
 
   /* Its foot bar: one column wide, at the right. */
   #shootModalOverlay.on-front .shoot-next { padding-left: calc(50% + 20px); padding-right: max(48px, calc(50% - 560px)); }
@@ -64,8 +66,10 @@
    for two columns (each would be under 320px): one column there, as the
    phone, its foot bar the page's width. */
 @media (min-width: 1100px) and (max-width: 1271.98px) {
-  html[data-beside] #shootModalOverlay.on-front #shootFront { column-count: auto; }
-  html[data-beside] #shootModalOverlay.on-front #shootFront .col-two { break-before: auto; -webkit-column-break-before: auto; margin-top: 16px; }
+  html[data-beside] #shootModalOverlay.on-front #shootFront { min-height: 0; }
+  html[data-beside] #shootModalOverlay.on-front #shootFront :is(.col-left, .col-right) { width: auto; }
+  html[data-beside] #shootModalOverlay.on-front #shootFront .col-right { margin-left: 0; }
+  html[data-beside] #shootModalOverlay.on-front #shootFront .col-two { margin-top: 16px; }
   html[data-beside] #shootModalOverlay.on-front .shoot-next { padding-left: 40px; }
 }
 
