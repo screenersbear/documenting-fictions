@@ -43,7 +43,7 @@ export function clientSlip(link) {
 // The board for them, ready to save: shape is the default page size (the
 // mosaic look has pages for both sizes).
 export function clientBoard(link, shape) {
-  const name = nameOf(link) || 'New client';
+  const name = nameOf(link) || 'A yes to shoot';
   const pages = Array.from({ length: BLANK_PAGES }, (_, n) => withTextDefaults({ template: styleTemplate(shape, CLIENT_STYLE, n), images: [] }));
   return { name, shape, style: CLIENT_STYLE, pages, client: { name, handle: link.handle || '', from: link.id } };
 }

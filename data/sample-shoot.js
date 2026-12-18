@@ -27,23 +27,23 @@
   }
   const isoFrom = (today, n, hour) => new Date(timeFrom(today, n, hour)).toISOString();
 
-  // Rounds: Noor, a client since her yes, with "Your photos are up" next.
+  // Rounds: Noor, a collaborator since her yes, with "Your photos are up" next.
   function roundsPart(today) {
     const day = (n) => dayFrom(today, n);
     const person = {
-      id: PERSON, name: NAME, group: 'client', groups: ['new', 'client'], groupPicked: true,
+      id: PERSON, name: NAME, group: 'regular', groups: ['new', 'regular'], groupPicked: true,
       instagram: '', tiktok: '', website: '', email: '', where: WHERE,
       note: 'Made up for the sample shoot. Clear the sample in the shelf\'s Options.',
       lists: { email: false, mail: false }, address: '',
       shoots: [SHOOT], lastShot: day(-12), lastMove: day(-10), photoKey: '', source: 'added', letGo: false,
-      added: day(-30), pitched: day(-26),
+      added: day(-30),
       pitch: { answer: 'yes', on: day(-24), before: { group: 'new', groups: ['new'], groupPicked: false, next: null } },
       next: { kind: 'photos', due: day(0), step: 0, shoot: TITLE },
     };
     const line = (id, kind, n, said) => ({ id: `sample-move-${id}`, at: timeFrom(today, n, 18), personId: PERSON, kind, day: day(n), due: day(n), step: 0, said });
     const moves = [
       line('hello', 'hello', -29, 'Great meeting you at the opening! I loved your pieces.'),
-      line('pitch', 'pitch', -26, "I'd love to make some portraits with you for your show. Could I send a few ideas?"),
+      line('together', 'together', -26, "I'd love to make some portraits with you for your show. Want to make something together?"),
       line('yes', 'yes', -23, "Thank you for the yes! I can't wait. I'll send a few ideas for the shoot soon."),
       { ...line('thanks', 'thanks', -10, 'Thank you for Saturday, Noor! It was so good working with you.'), shoot: TITLE },
     ];
@@ -90,7 +90,7 @@
   function linksPart(today, finalsCount) {
     const credits = { talent: [{ name: NAME, handle: '' }], team: [] };
     return [
-      { id: YES, fromApp: 'rounds', fromId: PERSON, toApp: 'ref', toId: '', type: 'new-client', name: NAME, handle: '', pitched: dayFrom(today, -26), createdAt: isoFrom(today, -24, 18), updatedAt: isoFrom(today, -24, 18) },
+      { id: YES, fromApp: 'rounds', fromId: PERSON, toApp: 'ref', toId: '', type: 'new-client', name: NAME, handle: '', createdAt: isoFrom(today, -24, 18), updatedAt: isoFrom(today, -24, 18) },
       { id: FINALS, fromApp: 'the-eye', fromId: SHOOT, toApp: 'contact-sheet', toId: '', type: 'finals', title: TITLE, count: finalsCount, credits, caption: `${TITLE} with ${NAME}.`, deliveredAt: isoFrom(today, -3, 10), createdAt: isoFrom(today, -3, 10), updatedAt: isoFrom(today, -3, 10) },
     ];
   }

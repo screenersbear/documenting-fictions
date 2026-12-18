@@ -63,8 +63,8 @@ describe('clientBoard', () => {
   });
   it('gets by without a name or handle', () => {
     const b = clientBoard({ id: 'l2' }, 'letter-portrait');
-    expect(b.name).toBe('New client');
-    expect(b.client).toEqual({ name: 'New client', handle: '', from: 'l2' });
+    expect(b.name).toBe('A yes to shoot');
+    expect(b.client).toEqual({ name: 'A yes to shoot', handle: '', from: 'l2' });
   });
 });
 

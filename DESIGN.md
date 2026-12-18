@@ -446,8 +446,8 @@ then "No one, it's just for me" as a text button at the end.
   colour, no count, no ring, labelled "Write, find or change". It changes colour as the books turn; the same button in
   every arrangement.
 - **The pencil sheet (Live, 18 Dec):** one sheet from the foot. At the top, in December till it's opened, YOUR YEAR IS
-  READY (a 48px ink bar, mango capitals); then WHERE I WANT TO BE, its line in 17px (or a dim underlined "Write where you
-  want to be", which opens Ref's Where page); then the jot box (52px on `#EFEFEA`, radius 12, 17px): Return keeps what's
+  READY (a 48px ink bar, mango capitals); then WHERE I WANT TO BE, its line in 17px (or a dim underlined "Where do you want to be? Say it
+  in Ref", which opens Ref's Where page); then the jot box (52px on `#EFEFEA`, radius 12, 17px): Return keeps what's
   typed as a loose note, and typing also finds (people first, then each notebook's results, as Search did). Under it the
   jumps, 56px rows with a 28px notebook tile, a 17px title and an 11px caps dim line: START THE SHOOT (on a shoot day), Met
   someone new, New idea, New layout. Then loose notes (16px), each with one guess chip in the light colour of the notebook
