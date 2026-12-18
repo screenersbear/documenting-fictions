@@ -81,6 +81,7 @@ built/app.js smaller
   shared/data/waiting.js
   shared/data/pending.js
   shared/data/year.js
+  shared/data/handle-at.js
   shared/data/edge-pull.js
   shared/data/people.js
   shared/data/people-things.js
@@ -93,3 +94,4 @@ built/app.js smaller
   shared/components/backup-sheet.js
   shared/components/restore-sheet.js
   shared/components/pending-sheet.js
+  shared/components/handle-at.js

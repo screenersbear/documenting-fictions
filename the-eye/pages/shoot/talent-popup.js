@@ -12,7 +12,7 @@ window.EyeParts.addShootTalentPopup = function addShootTalentPopup(ed) {
         <select class="social-handle-platform" data-handle-idx="${shIdx}">
           ${ed.SOCIAL_PLATFORM_OPTIONS.map(([val, label]) => `<option value="${val}" ${sh.platform === val ? 'selected' : ''}>${label}</option>`).join('')}
         </select>
-        <input type="text" class="social-handle-input" data-handle-idx="${shIdx}" placeholder="@handle" value="${ed.escapeHtml(sh.handle || '@')}" />
+        <input type="text" class="social-handle-input" data-handle-idx="${shIdx}" placeholder="@handle" value="${ed.escapeHtml(window.DFHandleAt.withAt(sh.handle).value)}" />
         <button type="button" class="delete-social-handle" data-handle-idx="${shIdx}"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
       </div>
     `).join('');
@@ -22,6 +22,7 @@ window.EyeParts.addShootTalentPopup = function addShootTalentPopup(ed) {
       });
     });
     container.querySelectorAll('.social-handle-input').forEach(input => {
+      window.DFHandleAt.lock(input); // its @ stays put (data/shared/handle-at.js)
       input.addEventListener('input', () => {
         ed.talentModalDraft.socialHandles[Number(input.dataset.handleIdx)].handle = input.value;
       });

@@ -25,6 +25,7 @@ built/shared-data.js smaller
   data/shared/waiting.js
   data/shared/pending.js
   data/shared/year.js
+  data/shared/handle-at.js
   data/shared/edge-pull.js
   data/shared/people.js
   data/shared/people-things.js
@@ -43,6 +44,7 @@ built/shared-data.js smaller
   components/shared/restore-sheet.js
   components/shared/pending-sheet.js
   components/shared/way-back.js
+  components/shared/handle-at.js
   components/shared/sample-walk-card.js
   components/shared/brain-sheet.js
 

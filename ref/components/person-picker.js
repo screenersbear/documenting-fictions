@@ -51,7 +51,7 @@ export async function pickPerson({ picked = null } = {}) {
         <button type="button" class="big-btn big-btn-book who-add-btn" data-add><span class="big-btn-plus">${PLUS}</span><span class="big-btn-words"><b>Add a new person</b><span>Name and handle</span></span></button>
         <form class="form who-add" data-new hidden>
           <label class="field"><span class="field-label">Name</span><input type="text" name="name" maxlength="80" autocomplete="off" enterkeyhint="next" /></label>
-          <label class="field"><span class="field-label">Instagram</span><input type="text" name="instagram" placeholder="@handle" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" /></label>
+          <label class="field"><span class="field-label">Instagram</span><input type="text" name="instagram" placeholder="handle" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" /></label>
           <div class="sheet-actions one"><button type="submit" class="btn primary">Add them</button></div>
         </form>
         <label class="who-search">${SEARCH}<input type="search" data-find placeholder="Search people" aria-label="Search people" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" /></label>
@@ -84,6 +84,7 @@ export async function pickPerson({ picked = null } = {}) {
         s.body.querySelector('[data-add]').hidden = true;
         const form = s.body.querySelector('[data-new]');
         form.hidden = false;
+        window.DFHandleAt.lock(form.elements.instagram); // an @ that stays put (data/shared/handle-at.js)
         form.elements.name.value = find.value.trim();
         form.elements.name.focus();
       }
