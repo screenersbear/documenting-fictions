@@ -1,0 +1,26 @@
+<!-- The season check-in (pages/notices/season-check.js): four short questions about the season just gone, each with what the season holds beside it, saved to Reflections. -->
+<div id="seasonCheckOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet growth-sheet" role="dialog" aria-modal="true" aria-labelledby="seasonCheckTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="seasonCheckTitle">Season check-in</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="seasonCheckCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <p class="growth-intro">Four short questions about the season. Answer the ones you like.</p>
+      <label class="growth-label" for="seasonLessons">What kept coming up in your lessons?</label>
+      <div class="growth-facts" id="seasonLessonFacts"></div>
+      <textarea class="growth-text" id="seasonLessons" rows="3"></textarea>
+      <label class="growth-label" for="seasonIdeas">Which ideas did you try?</label>
+      <div class="growth-facts" id="seasonIdeaFacts"></div>
+      <textarea class="growth-text" id="seasonIdeas" rows="3"></textarea>
+      <label class="growth-label" for="seasonFinal">Which final feels most like you?</label>
+      <div class="growth-finals" id="seasonFinals"></div>
+      <textarea class="growth-text" id="seasonFinal" rows="2" placeholder="What makes it yours?"></textarea>
+      <label class="growth-label" for="seasonStretch">One stretch for next season</label>
+      <div class="growth-facts" id="seasonStretchFacts"></div>
+      <textarea class="growth-text" id="seasonStretch" rows="2"></textarea>
+      <button type="button" class="growth-save" id="seasonCheckSave">Save to Reflections</button>
+      <button type="button" class="growth-aside" id="seasonCheckAside">Set aside</button>
+    </div>
+  </div>
+</div>

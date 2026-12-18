@@ -1,0 +1,20 @@
+<!-- Dig into it (pages/shoot/dig-sheet.js): a lesson that came back, why it keeps happening, the shoots of the same kind where it came up, one thing to try next shoot; saved as a Pattern in Reflections. -->
+<div id="digSheetOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet growth-sheet" role="dialog" aria-modal="true" aria-labelledby="digSheetTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="digSheetTitle">Dig into it</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="digSheetCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <div class="growth-facts" id="digLesson"></div>
+      <label class="growth-label" for="digWhy">Why do you think it keeps happening?</label>
+      <textarea class="growth-text" id="digWhy" rows="3"></textarea>
+      <p class="growth-label" id="digShootsHead">Where else did it come up?</p>
+      <div class="dig-shoots" id="digShoots"></div>
+      <label class="growth-label" for="digTryNext">One thing to try next shoot</label>
+      <textarea class="growth-text" id="digTryNext" rows="2" placeholder="It shows in Shoot mode at your next shoot."></textarea>
+      <button type="button" class="growth-save" id="digSheetSave">Save to Reflections</button>
+      <button type="button" class="growth-aside" id="digSheetAside">Set aside</button>
+    </div>
+  </div>
+</div>

@@ -10,7 +10,8 @@ window.EyeParts = window.EyeParts || {};
 window.EyeParts.addSyncShape = function addSyncShape(ed) {
   const LISTS = ['shoots', 'projects', 'journalEntries', 'frameworks'];
   const SETTINGS = ['titleDisplayMode', 'presentation', 'defaultCountry', 'dismissedLocationKeys', 'dismissedTeamMemberKeys',
-    'dismissedTalentKeys', 'dismissedLightingSetupKeys', 'photographer', 'selectsReminder', 'starterLists'];
+    'dismissedTalentKeys', 'dismissedLightingSetupKeys', 'photographer', 'selectsReminder', 'starterLists',
+    'promptsSetAside'];
   const SYNC_STORES = [...LISTS, 'settings'];
   Object.assign(ed, { SYNC_STORES, syncLists, fromSyncLists, syncFresh, syncBusy, syncWhy, syncHoldOff });
 

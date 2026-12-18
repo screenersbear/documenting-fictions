@@ -28,7 +28,12 @@ window.EyeParts.addJournalList = function addJournalList(ed) {
     { key: 'all', label: 'All' },
     { key: 'log', label: 'Weekly log' },
     { key: 'entries', label: 'My entries' },
+    { key: 'checkins', label: 'Season check-ins' },
+    { key: 'patterns', label: 'Patterns' },
   ]; ed.JOURNAL_FILTERS = JOURNAL_FILTERS;
+  // Which written entries each filter shows: plain ones, check-ins, or Patterns.
+  const ENTRY_KIND = { entries: undefined, checkins: 'season', patterns: 'pattern' };
+  const WEEKS_ON = ['all', 'log'];
 
   function renderJournalFilterChips() {
     document.getElementById('journalFilters').innerHTML = JOURNAL_FILTERS
@@ -40,7 +45,8 @@ window.EyeParts.addJournalList = function addJournalList(ed) {
     // The Weekly tab is the weekly log. Entries written here back when it was
     // the Journal still show in it (no new ones are added), so
     // the filter is only there when there are some.
-    document.getElementById('journalFilterToggle').style.display = ed.state.journalEntries.length ? '' : 'none';
+    // Check-ins and Patterns waiting to be answered count too (journal-waiting.js).
+    document.getElementById('journalFilterToggle').style.display = ed.state.journalEntries.length || ed.promptsWaitingCount() ? '' : 'none';
   }
 
   document.getElementById('journalFilterToggle').addEventListener('click', () => {
@@ -61,9 +67,11 @@ window.EyeParts.addJournalList = function addJournalList(ed) {
   // the entry — a week is dated by its Monday start, so anything written that
   // day is the more recent of the two.
   function journalFeedItems() {
-    const entries = ed.journalFilter === 'log' ? [] : sortJournalEntriesRecent(ed.state.journalEntries)
+    const f = ed.journalFilter;
+    const shown = f in ENTRY_KIND ? ed.state.journalEntries.filter(e => e.kind === ENTRY_KIND[f]) : ed.state.journalEntries;
+    const entries = f === 'log' ? [] : sortJournalEntriesRecent(shown)
       .map(e => ({ type: 'entry', date: e.createdAt || '', entry: e }));
-    const weeks = ed.journalFilter === 'entries' ? [] : ed.computeWeeklyLog()
+    const weeks = !WEEKS_ON.includes(f) ? [] : ed.computeWeeklyLog()
       .map(w => ({ type: 'week', date: ed.formatDate(w.start), week: w }));
     const merged = [];
     let i = 0;
@@ -90,14 +98,15 @@ window.EyeParts.addJournalList = function addJournalList(ed) {
     const list = document.getElementById('journalList');
     list.innerHTML = '';
     renderJournalFilterChips();
+    const waiting = ed.drawJournalWaiting(ed.journalFilter);
     const empty = document.getElementById('journalEmpty');
-    empty.hidden = items.length !== 0;
+    empty.hidden = items.length !== 0 || waiting;
     if (!empty.hidden) {
-      empty.textContent = ed.journalFilter === 'log'
-        ? "No weekly log yet. It fills in on its own once a shoot is marked captured."
-        : ed.journalFilter === 'entries'
-          ? "No entries of your own yet. Tap + to write one. Anything on your mind?"
-          : "No weekly log yet. It fills in on its own once a shoot is marked captured.";
+      empty.textContent = {
+        entries: 'No entries of your own yet. Tap + to write one. Anything on your mind?',
+        checkins: 'No season check-ins yet. One comes up on the Today card at the start of each season.',
+        patterns: 'No patterns yet. When a lesson comes back, Dig into it from the shoot\'s lessons.',
+      }[ed.journalFilter] || 'No weekly log yet. It fills in on its own once a shoot is marked captured.';
     }
 
     // The items are newest first already, so each week turns up in order.

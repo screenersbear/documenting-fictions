@@ -112,6 +112,8 @@
       <button class="icon-btn" id="addJournalBtn" aria-label="Add entry">+</button>
     </div>
     <div class="filters" id="journalFilters" hidden></div>
+    <!-- Waiting on you: season check-ins and lessons to dig into, set aside or not yet answered (pages/journal/journal-waiting.js). -->
+    <div class="journal-waiting" id="journalWaiting" hidden></div>
     <div id="journalList" class="card-list"></div>
     <p class="empty-state" id="journalEmpty" hidden></p>
 
@@ -548,12 +550,16 @@
           </label>
           <!-- In the suite: they go to Ref too, or stay here (components/lessons-to-ref.js). -->
           <div class="lessons-ref" id="lessonsRef" hidden></div>
+          <!-- Run into this before? Picks the earlier lesson this echoes (pages/shoot/lesson-echo.js). -->
+          <div class="lesson-echo" id="lessonEcho" hidden></div>
 
           <div class="moodboard-section" id="finalImagesSection">
             <span class="moodboard-label">Final images</span>
             <button type="button" id="addFinalPhotos" class="primary small-btn">+ Add photos</button>
             <input type="file" id="finalImagesFileInput" accept="image/*" multiple hidden />
             <div id="finalImagesGrid" class="moodboard-grid"></div>
+            <!-- Compare with the mood board, and its note (pages/shoot/board-compare.js). -->
+            <div class="compare-row" id="compareRow" hidden></div>
           </div>
         </div>
       </div>
@@ -1549,6 +1555,67 @@
     </div>
   </div>
 </div>
+<div id="seasonCheckOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet growth-sheet" role="dialog" aria-modal="true" aria-labelledby="seasonCheckTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="seasonCheckTitle">Season check-in</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="seasonCheckCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <p class="growth-intro">Four short questions about the season. Answer the ones you like.</p>
+      <label class="growth-label" for="seasonLessons">What kept coming up in your lessons?</label>
+      <div class="growth-facts" id="seasonLessonFacts"></div>
+      <textarea class="growth-text" id="seasonLessons" rows="3"></textarea>
+      <label class="growth-label" for="seasonIdeas">Which ideas did you try?</label>
+      <div class="growth-facts" id="seasonIdeaFacts"></div>
+      <textarea class="growth-text" id="seasonIdeas" rows="3"></textarea>
+      <label class="growth-label" for="seasonFinal">Which final feels most like you?</label>
+      <div class="growth-finals" id="seasonFinals"></div>
+      <textarea class="growth-text" id="seasonFinal" rows="2" placeholder="What makes it yours?"></textarea>
+      <label class="growth-label" for="seasonStretch">One stretch for next season</label>
+      <div class="growth-facts" id="seasonStretchFacts"></div>
+      <textarea class="growth-text" id="seasonStretch" rows="2"></textarea>
+      <button type="button" class="growth-save" id="seasonCheckSave">Save to Reflections</button>
+      <button type="button" class="growth-aside" id="seasonCheckAside">Set aside</button>
+    </div>
+  </div>
+</div>
+<div id="digSheetOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet growth-sheet" role="dialog" aria-modal="true" aria-labelledby="digSheetTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="digSheetTitle">Dig into it</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="digSheetCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <div class="growth-facts" id="digLesson"></div>
+      <label class="growth-label" for="digWhy">Why do you think it keeps happening?</label>
+      <textarea class="growth-text" id="digWhy" rows="3"></textarea>
+      <p class="growth-label" id="digShootsHead">Where else did it come up?</p>
+      <div class="dig-shoots" id="digShoots"></div>
+      <label class="growth-label" for="digTryNext">One thing to try next shoot</label>
+      <textarea class="growth-text" id="digTryNext" rows="2" placeholder="It shows in Shoot mode at your next shoot."></textarea>
+      <button type="button" class="growth-save" id="digSheetSave">Save to Reflections</button>
+      <button type="button" class="growth-aside" id="digSheetAside">Set aside</button>
+    </div>
+  </div>
+</div>
+<div id="boardCompareOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet growth-sheet compare-sheet" role="dialog" aria-modal="true" aria-labelledby="boardCompareTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="boardCompareTitle">Compare</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="boardCompareCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <p class="growth-intro" id="boardCompareShoot"></p>
+      <div class="compare-strip-head"><span class="growth-label">Mood board</span><span class="compare-place" id="compareBoardPlace"></span></div>
+      <div class="compare-strip" id="compareBoardStrip"></div>
+      <div class="compare-strip-head"><span class="growth-label">Finals</span><span class="compare-place" id="compareFinalsPlace"></span></div>
+      <div class="compare-strip" id="compareFinalsStrip"></div>
+      <label class="growth-label" for="compareNote">Note</label>
+      <textarea class="growth-text" id="compareNote" rows="3" maxlength="4000" placeholder="Add a note"></textarea>
+    </div>
+  </div>
+</div>
 <!-- ============ DELETE ALL SHOOT DATA CONFIRM ============ -->
 <div id="deleteAllConfirmOverlay" class="modal-overlay intro-overlay" hidden>
   <div class="modal intro-modal delete-all-confirm-modal" id="deleteAllConfirmModal">
@@ -1785,6 +1852,8 @@
         <h2 id="shootModeTitle"></h2>
         <!-- The shoot's story, in front of him while shooting (Starky, 11 Dec). -->
         <p class="shoot-mode-story" id="shootModeStory" hidden></p>
+        <!-- The elevator pitch, read only under the story (Starky, 18 Dec); written on the shoot's page. -->
+        <p class="shoot-mode-pitch" id="shootModePitch" hidden></p>
         <!-- The shoot's clock (pages/shoot-mode/clock.js): how long is left
              as the big figure, the wrap time at the right. The time input
              lies invisibly over the wrap time, so a tap opens the phone's
@@ -1810,6 +1879,8 @@
            showShootModeLastTime in app.js), the same "Last time" line the
            shoot page's guide shows. -->
       <p class="field-hint shoot-mode-last-time" id="shootModeLastTime" hidden></p>
+      <!-- To try this shoot: from a Pattern in Reflections (pages/shoot-mode/try-next.js). -->
+      <p class="field-hint shoot-mode-last-time" id="shootModeTryNext" hidden></p>
       <h3 class="shoot-mode-section-heading">Quick review</h3>
       <div class="shoot-mode-quick-review">
         <button type="button" class="shoot-mode-quick-review-btn" id="shootModeReviewDirectionBtn">Direction</button>

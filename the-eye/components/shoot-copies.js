@@ -2,7 +2,7 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootCopies = function addShootCopies(ed) {
-  Object.assign(ed, { copyShootForProject });
+  Object.assign(ed, { copyShootForProject, blankShootRecord });
   // Every field a saved shoot carries — the Edit Shoot form's own set
   // (gatherShootFormData) plus the older ones migrateShoot fills in — each at
   // its empty default, so a shoot made in code reads exactly like one saved

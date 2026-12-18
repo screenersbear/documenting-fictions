@@ -6,7 +6,9 @@
 // while Mood boards is switched off (the shelf's HOW THEY CONNECT). At the
 // top, NEW BOARD and IMPORT (a PDF or photos: pages/import.js), round 3,
 // ref/08-new-and-import; a board from a PDF says so after its name until
-// it's renamed.
+// it's renamed. A board for someone with no shoot coming has Start a shoot
+// for them (pages/start-shoot.js, Starky 18 Dec): The Eye makes the shoot,
+// and Ref stays here.
 import * as db from '../data/db.js';
 import { lib, thumbUrl, photoById } from '../data/library.js';
 import { remember, undoLast } from '../components/undo.js';
@@ -19,12 +21,14 @@ import { bandHtml } from '../components/band.js';
 import { watchTopEdge } from '../components/top-edge.js';
 import { importBoard } from './import.js';
 import { listName } from '../data/import-board.js';
+import { startShootBoards, startShootFor } from './start-shoot.js';
 
 const sending = () => !window.DFConnect || window.DFConnect.connectOn('moodboards');
 
 export async function boardsScreen(view) {
   const boards = await db.listBoards();
   const onShoots = await boardShoots().catch(() => ({})); // inside Documenting Fictions: the shoots each board was sent to
+  const starts = await startShootBoards(boards, onShoots).catch(() => ({ can: new Set(), waiting: new Set() }));
   const firstPhoto = (b) => b.pages.flatMap((p) => p.images).map((im) => im && photoById(im.id)).find(Boolean);
   const card = (b) => {
     const p = firstPhoto(b);
@@ -32,7 +36,7 @@ export async function boardsScreen(view) {
     const shoots = (onShoots[b.id] || []).map((s) => `<span class="flag">For ${esc(s)}</span>`).join('');
     const c = b.client || {};
     const who = c.handle ? `<span class="flag flag-handle">@${esc(c.handle)}</span>` : c.personId && c.name ? `<span class="flag">For ${esc(c.name)}</span>` : ''; // for someone, on no shoot yet
-    const flags = shoots || who;
+    const flags = shoots || (starts.waiting.has(b.id) ? '<span class="flag">Shoot waiting in The Eye</span>' : who);
     return `
       <div class="board-card" data-b>
         <a class="card-cover" href="${href}" aria-label="Open ${esc(b.name)}">${p ? `<img src="${thumbUrl(p)}" alt="" />` : ''}</a>
@@ -44,6 +48,7 @@ export async function boardsScreen(view) {
           </a>
           <button type="button" class="icon-btn card-more" data-more="${esc(b.id)}" aria-label="More for ${esc(b.name)}">${ICONS.more}</button>
         </div>
+        ${starts.can.has(b.id) ? `<button type="button" class="board-start-shoot" data-start="${esc(b.id)}">Start a shoot for them</button>` : ''}
       </div>`;
   };
   view.innerHTML = `
@@ -62,6 +67,11 @@ export async function boardsScreen(view) {
     </div>`;
   watchTopEdge(view);
   view.querySelector('[data-import]').addEventListener('click', () => { importBoard().catch((e) => { console.error(e); toast("Those couldn't be brought in"); }); });
+  view.querySelectorAll('[data-start]').forEach((btn) => btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const b = boards.find((x) => x.id === btn.dataset.start);
+    if (await startShootFor(b).catch(() => false)) { if ((location.hash || '') === '#/boards') boardsScreen(view); } else btn.disabled = false;
+  }));
   view.querySelectorAll('[data-more]').forEach((btn) => btn.addEventListener('click', async () => {
     const b = boards.find((x) => x.id === btn.dataset.more);
     const key = await choiceSheet({ title: b.name, options: [...(sending() ? [{ key: 'send', label: 'Send to shoot' }] : []), { key: 'rename', label: 'Rename' }, { key: 'delete', label: 'Delete', danger: true }] });

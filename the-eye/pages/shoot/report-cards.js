@@ -58,7 +58,7 @@ window.EyeParts.addShootReportCards = function addShootReportCards(ed) {
   // The reflection card (asking for it) comes first while it's missing.
   function drawReportCards(s, c, prompt) {
     const told = reflection(s);
-    const html = (told || prompt) + finalImages(s, c) + ed.passedOnSlot() + ed.onSetHtml(s) + idea(s) + shootingNotes(s);
+    const html = (told || prompt) + finalImages(s, c) + ed.compareCardHtml(s, c) + ed.passedOnSlot() + ed.onSetHtml(s) + idea(s) + shootingNotes(s);
     return { html, onFront: [told || prompt ? 'reflection' : '', c.video ? '' : 'finalImages', idea(s) ? 'direction' : ''].filter(Boolean) };
   }
 

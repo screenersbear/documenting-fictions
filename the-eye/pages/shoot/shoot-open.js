@@ -152,6 +152,7 @@ window.EyeParts.addShootOpen = function addShootOpen(ed) {
     document.getElementById('shootCouldBeBetter').value = s ? (s.couldBeBetter || '') : '';
     document.getElementById('shootLessonsLearned').value = s ? (s.lessonsLearned || '') : '';
     ed.drawLessonsRef(!s || s.lessonsToRef !== false); // the lessons going to Ref, or kept (components/lessons-to-ref.js)
+    ed.drawLessonEcho(); // Run into this before? (pages/shoot/lesson-echo.js)
     document.getElementById('shootTalentDirections').value = s ? (s.talentDirections || '') : '';
     document.getElementById('shootTeamDirections').value = s ? (s.teamDirections || '') : '';
     document.getElementById('shootShootingNotes').value = s ? (s.shootingNotes || '') : '';

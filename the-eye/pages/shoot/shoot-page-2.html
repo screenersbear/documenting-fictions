@@ -146,12 +146,16 @@
           </label>
           <!-- In the suite: they go to Ref too, or stay here (components/lessons-to-ref.js). -->
           <div class="lessons-ref" id="lessonsRef" hidden></div>
+          <!-- Run into this before? Picks the earlier lesson this echoes (pages/shoot/lesson-echo.js). -->
+          <div class="lesson-echo" id="lessonEcho" hidden></div>
 
           <div class="moodboard-section" id="finalImagesSection">
             <span class="moodboard-label">Final images</span>
             <button type="button" id="addFinalPhotos" class="primary small-btn">+ Add photos</button>
             <input type="file" id="finalImagesFileInput" accept="image/*" multiple hidden />
             <div id="finalImagesGrid" class="moodboard-grid"></div>
+            <!-- Compare with the mood board, and its note (pages/shoot/board-compare.js). -->
+            <div class="compare-row" id="compareRow" hidden></div>
           </div>
         </div>
       </div>

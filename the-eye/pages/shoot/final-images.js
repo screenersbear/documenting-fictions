@@ -32,6 +32,7 @@ window.EyeParts.addShootFinalImages = function addShootFinalImages(ed) {
           ed.openImageViewer(images, Number(imgEl.dataset.idx), ed.finalImagesKey(ed.currentShootId), renderFinalImages);
         });
       });
+      ed.drawCompareRow(); // Compare with the mood board (board-compare.js)
     }).catch(() => { grid.innerHTML = ''; });
   }
 
@@ -74,7 +75,9 @@ window.EyeParts.addShootFinalImages = function addShootFinalImages(ed) {
       // then, were any an example of an idea tried here? (idea-examples.js)
       .then(() => {
         const imgs = added.map(src => ({ src }));
-        const examples = () => ed.offerIdeaExamples(shootId, added).catch(console.error);
+        // and last, compare them with the mood board? (board-compare.js)
+        const examples = () => ed.offerIdeaExamples(shootId, added).catch(console.error)
+          .then(() => ed.offerBoardCompare(shootId)).catch(console.error);
         ed.offerFinalsToRef(shootId, imgs, tagsOn => ed.offerProfilePhotos(shootId, imgs, tagsOn, examples));
       })
       .catch(ed.noteStorageFull);

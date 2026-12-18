@@ -10,6 +10,9 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text);
 }
 .editor .board-head .count { flex: none; margin: 0; padding: 0; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums; }
+/* The shoot's elevator pitch under the name: quiet, read only (18 Dec). */
+.editor .board-pitch { flex: none; margin: 4px 0 0; font: 400 13px/18px var(--ui); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.editor .board-pitch[hidden] { display: none; }
 
 /* The page, with room around it. */
 .editor .stage { margin: 16px 0; }
@@ -106,5 +109,5 @@
    page and Add a page, and the tools bar, step aside so the page and the
    panel get the room; Done sits on top of the panel, sticky as it scrolls
    so the keyboard never hides it. */
-.editor.text-mode .board-head, .editor.text-mode .tools { display: none; }
+.editor.text-mode .board-head, .editor.text-mode .board-pitch, .editor.text-mode .tools { display: none; }
 .editor .tpanel > .tp-actions:first-child { position: sticky; top: -10px; z-index: 1; padding: 0 0 6px; background: var(--paper); }

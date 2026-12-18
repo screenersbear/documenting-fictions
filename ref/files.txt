@@ -76,6 +76,7 @@ built/app.css smaller
   styles/band.css
   styles/section-bar.css
   styles/board-rows.css
+  styles/start-shoot.css
   styles/tag-rows.css
   styles/folder-grid.css
   styles/first-guide.css

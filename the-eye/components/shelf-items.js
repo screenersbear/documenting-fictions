@@ -22,6 +22,8 @@ window.EyeParts.addShelfItems = function addShelfItems(ed) {
   }
   function itemFor(x, day, until) {
     if (x.kind === 'brief') return { title: 'Last week', line: 'Your shoots and what you took from them', from: day, until, params: { at: 'overview' } };
+    if (x.kind === 'season') return { title: `${x.name} check-in`, line: 'Four short questions about the season', from: day, params: { at: 'overview' } };
+    if (x.kind === 'dig') return { title: x.name, line: 'A lesson came back', from: day, params: { shoot: x.id } };
     const line = x.kind === 'selects' ? `Waiting on ${x.who ? `${x.who}'s` : 'the'} selects` : LINES[x.kind];
     const item = { title: x.name, line, from: day, params: x.act === 'project' ? { project: x.id } : { shoot: x.id } };
     if (x.kind === 'shoot-day') item.until = until;

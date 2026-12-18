@@ -1,12 +1,13 @@
 // Ideas (Starky, 10 Dec): shots he wants to try, a technique, a prop or a
 // concept, each with the photos that inspire it. A card each: its first
 // photos in a strip, its name, its kind as a flag, how many photos and the
-// shoots in The Eye it was tried on. NEW IDEA at the top; the ones put away
+// shoots in The Eye it was tried on. NEW IDEA at the top, then Still to
+// try, then Tried (on a shoot in The Eye, Starky 18 Dec); the ones put away
 // wait at the foot. The Eye shows the ones to try while making a shot list
 // and in Shoot mode (the-eye/data/ref-ideas.js).
 import * as db from '../data/db.js';
 import { photoById, thumbUrl } from '../data/library.js';
-import { ideaLists, kindName, newIdea, triedOn } from '../data/ideas.js';
+import { ideaLists, kindName, newIdea, splitTried, triedOn } from '../data/ideas.js';
 import { remember, undoLast } from '../components/undo.js';
 import { choiceSheet, confirmSheet, promptSheet } from '../components/dialogs.js';
 import { toast } from '../components/toast.js';
@@ -34,6 +35,7 @@ export async function startIdea() {
 export async function ideasScreen(view) {
   const { out, away } = ideaLists(await db.listIdeas());
   const { shoots, name } = eyeShoots();
+  const { toTry, tried } = splitTried(out, shoots);
   const card = (i) => {
     const photos = i.photoIds.map(photoById).filter(Boolean);
     const href = `#/idea/${encodeURIComponent(i.id)}`;
@@ -60,10 +62,14 @@ export async function ideasScreen(view) {
         <div class="big-btn-row ideas-adds">
           <button type="button" class="big-btn big-btn-book" data-new-idea><span class="big-btn-plus" aria-hidden="true">${ICONS.plus}</span><span class="big-btn-words"><b>New idea</b><span>a shot you want to try</span></span></button>
         </div>
-        <div class="list-head"><h2>To try <span>${out.length}</span></h2></div>
+        <div class="list-head ideas-to-try-head"><h2>Still to try <span>${toTry.length}</span></h2></div>
         <div class="list-rule"></div>
-        <div class="idea-cards">${out.map(card).join('')}</div>
+        <div class="idea-cards">${toTry.map(card).join('')}</div>
         ${!out.length ? '<p class="note">Keep the shots you want to try here: a light, a prop, a concept, with photos from your phone. The Eye shows them while you make a shot list.</p>' : ''}
+        ${out.length && !toTry.length ? '<p class="note">Every idea here has been tried. Add a new one to keep going.</p>' : ''}
+        ${tried.length ? `<div class="list-head ideas-tried-head"><h2>Tried <span>${tried.length}</span></h2></div>
+        <div class="list-rule"></div>
+        <div class="idea-cards">${tried.map(card).join('')}</div>` : ''}
         ${away.length ? `<div class="list-head ideas-away-head"><h2>Put away <span>${away.length}</span></h2></div>
         <div class="list-rule"></div>
         <div class="idea-cards">${away.map(card).join('')}</div>` : ''}

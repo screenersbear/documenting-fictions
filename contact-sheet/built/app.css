@@ -1956,6 +1956,9 @@ border-bottom: 2px solid var(--ink); font: 500 11px/14px var(--ui); letter-spaci
 .ed-name-btn { min-width: 0; max-width: 80%; padding: 10px 6px; border: 0; border-radius: 8px; background: none; color: var(--text); font: 300 17px/24px var(--ui); letter-spacing: 0; text-transform: none; }
 .ed-name-btn span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ed-under.is-over .ed-name-btn { background: var(--paper); }
+.ed-under.has-pitch { flex-wrap: wrap; }
+.ed-pitch { flex: 0 0 100%; margin: -8px 0 0; text-align: center; font: 400 13px/18px var(--ui); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-under.is-over .ed-pitch { background: var(--paper); }
 .ed-dots { flex: none; display: flex; gap: 6px; }
 .ed-dots:empty { display: none; }
 .ed-dots i { width: 6px; height: 6px; border-radius: 3px; background: #D6DADD; }

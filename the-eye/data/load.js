@@ -43,6 +43,7 @@ window.EyeParts.addLoad = function addLoad(ed) {
         photographer: ed.normalizePhotographer(parsed.photographer),
         selectsReminder: typeof parsed.selectsReminder === 'string' ? parsed.selectsReminder : '',
         starterLists: ed.normalizeStarterLists(parsed.starterLists),
+        promptsSetAside: Array.isArray(parsed.promptsSetAside) ? parsed.promptsSetAside.filter(k => typeof k === 'string') : [],
       };
     } catch (e) {
       console.error('Failed to load state, starting fresh', e);

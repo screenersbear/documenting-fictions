@@ -198,9 +198,8 @@ window.EyeParts.addStatsPages = function addStatsPages(ed) {
     const fact = ed.pickRandomFunFact();
     funFactEl.textContent = fact ? `Fun fact: ${fact}` : '';
     funFactEl.hidden = !fact;
-    const pages = ed.STATS_PAGES.map(page => page.custom
-      ? ed.regionsPageHtml(ed.buildRegionsStats())
-      : renderStatsPage(page, page.build()));
+    const custom = { regions: () => ed.regionsPageHtml(ed.buildRegionsStats()), hiredFor: () => ed.hiredForPageHtml() };
+    const pages = ed.STATS_PAGES.map(page => (page.custom ? custom[page.key]() : renderStatsPage(page, page.build())));
     // The track's transform is set inline on the fresh element, so a re-render
     // (year filter, data change) keeps the page you're on without animating.
     statsCarousel.innerHTML = `<div class="stats-track" style="transform:translateX(${-ed.statsPageIdx * 100}%)">${pages.map(p => p.html).join('')}</div>`;
@@ -223,7 +222,7 @@ window.EyeParts.addStatsPages = function addStatsPages(ed) {
       if (!slices) return;
       ed.animatePieSlices([...pageEl.querySelectorAll('.pie-slice')], slices);
     });
-    if (ed.STATS_PAGES.some(p => p.custom)) ed.renderRegionsMap();
+    if (ed.STATS_PAGES.some(p => p.key === 'regions')) ed.renderRegionsMap();
     renderStatsDots();
     updateStatsCarouselHeight();
   }
