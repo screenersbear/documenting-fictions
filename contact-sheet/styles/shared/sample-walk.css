@@ -10,3 +10,9 @@
 .df-walk-btns { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; }
 .df-walk-main { height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #313D45; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
 .df-walk-end { height: 44px; padding: 0 12px; border: 0; background: none; color: #5C666D; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+/* On a wide window the bar is a rail down the left (desktop.css), so there's
+   no bar to sit over: the card stands at the foot, at the left, clear of the
+   page's own foot bar (18 Dec: it was hanging off the top of the window). */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
+  .df-walk { left: 24px; right: auto; bottom: 24px !important; width: 440px; margin: 0; }
+}

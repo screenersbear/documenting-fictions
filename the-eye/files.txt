@@ -141,6 +141,7 @@ built/app.css smaller
   styles/shared/desktop.css
   styles/date-fields.css
   styles/desktop.css
+  styles/desktop-beside.css
   styles/mother-strip.css
 
 # The screens and popups, in the order they sit in the page. Each piece starts
@@ -241,6 +242,7 @@ built/app.js smaller
   components/status-steps.js
   components/detail-order.js
   components/part-steps.js
+  components/front-split.js
   components/project-cover.js
   components/profile-photos.js
   components/idea-shots.js
@@ -458,4 +460,5 @@ built/app.js smaller
   components/swipe-tabs.js
   components/navigator.js
   components/band.js
+  components/beside.js
   app.js

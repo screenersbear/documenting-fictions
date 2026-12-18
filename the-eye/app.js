@@ -23,6 +23,7 @@
   window.EyeParts.addStatusSteps(ed);
   window.EyeParts.addDetailOrder(ed);
   window.EyeParts.addPartSteps(ed);
+  window.EyeParts.addFrontSplit(ed);
   window.EyeParts.addProjectCover(ed);
   window.EyeParts.addProfilePhotos(ed);
   window.EyeParts.addIdeaShots(ed);
@@ -248,6 +249,7 @@
   window.EyeParts.addSwipeTabs(ed);
   window.EyeParts.addNavigator(ed);
   window.EyeParts.addBand(ed);
+  window.EyeParts.addBeside(ed); // a shoot's page beside its list, on a wide window
   window.EyeParts.addSyncShape(ed);
   window.EyeParts.addSyncImages(ed);
   window.EyeParts.addPhotoSync(ed);

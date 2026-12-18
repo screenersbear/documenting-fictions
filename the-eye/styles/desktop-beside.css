@@ -1,0 +1,79 @@
+/* A shoot's page on a wide window (Starky, 2026-12-18: "it just looks weird
+   being a replica of the phone ... lay it out in a way that makes sense on a
+   widescreen"; DESIGN.md 9.11). Opened from Shoots or the Archive, the list
+   stays in view as a 400px column at the left and the shoot's page opens
+   beside it; the page itself is two columns, the phone's order split once
+   (components/front-split.js says where), with its foot bar one column wide
+   at the right. Every part is still the phone's: same parts, words, buttons
+   and order. Layout only: components/beside.js says which list is beside
+   (<html data-beside>), and a narrower window shows the phone's screen.
+   At least 1100px wide, with a mouse or on an iPad held on its side. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 1100px) and (min-height: 600px) and (pointer: coarse) {
+  :root { --beside: 1; --list-w: 400px; --under-band: calc(var(--nb-top) + 133.4px); }
+
+  /* ---- The list: a column under the band, scrolling on its own ---- */
+  html[data-beside] #app > .view:not([hidden]) {
+    position: fixed; left: var(--rail); top: 0; bottom: 0; box-sizing: border-box; width: var(--list-w);
+    padding: calc(var(--under-band) + 12px) 24px 48px 48px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none;
+    border-right: 1px solid var(--line); background: var(--paper);
+  }
+  html[data-beside] #app > .view:not([hidden]) > .band { position: fixed; z-index: 2; left: var(--rail); right: 0; top: 0; margin: 0; } /* over the rows as they scroll up under it */
+  /* One column of rows instead of tiles. */
+  html[data-beside] :is(.shoot-status-rows:not([hidden]), #archiveList) { display: block; }
+  /* The open shoot's row: white, with an ink bar at its left. */
+  html[data-beside] .shoot-row.is-open {
+    margin: 0 -24px 0 -16px; padding-left: 16px; padding-right: 24px; border-bottom-color: transparent;
+    background: #FFFFFF; box-shadow: inset 4px 0 0 var(--text);
+  }
+
+  /* ---- The shoot's page, beside it ---- */
+  html[data-beside] #shootModalOverlay { left: calc(var(--rail) + var(--list-w)); top: var(--under-band); }
+  html[data-beside] #shootModalOverlay > .modal:not(#df-x) { --shoot-side: 0px; padding: 20px 48px 120px 40px; }
+  /* No band of its own (the section's runs across the window): More at the
+     top right of the page; Back only on a part of the page, where it goes
+     to the front page (the list is the way back from there). */
+  html[data-beside] #shootModalOverlay .shoot-band { height: 0; margin: 0; background: none; color: var(--text); }
+  html[data-beside] #shootModalOverlay .shoot-band::after { content: none; }
+  html[data-beside] #shootModalOverlay .shoot-band .ring-btn { top: -4px; }
+  html[data-beside] #shootBandMore { right: -2px; }
+  html[data-beside] #shootModalOverlay.on-front :is(#shootBandBack, .shoot-band-line) { display: none; }
+  html[data-beside] #shootModalOverlay:not(.on-front) .shoot-band { height: 44px; margin-bottom: 12px; }
+  html[data-beside] #shootModalOverlay:not(.on-front) #shootBandBack { left: -2px; }
+  html[data-beside] #shootModalOverlay:not(.on-front) .shoot-band-line { left: 54px; right: 54px; top: 11px; color: var(--text); }
+  html[data-beside] #shootModalOverlay .shoot-band-line .band-rule { background: var(--text); }
+  html[data-beside] #shootModalOverlay #shootFront .shoot-front-title { padding-right: 56px; }
+  /* A part of the page keeps a width a line can be read at. */
+  html[data-beside] #shootModalOverlay:not(.on-front) #shootForm { max-width: 760px; }
+
+  /* ---- The front page in two columns, here and across the whole window ----
+     Each part is half the width; the right column's parts stand at the right,
+     the first of them lifted up beside the top of the left column by its
+     height (components/beside.js marks them and measures it). */
+  #shootModalOverlay.on-front > .modal:not(#df-x) { --shoot-side: max(48px, calc(50% - 560px)); }
+  #shootModalOverlay.on-front #shootFront { min-height: var(--front-tall, 0px); }
+  #shootModalOverlay.on-front #shootFront > .shoot-front-when { margin-bottom: 18px; }
+  #shootModalOverlay.on-front #shootFront :is(.col-left, .col-right) { box-sizing: border-box; width: calc(50% - 20px); }
+  #shootModalOverlay.on-front #shootFront .col-right { margin-left: calc(50% + 20px); }
+  #shootModalOverlay.on-front #shootFront .col-two { margin-top: calc(-1 * var(--front-left, 0px)); }
+
+  /* Its foot bar: one column wide, at the right. */
+  #shootModalOverlay.on-front .shoot-next { padding-left: calc(50% + 20px); padding-right: max(48px, calc(50% - 560px)); }
+  html[data-beside] #shootModalOverlay .shoot-next { padding-left: 40px; padding-right: 48px; }
+  html[data-beside] #shootModalOverlay.on-front .shoot-next { padding-left: calc(50% + 16px); }
+}
+
+/* Beside the list, a window under 1272px leaves the page too little room
+   for two columns (each would be under 320px): one column there, as the
+   phone, its foot bar the page's width. */
+@media (min-width: 1100px) and (max-width: 1271.98px) {
+  html[data-beside] #shootModalOverlay.on-front #shootFront { min-height: 0; }
+  html[data-beside] #shootModalOverlay.on-front #shootFront :is(.col-left, .col-right) { width: auto; }
+  html[data-beside] #shootModalOverlay.on-front #shootFront .col-right { margin-left: 0; }
+  html[data-beside] #shootModalOverlay.on-front #shootFront .col-two { margin-top: 16px; }
+  html[data-beside] #shootModalOverlay.on-front .shoot-next { padding-left: 40px; }
+}
+
+/* A mouse over a row shows it can be pressed. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .shoot-row:not(.is-open):hover { background: #EFEFEA; box-shadow: -12px 0 0 #EFEFEA, 12px 0 0 #EFEFEA; }
+}
