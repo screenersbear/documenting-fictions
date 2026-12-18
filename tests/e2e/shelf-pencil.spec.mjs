@@ -109,7 +109,8 @@ test('Where I want to be: said in Ref, shown on top of the pencil sheet', async 
   await lines.first().fill('Shoot a book cover');
   await lines.first().blur();
   await expect.poll(() => p.evaluate(() => JSON.parse(localStorage.getItem('df-where') || '[]'))).toEqual(['Shoot a book cover']);
-  await p.goto('/?from=ref'); // straight to the shelf, not back into Ref (data/reopen.js)
+  await p.goto('/?from=ref&still'); // straight to the shelf, not back into Ref (data/reopen.js), with no book shutting
+  await expect.poll(() => p.evaluate(() => Number(getComputedStyle(document.getElementById('shelfBar')).opacity))).toBe(1);
   await openPencil(p);
   await expect(sheet(p).locator('.pencil-where-line')).toHaveText(['Shoot a book cover']);
   expect(r.problems).toEqual([]);
