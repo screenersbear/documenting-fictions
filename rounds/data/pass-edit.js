@@ -7,7 +7,7 @@
 // its own link.
 import { listedAs } from './people-out.js';
 import { refLinkFor } from './to-ref.js';
-import { clientFor } from './pitch.js';
+import { clientFor } from './shoot-yes.js';
 
 const D = () => window.DFData;
 const KEYS = ['name', 'instagram', 'tiktok'];
@@ -22,6 +22,6 @@ export async function passEdit(before, after) {
   const r = await D().personFor(listedAs(before));
   if (r) await D().editPerson(r.id, { name: after.name, instagram: after.instagram, tiktok: after.tiktok });
   const l = await refLinkFor(after);
-  if (l && !l.toId) await D().saveLink({ ...l, ...clientFor(after, l.pitched) });
+  if (l && !l.toId) await D().saveLink({ ...l, ...clientFor(after, l.idea) });
   return !!r;
 }

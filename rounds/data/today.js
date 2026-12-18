@@ -1,16 +1,17 @@
 // The day's moves (rounds/NOTES.md, Today): three a day (at most five), one
 // card at a time. The day's pick holds for the day: what's done stays done,
 // LATER moves a card to tomorrow, and anything that comes due in the day
-// (a shoot just captured in The Eye) joins only while there's room. A Pitch
-// or Follow up waits for a work day, and nothing comes up on a day off
-// (data/work-days.js): week, the work days and days off.
-import { KIND_KEYS, OTHER } from './kinds.js';
+// (a shoot just captured in The Eye) joins only while there's room. Nothing
+// comes up on a day off (data/work-days.js): week, the work days and days off.
+// A move Rounds no longer plans (from before 18 Dec, until Rounds tidies it
+// as it opens) comes after the rest.
+import { KIND_KEYS, OLD_KINDS, OTHER } from './kinds.js';
 import { comesUp, ANY_DAY } from './work-days.js';
 import { MOMENT_KIND } from './moments.js';
 
 export const PER_DAY = 3;
 export const MOST = 5;
-const rank = (k) => KIND_KEYS.indexOf(k);
+const rank = (k) => (KIND_KEYS.includes(k) ? KIND_KEYS.indexOf(k) : KIND_KEYS.length);
 export const perDayOf = (n) => Math.min(MOST, Math.max(1, Math.floor(Number(n)) || PER_DAY));
 
 const isDue = (p, today, week) => !p.letGo && comesUp(p.next, today, week);
@@ -38,7 +39,8 @@ export const waiting = (pick) => pick.ids.filter((id) => !pick.marks[id]);
 // that day (one that wasn't the due one too: Other and the rest) and every
 // moment, the newest first; notes aren't. Anyone let go or no longer here
 // is left out.
-const DONE_KINDS = [...KIND_KEYS, OTHER, MOMENT_KIND];
+// Lines logged as a Pitch or Follow up before 18 Dec still count as done.
+const DONE_KINDS = [...KIND_KEYS, ...Object.keys(OLD_KINDS), OTHER, MOMENT_KIND];
 export function doneOn(lines, people, day) {
   const byId = new Map(people.filter((p) => !p.letGo).map((p) => [p.id, p]));
   return lines.filter((l) => l.day === day && byId.has(l.personId) && DONE_KINDS.includes(l.kind))

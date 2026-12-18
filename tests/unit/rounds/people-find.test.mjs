@@ -17,8 +17,8 @@ describe('matches', () => {
 });
 
 describe('filters', () => {
-  it('are All, Due, Regulars, Clients, New and Prospects', () => {
-    expect(F.FILTERS.map(([, n]) => n)).toEqual(['All', 'Due', 'Regulars', 'Clients', 'New', 'Prospects']);
+  it('are All, Due, Collaborators, New and Met at an event', () => {
+    expect(F.FILTERS.map(([, n]) => n)).toEqual(['All', 'Due', 'Collaborators', 'New', 'Met at an event']);
   });
   it('Due is a move due today or before; let go and nothing planned are not', () => {
     expect(F.inFilter(p('a', { next: { kind: 'checkin', due: TODAY } }), 'due', WEEK, TODAY)).toBe(true);
@@ -28,8 +28,10 @@ describe('filters', () => {
     expect(F.inFilter(p('e'), 'due', WEEK, TODAY)).toBe(false);
   });
   it('a group is anyone in it, among their other groups; All (or anything else) is everyone', () => {
-    const both = p('a', { group: 'client', groups: ['regular', 'client'] });
-    expect(['all', 'regular', 'client', 'new', 'prospect', 'odd'].map((f) => F.inFilter(both, f, WEEK, TODAY))).toEqual([true, true, true, false, false, true]);
+    const both = p('a', { group: 'regular', groups: ['regular', 'guest'] });
+    expect(['all', 'regular', 'guest', 'new', 'odd'].map((f) => F.inFilter(both, f, WEEK, TODAY))).toEqual([true, true, true, false, true]);
+    const old = p('b', { group: 'client', groups: ['client'] }); // from before 18 Dec: a Collaborator
+    expect(['regular', 'new'].map((f) => F.inFilter(old, f, WEEK, TODAY))).toEqual([true, false]);
   });
 });
 
@@ -91,7 +93,7 @@ describe('cardLine and pickLine', () => {
     expect(F.cardLine({ ...ana, letGo: true }, null, WEEK, TODAY)).toBe('');
   });
   it('a row on Reach out to: their group, and the last thing', () => {
-    expect(F.pickLine(ana, { kind: 'moment', what: 'photos', day: '2026-11-02' }, TODAY)).toBe('Client · last: sent photos, 2 Nov');
+    expect(F.pickLine(ana, { kind: 'moment', what: 'photos', day: '2026-11-02' }, TODAY)).toBe('Collaborator · last: sent photos, 2 Nov');
     expect(F.pickLine(p('b', { group: 'odd' }), null, TODAY)).toBe('New');
   });
   it('dueLine says when, as the person page does', () => {

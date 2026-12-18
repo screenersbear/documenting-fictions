@@ -1,6 +1,5 @@
-// The talent popup: name (people you know suggested as you type), handles,
-// Booked me (in the suite: they're the paying client, so Rounds makes them a
-// Client once the shoot's captured; people/NOTES.md, 15 Nov) and photo.
+// The talent popup: name (people you know suggested as you type), handles
+// and photo. (Booked me left on 18 Dec for Whose shoot is it? on the shoot.)
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootTalentPopup = function addShootTalentPopup(ed) {
@@ -77,32 +76,20 @@ window.EyeParts.addShootTalentPopup = function addShootTalentPopup(ed) {
     }).catch(() => {});
   });
 
-  // Booked me: shown in the suite (it's for Rounds), on or off per person.
-  function renderBookedMe() {
-    const D = window.DFData;
-    document.getElementById('talentBookedRow').hidden = !(D && D.inSuite());
-    document.getElementById('talentBookedSwitch').setAttribute('aria-checked', String(!!ed.talentModalDraft.bookedMe));
-  }
-  document.getElementById('talentBookedSwitch').addEventListener('click', () => {
-    ed.talentModalDraft.bookedMe = !ed.talentModalDraft.bookedMe;
-    renderBookedMe();
-  });
-
   function fillTalentModalForm() {
     document.getElementById('talentModalNameInput').value = ed.talentModalDraft.name || '';
     renderTalentModalHandles();
-    renderBookedMe();
     renderTalentModalPhoto();
   }
 
   function openTalentModal(idx) {
     ed.talentModalTargetIdx = (idx === null || idx === undefined) ? null : idx;
     const existing = ed.talentModalTargetIdx !== null ? ed.currentTalents[ed.talentModalTargetIdx] : null;
-    // Booked me starts as the kind of shoot has it (ed.bookedByDefault) until it's set for them.
-    const booked = existing && typeof existing.bookedMe === 'boolean' ? existing.bookedMe : ed.bookedByDefault(document.getElementById('shootCategory').value);
+    // An old Booked me is kept as it was saved (Whose shoot is it? reads it: components/whose-shoot.js).
+    const booked = existing && typeof existing.bookedMe === 'boolean' ? { bookedMe: existing.bookedMe } : {};
     ed.talentModalDraft = existing
-      ? { id: existing.id, name: existing.name || '', socialHandles: (existing.socialHandles || []).map(sh => ({ ...sh })), photo: existing.photo || '', bookedMe: booked }
-      : { id: ed.uid(), name: '', socialHandles: [], photo: '', bookedMe: booked };
+      ? { id: existing.id, name: existing.name || '', socialHandles: (existing.socialHandles || []).map(sh => ({ ...sh })), photo: existing.photo || '', ...booked }
+      : { id: ed.uid(), name: '', socialHandles: [], photo: '' };
     // Editing someone already named (whether typed fresh earlier or picked
     // from "returning talent" on a past visit) still counts as their
     // identity — an edit here should propagate to their other shoots too,

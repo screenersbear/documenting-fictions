@@ -51,7 +51,7 @@ test.describe('The Eye: the status card and Shoot progress', () => {
     await expect(page.locator('#shootStatusTagText')).toHaveText('Shoot ready');
     await expect(page.locator('#shootStatusCount')).toHaveText('3 of 7');
     expect(await bars(page)).toEqual(['done 10', 'done 13', 'now 16', 'later 19', 'later 22', 'later 25', 'later 28']);
-    await expect(page.locator('#shootStatusEnds span')).toHaveText(['Prospect', 'Delivered']);
+    await expect(page.locator('#shootStatusEnds span')).toHaveText(['Idea', 'Delivered']);
     await expect(page.locator('#shootStatusOff')).toBeHidden();
     // Under when and where, the full width of the page.
     const [when, box] = await Promise.all([page.locator('#shootFrontWhen').boundingBox(), card.boundingBox()]);
@@ -87,8 +87,8 @@ test.describe('The Eye: the status card and Shoot progress', () => {
     await page.click('#addShootBtn');
     const progress = page.locator('#shootWizardBody #guideProgress');
     await expect(progress).toBeVisible();
-    await expect(progress.locator('[aria-checked="true"]')).toHaveText(['Prospect']);
-    await expect(progress.locator('[data-progress]')).toHaveText(['Prospect', 'Active planning', 'Shoot ready', 'Captured']);
+    await expect(progress.locator('[aria-checked="true"]')).toHaveText(['Idea']);
+    await expect(progress.locator('[data-progress]')).toHaveText(['Idea', 'Active planning', 'Shoot ready', 'Captured']);
     await expect(progress).toContainText("Pick Captured for a shoot you've already done.");
     await progress.locator('[data-progress="captured"]').click();
     await expect(progress.locator('[aria-checked="true"]')).toHaveText(['Captured']);

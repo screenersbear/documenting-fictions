@@ -71,6 +71,7 @@ const EXPECTED = {
           id: "sample-shoot-noor",
           title: "Noor's portraits",
           category: "headshot",
+          whose: "commissioned",
           status: "delivered",
           date: "2026-11-29",
           startTime: "10:00",
@@ -175,10 +176,10 @@ const EXPECTED = {
       {
         id: "sample-noor",
         name: "Noor Haddad",
-        group: "client",
+        group: "regular",
         groups: [
           "new",
-          "client"
+          "regular"
         ],
         groupPicked: true,
         instagram: "",
@@ -201,7 +202,6 @@ const EXPECTED = {
         source: "added",
         letGo: false,
         added: "2026-11-11",
-        pitched: "2026-11-15",
         pitch: {
           answer: "yes",
           on: "2026-11-17",
@@ -234,14 +234,14 @@ const EXPECTED = {
         said: "Great meeting you at the opening! I loved your pieces."
       },
       {
-        id: "sample-move-pitch",
+        id: "sample-move-together",
         at: at(2026, 10, 15, 18),
         personId: "sample-noor",
-        kind: "pitch",
+        kind: "together",
         day: "2026-11-15",
         due: "2026-11-15",
         step: 0,
-        said: "I'd love to make some portraits with you for your show. Could I send a few ideas?"
+        said: "I'd love to make some portraits with you for your show. Want to make something together?"
       },
       {
         id: "sample-move-yes",
@@ -296,7 +296,6 @@ const EXPECTED = {
       type: "new-client",
       name: "Noor Haddad",
       handle: "",
-      pitched: "2026-11-15",
       createdAt: iso(2026, 10, 17, 18),
       updatedAt: iso(2026, 10, 17, 18)
     },

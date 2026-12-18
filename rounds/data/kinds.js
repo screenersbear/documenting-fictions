@@ -1,7 +1,9 @@
-// The eleven kinds of move (rounds/NOTES.md), in the order Today takes them
-// when more are due than fit: a thank you while it's fresh first, a pitch
-// last. Two are thank-yous of their own (round 2, connect): for a yes to a
-// shoot, and "Your photos are up" when a post from Layouts tags them.
+// The seven kinds of move (rounds/NOTES.md), in the order Today takes them
+// when more are due than fit: a thank you while it's fresh first. Two are
+// thank-yous of their own (round 2, connect): for a yes to a shoot, and
+// "Your photos are up" when a post from Layouts tags them. The sales moves
+// (Pitch, Follow up, Refresh offer, Ask for intros) left on 18 Dec (Starky:
+// the growth notebook); moves logged with them before still read as they were.
 // Each has its name, its colour pair (the move's colour, then its
 // mark's) and its mark, drawn in a 24 x 24 box from the suite's shapes
 // (DESIGN.md 6), and the starter message Rounds ships with (05-messages).
@@ -27,10 +29,6 @@ export const KINDS = {
   checkin: kind('Check in', '#0A4FD6', '#FFAFAB', 'ring', "Hey [name], it's been a minute. Want to plan the next one?"),
   // Collaborators on a story shoot he directs (not paid client work; Starky, 4 Dec): a personal move, any day.
   together: kind('Working together', '#14BFA0', '#A1062A', 'halves', "Hi [name]! I'm putting together a story shoot I'm directing and I'd love to make it with you. Could I send you the idea?"),
-  intros: kind('Ask for intros', '#CC2E8A', '#E2E600', 'dots', "Hi [name]! Hope you've been well since the session. I'm adding more people to my portfolio who do work like yours. Is there anyone you'd be happy to put me in touch with? No pressure at all."),
-  refresh: kind('Refresh offer', '#CC2E8A', '#E2E600', 'dots', "It's been a while since your session. I'm offering past clients [offer]."),
-  followup: kind('Follow up', '#FF8A3D', '#313D45', 'tag', 'Just following up on my note from [when]. Happy to send ideas.'),
-  pitch: kind('Pitch', '#FF8A3D', '#313D45', 'tag', "Hi [name], I'm a portrait photographer in [city]. I'd love to make some pictures with you. Could I send a few ideas?"),
 };
 export const KIND_KEYS = Object.keys(KINDS);
 // A move logged as Other on the one sheet (Tightening Rounds, 16 Nov:
@@ -38,14 +36,23 @@ export const KIND_KEYS = Object.keys(KINDS);
 // drawn like the rest: a quiet grey, the tag mark. lookOf: any kind's look.
 export const OTHER = 'other';
 export const OTHER_LOOK = kind('Other', '#C8CBCA', '#313D45', 'tag', '');
-export const lookOf = (key) => KINDS[key] || OTHER_LOOK;
+// The sales moves that left on 18 Dec: never planned again, but a move done
+// with one before still reads and looks as it did in someone's history.
+export const OLD_KINDS = {
+  intros: kind('Ask for intros', '#CC2E8A', '#E2E600', 'dots', ''),
+  refresh: kind('Refresh offer', '#CC2E8A', '#E2E600', 'dots', ''),
+  followup: kind('Follow up', '#FF8A3D', '#313D45', 'tag', ''),
+  pitch: kind('Pitch', '#FF8A3D', '#313D45', 'tag', ''),
+};
+const own = (o, key) => (Object.prototype.hasOwnProperty.call(o, key) ? o[key] : null);
+export const lookOf = (key) => own(KINDS, key) || own(OLD_KINDS, key) || OTHER_LOOK;
 // The order Messages lists them in (as 05-messages; Plan the mood board has no message).
-export const MESSAGE_ORDER = ['thanks', 'delivered', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup'];
+export const MESSAGE_ORDER = ['thanks', 'delivered', 'photos', 'hello', 'checkin', 'together'];
 
 export const isKind = (key) => KIND_KEYS.includes(key);
 
 // What a kind's message is called, for USE YOUR THANK-YOU MESSAGE (thanks/04).
-const MESSAGE_WORDS = { thanks: 'thank-you', yes: 'thank-you', delivered: 'follow-up on the photos', photos: 'photos are up', hello: 'hello', checkin: 'check-in', together: 'working together', intros: 'intros', refresh: 'refresh', followup: 'follow-up', pitch: 'pitch' };
+const MESSAGE_WORDS = { thanks: 'thank-you', yes: 'thank-you', delivered: 'follow-up on the photos', photos: 'photos are up', hello: 'hello', checkin: 'check-in', together: 'working together' };
 export const messageWord = (key) => MESSAGE_WORDS[key] || 'own';
 
 // A YEAR SINCE a shoot (round 2, connect/12; data/year-since.js) is a Check
@@ -56,7 +63,7 @@ export const YEAR_NAME = 'A year since';
 export const moveName = (m) => (m.year ? YEAR_NAME : lookOf(m.kind).name);
 export const moveLook = (m) => (m.year ? 'photos' : m.kind);
 
-// A kind from how a person (or a file) writes it: "Say hello", "ask for intros", "checkin".
+// A kind from how a person (or a file) writes it: "Say hello", "working together", "checkin".
 export function kindFromName(text) {
   const t = String(text ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
   return KIND_KEYS.find((k) => KINDS[k].name.toLowerCase() === t || k === t.replace(/ /g, '')) || null;

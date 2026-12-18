@@ -1,5 +1,5 @@
 // The year page as a picture, for its SHARE (pages/shelf-year.js): the same
-// year, numbers and rows on paper, as the page lays them out, drawn three
+// year, numbers, rows and lists on paper, as the page lays them out, drawn three
 // times over (390 wide, so 1170 px) and handed back as a PNG file.
 // (Loaded before app.js.)
 window.ShelfParts = window.ShelfParts || {};
@@ -44,25 +44,20 @@ window.ShelfParts.addYearImage = function addYearImage(ed) {
   // v: the year as DFYear.yearView gives it; intro and none: the page's words.
   async function yearImage(v, intro, none) {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const [marks, minis] = await Promise.all([
-      Promise.all(v.rows.map((r) => svgImage(C().markSvg(r.app, 28)))),
-      Promise.all(v.led.map((r) => svgImage(r.icon))),
-    ]);
+    const marks = await Promise.all(v.rows.map((r) => svgImage(C().markSvg(r.app, 28))));
     const cv = document.createElement('canvas');
     const x = cv.getContext('2d');
     // Lay out first (what wraps decides the height), then draw.
     x.font = font(400, 15);
     const introLines = wrap(x, intro, TEXT_W);
-    const led = v.led.map((r) => {
-      x.font = font(400, 17);
-      const title = wrap(x, r.title, TEXT_W - 28);
-      x.font = font(400, 14);
-      return { title, line: r.line ? wrap(x, r.line, TEXT_W - 28) : [] };
-    });
+    // Each list: its label, then each word wrapped beside a small mark.
+    x.font = font(400, 17);
+    const lists = v.lists.map((l) => ({ ...l, items: l.words.map((w) => wrap(x, w, TEXT_W - 22)) }));
     x.font = font(400, 15);
-    const noneLines = v.led.length ? [] : wrap(x, none, TEXT_W);
-    const ledH = led.reduce((h, r) => h + 24 + r.title.length * 22 + (r.line.length ? 2 + r.line.length * 19 : 0), 0) || 12 + noneLines.length * 21;
-    const H = 36 + 30 + 40 + 6 + introLines.length * 21 + 18 + v.rows.length * 77 + 28 + 14 + 8 + ledH + 36;
+    const noneLines = v.lists.length ? [] : wrap(x, none, TEXT_W);
+    const itemH = (lines) => 24 + lines.length * 22;
+    const listsH = lists.reduce((h, l) => h + 28 + 14 + 8 + 1 + l.items.reduce((s, it) => s + itemH(it), 0), 0) || 28 + noneLines.length * 21;
+    const H = 36 + 30 + 40 + 6 + introLines.length * 21 + 18 + v.rows.length * 77 + listsH + 36;
     cv.width = W * K;
     cv.height = H * K;
     x.scale(K, K);
@@ -92,30 +87,27 @@ window.ShelfParts.addYearImage = function addYearImage(ed) {
       y += 77;
       rule(x, y, RULE);
     });
-    y += 28;
-    x.fillStyle = DIM; x.font = font(500, 11);
-    spaced(x, 'WHAT LED TO WORK', PAD, y + 11, 0.12);
-    y += 14 + 8;
-    rule(x, y, INK);
-    y += 1;
-    if (!v.led.length) {
-      y += 12;
+    if (!lists.length) {
+      y += 28;
       x.fillStyle = DIM; x.font = font(400, 15);
       for (const l of noneLines) { x.fillText(l, PAD, y + 15); y += 21; }
     }
-    led.forEach((r, i) => {
-      const top = y + 12;
-      const h = r.title.length * 22 + (r.line.length ? 2 + r.line.length * 19 : 0);
-      tile(x, PAD, top + h / 2 - 8, 16, 3, v.led[i].bg || RULE);
-      if (minis[i]) x.drawImage(minis[i], PAD + 3, top + h / 2 - 5, 10, 10);
-      let ty = top;
-      x.fillStyle = INK; x.font = font(400, 17);
-      for (const l of r.title) { x.fillText(l, PAD + 28, ty + 16); ty += 22; }
-      ty += 2;
-      x.fillStyle = DIM; x.font = font(400, 14);
-      for (const l of r.line) { x.fillText(l, PAD + 28, ty + 14); ty += 19; }
-      y = top + h + 12;
-      rule(x, y - 1, RULE);
+    lists.forEach((l) => {
+      y += 28;
+      x.fillStyle = DIM; x.font = font(500, 11);
+      spaced(x, l.label.toUpperCase(), PAD, y + 11, 0.12);
+      y += 14 + 8;
+      rule(x, y, INK);
+      y += 1;
+      l.items.forEach((lines) => {
+        const h = lines.length * 22;
+        tile(x, PAD, y + 12 + h / 2 - 5, 10, 2, C().NOTEBOOKS[l.app].bg);
+        x.fillStyle = INK; x.font = font(400, 17);
+        let ty = y + 12;
+        for (const line of lines) { x.fillText(line, PAD + 22, ty + 16); ty += 22; }
+        y += itemH(lines);
+        rule(x, y - 1, RULE);
+      });
     });
     const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
     if (!blob) throw new Error('No picture');

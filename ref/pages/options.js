@@ -64,6 +64,8 @@ export function openOptions() {
         <button type="button" data-start="shut"${startsOpen() ? '' : ' class="on"'}>In the notebook</button>
         <button type="button" data-start="open"${startsOpen() ? ' class="on"' : ''}>On the first page</button>
       </div>` : ''}
+      <span class="opt-label opt-gap">You</span>
+      <div class="opt-rows">${row('data-where', 'Where I want to be', 'One to three directions, in your own words')}</div>
       <span class="opt-label opt-gap">Boards</span>
       <div class="opt-rows" data-board-rows>
         ${row('data-shape-row', 'Default page size', `<span data-shape-now>${shapeName()}</span>`)}
@@ -99,12 +101,13 @@ export function openOptions() {
     if (offer) { s.close(); startClientBoard(offer.dataset.offer, defaultShape()); }
     if (e.target.closest('[data-stickers]')) stickerSheet(s);
     if (e.target.closest('[data-intro]')) { s.close(); openIntro(); }
+    if (e.target.closest('[data-where]')) { s.close(); location.hash = '#/where'; }
     if (e.target.closest('[data-brain]')) { s.close(); window.DFBrainSheet?.open({ here: 'ref' }); }
     if (e.target.closest('[data-backup]')) backUp();
     if (e.target.closest('[data-restore-backup]')) restoreBackup(() => s.close(), BOOK_KEY);
   });
   clientOffers().then((offers) => {
-    const rows = offers.map((l) => row(`data-offer="${esc(l.id)}"`, `Start a board for ${esc(l.name || 'a new client')}`, 'Agreed to a shoot in Rounds')).join('');
+    const rows = offers.map((l) => row(`data-offer="${esc(l.id)}"`, `Start a board for ${esc(l.name || 'them')}`, 'Agreed to a shoot in Rounds')).join('');
     if (rows) s.body.querySelector('[data-board-rows]').insertAdjacentHTML('afterbegin', rows);
   }).catch(() => {});
   s.body.querySelector('[data-recognize]').addEventListener('change', (e) => {

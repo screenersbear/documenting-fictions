@@ -81,7 +81,7 @@ test.describe('Rounds on its own', () => {
     // The Eye inside the suite, on the same website: its shoots are there, unprefixed.
     const { ctx, page, problems } = await openAlone(browser, testInfo, eyeShoot);
     await expect(page.locator('[data-books], .way-back')).toHaveCount(0);
-    await expect(page.locator('#view .band [data-pending]')).toBeVisible();
+    await expect(page.locator('#view .band [data-pending]')).toHaveCount(0); // the app-wide list went, 18 Dec
     await expect(page.locator('#view [data-app-menu]')).toBeVisible();
     await expect(page.locator('#view .card')).toHaveCount(0); // Maya from The Eye's shoot never came in
     const id = await addSomeone(page, 'Dana Ortiz');

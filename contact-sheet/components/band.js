@@ -1,7 +1,5 @@
 // The band on top of the home page (round 2, DESIGN.md 9.1), as Ref's: the
-// title in the partner colour, its two ring buttons (the list, what's
-// pending everywhere: shared/components/pending-sheet.js, 29 Nov; and
-// Options: 14 Nov, NEW LAYOUT sits beside the list), the rising mark (three bars), and the label
+// title in the partner colour, its Options ring button (14 Nov: NEW LAYOUT sits beside the list), the rising mark (three bars), and the label
 // line: where you are, a hairline, today's date. Also the short band for a
 // page inside (the new layout guide, export).
 import { esc } from './util.js';
@@ -23,7 +21,7 @@ export function bandHtml({ title, place }) {
   return `
     <header class="band">
       <h1 class="band-title">${esc(title)}</h1>
-      <div class="band-btns">${window.DFList ? window.DFList.buttonHtml() : ''}${ring('Options', 'data-app-menu', MENU)}</div>
+      <div class="band-btns">${ring('Options', 'data-app-menu', MENU)}</div>
       ${MARK}
       <p class="band-line"><b>${esc(place)}</b><span class="band-rule"></span><span class="band-date">${bandDate()}</span></p>
     </header>`;

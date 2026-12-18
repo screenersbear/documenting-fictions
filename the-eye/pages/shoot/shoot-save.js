@@ -27,6 +27,8 @@ window.EyeParts.addShootSave = function addShootSave(ed) {
       // someone saved before it, so their shoot reads as it always did.
       talents: ed.currentTalents.map(t => ({ id: t.id, name: t.name.trim(), socialHandles: [...t.socialHandles], photo: t.photo || '', ...(typeof t.bookedMe === 'boolean' ? { bookedMe: t.bookedMe } : {}) })),
       category: document.getElementById('shootCategory').value,
+      // Left off until it's picked, so it follows the kind of shoot till then (components/whose-shoot.js).
+      whose: document.getElementById('shootWhose').value || undefined,
       story: document.getElementById('shootStory').value.trim(),
       secondShooterBrief: document.getElementById('shootSecondBrief').value.trim(),
       premise: document.getElementById('shootPremise').value.trim(),

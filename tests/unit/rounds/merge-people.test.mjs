@@ -16,10 +16,10 @@ const lindsay = {
 };
 
 describe('mergePeople', () => {
-  it('keeps the one picked, with what the other had that it did not', () => {
+  it('keeps the one picked, with what the other had that it did not (an old Client as a Collaborator)', () => {
     expect(M.mergePeople(lindsey, lindsay)).toEqual({
       ...lindsey,
-      group: 'client', groups: ['regular', 'new', 'client'], groupPicked: true, tiktok: 'lt', website: 'lt.com', email: 'l@t.com',
+      group: 'regular', groups: ['regular', 'new'], groupPicked: true, tiktok: 'lt', website: 'lt.com', email: 'l@t.com',
       where: 'Rooftop shoot', note: 'Does her own hair', lists: { email: true, mail: false }, address: '1 Main St',
       shoots: ['s1', 's2'], lastShot: '2026-11-02', lastMove: '2026-11-16', photoKey: 's2__talent_1', added: '2026-08-01',
       next: { kind: 'checkin', due: '2026-11-20', step: 0 }, pitched: '2026-10-01',

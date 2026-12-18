@@ -1,5 +1,5 @@
 // @vitest-environment node
-// rounds/data/sync.js: one sync with rounds.json and inbox.json, against a
+// rounds/data/sync.js: one sync with rounds.json (inbox.json left alone), against a
 // fake GitHub (tests/unit/rounds/_github.mjs) and fake-indexeddb.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
@@ -13,7 +13,7 @@ const cfg = { repo: REPO, token: KEY, device: 'iPhone' };
 const T = (h) => `2026-11-14T${String(h).padStart(2, '0')}:00:00.000Z`;
 const at = (h) => vi.setSystemTime(new Date(T(h)));
 const roundsFile = (data, extra = {}) => JSON.stringify({ app: 'rounds', version: 1, syncedFrom: 'the Mac', ...extra, data });
-const prospect = (id, name, instagram = '') => ({ id, name, instagram, group: 'prospect', letGo: false, next: { kind: 'pitch', due: '2026-11-16', step: 0 } });
+const prospect = (id, name, instagram = '') => ({ id, name, instagram, group: 'new', letGo: false, next: { kind: 'hello', due: '2026-11-16', step: 0 } });
 
 async function fresh(files = {}, opts = {}) {
   globalThis.indexedDB = new IDBFactory();
@@ -43,10 +43,10 @@ describe('rounds.json', () => {
   it("the first sync writes this phone's data, and remembers it's on", async () => {
     await db.savePerson(prospect('a', 'Ana'));
     await turnOn();
-    expect(await sync.syncNow()).toEqual({ changedHere: false, conflicts: 0, newConflicts: 0, leads: 0 });
+    expect(await sync.syncNow()).toEqual({ changedHere: false, conflicts: 0, newConflicts: 0 });
     const f = gh.json('rounds.json');
     expect(f).toMatchObject({ app: 'rounds', syncedFrom: 'iPhone', exportedAt: T(10) });
-    expect(f.data.people).toEqual([expect.objectContaining({ id: 'a', name: 'Ana', nextMove: { kind: 'Pitch', due: '2026-11-16' } })]);
+    expect(f.data.people).toEqual([expect.objectContaining({ id: 'a', name: 'Ana', nextMove: { kind: 'Say hello', due: '2026-11-16' } })]);
     expect(await device.getMeta('sync')).toEqual({ ...cfg, joined: true, lastSyncAt: T(10), lastError: null, lastErrorKind: null });
     expect(Object.keys(await device.getMeta('syncBase'))).toEqual(['people', 'moves', 'messages', 'settings', 'passed']);
   });
@@ -106,7 +106,6 @@ describe('rounds.json', () => {
     await device.setMeta('leads', [{ id: 'x' }]);
     await sync.turnOff();
     for (const k of ['sync', 'syncBase', 'syncConflicts', 'leads', 'inboxHandled']) expect(await device.getMeta(k)).toBe(null);
-    expect(await sync.waitingLeads()).toEqual([]);
   });
 });
 
@@ -124,7 +123,7 @@ describe('changed on two devices', () => {
     return sync.syncNow();
   }
   it("is held and asked about; nothing is overwritten, here or in the file", async () => {
-    expect(await clash()).toEqual({ changedHere: false, conflicts: 1, newConflicts: 1, leads: 0 });
+    expect(await clash()).toEqual({ changedHere: false, conflicts: 1, newConflicts: 1 });
     expect((await db.getPerson('a')).note).toBe('here');
     expect(gh.json('rounds.json').data.people[0].note).toBe('there');
     const [c] = await sync.getConflicts();
@@ -269,72 +268,18 @@ describe('deleted on one device, changed on the other', () => {
 });
 
 describe('inbox.json', () => {
-  const lead = (id, f = {}) => ({ id, type: 'lead', added: '2026-11-14', found_by: 'agencies', name: `Lead ${id}`, ...f });
-  it("no inbox yet: no leads, and Rounds doesn't make one", async () => {
+  // Claude's leads and drafted pitches left on 18 Dec (the growth notebook).
+  it('is left alone: never read into Rounds, never written, never made', async () => {
+    await fresh({ 'inbox.json': JSON.stringify([{ id: '1', type: 'lead', name: 'Lead 1' }, { id: 'd', type: 'drafted', match: 'Ana', kind: 'Pitch' }]) });
+    await db.savePerson(prospect('a', 'Ana'));
+    await turnOn();
+    expect(await sync.syncNow()).toEqual({ changedHere: false, conflicts: 0, newConflicts: 0 });
+    expect(gh.writes('inbox.json')).toEqual([]);
+    expect((await db.getPerson('a')).draft).toBeUndefined();
+    expect(await device.getMeta('leads')).toBe(null);
+    await fresh();
     await turnOn();
     await sync.syncNow();
-    expect(await sync.waitingLeads()).toEqual([]);
     expect(gh.files['inbox.json']).toBeUndefined();
-  });
-  it('leads wait here to be looked at; the inbox keeps them until then', async () => {
-    await fresh({ 'inbox.json': JSON.stringify([lead('1'), lead('2')]) });
-    await turnOn();
-    expect(await sync.syncNow()).toMatchObject({ leads: 2 });
-    expect((await sync.waitingLeads()).map((e) => e.id)).toEqual(['1', '2']);
-    expect(gh.writes('inbox.json')).toEqual([]);
-  });
-  it('looked at: off the inbox at the next sync, never offered again', async () => {
-    await fresh({ 'inbox.json': JSON.stringify([lead('1'), lead('2'), lead('3')]) });
-    await turnOn();
-    await sync.syncNow();
-    await sync.leadsHandled(['1', '2']);
-    await sync.leadsHandled(['2']);
-    expect((await sync.waitingLeads()).map((e) => e.id)).toEqual(['3']);
-    expect(await device.getMeta('inboxHandled')).toEqual(['1', '2']);
-    await sync.syncNow();
-    expect(gh.json('inbox.json').map((e) => e.id)).toEqual(['3']);
-    expect(await device.getMeta('inboxHandled')).toEqual([]);
-  });
-  it('a lead passed on before comes off at once', async () => {
-    await fresh({ 'inbox.json': JSON.stringify([lead('1', { instagram: 'old' }), lead('2')]) });
-    await db.addPassed([{ id: 'x', name: 'Old', instagram: 'old' }]);
-    await turnOn();
-    await sync.syncNow();
-    expect(gh.json('inbox.json').map((e) => e.id)).toEqual(['2']);
-  });
-  it("a draft marks its person's move, and comes off", async () => {
-    await fresh({ 'inbox.json': JSON.stringify([{ id: 'd', type: 'drafted', added: '2026-11-16', match: '@abrams', kind: 'Pitch', where: 'Gmail' }, { id: 'e', type: 'drafted', match: 'Bo', kind: 'Pitch' }]) });
-    await db.savePeople([prospect('a', 'Abrams', 'abrams'), { ...prospect('b', 'Bo'), next: { kind: 'checkin', due: '2026-11-16', step: 0 } }]);
-    await turnOn();
-    expect(await sync.syncNow()).toMatchObject({ changedHere: true });
-    expect((await db.getPerson('a')).draft).toEqual({ kind: 'pitch', where: 'Gmail', added: '2026-11-16' });
-    expect((await db.getPerson('b')).draft).toBeUndefined();
-    expect(gh.json('inbox.json')).toEqual([]);
-  });
-  it('Claude adding at the same moment: reads again and takes off the same', async () => {
-    await fresh({ 'inbox.json': JSON.stringify([lead('1', { name: '' })]) });
-    await turnOn();
-    gh.clashes['inbox.json'] = 1;
-    await sync.syncNow();
-    expect(gh.writes('inbox.json')).toHaveLength(2);
-    expect(gh.json('inbox.json')).toEqual([]);
-  });
-  it('and if it keeps happening, tries again later', async () => {
-    await fresh({ 'inbox.json': JSON.stringify([lead('1', { name: '' })]) });
-    await turnOn();
-    gh.clashes['inbox.json'] = 9;
-    globalThis.DF_SUITE = { get: () => null }; // inside the suite (window, in the browser)
-    await expect(sync.syncNow()).rejects.toMatchObject({ kind: 'busy', message: 'Claude was adding to the inbox at the same moment. Rounds tries again shortly.' });
-    // On its own (rounds/STANDALONE.md), Rounds' words never mention Claude.
-    delete globalThis.DF_SUITE;
-    gh.clashes['inbox.json'] = 9;
-    await expect(sync.syncNow()).rejects.toMatchObject({ kind: 'busy', message: 'Something else was adding to the inbox at the same moment. Rounds tries again shortly.' });
-  });
-  it("an inbox Rounds can't read is left alone", async () => {
-    await fresh({ 'inbox.json': '{"not": "a list"}' });
-    await turnOn();
-    await sync.syncNow();
-    expect(gh.files['inbox.json'].text).toBe('{"not": "a list"}');
-    expect(gh.writes('inbox.json')).toEqual([]);
   });
 });

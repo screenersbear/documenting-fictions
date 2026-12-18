@@ -32,8 +32,9 @@ describe('fillValues', () => {
     expect(fillValues({ ...p, next: { ...p.next, year: { shootId: 's1', shoot: '' } } }, {}, T).shoot).toBe('');
     expect(fillValues({ ...p, next: { ...p.next, year: null } }, {}, T).shoot).toBe('');
   });
-  it('uses all of a prospect\'s name, a business usually', () => {
-    expect(fillValues({ name: ' Hoboken Florist ', group: 'prospect' }, {}, T).name).toBe('Hoboken Florist');
+  it('[name] is a first name for anyone (an old Prospect too, 18 Dec); [brand] keeps all of it', () => {
+    expect(fillValues({ name: ' Hoboken Florist ', group: 'prospect' }, {}, T).name).toBe('Hoboken');
+    expect(fillValues({ name: ' Hoboken Florist ', group: 'new' }, {}, T).brand).toBe('Hoboken Florist');
   });
   it('leaves what it doesn\'t know empty', () => {
     expect(fillValues({ name: 'Maya', group: 'new' }, {}, T)).toEqual({ name: 'Maya', where: '', offer: '', brand: 'Maya', when: '', city: '', shoot: '' });

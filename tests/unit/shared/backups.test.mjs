@@ -30,7 +30,7 @@ const zip = (name = 'b.zip') => new File(['z'], name);
 describe('loading the scripts', () => {
   it("without df-data.js, there's only what goes in a backup", async () => {
     const only = await load(undefined);
-    expect(Object.keys(only).sort()).toEqual(['BOOKS', 'DBS', 'EYE_DB', 'EYE_LAST_BACKUP', 'EYE_STATE', 'ORDER', 'YOURS', 'yoursOf'].sort());
+    expect(Object.keys(only).sort()).toEqual(['BOOKS', 'DBS', 'EYE_DB', 'EYE_LAST_BACKUP', 'EYE_STATE', 'ORDER', 'SHELF', 'YOURS', 'yoursOf'].sort());
   });
   it('backups.js waits for the other two', async () => {
     expect(await load(D, ['backups'])).toBeUndefined();
@@ -38,11 +38,12 @@ describe('loading the scripts', () => {
     expect(await load(D, ['backup-json'])).toBeUndefined();
   });
   it('sets window.DFBackups: what goes in a backup, and its jobs', () => {
-    expect(Object.keys(B).sort()).toEqual(['BOOKS', 'DBS', 'EYE_DB', 'EYE_LAST_BACKUP', 'EYE_STATE', 'ORDER', 'YOURS', 'yoursOf',
+    expect(Object.keys(B).sort()).toEqual(['BOOKS', 'DBS', 'EYE_DB', 'EYE_LAST_BACKUP', 'EYE_STATE', 'ORDER', 'SHELF', 'YOURS', 'yoursOf',
       'existing', 'makeBackup', 'noPart', 'otherBook', 'partFile', 'readJson', 'restore', 'restoreJson', 'restoreZip', 'whatsIn'].sort());
     expect(B.EYE_LAST_BACKUP).toBe('dailies_last_backup_v1');
     expect(B.YOURS).toBe('df-yours');
     expect(B.yoursOf('ref')).toBe('df-yours-ref');
+    expect(B.SHELF).toEqual(['df-notes', 'df-where']);
     expect(B.EYE_STATE).toBe(EYE);
     expect(B.EYE_DB).toBe(EYE_DB);
     expect(B.DBS.map((n) => n.db)).toEqual(DBS);
@@ -101,7 +102,7 @@ describe('makeBackup, all four', () => {
       app: 'documenting-fictions',
       kind: 'suite',
       databases: ['ref-notebook', 'df-stickers'],
-      local: [...BOOKS, 'df-yours'],
+      local: [...BOOKS, 'df-yours', 'df-notes', 'df-where'],
       filename: 'documenting-fictions-backup-2026-11-12.zip',
       onProgress,
     });
@@ -112,7 +113,7 @@ describe('makeBackup, all four', () => {
     localStorage.setItem('overthoughts-book', 'leaf');
     await B.makeBackup();
     expect(D.zipBackup.mock.calls[0][0].databases).toEqual(['rounds']);
-    expect(D.zipBackup.mock.calls[0][0].local).toEqual([...BOOKS, 'df-yours']);
+    expect(D.zipBackup.mock.calls[0][0].local).toEqual([...BOOKS, 'df-yours', 'df-notes', 'df-where']);
   });
   it("adds The Eye's photos and shoots when The Eye has been used", async () => {
     for (const n of DBS) await makeDb(n, 1, { s: {} });
@@ -120,14 +121,14 @@ describe('makeBackup, all four', () => {
     await B.makeBackup();
     const opts = D.zipBackup.mock.calls[0][0];
     expect(opts.databases).toEqual([...DBS, EYE_DB]);
-    expect(opts.local).toEqual([EYE, ...BOOKS, 'df-yours']);
+    expect(opts.local).toEqual([EYE, ...BOOKS, 'df-yours', 'df-notes', 'df-where']);
     expect(opts.onProgress).toBeUndefined();
   });
   it('backs up The Eye on its own', async () => {
     localStorage.setItem(EYE, '{"shoots":[]}');
     await B.makeBackup();
     expect(D.zipBackup.mock.calls[0][0].databases).toEqual([EYE_DB]);
-    expect(D.zipBackup.mock.calls[0][0].local).toEqual([EYE, ...BOOKS, 'df-yours']);
+    expect(D.zipBackup.mock.calls[0][0].local).toEqual([EYE, ...BOOKS, 'df-yours', 'df-notes', 'df-where']);
   });
   it('counts an empty Eye state as no Eye', async () => {
     localStorage.setItem(EYE, '');
@@ -137,7 +138,7 @@ describe('makeBackup, all four', () => {
     indexedDB.databases = undefined;
     await B.makeBackup();
     expect(D.zipBackup.mock.calls[0][0].databases).toEqual(DBS);
-    expect(D.zipBackup.mock.calls[0][0].local).toEqual([...BOOKS, 'df-yours']);
+    expect(D.zipBackup.mock.calls[0][0].local).toEqual([...BOOKS, 'df-yours', 'df-notes', 'df-where']);
   });
   it("leaves The Eye out when localStorage can't be read", async () => {
     await makeDb('rounds', 1, { s: {} });
@@ -145,7 +146,7 @@ describe('makeBackup, all four', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
     await B.makeBackup();
     expect(D.zipBackup.mock.calls[0][0].databases).toEqual(['rounds']);
-    expect(D.zipBackup.mock.calls[0][0].local).toEqual([...BOOKS, 'df-yours']);
+    expect(D.zipBackup.mock.calls[0][0].local).toEqual([...BOOKS, 'df-yours', 'df-notes', 'df-where']);
   });
   it("passes on zipBackup's failure", async () => {
     await makeDb('ref-notebook', 1, { s: {} });
@@ -212,7 +213,7 @@ describe('restoreZip, all four', () => {
     expect(localStorage.getItem('contact-sheet-book')).toBe('keep');
     expect(localStorage.getItem('rounds-book')).toBe('{"c":4}');
     expect(localStorage.getItem('overthoughts-book')).toBeNull();
-    expect(rLocal.mock.calls.map(([k]) => k)).toEqual([...BOOKS, EYE, 'df-yours']);
+    expect(rLocal.mock.calls.map(([k]) => k)).toEqual([...BOOKS, EYE, 'df-yours', 'df-notes', 'df-where']);
     expect(lsKeys()).toEqual([...BOOKS].sort());
   });
   it("puts The Eye's shoots back as they are, with its colour", async () => {
@@ -340,6 +341,16 @@ describe('your own items on the list', () => {
     await B.restoreZip([]);
     expect(localStorage.getItem('df-yours')).toBe('[{"id":"backed-up"}]');
     expect(localStorage.getItem('df-yours-ref')).toBeNull();
+  });
+  it("the pencil sheet's loose notes and Where I want to be come back with a backup of all four", async () => {
+    localStorage.setItem('df-notes', '[{"id":"here"}]');
+    zipHolding({ 'df-where': '["more surreal portraits"]' });
+    await B.restoreZip([]);
+    expect(localStorage.getItem('df-where')).toBe('["more surreal portraits"]');
+    expect(localStorage.getItem('df-notes')).toBe('[{"id":"here"}]');
+    zipHolding({ 'df-notes': '[{"id":"kept"}]' });
+    await B.restoreZip([]);
+    expect(localStorage.getItem('df-notes')).toBe('[{"id":"kept"}]');
   });
   it("come back with one notebook's backup as that notebook's own list", async () => {
     zipHolding({ 'df-yours-rounds': '[{"id":"r"}]', 'df-yours': 'not-this' });

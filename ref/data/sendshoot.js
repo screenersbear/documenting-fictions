@@ -26,7 +26,7 @@ const LONG_EDGE = 1600;      // each page picture, on its longer side
 const COVER = 800;           // the cover, square
 const BIG_FILE = 25 * 1048576; // a file this big gets a word first
 const UPCOMING = ['prospect', 'planning', 'waiting_to_shoot', 'rescheduled'];
-const STATUS = { prospect: 'Prospect', planning: 'Active planning', waiting_to_shoot: 'Shoot ready', rescheduled: 'Postponed' }; // The Eye's words
+const STATUS = { prospect: 'Idea', planning: 'Active planning', waiting_to_shoot: 'Shoot ready', rescheduled: 'Postponed' }; // The Eye's words
 
 // ---------- Drawing a board ----------
 // What a board looks like, as a short key: its pictures are drawn again only

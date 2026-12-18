@@ -19,12 +19,12 @@ window.ShelfParts.addConnect = function addConnect(ed) {
   const tick = (x, y, turn) => `<path d="M-6 -6 L0 0 L-6 6" transform="translate(${x} ${y}) rotate(${turn})" fill="none" stroke="#313D45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   const book = (app, x, y, name, below) => `<rect x="${x}" y="${y}" width="56" height="56" rx="6" fill="${C().NOTEBOOKS[app].bg}"/>${C().markSvg(app, 44).replace('<svg ', `<svg x="${x + 6}" y="${y + 6}" `)}${label(x + 28, below ? y + 72 : y - 8, name, 'middle', true)}`;
   function loopSvg() {
-    return `<svg class="connect-loop" role="img" aria-label="Ref sends mood boards to The Eye, The Eye sends final images to Layouts and the shoot's people to Rounds, Layouts nudges the people in a new post through Rounds, Rounds sends new clients to Ref." viewBox="0 0 358 330">
+    return `<svg class="connect-loop" role="img" aria-label="Ref sends mood boards to The Eye, The Eye sends final images to Layouts and the shoot's people to Rounds, Layouts nudges the people in a new post through Rounds, Rounds sends a yes to shoot to Ref." viewBox="0 0 358 330">
       <circle cx="179" cy="160" r="100" fill="none" stroke="#313D45" stroke-width="1.5"/>
       ${tick(249.7, 89.3, 45)}${label(259.6, 81.4, 'MOOD BOARD', 'start')}
       ${tick(249.7, 230.7, 135)}${label(259.6, 250.6, 'FINAL IMAGES', 'start')}
       ${tick(108.3, 230.7, 225)}${label(98.4, 250.6, 'NEW POSTS', 'end')}
-      ${tick(108.3, 89.3, 315)}${label(98.4, 81.4, 'NEW CLIENTS', 'end')}
+      ${tick(108.3, 89.3, 315)}${label(98.4, 81.4, 'A YES TO SHOOT', 'end')}
       <line x1="245" y1="160" x2="117" y2="160" stroke="#313D45" stroke-width="1.5" stroke-dasharray="4 4"/>
       <path d="M6 -6 L0 0 L6 6" transform="translate(115 160)" fill="none" stroke="#313D45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       ${label(179, 151, 'THE SHOOT&#39;S PEOPLE')}

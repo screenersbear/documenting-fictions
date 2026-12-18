@@ -1,6 +1,6 @@
 // Messages (05-messages): one starter message per kind of move, each with its
 // tiny mark, written once in the user's words; [name] and the others fill in
-// for each person. Under them, the user's own fill-ins: their offer and city.
+// for each person. Under them, the user's own fill-in: their city.
 // In Options since 21 Nov (Your messages), with a back arrow; its place on the
 // section bar went to Promises.
 import { shortBandHtml } from '../components/band.js';
@@ -13,8 +13,8 @@ import { getMessages, setSetting } from '../data/db.js';
 import { getMe } from '../data/moves.js';
 import { openMessage } from './message-edit.js';
 
+// (Your offer, for the refresh offer, left on 18 Dec; [offer] still fills in.)
 const MINE = [
-  { key: 'offer', name: 'Your offer', fill: '[offer]', ask: 'What do you offer past clients?', hint: 'a free mini session' },
   { key: 'city', name: 'Your city', fill: '[city]', ask: 'Where are you based?', hint: 'Hoboken' },
 ];
 

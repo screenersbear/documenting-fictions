@@ -168,7 +168,7 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
     // apart (before and after its photos). A row swapped under a finger
     // swallows the tap, so only the rows that changed are written again.
     const next = document.createElement('div');
-    next.innerHTML = ed.categoryRowHtml(s) + rows.join('');
+    next.innerHTML = ed.categoryRowHtml(s) + ed.whoseRowHtml(s) + rows.join('');
     const want = [...next.children];
     const have = [...box.children];
     if (want.length !== have.length) box.replaceChildren(...want);

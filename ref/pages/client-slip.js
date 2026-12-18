@@ -1,6 +1,6 @@
 // A yes from Rounds in Incoming (round 2, connect/06; Mood boards until 7 Dec): one slip at the
-// top, FROM ROUNDS, "Shooting with Dana Ortiz", their photo, handle and pitch
-// day, then START THE BOARD (a board named for them: data/client-board.js)
+// top, FROM ROUNDS, "Shooting with Dana Ortiz", their photo, handle, the
+// idea you reached out with and the day they agreed, then START THE BOARD (a board named for them: data/client-board.js)
 // or NOT NOW, which tucks it away: the offer stays in Options, under
 // Boards, until the board's started. Rounds' OPEN (?client=<link id>)
 // starts it too, or opens it once it's there.
@@ -40,7 +40,7 @@ export async function clientSlipsHtml(urls) {
       title: w.title,
       line: w.line,
       body: `<div class="ref-slip-who"><span class="ref-slip-photo" aria-hidden="true">${url ? `<img src="${url}" alt="" />` : ''}</span>
-        <span class="ref-slip-words">${w.handle ? `<span class="ref-slip-handle">${esc(w.handle)}</span>` : ''}${w.when ? `<span class="ref-slip-when">${esc(w.when)}</span>` : ''}</span></div>`,
+        <span class="ref-slip-words">${w.handle ? `<span class="ref-slip-handle">${esc(w.handle)}</span>` : ''}${w.idea ? `<span class="ref-slip-when">${esc(w.idea)}</span>` : ''}${w.when ? `<span class="ref-slip-when">${esc(w.when)}</span>` : ''}</span></div>`,
       main: 'Start the board',
     }));
   }

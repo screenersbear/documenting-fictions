@@ -140,7 +140,8 @@
   window.ShelfParts.addPerson(ed);
   window.ShelfParts.addPersonEdit(ed);
   window.ShelfParts.addSearch(ed);
-  window.ShelfParts.addList(ed);
+  window.ShelfParts.addPencil(ed);
+  window.ShelfParts.addQuickAdd(ed);
   window.ShelfParts.addToast(ed);
   window.ShelfParts.addOpening(ed);
   window.ShelfParts.addSample(ed);
@@ -158,6 +159,7 @@
     return Promise.race([Promise.all([...urls.map(one), type, stickers]), ed.wait(ms)]);
   }
   window.ShelfParts.addScreenFit(ed);
+  window.ShelfParts.addBubble(ed);
 
   // ---------- Start ----------
   store.set('df-suite-in', null); // on the shelf, not in a notebook

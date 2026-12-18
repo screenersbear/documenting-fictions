@@ -62,10 +62,7 @@ async function route() {
 }
 
 window.addEventListener('hashchange', route);
-// The list's rows of Layouts' own: the home page, where the slips are, or a layout.
 // A hand-off from The Eye opens Incoming, where its posts are (6 Dec).
-const pageOf = (p) => (p.layout ? `#/edit/${encodeURIComponent(p.layout)}` : p.at === 'incoming' ? '#/incoming' : '#/contents');
-window.DFList?.setup({ here: 'contact-sheet', openHere: (p) => { location.hash = pageOf(p); } });
 // Set in Options: open on the home page instead of the shut notebook.
 // Opened at a layout from a person's page on the shelf (?layout=<id>).
 if (suite && suite.get('layout')) history.replaceState(null, '', `#/edit/${encodeURIComponent(suite.get('layout'))}`);

@@ -16,6 +16,7 @@ function app(shoots = []) {
   const ed = {
     state: { shoots },
     STATUS_LABELS: { delivered: 'Delivered', waiting_to_shoot: 'Shoot ready' },
+    CATEGORY_LABELS: { beauty: 'Beauty', headshot: 'Headshot' },
     saveState: vi.fn(),
   };
   window.EyeParts.addPeopleOut(ed);
@@ -72,13 +73,16 @@ describe('tellPeople', () => {
     expect(spy.mock.calls[0][0]).toBe('the-eye');
     expect(spy.mock.calls[0][1].map(t => t.id)).toEqual(['s1']);
   });
-  it('tells the year page the shoots shot each year, and tells the list without it', async () => {
+  it("tells the year page each year's growth, and tells the list without it", async () => {
     vi.useFakeTimers();
     const spy = vi.spyOn(D, 'publishThings').mockResolvedValue({});
-    const ed = app([shoot(), shoot({ id: 's2', date: '2026-02-01', status: 'editing' }), shoot({ id: 's3', date: '2026-12-20', status: 'waiting_to_shoot' }), shoot({ id: 's4', date: '2025-08-01' })]);
+    const ed = app([
+      shoot({ category: 'beauty', triedIdeas: [{ id: 'i1', name: 'Red room' }] }), shoot({ id: 's2', date: '2026-02-01', status: 'editing', category: 'headshot' }),
+      shoot({ id: 's3', date: '2026-12-20', status: 'waiting_to_shoot' }), shoot({ id: 's4', date: '2025-08-01', category: 'headshot' }), shoot({ id: 's5', date: '2026-03-01', category: 'nope' }),
+    ]);
     ed.tellPeople(0);
     vi.advanceTimersByTime(0);
-    expect(window.DFYear.readYear('the-eye')).toEqual({ 2026: { shoots: 2 }, 2025: { shoots: 1 } });
+    expect(window.DFYear.readYear('the-eye')).toEqual({ 2026: { shoots: 3, ideas: 1, kinds: ['Beauty'] }, 2025: { shoots: 1, kinds: ['Headshot'] } });
     delete window.DFYear;
     ed.tellPeople(0);
     vi.advanceTimersByTime(0);

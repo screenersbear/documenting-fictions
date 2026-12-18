@@ -12,7 +12,7 @@
   const D = window.DFData;
   const B = window.DFBackups;
   if (!D || !B || !B.readJson) return;
-  const { BOOKS, DBS, EYE_DB, EYE_STATE, YOURS, yoursOf, existing, readJson, restoreJson, otherBook, noPart } = B;
+  const { BOOKS, DBS, EYE_DB, EYE_STATE, YOURS, yoursOf, SHELF, existing, readJson, restoreJson, otherBook, noPart } = B;
   const ls = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
@@ -58,7 +58,7 @@
       app: 'documenting-fictions',
       kind: 'suite',
       databases: dbs,
-      local: [...(eye ? [EYE_STATE] : []), ...DBS.filter((n) => n.book).map((n) => n.book), YOURS],
+      local: [...(eye ? [EYE_STATE] : []), ...DBS.filter((n) => n.book).map((n) => n.book), YOURS, ...SHELF],
       filename: `documenting-fictions-backup-${D.todayStr()}.zip`,
       onProgress,
     });
@@ -109,6 +109,7 @@
     }
     await putEyeState(r);
     await putYours(r, YOURS);
+    for (const k of SHELF) await putYours(r, k);
   }
 
   // What a picked backup is, read without changing anything: { all: true }
