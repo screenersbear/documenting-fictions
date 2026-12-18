@@ -14,7 +14,9 @@ window.EyeParts.addAppMenuPhotographer = function addAppMenuPhotographer(ed) {
     document.getElementById('photographerNameInput').value = p.name;
     document.getElementById('photographerBusinessInput').value = p.businessName;
     document.getElementById('photographerPlatformSelect').value = p.socialPlatform;
-    document.getElementById('photographerHandleInput').value = p.socialHandle || '@';
+    const handle = document.getElementById('photographerHandleInput');
+    window.DFHandleAt.lock(handle); // its @ stays put (data/shared/handle-at.js)
+    window.DFHandleAt.fill(handle, p.socialHandle);
     document.getElementById('photographerPhoneInput').value = p.phone;
     document.getElementById('photographerIntroText').hidden = !isFirstRun;
     document.getElementById('photographerModalTitle').textContent =

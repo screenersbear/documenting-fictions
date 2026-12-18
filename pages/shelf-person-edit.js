@@ -18,7 +18,7 @@ window.ShelfParts.addPersonEdit = function addPersonEdit(ed) {
     dim.className = 'sheet-dim';
     dim.innerHTML = `<form class="sheet person-edit" role="dialog" aria-modal="true" aria-label="Edit ${esc(person.name)}">
       <div class="sheet-head"><h2>Edit</h2><button type="button" class="ring-btn" data-close aria-label="Close"><span>${CLOSE}</span></button></div>
-      ${field('name', 'Name', person.name)}${field('instagram', 'Instagram', person.instagram, '@handle')}${field('tiktok', 'TikTok', person.tiktok, '@handle')}
+      ${field('name', 'Name', person.name)}${field('instagram', 'Instagram', person.instagram, 'handle')}${field('tiktok', 'TikTok', person.tiktok, 'handle')}
       <p class="opt-note">Changes them in all four notebooks.</p>
       <button type="submit" class="sheet-btn primary">Save</button>
     </form>`;
@@ -26,11 +26,15 @@ window.ShelfParts.addPersonEdit = function addPersonEdit(ed) {
     requestAnimationFrame(() => dim.classList.add('in'));
     const close = () => { dim.classList.remove('in'); setTimeout(() => dim.remove(), 220); };
     const form = dim.firstElementChild;
+    // Each handle field's @ stays put (shared/data/handle-at.js).
+    for (const k of ['instagram', 'tiktok']) window.DFHandleAt.lock(form.elements[k]);
     dim.addEventListener('click', (e) => { if (e.target === dim || e.target.closest('[data-close]')) close(); });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(form));
-      if (!f.name.trim() && !f.instagram.trim() && !f.tiktok.trim()) { form.querySelector('input').focus(); return; }
+      // A handle field holding only its @ is empty.
+      const handle = (v) => v.replace(/^@/, '').trim();
+      if (!f.name.trim() && !handle(f.instagram) && !handle(f.tiktok)) { form.querySelector('input').focus(); return; }
       await window.DFData.editPerson(person.id, f);
       close();
       await after();

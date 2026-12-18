@@ -86,7 +86,7 @@ test('the talent picker lists everyone you know; typing suggests them; Booked me
   await expect(rows).toHaveCount(0);
   await expect(name).toHaveValue('Iryna V.');
   await expect(popup.locator('.social-handle-input')).toHaveCount(1);
-  await expect(popup.locator('.social-handle-input')).toHaveValue('iryna.hmua');
+  await expect(popup.locator('.social-handle-input')).toHaveValue('@iryna.hmua');
   await popup.locator('#saveTalentModalBtn').click();
   await expect(popup).toBeHidden();
   await expect.poll(() => savedTalents(page, 'w1')).toEqual([
@@ -123,7 +123,7 @@ test('the team member popup has the same search at the top', async ({ browser },
   await expect(team.locator('.name-suggest-row .name-suggest-name')).toHaveText(['Iryna V.']);
   await team.locator('.name-suggest-row').first().click();
   await expect(team.locator('#teamMemberModalNameInput')).toHaveValue('Iryna V.');
-  await expect(team.locator('#teamMemberModalSocialInput')).toHaveValue('iryna.hmua');
+  await expect(team.locator('#teamMemberModalSocialInput')).toHaveValue('@iryna.hmua');
   expect(problems).toEqual([]);
   await ctx.close();
 });
@@ -139,7 +139,7 @@ test("Booked me is off for portfolio building and can be turned on; someone only
   await rows.first().click();
   await expect(popup.locator('#talentModalNameInput')).toHaveValue('Lindsey Tran');
   await expect(popup.locator('.social-handle-input')).toHaveCount(1);
-  await expect(popup.locator('.social-handle-input')).toHaveValue('lindsey.t');
+  await expect(popup.locator('.social-handle-input')).toHaveValue('@lindsey.t');
   await popup.locator('#talentBookedSwitch').click();
   await expect(popup.locator('#talentBookedSwitch')).toHaveAttribute('aria-checked', 'true');
   await popup.locator('#saveTalentModalBtn').click();
@@ -165,7 +165,7 @@ test('the team member popup suggests the same people, and picking fills the name
   await expect(rows).toHaveCount(0);
   await expect(popup.locator('#teamMemberModalNameInput')).toHaveValue('June Park');
   await expect(popup.locator('#teamMemberModalSocialPlatform')).toHaveValue('instagram');
-  await expect(popup.locator('#teamMemberModalSocialInput')).toHaveValue('junepark.jpg');
+  await expect(popup.locator('#teamMemberModalSocialInput')).toHaveValue('@junepark.jpg');
   // The team never has Booked me.
   await expect(popup.locator('.df-switch')).toHaveCount(0);
   expect(problems).toEqual([]);

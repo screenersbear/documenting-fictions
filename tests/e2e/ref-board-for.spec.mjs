@@ -99,7 +99,10 @@ test.describe("Ref: a board for someone", () => {
     let s = await whoSheet(page);
     await s.locator('[data-add]').click();
     await s.locator('input[name="name"]').fill('Rosa Diaz');
+    // Its @ is there from the start and stays (handle-at.spec.mjs).
+    await expect(s.locator('input[name="instagram"]')).toHaveValue('@');
     await s.locator('input[name="instagram"]').fill('@rosa.d');
+    await expect(s.locator('input[name="instagram"]')).toHaveValue('@rosa.d');
     await s.locator('.who-add button[type="submit"]').click();
     await expect(page.locator('.who-row .who-name')).toHaveText('Rosa Diaz');
     await expect(page.locator('.who-notes')).toHaveCount(0);

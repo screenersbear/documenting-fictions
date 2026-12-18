@@ -113,7 +113,7 @@ window.EyeParts.addShootTeamMemberPopup = function addShootTeamMemberPopup(ed) {
     document.getElementById('teamMemberModalRoleSelect').value = teamMemberModalDraft.role || 'makeup_artist';
     document.getElementById('teamMemberModalNameInput').value = teamMemberModalDraft.name || '';
     document.getElementById('teamMemberModalSocialPlatform').value = teamMemberModalDraft.socialPlatform || 'instagram';
-    document.getElementById('teamMemberModalSocialInput').value = teamMemberModalDraft.socialHandle || '@';
+    window.DFHandleAt.fill(document.getElementById('teamMemberModalSocialInput'), teamMemberModalDraft.socialHandle);
   }
 
   function openTeamMemberModal(idx) {
@@ -160,7 +160,7 @@ window.EyeParts.addShootTeamMemberPopup = function addShootTeamMemberPopup(ed) {
   // for them last time, unless one's already been typed here.
   document.getElementById('teamMemberModalNameInput').addEventListener('blur', () => {
     const draft = teamMemberModalDraft;
-    if (!draft || ed.hasText(draft.socialHandle)) return;
+    if (!draft || ed.hasText(ed.normalizeSocialHandle(draft.socialHandle))) return;
     const match = ed.lookupBestContactHandle(draft.name);
     if (!match) return;
     draft.socialPlatform = match.platform;
@@ -172,6 +172,8 @@ window.EyeParts.addShootTeamMemberPopup = function addShootTeamMemberPopup(ed) {
     teamMemberModalDraft.socialPlatform = e.target.value;
   });
 
+  // Its @ stays put (data/shared/handle-at.js); locked first, so the draft gets the kept value.
+  window.DFHandleAt.lock(document.getElementById('teamMemberModalSocialInput'));
   document.getElementById('teamMemberModalSocialInput').addEventListener('input', (e) => {
     teamMemberModalDraft.socialHandle = e.target.value;
   });
