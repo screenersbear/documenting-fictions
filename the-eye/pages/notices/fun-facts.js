@@ -40,7 +40,7 @@ window.EyeParts.addNoticesFunFacts = function addNoticesFunFacts(ed) {
     if (archivedCount > 0) facts.push(`You've archived ${archivedCount} completed shoot${archivedCount === 1 ? '' : 's'}.`);
 
     const activeCount = count(s => !s.archived);
-    if (activeCount > 0) facts.push(`You currently have ${activeCount} active shoot${activeCount === 1 ? '' : 's'} in the pipeline.`);
+    if (activeCount > 0) facts.push(`You have ${activeCount} shoot${activeCount === 1 ? '' : 's'} on the go.`);
 
     // Streaks: shot every day this past week, and the longest run ever.
     const shotDates = new Set(shoots.filter(s => s.date && ed.POST_CAPTURE_STATUSES.includes(s.status)).map(s => s.date));

@@ -127,6 +127,8 @@ window.EyeParts.addShootOpen = function addShootOpen(ed) {
     }
     ed.renderTalents();
     document.getElementById('shootCategory').value = s ? (s.category || '') : '';
+    // Whose shoot is it? stays blank (following the kind) until it's picked (pages/shoot/whose-row.js).
+    document.getElementById('shootWhose').value = s && ed.isWhose(s.whose) ? s.whose : '';
     ed.updateCategoryTierUI();
     document.getElementById('shootStory').value = s ? (s.story || '') : '';
     document.getElementById('shootSecondBrief').value = s ? (s.secondShooterBrief || '') : '';

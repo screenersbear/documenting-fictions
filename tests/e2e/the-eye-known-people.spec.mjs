@@ -1,10 +1,9 @@
 // Someone you know (people/NOTES.md, 15 Nov): the talent popup's picker lists
 // everyone, talent and team, from The Eye's shoots and the one list of
 // people, newest first, with a short label. Typing a name suggests them (the
-// team member popup too), and picking fills the popup. Booked me, in the
-// suite: on for a headshot, off for portfolio building, saved per person.
-// (Rounds' side, Client for whoever booked you, is unit tested:
-// tests/unit/rounds/groups.test.mjs.)
+// team member popup too), and picking fills the popup. (Booked me left the
+// popup on 18 Dec: Whose shoot is it? on the shoot says it now, worked out
+// from the kind until you pick, and saved on the shoot.)
 import { test, expect } from '@playwright/test';
 import { freshPage } from './_helpers.mjs';
 
@@ -55,7 +54,7 @@ async function addTalent(page) {
 const savedTalents = (page, id) => page.evaluate((s) => JSON.parse(localStorage.getItem('dailies_state_v1')).shoots.find((x) => x.id === s).talents
   .map((t) => ({ name: t.name, bookedMe: t.bookedMe, handles: t.socialHandles.map((h) => h.handle) })), id);
 
-test('the talent picker lists everyone you know; typing suggests them; Booked me is on for a headshot', async ({ browser }, testInfo) => {
+test('the talent picker lists everyone you know; typing suggests them; no Booked me switch', async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await openShoot(browser, testInfo, 'w1');
   const popup = await addTalent(page);
   await expect(popup.locator('label', { hasText: 'Find someone you know' })).toBeVisible();
@@ -69,9 +68,7 @@ test('the talent picker lists everyone you know; typing suggests them; Booked me
     'Ana Ruiz · talent, 1 shoot',
     'Edit saved talent…',
   ]);
-  await expect(popup.locator('#talentBookedRow')).toBeVisible();
-  await expect(popup.locator('#talentBookedRow')).toContainText("They're the paying client.");
-  await expect(popup.locator('#talentBookedSwitch')).toHaveAttribute('aria-checked', 'true');
+  await expect(popup.locator('#talentBookedRow')).toHaveCount(0);
 
   // As you type: first name, last name or handle.
   const name = popup.locator('#talentModalNameInput');
@@ -91,7 +88,7 @@ test('the talent picker lists everyone you know; typing suggests them; Booked me
   await expect(popup).toBeHidden();
   await expect.poll(() => savedTalents(page, 'w1')).toEqual([
     { name: 'June Park', bookedMe: undefined, handles: ['junepark.jpg'] },
-    { name: 'Iryna V.', bookedMe: true, handles: ['iryna.hmua'] },
+    { name: 'Iryna V.', bookedMe: undefined, handles: ['iryna.hmua'] },
   ]);
   expect(problems).toEqual([]);
   await ctx.close();
@@ -128,10 +125,9 @@ test('the team member popup has the same search at the top', async ({ browser },
   await ctx.close();
 });
 
-test("Booked me is off for portfolio building and can be turned on; someone only in the one list is suggested", async ({ browser }, testInfo) => {
+test("someone only in the one list is suggested", async ({ browser }, testInfo) => {
   const { ctx, page, problems } = await openShoot(browser, testInfo, 'w2');
   const popup = await addTalent(page);
-  await expect(popup.locator('#talentBookedSwitch')).toHaveAttribute('aria-checked', 'false');
   await popup.locator('#talentModalNameInput').pressSequentially('@lind');
   const rows = popup.locator('.name-suggest-row');
   await expect(rows.locator('.name-suggest-name')).toHaveText(['Lindsey Tran']);
@@ -140,12 +136,10 @@ test("Booked me is off for portfolio building and can be turned on; someone only
   await expect(popup.locator('#talentModalNameInput')).toHaveValue('Lindsey Tran');
   await expect(popup.locator('.social-handle-input')).toHaveCount(1);
   await expect(popup.locator('.social-handle-input')).toHaveValue('@lindsey.t');
-  await popup.locator('#talentBookedSwitch').click();
-  await expect(popup.locator('#talentBookedSwitch')).toHaveAttribute('aria-checked', 'true');
   await popup.locator('#saveTalentModalBtn').click();
   await expect.poll(() => savedTalents(page, 'w2')).toEqual([
     { name: 'June Park', bookedMe: undefined, handles: ['junepark.jpg'] },
-    { name: 'Lindsey Tran', bookedMe: true, handles: ['lindsey.t'] },
+    { name: 'Lindsey Tran', bookedMe: undefined, handles: ['lindsey.t'] },
   ]);
   expect(problems).toEqual([]);
   await ctx.close();
@@ -166,8 +160,20 @@ test('the team member popup suggests the same people, and picking fills the name
   await expect(popup.locator('#teamMemberModalNameInput')).toHaveValue('June Park');
   await expect(popup.locator('#teamMemberModalSocialPlatform')).toHaveValue('instagram');
   await expect(popup.locator('#teamMemberModalSocialInput')).toHaveValue('@junepark.jpg');
-  // The team never has Booked me.
+  // The team popup has no switches.
   await expect(popup.locator('.df-switch')).toHaveCount(0);
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+test('Whose shoot is it? sits on the shoot: Commissioned for a headshot until you pick, then saved', async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await openShoot(browser, testInfo, 'w1');
+  const whose = page.locator('#shootFrontWhose');
+  await expect(page.locator('#shootDetailRows')).toContainText('Whose shoot is it?');
+  await expect(whose).toHaveValue('commissioned');
+  await whose.selectOption('personal');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('dailies_state_v1')).shoots.find((x) => x.id === 'w1').whose)).toBe('personal');
+  await expect(page.locator('#shootFrontWhose')).toHaveValue('personal');
   expect(problems).toEqual([]);
   await ctx.close();
 });

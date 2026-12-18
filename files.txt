@@ -21,12 +21,14 @@ built/app.css smaller
   styles/shared/guide.css
   styles/shared/backup.css
   styles/shared/no-pull.css
-  styles/shared/pending.css
   styles/shelf-connect.css
   styles/shelf-year.css
   styles/shelf-save-image.css
   styles/shelf-person.css
   styles/shelf-search.css
+  styles/shelf-pencil.css
+  styles/shelf-quick-add.css
+  styles/shelf-bubble.css
   styles/type.css
 
 # What it does, in the order the scripts run.
@@ -57,7 +59,12 @@ built/app.js smaller
   pages/shelf-person.js
   pages/shelf-person-edit.js
   pages/shelf-search.js
-  pages/shelf-list.js
+  data/pencil.js
+  data/nudge.js
+  data/quick-add.js
+  pages/shelf-pencil.js
+  pages/shelf-quick-add.js
+  pages/shelf-bubble.js
   components/toast.js
   pages/shelf-open.js
   pages/shelf-sample.js
@@ -79,8 +86,8 @@ built/app.js smaller
   data/sample-shoot.js
   data/sample-store.js
   shared/data/waiting.js
-  shared/data/pending.js
   shared/data/year.js
+  shared/data/where.js
   shared/data/handle-at.js
   shared/data/edge-pull.js
   shared/data/people.js
@@ -93,5 +100,4 @@ built/app.js smaller
   shared/data/backups.js
   shared/components/backup-sheet.js
   shared/components/restore-sheet.js
-  shared/components/pending-sheet.js
   shared/components/handle-at.js

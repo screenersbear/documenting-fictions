@@ -10,7 +10,7 @@ const row = (page, kind) => page.locator(`#view .msg-row[data-kind="${kind}"]`);
 test.describe('Rounds: Messages and Options', () => {
   test('a message written in your words, with a fill-in, and back to the example', async ({ browser }, testInfo) => {
     const { ctx, page, problems } = await openRounds(browser, testInfo, '/rounds/#/messages');
-    await expect(page.locator('#view .msg-list').first().locator('.msg-kind')).toHaveText(['Say thanks', 'Follow up on the photos', 'Your photos are up', 'Say hello', 'Check in', 'Working together', 'Refresh offer', 'Ask for intros', 'Pitch', 'Follow up']);
+    await expect(page.locator('#view .msg-list').first().locator('.msg-kind')).toHaveText(['Say thanks', 'Follow up on the photos', 'Your photos are up', 'Say hello', 'Check in', 'Working together']);
     await expect(row(page, 'thanks').locator('.msg-text')).toHaveText('Thank you for today, [name]! It was so good working with you.');
     // Its own message for the people tagged in a post from Layouts (connect/NOTES.md).
     await expect(row(page, 'photos').locator('.msg-text')).toHaveText('The [shoot] set is up. Thank you again, feel free to share it.');
@@ -70,7 +70,7 @@ test.describe('Rounds: Messages and Options', () => {
     const s = await opened(page, 'Import people');
     await expect(s.locator('.import-sum')).toHaveText('1 row has no name and is left out.');
     await expect(s.locator('.import-name')).toHaveText(['Ana Lima', 'Bo Chen']);
-    await expect(s.locator('.import-row', { hasText: 'Ana Lima' }).locator('.import-meta')).toHaveText('Prospect · @analima · Brand list');
+    await expect(s.locator('.import-row', { hasText: 'Ana Lima' }).locator('.import-meta')).toHaveText('New · @analima · Brand list');
     await expect(s.locator('[data-add]')).toHaveText('Add 2 people');
     await s.locator('.import-row', { hasText: 'Bo Chen' }).locator('input').uncheck();
     await expect(s.locator('[data-add]')).toHaveText('Add 1 person');
@@ -93,12 +93,11 @@ test.describe('Rounds: Messages and Options', () => {
     await ctx.close();
   });
 
-  test('the mail list, with no one on it yet, says how to add them', async ({ browser }, testInfo) => {
+  test('Options has no mail or newsletter lists any more (18 Dec: the growth notebook)', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRounds(browser, testInfo);
     const s = await options(page);
-    await expect(s.locator('[data-list="mail"]')).toContainText('0 people');
-    await s.locator('[data-list="mail"]').click();
-    await expect(page.locator('#toast')).toHaveText('No one is on the mail list yet. Edit a person to add them.');
+    await expect(s.locator('[data-n]')).toBeVisible();
+    await expect(s.locator('[data-list]')).toHaveCount(0);
     await ctx.close();
   });
 });

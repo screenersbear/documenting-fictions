@@ -63,7 +63,7 @@ test('a Callback backup: the tick list, new people with their history, June keep
   await expect(s.locator('.import-sum')).toHaveText('1 person has no name and is left out.');
   await expect(s.locator('.import-name')).toHaveText(['June Park', 'Dana Ortiz', 'Maya Reyes']);
   await expect(s.locator('.import-from')).toHaveText(['In Rounds already: 2 touchpoints go on their page', '3 touchpoints', 'No touchpoints · Let go']);
-  await expect(s.locator('.import-meta').nth(1)).toHaveText('Regular, Client · @dana.o · Brand marketer at Acme');
+  await expect(s.locator('.import-meta').nth(1)).toHaveText('Collaborator · @dana.o · Brand marketer at Acme'); // a past client and a collaborator: one Collaborator, 18 Dec
   await expect(s.locator('[data-add]')).toHaveText('Add 3 people');
   await s.locator('[data-add]').click();
   await expect(s).toHaveCount(0);
@@ -76,7 +76,7 @@ test('a Callback backup: the tick list, new people with their history, June keep
 
   // Dana: the next touchpoint is a Check in, due that day; SO FAR has it all.
   await personPage(page, 'Dana Ortiz');
-  await expect(page.locator('#view .person-line')).toHaveText('Regular. Client. Brand marketer at Acme.');
+  await expect(page.locator('#view .person-line')).toHaveText('Collaborator. Brand marketer at Acme.');
   await expect(page.locator('#view .person-next-what')).toHaveText('Check in');
   await expect(page.locator('#view .person-next-when')).toHaveText(due(20));
   await expect(soFar(page).locator('.so-far-what')).toHaveText(['A moment', 'Note', 'Met up', 'Note']);

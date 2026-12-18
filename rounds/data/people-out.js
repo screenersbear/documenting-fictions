@@ -14,7 +14,7 @@ import { eyePhoto, eyeShoots } from './eye.js';
 import { yearTally } from './year-tally.js';
 import { lookOf, markSvg, moveLook } from './kinds.js';
 import { phrase } from './reasons.js';
-import { GROUPS, groupWords } from './plan.js';
+import { GROUPS, groupNow, groupWords } from './plan.js';
 import { dayOf } from './dates.js';
 import { whenDue } from './work-days.js';
 import { getWeek } from './moves.js';
@@ -56,7 +56,7 @@ export function personThing(p, today, week, ownPhoto, lines = [], shoots = []) {
     params: { person: p.id },
     more: {
       next: { title: what, line: when, bg: next ? lookOf(moveLook(next)).bg : '#E1E1DC', icon: next ? markSvg(moveLook(next), 10) : '' },
-      group: GROUPS[p.group] ? groupWords(p) : '',
+      group: GROUPS[groupNow(p.group)] ? groupWords(p) : '', // an old Client reads as a Collaborator
       happened: happened(p, lines),
       // SO FAR (thanks/06), each with its mark: a move's own, or a
       // notebook's (mark), which the shelf draws.
@@ -90,7 +90,7 @@ export function tellPeople(wait = 1500) {
       const [people, week, ids, lines] = await Promise.all([listPeople(), getWeek(), photoIds(), listMoves()]);
       const own = new Set(ids);
       const shoots = eyeShoots();
-      window.DFYear?.publishYear('rounds', yearTally(people, lines, shoots));
+      window.DFYear?.publishYear('rounds', yearTally(people, shoots));
       await D().publishThings('rounds', people.map((p) => personThing(p, dayOf(), week, own.has(p.id), lines, shoots)));
     } catch (e) { /* the list just doesn't hear this time */ }
   }, wait);

@@ -54,18 +54,52 @@ describe('shootsByYear', () => {
   });
 });
 
-describe('publishYear and readYear', () => {
-  const led = [{ title: ' Pitches ', line: '11 sent, 2 of the 6 yeses', bg: '#FF8A3D', icon: '<svg></svg>' }];
-  it('keeps what a notebook writes, for the shelf to read back', () => {
-    expect(Y.publishYear('rounds', { 2026: { pitched: 28, yes: 6, led } })).toEqual({ 2026: { pitched: 28, yes: 6, led: [{ ...led[0], title: 'Pitches' }] } });
-    expect(Y.readYear('rounds')).toEqual({ 2026: { pitched: 28, yes: 6, led: [{ ...led[0], title: 'Pitches' }] } });
-    expect(JSON.parse(localStorage.getItem('df-year-rounds')).at).toBe(new Date(2026, 11, 3, 10, 0, 0).toISOString());
+describe('eyeGrowth', () => {
+  const kindOf = (s) => ({ beauty: 'Beauty', headshot: 'Headshot' }[s.category] || '');
+  const shot = (o) => ({ status: 'delivered', date: '2026-05-01', ...o });
+  it('counts the shoots made and the ideas tried each year, by the shoot\'s day', () => {
+    const shoots = [
+      shot({ triedIdeas: [{ id: 'i1' }, { id: 'i2' }] }), shot({ date: '2026-06-01', triedIdeas: [{ id: 'i1' }, null, { name: 'no id' }] }),
+      shot({ date: '2025-03-01', triedIdeas: [{ id: 'i1' }] }), shot({ date: '2025-04-01', triedIdeas: 'x' }),
+    ];
+    const g = Y.eyeGrowth(shoots, kindOf);
+    expect([g[2026].shoots, g[2026].ideas, g[2025].shoots, g[2025].ideas]).toEqual([2, 2, 2, 1]);
   });
-  it('keeps only real years, whole counts above nothing, and rows with a title', () => {
-    const years = { 2026: { boards: 9, zero: 0, half: 1.5, minus: -2, word: '3', led: [null, { title: '' }, { title: 'Check ins' }, 'x'] }, '26': { boards: 1 }, 2025: 'nine', 2024: { led: 'x' } };
-    expect(Y.publishYear('ref', years)).toEqual({ 2026: { boards: 9, led: [{ title: 'Check ins', line: '', bg: '', icon: '' }] }, 2024: { led: [] } });
+  it('puts a kind or a style in the year of its first shoot, in the order they were shot, each once', () => {
+    const shoots = [
+      shot({ date: '2026-02-01', category: 'beauty', frameworkTags: [{ tag: 'Surreal' }, { tag: ' Fashion ' }] }),
+      shot({ date: '2025-12-31', category: 'headshot', frameworkTags: [{ tag: 'Fashion' }, null, { tag: '' }, { tag: 7 }] }),
+      shot({ date: '2026-01-15', category: 'headshot', frameworkTags: [{ tag: 'surreal' }] }),
+      shot({ date: '2026-03-01', category: 'other', frameworkTags: 'x' }),
+    ];
+    const g = Y.eyeGrowth(shoots, kindOf);
+    expect(g[2025]).toEqual({ shoots: 1, ideas: 0, kinds: ['Headshot'], styles: ['Fashion'] });
+    expect(g[2026]).toEqual({ shoots: 3, ideas: 0, kinds: ['Beauty'], styles: ['surreal'] });
+  });
+  it('leaves out shoots not shot, with no day, or missing; nothing for none', () => {
+    expect(Y.eyeGrowth([shot({ status: 'planning' }), shot({ date: '' }), null], kindOf)).toEqual({});
+    expect(Y.eyeGrowth(undefined, kindOf)).toEqual({});
+  });
+});
+
+describe('publishYear and readYear', () => {
+  it('keeps what a notebook writes, for the shelf to read back', () => {
+    const years = { 2026: { shoots: 14, kinds: [' Beauty ', 'Headshot'] } };
+    const kept = { 2026: { shoots: 14, kinds: ['Beauty', 'Headshot'] } };
+    expect(Y.publishYear('the-eye', years)).toEqual(kept);
+    expect(Y.readYear('the-eye')).toEqual(kept);
+    expect(JSON.parse(localStorage.getItem('df-year-the-eye')).at).toBe(new Date(2026, 11, 3, 10, 0, 0).toISOString());
+  });
+  it('keeps only real years, whole counts above nothing, and lists of words', () => {
+    const years = { 2026: { boards: 9, zero: 0, half: 1.5, minus: -2, word: '3', none: [], led: [null, { title: 'x' }, 'Check ins', 'Check ins', ' ', 4] }, '26': { boards: 1 }, 2025: 'nine', 2024: { led: 'x' } };
+    expect(Y.publishYear('ref', years)).toEqual({ 2026: { boards: 9, led: ['Check ins'] }, 2024: {} });
     expect(Y.publishYear('ref', null)).toEqual({});
     expect(Y.publishYear('ref', [1, 2])).toEqual({});
+  });
+  it('keeps a dozen words at most, each cut to sixty letters', () => {
+    const many = Array.from({ length: 14 }, (_, i) => `Name ${i}`);
+    expect(Y.publishYear('rounds', { 2026: { faded: many } })[2026].faded).toEqual(many.slice(0, 12));
+    expect(Y.publishYear('rounds', { 2026: { faded: ['x'.repeat(70)] } })[2026].faded).toEqual(['x'.repeat(60)]);
   });
   it('reads nothing for a notebook that has written nothing, or something broken', () => {
     expect(Y.readYear('the-eye')).toEqual({});
@@ -84,30 +118,35 @@ describe('publishYear and readYear', () => {
 });
 
 describe('yearView', () => {
-  it("is the year's numbers in the loop's order, with Rounds' rows", () => {
-    Y.publishYear('rounds', { 2026: { pitched: 28, yes: 1, led: [{ title: 'Pitches', line: '11 sent' }] } });
+  it("is the year's numbers, each under its notebook, and its lists of words", () => {
+    Y.publishYear('the-eye', { 2026: { shoots: 14, ideas: 3, kinds: ['Beauty'], styles: ['Surreal', 'Fashion'] } });
+    Y.publishYear('rounds', { 2026: { newPeople: 5, twice: 2, faded: ['Ana'] } });
     Y.publishYear('ref', { 2026: { boards: 1 }, 2025: { boards: 4 } });
-    Y.publishYear('the-eye', { 2026: { shoots: 14 } });
     Y.publishYear('contact-sheet', { 2026: { posts: 31 } });
     expect(Y.yearView(2026)).toEqual({
       year: '2026',
       rows: [
-        { app: 'rounds', n: 28, words: 'people pitched' }, { app: 'rounds', n: 1, words: 'said yes' }, { app: 'ref', n: 1, words: 'board made' },
-        { app: 'the-eye', n: 14, words: 'shoots' }, { app: 'contact-sheet', n: 31, words: 'posts' },
+        { app: 'the-eye', n: 14, words: 'shoots made' }, { app: 'the-eye', n: 3, words: 'ideas tried' },
+        { app: 'rounds', n: 5, words: 'new collaborators' }, { app: 'rounds', n: 2, words: 'people shot with twice or more' },
+        { app: 'ref', n: 1, words: 'board made' }, { app: 'contact-sheet', n: 31, words: 'posts' },
       ],
-      led: [{ title: 'Pitches', line: '11 sent', bg: '', icon: '' }],
+      lists: [
+        { app: 'the-eye', label: 'Kinds of shoot you tried for the first time', words: ['Beauty'] },
+        { app: 'the-eye', label: 'Styles you tried for the first time', words: ['Surreal', 'Fashion'] },
+        { app: 'rounds', label: 'Shot with last year, not yet this year', words: ['Ana'] },
+      ],
     });
   });
   it('is nothing for a notebook with nothing that year, or nothing written', () => {
     Y.publishYear('ref', { 2025: { boards: 4 } });
     const v = Y.yearView('2026');
-    expect(v.rows.map((r) => r.n)).toEqual([0, 0, 0, 0, 0]);
-    expect(v.rows.map((r) => r.words)).toEqual(['people pitched', 'said yes', 'boards made', 'shoots', 'posts']);
-    expect(v.led).toEqual([]);
+    expect(v.rows.map((r) => r.n)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(v.rows.map((r) => r.words)).toEqual(['shoots made', 'ideas tried', 'new collaborators', 'people shot with twice or more', 'boards made', 'posts']);
+    expect(v.lists).toEqual([]);
   });
   it('one of each reads as one', () => {
-    for (const app of ['rounds', 'ref', 'the-eye', 'contact-sheet']) Y.publishYear(app, { 2026: { pitched: 1, yes: 1, boards: 1, shoots: 1, posts: 1 } });
-    expect(Y.yearView(2026).rows.map((r) => r.words)).toEqual(['person pitched', 'said yes', 'board made', 'shoot', 'post']);
+    for (const app of ['rounds', 'ref', 'the-eye', 'contact-sheet']) Y.publishYear(app, { 2026: { shoots: 1, ideas: 1, newPeople: 1, twice: 1, boards: 1, posts: 1 } });
+    expect(Y.yearView(2026).rows.map((r) => r.words)).toEqual(['shoot made', 'idea tried', 'new collaborator', 'person shot with twice or more', 'board made', 'post']);
   });
 });
 

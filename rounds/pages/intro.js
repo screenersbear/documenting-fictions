@@ -5,7 +5,8 @@ import { openSheet } from '../components/sheet.js';
 const SEEN = 'rounds-intro-seen';
 const CARDS = [
   ['A few people a day', 'Today picks three people to write to: a thank you, a hello, a check-in. Write, tap Done, and that is it. No streaks, and nothing overdue.'],
-  ['Groups set the pace', 'Regulars, New people, Clients, Prospects and Event guests each get their own moves, at their own pace. A person\'s groups are in their Edit: someone can be a Regular and a Client at once.'],
+  ['Groups set the pace', 'Collaborators, New people and people you Met at an event each get their own moves, at their own pace. A person\'s groups are in their Edit.'],
+  ['Dream big', 'Your Dream list, in People, keeps the people and brands you\'d love to make something with. In Ref, tag an idea with them.'],
   ['Your words', 'Your messages, in Options, have one starter for each kind of move, in your words. Their name and the rest fill in for each person, and you can change it before sending.'],
 ];
 

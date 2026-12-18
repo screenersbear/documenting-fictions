@@ -19,7 +19,7 @@ test('the Category row shows the kind and changes it in one tap', async ({ brows
   const { ctx, page, problems } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
   await ctx.addInitScript(seed);
   await page.goto('/the-eye/?shoot=h1');
-  const row = page.locator('#shootDetailRows .detail-row-pick');
+  const row = page.locator('#shootDetailRows .detail-row-pick').first(); // Category; Whose shoot is it? follows (18 Dec)
   await expect(row).toBeVisible();
   await expect(page.locator('#shootDetailRows .detail-row').first()).toHaveClass(/detail-row-pick/);
   await expect(row.locator('.detail-sum')).toHaveText('Headshot');
@@ -34,7 +34,7 @@ test('a shoot with no kind yet asks for one on its row', async ({ browser }, tes
   const { ctx, page, problems } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
   await ctx.addInitScript(seed);
   await page.goto('/the-eye/?shoot=n1');
-  const row = page.locator('#shootDetailRows .detail-row-pick');
+  const row = page.locator('#shootDetailRows .detail-row-pick').first(); // Category; Whose shoot is it? follows (18 Dec)
   await expect(row.locator('.detail-sum')).toHaveText('Tap to pick');
   await expect(row.locator('.detail-dot')).not.toHaveClass(/filled/);
   await page.locator('#shootFrontCategory').selectOption('video');

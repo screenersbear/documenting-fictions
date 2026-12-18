@@ -1,5 +1,5 @@
 // A year since (round 2, connect/12). A year after a shoot in The Eye was
-// delivered, its Regulars and Clients get one move, A YEAR SINCE: a Check
+// delivered, its Collaborators get one move, A YEAR SINCE: a Check
 // in, with the shoot's name for its reason ("A year since Rooftop
 // portraits. Send June one of the finals.") and one of its finals ready to
 // share with the message (pages/move.js). Once per shoot. It counts toward
@@ -11,7 +11,7 @@ import { move, inGroup } from './plan.js';
 import { isDay, dayOf, dateOf, daysBetween } from './dates.js';
 
 export const LATE = 30; // days after the day it can still come
-export const YEAR_GROUPS = ['regular', 'client'];
+export const YEAR_GROUPS = ['regular'];
 
 // The day a year on (28 Feb for 29 Feb, in a year without one).
 export function yearAfter(day) {
@@ -40,7 +40,7 @@ export function yearSince(person, shoot, today) {
 
 // The shoots due, taken: { changed (each person once, as they are after
 // every shoot), seen (seen, with the shoots taken) }. Only the shoot's
-// Regulars and Clients; anyone let go is left alone.
+// Collaborators; anyone let go is left alone.
 export function takeYears(people, shoots, today, seen = []) {
   const now = new Map(people.map((p) => [p.id, p]));
   const changed = new Map();

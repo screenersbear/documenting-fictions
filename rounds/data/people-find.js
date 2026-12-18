@@ -1,6 +1,6 @@
 // Finding people (Tightening Rounds, rounds/10 and 07, 16 Nov): SEARCH (a
 // name, a handle, or words in their note), People's filter chips (All, Due,
-// Regulars, Clients, New, Prospects: one at a time), SORT (A to Z, so no one
+// Collaborators, New, Met at an event: one at a time; 18 Dec), SORT (A to Z, so no one
 // sinks; Next move; Recently in touch), and the one dim line under each card:
 // the last thing done when it was this past week ("Last: sent photos,
 // today"), else when they're due ("Due Fri"). Reach out to lists the most
@@ -25,7 +25,7 @@ export function matches(p, q) {
   return !t || [p.name, p.instagram, p.tiktok, p.email, p.note, p.where].some((v) => fold(v).includes(t));
 }
 
-export const FILTERS = [['all', 'All'], ['due', 'Due'], ['regular', 'Regulars'], ['client', 'Clients'], ['new', 'New'], ['prospect', 'Prospects']];
+export const FILTERS = [['all', 'All'], ['due', 'Due'], ['regular', 'Collaborators'], ['new', 'New'], ['guest', 'Met at an event']];
 // Due: their move is due today, or was before.
 export const dueNow = (p, week, today) => !!(p.next && !p.letGo && whenDue(p.next, week, today) <= today);
 export function inFilter(p, f, week, today) {
@@ -70,8 +70,8 @@ export function cardLine(p, line, week, today) {
   if (line && daysBetween(line.day, today) <= 7) return lastly;
   return p.next && !p.letGo ? dueLine(p.next, week, today) : lastly;
 }
-// A row on Reach out to: "Client · last: sent photos, 16 Nov".
-export const pickLine = (p, line, today) => [GROUPS[p.group] || GROUPS.new, line ? `last: ${lastWords(p, line, today)}` : ''].filter(Boolean).join(' · ');
+// A row on Reach out to: "Collaborator · last: sent photos, 16 Nov".
+export const pickLine = (p, line, today) => [GROUPS[groupsOf(p)[0]], line ? `last: ${lastWords(p, line, today)}` : ''].filter(Boolean).join(' · ');
 // + CONNECTION's SOMEONE NEW (20 Nov): its line under the words, with the
 // name typed in the search ("Add "Rita"") or, with none, what it does.
 export const newLine = (typed) => {

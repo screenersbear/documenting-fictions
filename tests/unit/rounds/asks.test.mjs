@@ -14,6 +14,7 @@ const note = { id: 'n1', at: 1, personId: 'p', kind: 'note', day: '2026-11-02', 
 const moveLine = { id: 'm1', at: 1, personId: 'p', kind: 'thanks', day: '2026-11-15', how: 'text', said: 'Thank you!' };
 
 describe('askResult', () => {
+  const none = { person: null, put: null, drop: '' };
   it('done: the move done with its note, as Rounds does it', () => {
     const p = person('p');
     const r = askResult({ do: 'done', personId: 'p', kind: 'thanks', note: 'Lindsey reached out first.' }, [p], [], T, ids(), 7);
@@ -66,6 +67,29 @@ describe('askResult', () => {
     expect(askResult({ do: 'drop', lineId: 'm1' }, [], [note, moveLine], T, ids(), 1).drop).toBe('');
     expect(askResult({ do: 'drop', lineId: 'zz' }, [], [note], T, ids(), 1).drop).toBe('');
   });
+  it("add: someone met, from the shelf's quick add, new in Rounds", () => {
+    const r = askResult({ do: 'add', personId: 'n', name: ' Noor Ali ', handle: '@noor.ali', roles: ['Actor', ' Model ', '', 3], met: '2026-11-14' }, [person('p')], [], T, ids(), 1);
+    expect(r.photo).toBe(true);
+    expect(r.put).toBeNull();
+    expect(r.person).toMatchObject({ id: 'n', name: 'Noor Ali', instagram: 'noor.ali', note: 'Actor, Model', where: 'Met 14 Nov', group: 'new', source: 'shelf', added: T });
+    expect(askResult({ do: 'add', personId: 'n', name: 'Noor' }, [], [], T, ids(), 1).person).toMatchObject({ where: 'Met 15 Nov', note: '', instagram: '' });
+  });
+  it('add: someone Rounds has by that name gets only what was missing', () => {
+    const has = person('p', { name: 'Lindsey Tran', instagram: '', note: '' });
+    const r = askResult({ do: 'add', personId: 'n', name: 'lindsey tran', handle: 'lt', roles: ['Hair'] }, [has], [], T, ids(), 1);
+    expect(r.person).toMatchObject({ id: 'p', instagram: 'lt', note: 'Hair' });
+    expect(r.photo).toBe(false);
+    const full = person('p', { instagram: 'mine', note: 'Kept' });
+    expect(askResult({ do: 'add', personId: 'n', name: 'Lindsey Tran', handle: 'lt', roles: ['Hair'] }, [full], [], T, ids(), 1)).toEqual(none);
+    const gone = person('p', { letGo: true });
+    expect(askResult({ do: 'add', personId: 'n', name: 'Lindsey Tran' }, [gone], [], T, ids(), 1).person.id).toBe('n');
+  });
+  it('add: nothing with no name, no id, or taken already', () => {
+    expect(askResult({ do: 'add', personId: 'n', name: '  ' }, [], [], T, ids(), 1)).toEqual(none);
+    expect(askResult({ do: 'add', name: 'Noor' }, [], [], T, ids(), 1)).toEqual(none);
+    expect(askResult({ do: 'add', personId: 'p', name: 'Noor' }, [person('p')], [], T, ids(), 1)).toEqual(none);
+    expect(askResult({ do: 'add', personId: 'n', name: 7 }, [], [], T, ids(), 1)).toEqual(none);
+  });
   it('anything else, or no ask at all: nothing', () => {
     const none = { person: null, put: null, drop: '' };
     expect(askResult({ do: 'fly' }, [], [], T, ids(), 1)).toEqual(none);
@@ -113,6 +137,26 @@ describe('takeAsks', () => {
     await D.askRounds('shelf', { do: 'edit', personId: 'p', lineId: 'n1', how: 'person', note: 'Coffee.' });
     expect(await A.takeAsks()).toBe(1);
     expect(strip((await db.listMoves())[0])).toMatchObject({ id: 'n1', how: 'person', note: 'Coffee.' });
+  });
+  it('someone met comes in with the photo taken for them', async () => {
+    await db.savePeople([person('p')]);
+    await D.saveLink({ fromApp: 'shelf', fromId: '', toApp: 'rounds', toId: 'n', type: 'rounds-ask', ask: { do: 'add', personId: 'n', name: 'Noor', roles: ['Actor'] } }, [{ type: 'image/png', bytes: new Uint8Array([1, 2, 3]).buffer }]);
+    await D.askRounds('shelf', { do: 'add', personId: 'm', name: 'Mo' });
+    expect(await A.takeAsks()).toBe(2);
+    expect(await db.getPerson('n')).toMatchObject({ name: 'Noor', note: 'Actor', group: 'new' });
+    expect(await db.getPhoto('n')).toBeTruthy();
+    expect(await db.getPerson('m')).toMatchObject({ name: 'Mo' });
+    expect(await db.getPhoto('m')).toBeFalsy();
+  });
+  it('takes a photo kept on its own too, and adds them without one that cannot be read', async () => {
+    await D.saveLink({ fromApp: 'shelf', fromId: '', toApp: 'rounds', toId: 'n', type: 'rounds-ask', ask: { do: 'add', personId: 'n', name: 'Noor' } }, { bytes: new Uint8Array([4]).buffer });
+    expect(await A.takeAsks()).toBe(1);
+    expect(await db.getPhoto('n')).toBeTruthy();
+    await D.saveLink({ fromApp: 'shelf', fromId: '', toApp: 'rounds', toId: 'o', type: 'rounds-ask', ask: { do: 'add', personId: 'o', name: 'Omar' } }, [{ bytes: new Uint8Array([5]).buffer }]);
+    vi.spyOn(D, 'linkPictures').mockRejectedValue(new Error('storage refused'));
+    expect(await A.takeAsks()).toBe(1);
+    expect(await db.getPerson('o')).toMatchObject({ name: 'Omar' });
+    expect(await db.getPhoto('o')).toBeFalsy();
   });
   it('nothing outside the suite\'s shared files, or with nothing waiting', async () => {
     expect(await A.takeAsks()).toBe(0);

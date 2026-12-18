@@ -33,14 +33,14 @@ const cell = (v) => {
 };
 export const toCsv = (rows) => rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 
-// One person from a file's row or one of Claude's leads (data/inbox.js),
-// cleaned up: f has the file's columns (name, group, instagram, website,
-// email, where_met, note, first_move). A prospect unless said otherwise;
-// a group cell can name more than one ("Regular, Client", "Regular and Client").
+// One person from a file's row, cleaned up: f has the file's columns (name,
+// group, instagram, website, email, where_met, note, first_move). New unless
+// said otherwise; a group cell can name more than one ("Collaborator, Met at
+// an event"; the old Client and Prospect read as Collaborator and New).
 export function rowOf(f) {
   const text = (k) => String(f[k] ?? '').trim();
   const named = text('group').split(/\s*(?:[,;/&+]|\band\b)\s*/i).map(groupFromName).filter(Boolean);
-  const groups = named.length ? cleanGroups(named) : ['prospect'];
+  const groups = named.length ? cleanGroups(named) : ['new'];
   return {
     name: text('name'),
     group: leadGroup(groups),

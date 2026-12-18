@@ -26,6 +26,11 @@ describe('sectionOf', () => {
     expect(sectionOf('/idea')).toBe(-1);
     expect(sectionOf('/ideasx')).toBe(-1);
   });
+  it('puts Where I want to be in Ideas', () => {
+    expect(sectionOf('/where')).toBe(3);
+    expect(sectionOf('/wherex')).toBe(-1);
+    expect(sectionOf('/where/')).toBe(-1);
+  });
   it('puts a tag\'s own page in Tags, the photo folder named Incoming too', () => {
     expect(sectionOf('/folder/abc')).toBe(2);
     expect(sectionOf('/folder/incoming')).toBe(2);
@@ -48,6 +53,10 @@ describe('hrefFor', () => {
     expect(hrefFor('tags')).toBe('#/folders');
     expect(hrefFor('ideas')).toBe('#/ideas');
     expect(hrefFor('boards')).toBe('#/boards');
+  });
+  it('opens Where I want to be for the shelf\'s where', () => {
+    expect(hrefFor('where')).toBe('#/where');
+    expect(hrefFor('Where')).toBe('#/boards');
   });
   it('opens Mood boards for no key or one it doesn\'t know', () => {
     expect(hrefFor()).toBe('#/boards');
