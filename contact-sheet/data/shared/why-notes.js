@@ -15,7 +15,7 @@
     'eye.guide.visuals': note('The Eye, new shoot guide: Visuals'),
     'eye.guide.deadline': note('The Eye, new shoot guide: Deadline'),
     // The Eye, a shoot's status card: one for each status.
-    'eye.status.prospect': note('The Eye, shoot status: Prospect'),
+    'eye.status.prospect': note('The Eye, shoot status: Idea'),
     'eye.status.planning': note('The Eye, shoot status: Active planning'),
     'eye.status.waiting_to_shoot': note('The Eye, shoot status: Shoot ready'),
     'eye.status.captured': note('The Eye, shoot status: Captured'),

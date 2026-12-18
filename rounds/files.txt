@@ -19,7 +19,6 @@ built/shared-data.js smaller
   data/shared/guide.js
   data/shared/sample-walk.js
   data/shared/waiting.js
-  data/shared/pending.js
   data/shared/year.js
   data/shared/edge-pull.js
   data/shared/people.js
@@ -33,7 +32,6 @@ built/shared-data.js smaller
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
   components/shared/brain-sheet.js
-  components/shared/pending-sheet.js
   components/shared/way-back.js
   components/shared/sample-walk-card.js
 
@@ -68,9 +66,9 @@ built/app.css smaller
   styles/promises.css
   styles/options.css
   styles/sync.css
-  styles/pitch.css
+  styles/passed-ref.css
+  styles/dream.css
   styles/post-slip.css
-  styles/shared/pending.css
   styles/shared/desktop.css
   styles/desktop.css
 

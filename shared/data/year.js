@@ -1,12 +1,14 @@
-// The year (round 2, connect/15): how the circle went, for the year page on
-// the shelf. Each notebook writes its own numbers for each year, a moment
-// after each change (when it tells the person list): Rounds the people
-// pitched, the yeses and WHAT LED TO WORK (rounds/data/year-tally.js), Ref
-// the boards made, The Eye the shoots shot, Layouts the layouts made. Kept on
-// this phone, one key per notebook, written only by that notebook:
-// { at, years: { '2026': { boards: 9 }, ... } } (Rounds' years also carry
-// led: rows, ready to draw). Nothing here reads a notebook's database.
-// window.DFYear.
+// The year (round 2, connect/15; a growth recap since Dec 18): how you grew
+// as a photographer, for the year page on the shelf. Each notebook writes its
+// own numbers for each year, a moment after each change (when it tells the
+// person list): The Eye the shoots made, the ideas tried and the kinds and
+// styles tried for the first time (eyeGrowth), Rounds the new collaborators,
+// the people shot with twice or more and who you shot with last year but not
+// this one (rounds/data/year-tally.js), Ref the boards made, Layouts the
+// posts. Kept on this phone, one key per notebook, written only by that
+// notebook: { at, years: { '2026': { boards: 9, kinds: ['Beauty'] } } }
+// (whole counts, and short lists of words). Nothing here reads a notebook's
+// database. window.DFYear.
 (function () {
   'use strict';
   const { nowIso } = window.DFDataParts;
@@ -38,17 +40,43 @@
   const SHOT = ['captured', 'waiting_for_selects', 'editing', 'rough_cut', 'client_review', 'revisions', 'delivered'];
   const shootsByYear = (shoots) => countByYear((Array.isArray(shoots) ? shoots : []).filter((s) => s && SHOT.includes(s.status)), (s) => s.date);
 
-  // A led row as Rounds draws it: { title, line, bg, icon }.
-  const cleanRow = (r) => (plain(r) && typeof r.title === 'string' && r.title.trim()
-    ? { title: r.title.trim(), line: String(r.line ?? '').trim(), bg: String(r.bg ?? ''), icon: String(r.icon ?? '') } : null);
+  // The kinds and styles tried for the first time, and the ideas tried, each
+  // year, from The Eye's shoots shot (in the order they were shot): a kind or
+  // a style counts in the year of its first shoot. kindOf(shoot) is the
+  // shoot's kind in words ('' for none). { '2026': { shoots, ideas, kinds, styles } }.
+  function eyeGrowth(shoots, kindOf) {
+    const shot = (Array.isArray(shoots) ? shoots : []).filter((s) => s && SHOT.includes(s.status) && yearOf(s.date))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const out = {};
+    const seen = new Set();
+    const one = (y) => (out[y] = out[y] || { shoots: 0, ideas: 0, kinds: [], styles: [] });
+    const first = (y, list, word) => {
+      const w = typeof word === 'string' ? word.trim() : '';
+      if (w && !seen.has(`${list} ${w.toLowerCase()}`)) { seen.add(`${list} ${w.toLowerCase()}`); one(y)[list].push(w); }
+    };
+    const ideas = new Set();
+    for (const s of shot) {
+      const y = yearOf(s.date);
+      one(y).shoots += 1;
+      first(y, 'kinds', kindOf(s));
+      for (const t of Array.isArray(s.frameworkTags) ? s.frameworkTags : []) first(y, 'styles', t && t.tag);
+      for (const t of Array.isArray(s.triedIdeas) ? s.triedIdeas : []) {
+        if (t && t.id && !ideas.has(`${y} ${t.id}`)) { ideas.add(`${y} ${t.id}`); one(y).ideas += 1; }
+      }
+    }
+    return out;
+  }
+
+  // A list kept on the year: words, each once, a dozen at most.
+  const MOST = 12;
+  const words = (list) => [...new Set(list.filter((w) => typeof w === 'string').map((w) => w.trim().slice(0, 60)).filter(Boolean))].slice(0, MOST);
   function cleanYears(years) {
     const out = {};
     for (const [y, v] of Object.entries(plain(years) ? years : {})) {
       if (!isYear(y) || !plain(v)) continue;
       const one = {};
       for (const [k, n] of Object.entries(v)) {
-        if (k === 'led') one.led = (Array.isArray(n) ? n : []).map(cleanRow).filter(Boolean);
-        else if (count(n)) one[k] = n;
+        if (Array.isArray(n)) { const w = words(n); if (w.length) one[k] = w; } else if (count(n)) one[k] = n;
       }
       out[y] = one;
     }
@@ -66,20 +94,29 @@
     } catch (e) { return {}; }
   }
 
-  // The year page's numbers, in the loop's order, each under its notebook's mark.
+  // The year page's numbers, each under its notebook's mark.
   const ROWS = [
-    { app: 'rounds', key: 'pitched', one: 'person pitched', many: 'people pitched' },
-    { app: 'rounds', key: 'yes', one: 'said yes', many: 'said yes' },
+    { app: 'the-eye', key: 'shoots', one: 'shoot made', many: 'shoots made' },
+    { app: 'the-eye', key: 'ideas', one: 'idea tried', many: 'ideas tried' },
+    { app: 'rounds', key: 'newPeople', one: 'new collaborator', many: 'new collaborators' },
+    { app: 'rounds', key: 'twice', one: 'person shot with twice or more', many: 'people shot with twice or more' },
     { app: 'ref', key: 'boards', one: 'board made', many: 'boards made' },
-    { app: 'the-eye', key: 'shoots', one: 'shoot', many: 'shoots' },
     { app: 'contact-sheet', key: 'posts', one: 'post', many: 'posts' },
   ];
-  // One year as the page shows it: { year, rows: [{ app, n, words }], led }.
+  // And its lists of words, under a label.
+  const LISTS = [
+    { app: 'the-eye', key: 'kinds', label: 'Kinds of shoot you tried for the first time' },
+    { app: 'the-eye', key: 'styles', label: 'Styles you tried for the first time' },
+    { app: 'rounds', key: 'faded', label: 'Shot with last year, not yet this year' },
+  ];
+  // One year as the page shows it: { year, rows: [{ app, n, words }], lists:
+  // [{ app, label, words }] } (only the lists with words in them).
   function yearView(year) {
     const y = String(year);
     const of = (app) => readYear(app)[y] || {};
     const rows = ROWS.map((r) => { const n = count(of(r.app)[r.key]); return { app: r.app, n, words: n === 1 ? r.one : r.many }; });
-    return { year: y, rows, led: of('rounds').led || [] };
+    const lists = LISTS.map((l) => ({ app: l.app, label: l.label, words: of(l.app)[l.key] || [] })).filter((l) => l.words.length);
+    return { year: y, rows, lists };
   }
   // The year the page shows on a day: this one in December, else last year's.
   // Nothing before the first December there was a page for (2026).
@@ -91,5 +128,5 @@
     return shown >= FIRST ? shown : null;
   }
 
-  window.DFYear = { yearOf, countByYear, byYear, shootsByYear, publishYear, readYear, ROWS, yearView, yearShown };
+  window.DFYear = { yearOf, countByYear, byYear, shootsByYear, eyeGrowth, publishYear, readYear, ROWS, LISTS, yearView, yearShown };
 })();

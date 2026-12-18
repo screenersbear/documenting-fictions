@@ -2,16 +2,17 @@
 // the name with a tiny square in the colour and mark of their next move, and
 // one dim line: the last thing done this past week, else when they're due
 // (data/people-find.js). ADD SOMEONE beside the title. Under it a search box
-// (a name, a handle, their note), filter chips (All, Due, Regulars, Clients,
-// New, Prospects: one at a time) and SORT: A to Z (so no one sinks), Next
+// (a name, a handle, their note), filter chips (All, Due, Collaborators,
+// New, Met at an event: one at a time; 18 Dec) and SORT: A to Z (so no one sinks), Next
 // move or Recently in touch, kept on this device. When two people look
 // alike, one quiet line suggests MERGE (pages/merge-sheet.js), or waves the
-// pair away for good. Anyone let go, at the end.
+// pair away for good. Anyone let go, at the end. Over them, DREAM LIST
+// (18 Dec): who you dream of making something with (pages/dream.js).
 import { bandHtml } from '../components/band.js';
 import { photoHtml, fillPhotos } from '../components/photo.js';
 import { miniHtml } from '../components/marks.js';
 import { esc, debounce } from '../components/util.js';
-import { PLUS } from '../components/icons.js';
+import { PLUS, CHEV } from '../components/icons.js';
 import { X_ICON } from '../components/sheet.js';
 import { searchBoxHtml } from '../components/person-search.js';
 import { listPeople, listMoves, getSetting, setSetting } from '../data/db.js';
@@ -21,6 +22,7 @@ import { FILTERS, SORTS, matches, inFilter, lastLines, sortPeople, cardLine } fr
 import { lookAlike, pairKey } from '../data/look-alike.js';
 import { openAddPerson } from './add-person.js';
 import { openMerge } from './merge-sheet.js';
+import { getDream } from '../data/dream-store.js';
 
 const SORT_KEY = 'rounds-people-sort';
 const WAVED = 'lookAlikeWaved'; // a local setting: pairs waved away on this device
@@ -44,7 +46,7 @@ const alikeHtml = ([a, b]) => `<div class="look-alike"><span class="look-alike-w
   <button type="button" class="list-act" data-merge>Merge</button><button type="button" class="look-alike-x" data-wave aria-label="Not the same person">${X_ICON}</button></div>`;
 
 export async function peopleScreen(root, { beside = false } = {}) {
-  const [people, lines, week, waved] = await Promise.all([listPeople(), listMoves(), getWeek(), getSetting(WAVED, [])]);
+  const [people, lines, week, waved, dream] = await Promise.all([listPeople(), listMoves(), getWeek(), getSetting(WAVED, []), getDream()]);
   const today = dayOf();
   const last = lastLines(lines);
   const here = people.filter((p) => !p.letGo);
@@ -52,6 +54,7 @@ export async function peopleScreen(root, { beside = false } = {}) {
   const eye = window.DF_SUITE ? ' People from your shoots in The Eye come in on their own.' : '';
   root.innerHTML = `<div class="screen"><div class="scroll">
     ${bandHtml({ title: 'People', place: 'Rounds' })}
+    <a class="dream-link" href="#/dream"><span class="dream-link-words"><span class="dream-link-title">Dream list</span><span class="dream-link-line">${dream.length ? `${dream.length} ${dream.length === 1 ? 'name' : 'names'} you'd love to make something with` : "Who you'd love to make something with"}</span></span>${CHEV}</a>
     <div class="list-head"><h2>People <span>${here.length}</span></h2><button type="button" class="list-act" data-add>${PLUS}Add someone</button></div>
     ${people.length ? `${searchBoxHtml('Search people', 'people-find')}
     <div class="people-filters">${FILTERS.map(([k, n]) => chipHtml(k, n, k === view.filter)).join('')}</div>

@@ -1,0 +1,12 @@
+/* The Dream list (pages/dream.js): its row on People, a quiet line with a
+   chevron, and the list itself, rows like Your messages', each with its
+   kind (Person or Brand) small beside the name. */
+.dream-link { display: flex; align-items: center; gap: 12px; min-height: 60px; margin: 4px 0 8px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.dream-link-words { flex: 1; min-width: 0; }
+.dream-link-title { display: block; font: 400 17px/22px var(--ui); }
+.dream-link-line { display: block; margin-top: 2px; font: 300 15px/20px var(--ui); color: var(--dim); }
+.dream-add { margin: 14px 0 4px; }
+.dream-kind { margin-left: 6px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.dream-idea { white-space: normal; }
+.dream-kinds { margin: -4px 0 14px; }
+.dream-sheet .moment-btns { display: flex; flex-direction: column; gap: 10px; }

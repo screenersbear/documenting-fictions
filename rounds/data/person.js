@@ -1,6 +1,6 @@
 // A person as Rounds keeps them, and what happens to them (rounds/NOTES.md):
-// a name and social handles, no phone numbers; an email only to pitch a
-// business or for the email newsletter, an address only for the mail one.
+// a name and social handles, no phone numbers, an email. (lists and
+// address: the newsletter lists, which left on 18 Dec; kept as they were.)
 import { addDays, later } from './dates.js';
 import { cleanHandle, cleanSite } from './contact.js';
 import { firstMove, afterDone, regroup, move, cleanGroups, leadGroup, groupsOf, inGroups } from './plan.js';
@@ -51,30 +51,13 @@ export function fromImport(rows, today, perDay, makeId) {
 
 // The move is done: what comes next, and the line for the log, which keeps
 // the move as it was (its due day and step, for Your photos are up its
-// shoot and the move it stood in for, and a client's move waiting behind a
-// check-in) so it can be put back. A draft Claude
-// left for it is used up. A Pitch keeps its day (pitched, for HOW DID THE
-// PITCH GO?), and an answer to an earlier pitch is cleared; the log keeps
-// those as they were (was), for its undo.
-// What a Pitch changes on them (its day, and an answer to an earlier one),
-// as it was; and those put back.
-export const pitchWas = (p) => ({ ...(p.pitched ? { pitched: p.pitched } : {}), ...(p.pitch ? { pitch: p.pitch } : {}) });
-export function pitchBack(person, was = {}) {
-  const back = { ...person };
-  for (const k of ['pitched', 'pitch']) if (was[k]) back[k] = was[k]; else delete back[k];
-  return back;
-}
+// shoot and the move it stood in for) so it can be put back. A draft Claude
+// left for it (before 18 Dec) is used up.
 export function markDone(person, today) {
   const { kind, due, step, shoot, year, then, waits } = person.next;
-  const was = kind === 'pitch' ? pitchWas(person) : {};
-  const log = { personId: person.id, kind, day: today, due, step, ...(shoot ? { shoot } : {}), ...(year ? { year } : {}), ...(then ? { then } : {}), ...(waits ? { waits } : {}), ...(Object.keys(was).length ? { was } : {}) };
+  const log = { personId: person.id, kind, day: today, due, step, ...(shoot ? { shoot } : {}), ...(year ? { year } : {}), ...(then ? { then } : {}), ...(waits ? { waits } : {}) };
   const { draft, ...rest } = person;
-  const after = { ...rest, lastMove: later(person.lastMove || '', today), next: afterDone(person, today) };
-  if (kind === 'pitch') {
-    after.pitched = today;
-    delete after.pitch;
-  }
-  return { person: after, log };
+  return { person: { ...rest, lastMove: later(person.lastMove || '', today), next: afterDone(person, today) }, log };
 }
 
 // Claude drafted this move in Gmail (inbox.json): "Draft waiting in Gmail".
@@ -82,22 +65,13 @@ export const draftWaiting = (p) => !!(p.draft && p.next && p.draft.kind === p.ne
 
 // A move marked done by mistake (Today's Done today): the person as they
 // were before it, from its line in the log. Lines from before 14 Nov keep
-// only the kind and the day: the move was due that day, and a follow up was
-// the step before the one planned now (a prospect's last one, step 2, plans
-// nothing). Their last move goes back to the latest of their other lines,
-// and an undone Pitch takes back its day and any earlier answer (its was).
-function followupBefore(person) {
-  const next = person.next;
-  if (next && next.kind === 'followup') return Math.max(0, next.step - 1);
-  return person.group === 'prospect' && !next ? 2 : 0;
-}
+// only the kind and the day: the move was due that day. Their last move
+// goes back to the latest of their other lines.
 export function undoDone(person, line, lines = []) {
-  const guess = line.kind === 'followup' ? followupBefore(person) : 0;
-  const step = Number.isInteger(line.step) ? line.step : guess;
+  const step = Number.isInteger(line.step) ? line.step : 0;
   const lastMove = lines.filter((l) => l.personId === person.id && l.id !== line.id).map((l) => l.day).sort().pop() || '';
   const next = { ...move(line.kind, line.due || line.day, step), ...(line.shoot ? { shoot: line.shoot } : {}), ...(line.year ? { year: line.year } : {}), ...(line.then ? { then: line.then } : {}), ...(line.waits ? { waits: line.waits } : {}) };
-  const back = { ...person, lastMove, next };
-  return line.kind === 'pitch' ? pitchBack(back, line.was) : back;
+  return { ...person, lastMove, next };
 }
 
 // LATER: the same move, tomorrow.

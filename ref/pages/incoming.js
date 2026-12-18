@@ -21,7 +21,7 @@ const EMPTY = `<div class="in-empty">${MARKS.incoming.replace('<svg', '<svg clas
 // One row for a tucked-away ask: who, their handle and when, and START THE BOARD.
 const tuckedRow = (link) => {
   const w = clientSlip(link);
-  const bits = [w.handle, w.when].filter(Boolean).map(esc).join(' · ');
+  const bits = [w.handle, w.idea, w.when].filter(Boolean).map(esc).join(' · ');
   return `
     <div class="in-ask" data-ask="${esc(link.id)}">
       <span class="in-ask-words"><span class="in-ask-name">${esc(w.title)}</span>${bits ? `<span class="in-ask-meta">${bits}</span>` : ''}</span>

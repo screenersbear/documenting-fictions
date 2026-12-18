@@ -26,9 +26,9 @@ test('coming back from a notebook, the bar stays hidden until the book has shut,
   const early = await page.evaluate(() => window.__bar.filter(([t]) => t < 500));
   expect(early.length).toBeGreaterThan(0);
   expect(early.filter(([, o]) => o > 0), 'the bar showed while the book was still shutting').toEqual([]);
-  // Once the book has shut, the bar is back, with Options for the notebook you came from.
+  // Once the book has shut, the bar is back, with the notebook you came from in front.
   await expect.poll(() => page.evaluate(() => Number(getComputedStyle(document.getElementById('shelfBar')).opacity)), { timeout: 5000 }).toBe(1);
-  await expect(page.locator('#optionsBtn')).toHaveAttribute('aria-label', 'Options for Layouts');
+  await expect(page.locator('#frontName')).toHaveText('Layouts');
   await ctx.close();
 });
 

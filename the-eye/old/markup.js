@@ -6,10 +6,10 @@
 
   <!-- ============ OVERVIEW ============ -->
   <section id="view-overview" class="view">
-    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its Options button, the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title">The Eye</h1>
-      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn" id="appMenuBtn" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn" id="appMenuBtn" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>Overview</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -54,10 +54,10 @@
 
   <!-- ============ SHOOT LOG ============ -->
   <section id="view-shoots" class="view" hidden>
-    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its Options button, the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title">Shoots</h1>
-      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>The Eye</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -77,10 +77,10 @@
 
   <!-- ============ ARCHIVE ============ -->
   <section id="view-archive" class="view" hidden>
-    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its Options button, the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title">Archive</h1>
-      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>The Eye</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -98,10 +98,10 @@
 
   <!-- ============ JOURNAL ============ -->
   <section id="view-journal" class="view" hidden>
-    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its Options button, the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title" id="journalTitle">Reflections</h1>
-      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>The Eye</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -123,10 +123,10 @@
 
   <!-- ============ STATS ============ -->
   <section id="view-stats" class="view" hidden>
-    <!-- The band (styles/header-band.css): the title, its buttons (the list, what's pending everywhere: shared/components/pending-sheet.js; and Options), the rising mark and the label line (components/band.js writes the date). -->
+    <!-- The band (styles/header-band.css): the title, its Options button, the rising mark and the label line (components/band.js writes the date). -->
     <header class="band">
       <h1 class="band-title">Stats</h1>
-      <div class="band-btns"><button type="button" class="ring-btn pending-btn" data-pending aria-label="Pending: nothing"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span></button><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
+      <div class="band-btns"><button type="button" class="ring-btn band-options" aria-label="Options"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button></div>
       <svg class="band-mark" viewBox="0 0 80 40" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="none" stroke-width="10"/><circle cx="40" cy="40" r="13.3"/></svg>
       <p class="band-line"><b>The Eye</b><span class="band-rule"></span><span class="band-date"></span></p>
     </header>
@@ -263,7 +263,7 @@
       <div class="shoot-front-when" id="shootFrontWhen"></div>
       <button type="button" class="status-card" id="shootStatusTag" aria-haspopup="dialog">
         <span class="status-card-top"><span class="status-card-label">Status</span><span class="status-card-change">Change <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></span></span>
-        <span class="status-card-name"><span id="shootStatusTagText">Prospect</span><span class="status-card-count" id="shootStatusCount"></span></span>
+        <span class="status-card-name"><span id="shootStatusTagText">Idea</span><span class="status-card-count" id="shootStatusCount"></span></span>
         <span class="status-card-bars" id="shootStatusBars" aria-hidden="true"></span>
         <span class="status-card-ends" id="shootStatusEnds" aria-hidden="true"></span>
         <span class="status-card-off" id="shootStatusOff" hidden></span>
@@ -288,9 +288,9 @@
         <div class="status-swatch-wrap">
           <!-- In the new-shoot guide only (styles/new-shoot-guide-type.css): a "Status" heading over the select itself, like Title and Category. -->
           <span class="status-swatch-label" aria-hidden="true">Status</span>
-          <span class="status-swatch-display shine-sweep" id="statusSwatchDisplay" aria-hidden="true">Status: Prospect</span>
+          <span class="status-swatch-display shine-sweep" id="statusSwatchDisplay" aria-hidden="true">Status: Idea</span>
           <select id="shootStatus" class="status-swatch-select" aria-label="Status">
-            <option value="prospect">Prospect</option>
+            <option value="prospect">Idea</option>
             <option value="planning">Active planning</option>
             <option value="waiting_to_shoot">Shoot ready</option>
             <option value="captured">Captured</option>
@@ -304,7 +304,7 @@
         <!-- In the new-shoot guide's Basics only (pages/new-shoot/guide-progress.js, styles/guide-progress.css, round 5): how far along the shoot is, so one already done can start as Captured. On the page, the status card does this. -->
         <div class="guide-progress" id="guideProgress">
           <p class="guide-progress-title" id="guideProgressTitle">Shoot progress</p>
-          <div class="guide-progress-chips" role="radiogroup" aria-labelledby="guideProgressTitle"><button type="button" role="radio" data-progress="prospect" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>Prospect</button><button type="button" role="radio" data-progress="planning" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>Active planning</button><button type="button" role="radio" data-progress="waiting_to_shoot" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>Shoot ready</button><button type="button" role="radio" data-progress="captured" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>Captured</button></div>
+          <div class="guide-progress-chips" role="radiogroup" aria-labelledby="guideProgressTitle"><button type="button" role="radio" data-progress="prospect" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>Idea</button><button type="button" role="radio" data-progress="planning" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>Active planning</button><button type="button" role="radio" data-progress="waiting_to_shoot" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>Shoot ready</button><button type="button" role="radio" data-progress="captured" aria-checked="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>Captured</button></div>
           <p class="guide-progress-hint">Pick Captured for a shoot you've already done. The later stages are on the shoot page.</p>
         </div>
         <label>Title
@@ -331,6 +331,8 @@
             <option value="wedding">Wedding</option>
           </select>
         </label>
+        <!-- Whose shoot is it? The choice the shoot saves; picked on the Whose shoot is it? row (pages/shoot/whose-row.js). -->
+        <select id="shootWhose" hidden aria-hidden="true" tabindex="-1"><option value=""></option><option value="commissioned">Commissioned</option><option value="collab">Collab</option><option value="personal">Personal</option></select>
         <div class="talents-section">
           <p class="team-question">Talent name(s)</p>
           <button type="button" id="addTalentBtn" class="primary small-btn">+ Add talent</button>
@@ -790,10 +792,6 @@
         <p class="team-question talent-social-heading">Social media handle(s)</p>
         <div id="talentModalHandlesList" class="social-handles-list"></div>
         <button type="button" id="talentModalAddHandleBtn" class="secondary small-btn">+ Add handle</button>
-      </div>
-      <div class="booked-row" id="talentBookedRow" hidden>
-        <span class="booked-words"><span class="booked-title">Booked me</span><span class="booked-line">They're the paying client.</span></span>
-        <button type="button" class="df-switch" role="switch" aria-checked="false" aria-label="Booked me" id="talentBookedSwitch"><span></span></button>
       </div>
       <button type="button" id="talentModalPhotoBtn" class="secondary small-btn">+ Add talent photo</button>
       <div id="talentModalPhotoWrap"></div>

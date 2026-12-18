@@ -25,12 +25,12 @@ test('away 45 minutes or more, the app opens on the shelf with the last notebook
   const { ctx, page } = await freshPage(browser, testInfo, '/', { returning: true });
   await leftIn(page, 'rounds', 50);
   await page.goto('/');
-  await expect(page.locator('#optionsBtn')).toHaveAttribute('aria-label', 'Options for Rounds');
+  await expect(page.locator('#frontName')).toHaveText('Rounds');
   expect(new URL(page.url()).pathname).toBe('/');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('df-suite-recent'))[0])).toBe('rounds');
   // Opened again straight after, it stays on the shelf.
   await page.reload();
-  await expect(page.locator('#optionsBtn')).toHaveAttribute('aria-label', 'Options for Rounds');
+  await expect(page.locator('#frontName')).toHaveText('Rounds');
   expect(new URL(page.url()).pathname).toBe('/');
   await ctx.close();
 });
@@ -48,7 +48,7 @@ test('inside a notebook, put away and brought back after 45 minutes, it goes to 
     localStorage.setItem('df-suite-left', String(Date.now() - ago));
     set('visible'); document.dispatchEvent(new Event('visibilitychange'));
   }, 60 * MIN);
-  await expect(page.locator('#optionsBtn')).toHaveAttribute('aria-label', 'Options for Layouts');
+  await expect(page.locator('#frontName')).toHaveText('Layouts');
   expect(new URL(page.url()).pathname).toBe('/');
   await ctx.close();
 });

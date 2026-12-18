@@ -38,9 +38,9 @@ describe('afterMoment', () => {
     expect(line.moved).toEqual({ from: '2026-11-20', to: '2026-12-28' });
     expect(line.wasLast).toBe('2026-10-01');
   });
-  it('a Client\'s Refresh or Ask moves out three months; never sooner than it was', () => {
-    expect(afterMoment(june(move('refresh', '2026-11-20')), at('call', '2026-11-16')).person.next.due).toBe('2027-02-14');
-    expect(afterMoment(june(move('intros', '2026-11-20')), at('call', '2026-11-16')).person.next.due).toBe('2027-02-14');
+  it('an old Refresh or Ask (from before 18 Dec) stays; a check-in never moves sooner than it was', () => {
+    expect(afterMoment(june(move('refresh', '2026-11-20')), at('call', '2026-11-16')).person.next.due).toBe('2026-11-20');
+    expect(afterMoment(june(move('intros', '2026-11-20')), at('call', '2026-11-16')).person.next.due).toBe('2026-11-20');
     const far = afterMoment(june(move('checkin', '2027-03-01')), at('call', '2026-11-16'));
     expect(far.person.next.due).toBe('2027-03-01');
     expect(far.line).not.toHaveProperty('moved');
@@ -105,8 +105,8 @@ describe('withoutMoment', () => {
 describe('keepWords', () => {
   it('what counting as keeping in touch does for them', () => {
     expect(keepWords(june(move('checkin', '2026-11-20')), '2026-11-16', '2026-11-16')).toBe("June's next check-in moves out from today.");
-    expect(keepWords(june(move('refresh', '2026-11-20')), '2026-11-10', '2026-11-16')).toBe("June's next refresh offer moves out from that day.");
-    expect(keepWords(june(move('intros', '2026-11-20')), '2026-11-16', '2026-11-16')).toBe("June's next ask for intros moves out from today.");
+    expect(keepWords(june(move('checkin', '2026-11-20')), '2026-11-10', '2026-11-16')).toBe("June's next check-in moves out from that day.");
+    expect(keepWords(june(move('refresh', '2026-11-20')), '2026-11-16', '2026-11-16')).toBe("June's next move stays as it is.");
     expect(keepWords(june(move('pitch', '2026-11-20')), '2026-11-16', '2026-11-16')).toBe("June's next move stays as it is.");
     expect(keepWords(june(move('checkin', '2026-11-20'), { letGo: true }), '2026-11-16', '2026-11-16')).toBe('Counts as the last time you were in touch.');
     expect(keepWords({ id: 'p', name: '', next: move('checkin', '2026-11-20') }, '2026-11-16', '2026-11-16')).toBe('Their next check-in moves out from today.');

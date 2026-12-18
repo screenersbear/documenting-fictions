@@ -10,12 +10,12 @@ import { KIND_KEYS } from './kinds.js';
 // [who] is their name as Rounds has it.
 const NEXT = {
   thanks: 'a thank-you to [who]', yes: 'the mood board for [who]', delivered: 'following up with [who] on the photos', photos: 'telling [who] the photos are up',
-  hello: 'a hello to [who]', checkin: 'a check-in with [who]', together: 'asking [who] to work together', intros: 'asking [who] for intros',
-  refresh: 'a refresh offer to [who]', followup: 'a follow-up with [who]', pitch: 'a pitch to [who]',
+  hello: 'a hello to [who]', checkin: 'a check-in with [who]', together: 'asking [who] to work together',
 };
 const YEAR = 'a final for [who], a year on';
 export const NOTHING_SOON = 'Nothing due this week.';
-const rank = (k) => KIND_KEYS.indexOf(k);
+// A move Rounds no longer plans (a Pitch from before 18 Dec) after the rest.
+const rank = (k) => (KIND_KEYS.includes(k) ? KIND_KEYS.indexOf(k) : KIND_KEYS.length);
 
 // The first move after today: { person, day }, or null.
 export function nextUp(people, week, today) {

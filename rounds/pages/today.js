@@ -29,7 +29,6 @@ import { fresh, frontAt, flipTo, inFront, flipWords } from '../data/flip.js';
 import { openReachOut } from './reach-out.js';
 import { openAddPerson } from './add-person.js';
 import { doneTodayHtml, wireDoneToday } from './done-today.js';
-import { leadsHtml, openLeads } from './leads.js';
 import { postSlipsHtml, wirePostSlips } from './post-slip.js';
 import { todayPromisesHtml, wireTodayPromises } from './today-promises.js';
 import { eventAsksHtml, wireEventAsks } from './event-ask.js';
@@ -76,14 +75,14 @@ export async function todayScreen(view, { beside = false, again = false } = {}) 
   const today = dayOf();
   if (!again) flip = fresh(today);
   const [{ people, pick, week }, { done: doneToday }] = await Promise.all([loadToday(), loadDone()]);
-  const [leads, slips, events] = await Promise.all([leadsHtml(people), postSlipsHtml(people).catch(() => ''), eventAsksHtml().catch(() => '')]);
+  const [slips, events] = await Promise.all([postSlipsHtml(people).catch(() => ''), eventAsksHtml().catch(() => '')]);
   const byId = new Map(people.map((p) => [p.id, p]));
   const left = waiting(pick).map((id) => byId.get(id));
   const ids = left.map((p) => p.id);
   const at = frontAt(ids, flip, today);
   // Drawn again (a swipe, LATER, an undo): the page stays where it was scrolled to.
   const was = again ? view.querySelector('.scroll')?.scrollTop || 0 : 0;
-  view.innerHTML = `<div class="screen"><div class="scroll">${bandHtml({ title: 'Rounds', place: 'Today' })}${slips}${events}${leads}${todayPromisesHtml(people, today)}${left.length ? stackHtml(pick, left, today, at) : calmHtml(people, pick, today, week)}${doneTodayHtml(doneToday)}</div></div>`;
+  view.innerHTML = `<div class="screen"><div class="scroll">${bandHtml({ title: 'Rounds', place: 'Today' })}${slips}${events}${todayPromisesHtml(people, today)}${left.length ? stackHtml(pick, left, today, at) : calmHtml(people, pick, today, week)}${doneTodayHtml(doneToday)}</div></div>`;
   if (was) view.querySelector('.scroll').scrollTop = was;
   fillPhotos(view, people);
   if (beside) return;
@@ -92,7 +91,6 @@ export async function todayScreen(view, { beside = false, again = false } = {}) 
   wireDoneToday(view, doneToday, redraw);
   wireTodayPromises(view, people, today, redraw);
   wireEventAsks(view, redraw);
-  view.querySelector('[data-leads]')?.addEventListener('click', () => openLeads(redraw));
   view.querySelector('[data-reach]')?.addEventListener('click', () => openReachOut(redraw));
   // Someone's move, from a slip: as from their card.
   wirePostSlips(view, (id) => {

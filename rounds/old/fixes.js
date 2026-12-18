@@ -1,5 +1,5 @@
 // Made by tools/join.mjs (tools/old-copy.mjs) from built/: the copy Safari 12 (iOS 12) can read. Never edit it.
-window.DF_OLD_CSS = {"aspect":[[".person-card .ph",0.8611,null],[".crop-box",0.8,null]],"touch":[[".frame[data-swipe=\"1\"] #view","pan-y"],[".nav-bar","none"],[".card.top","pan-y"],[".card-top","pan-y"],[".crop-box","none"],[".pl-dim","none"],[".pl-top","none"]],"has":[["df-has-1",".so-far-row","+.so-far-prom"],["df-has-2","body",">.nav-bar[hidden]"]],"containers":[]};
+window.DF_OLD_CSS = {"aspect":[[".person-card .ph",0.8611,null],[".crop-box",0.8,null]],"touch":[[".frame[data-swipe=\"1\"] #view","pan-y"],[".nav-bar","none"],[".card.top","pan-y"],[".card-top","pan-y"],[".crop-box","none"]],"has":[["df-has-1",".so-far-row","+.so-far-prom"],["df-has-2","body",">.nav-bar[hidden]"]],"containers":[]};
 // Loaded first in a notebook's old copy (old/, for Safari 12: Starky's iPad mini 3 on iOS 12). Today's browsers never
 // load it. It adds the few things the notebooks use that Safari 12 lacks, and does in code what the old stylesheet
 // couldn't (tools/old-styles.mjs lists those in window.DF_OLD_CSS, written just before this file):

@@ -14,19 +14,20 @@ export const SECTIONS = [
 
 // The section a route ('/boards', '/folder/x', ...) is in: its place in
 // SECTIONS, or -1 for none (a board, New board, the shut notebook). An
-// idea's own page is in Ideas.
+// idea's own page is in Ideas, and so is Where I want to be (18 Dec).
 export function sectionOf(route) {
   const r = String(route ?? '');
   if (r === '/incoming') return 0;
   if (r === '/boards') return 1;
   if (r === '/folders' || r.startsWith('/folder/')) return 2;
-  if (r === '/ideas' || r.startsWith('/idea/')) return 3;
+  if (r === '/ideas' || r.startsWith('/idea/') || r === '/where') return 3;
   return -1;
 }
 
-// Where a section opens, by its key ('tags', 'incoming', 'ideas'): Mood boards for
-// any other.
+// Where a section opens, by its key ('tags', 'incoming', 'ideas', or the
+// shelf's 'where' for Where I want to be): Mood boards for any other.
 export function hrefFor(key) {
+  if (key === 'where') return '#/where';
   const s = SECTIONS.find((x) => x.key === key) || SECTIONS.find((x) => x.key === 'boards');
   return s.href;
 }

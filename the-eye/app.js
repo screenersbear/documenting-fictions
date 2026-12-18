@@ -16,6 +16,7 @@
   window.EyeParts.addTalentSince(ed);
   window.EyeParts.addPastBoards(ed);
   window.EyeParts.addSayThanks(ed);
+  window.EyeParts.addWhoseShoot(ed);
   window.EyeParts.addLessonsToRef(ed);
   window.EyeParts.addMotherCards(ed);
   window.EyeParts.addFinalsTags(ed);
@@ -171,6 +172,7 @@
   window.EyeParts.addPartStepsNav(ed);
   window.EyeParts.addShareCallSheet(ed);
   window.EyeParts.addCategoryRow(ed);
+  window.EyeParts.addWhoseRow(ed);
   window.EyeParts.addShootFrontCards(ed);
   window.EyeParts.addShootStageCards(ed);
   window.EyeParts.addShootReportCards(ed);

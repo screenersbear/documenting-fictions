@@ -1,0 +1,23 @@
+/* Met someone new (pages/shelf-quick-add.js; mockup "Quick add"): a 72 x 90
+   dashed photo box beside the name and handle, what they do as chips, the
+   Set up a shoot switch, and the date and whose shoot when it's on. */
+.quick-sub { margin: 2px 0 14px; font-size: 14px; line-height: 20px; color: var(--dim); }
+.quick-who { display: flex; gap: 14px; align-items: flex-start; }
+.quick-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; flex: none; width: 72px; height: 90px; padding: 0; overflow: hidden; border: 1.5px dashed #9AA3A8; border-radius: 6px; background: var(--paper); color: var(--dim); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.quick-photo.has { border: 0; }
+.quick-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.quick-fields { flex: 1; min-width: 0; }
+.quick-field { display: block; }
+.quick-field .opt-label { margin: 0 0 4px; }
+.quick-field + .quick-field { margin-top: 10px; }
+.quick-field input, .quick-own, .quick-at { display: block; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 8px; background: #EFEFEA; color: var(--text); font: inherit; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none; }
+.quick-at { display: flex; align-items: center; gap: 2px; }
+.quick-at b { font-weight: 400; color: var(--dim); }
+.quick-at input { height: 100%; padding: 0; background: none; }
+.quick-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick-chip { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #EFEFEA; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.quick-chip[aria-pressed="true"], .quick-chip[aria-checked="true"] { background: var(--text); color: var(--paper); }
+.quick-own { margin-top: 10px; }
+.quick-switch { margin-top: 18px; }
+.quick-switch-sub { display: block; font-size: 13px; line-height: 18px; color: var(--dim); }
+.quick-shoot .quick-field { margin-top: 12px; }

@@ -1,11 +1,12 @@
-// rounds/data/kinds.js: the eleven kinds of move, their colour pairs, marks and starter messages.
+// rounds/data/kinds.js: the seven kinds of move, their colour pairs, marks and starter
+// messages, and the four sales moves that left on 18 Dec (still drawn in history).
 import { describe, it, expect } from 'vitest';
 import * as K from '../../../rounds/data/kinds.js';
-import { KINDS, KIND_KEYS, MARKS, MESSAGE_ORDER, isKind, kindFromName, markSvg, moveName, moveLook, YEAR_NAME } from '../../../rounds/data/kinds.js';
+import { KINDS, KIND_KEYS, OLD_KINDS, MARKS, MESSAGE_ORDER, isKind, kindFromName, markSvg, moveName, moveLook, YEAR_NAME } from '../../../rounds/data/kinds.js';
 
 describe('the kinds', () => {
-  it('come in the order Today takes them, thanks first and a pitch last', () => {
-    expect(KIND_KEYS).toEqual(['thanks', 'yes', 'delivered', 'photos', 'hello', 'checkin', 'together', 'intros', 'refresh', 'followup', 'pitch']);
+  it('come in the order Today takes them, thanks first and working together last', () => {
+    expect(KIND_KEYS).toEqual(['thanks', 'yes', 'delivered', 'photos', 'hello', 'checkin', 'together']);
   });
   it('each have a name, a colour pair and a mark (rounds/NOTES.md)', () => {
     const rows = KIND_KEYS.map((k) => [k, KINDS[k].name, KINDS[k].bg, KINDS[k].fg, KINDS[k].mark]);
@@ -17,21 +18,28 @@ describe('the kinds', () => {
       ['hello', 'Say hello', '#13803F', '#FFD100', 'rise'],
       ['checkin', 'Check in', '#0A4FD6', '#FFAFAB', 'ring'],
       ['together', 'Working together', '#14BFA0', '#A1062A', 'halves'],
-      ['intros', 'Ask for intros', '#CC2E8A', '#E2E600', 'dots'],
-      ['refresh', 'Refresh offer', '#CC2E8A', '#E2E600', 'dots'],
-      ['followup', 'Follow up', '#FF8A3D', '#313D45', 'tag'],
-      ['pitch', 'Pitch', '#FF8A3D', '#313D45', 'tag'],
     ]);
+  });
+  it('keep the four sales moves that left (18 Dec) only to draw them in history, with no message', () => {
+    const rows = Object.entries(OLD_KINDS).map(([k, v]) => [k, v.name, v.bg, v.fg, v.mark, v.starter]);
+    expect(rows).toEqual([
+      ['intros', 'Ask for intros', '#CC2E8A', '#E2E600', 'dots', ''],
+      ['refresh', 'Refresh offer', '#CC2E8A', '#E2E600', 'dots', ''],
+      ['followup', 'Follow up', '#FF8A3D', '#313D45', 'tag', ''],
+      ['pitch', 'Pitch', '#FF8A3D', '#313D45', 'tag', ''],
+    ]);
+    for (const k of Object.keys(OLD_KINDS)) {
+      expect(isKind(k)).toBe(false);
+      expect(K.lookOf(k)).toBe(OLD_KINDS[k]);
+    }
+    expect(moveName({ kind: 'pitch' })).toBe('Pitch');
+    expect(markSvg('intros', 10)).toBe(`<svg viewBox="0 0 24 24" width="10" height="10" fill="#E2E600" aria-hidden="true">${MARKS.dots}</svg>`);
   });
   it('ship with the starter messages from the mockups', () => {
     expect(KINDS.thanks.starter).toBe('Thank you for today, [name]! It was so good working with you.');
     expect(KINDS.hello.starter).toBe("Great meeting you at [where]! I'd love to work together sometime.");
     expect(KINDS.checkin.starter).toBe("Hey [name], it's been a minute. Want to plan the next one?");
     expect(KINDS.together.starter).toBe("Hi [name]! I'm putting together a story shoot I'm directing and I'd love to make it with you. Could I send you the idea?");
-    expect(KINDS.intros.starter).toBe("Hi [name]! Hope you've been well since the session. I'm adding more people to my portfolio who do work like yours. Is there anyone you'd be happy to put me in touch with? No pressure at all.");
-    expect(KINDS.refresh.starter).toBe("It's been a while since your session. I'm offering past clients [offer].");
-    expect(KINDS.followup.starter).toBe('Just following up on my note from [when]. Happy to send ideas.');
-    expect(KINDS.pitch.starter).toBe("Hi [name], I'm a portrait photographer in [city]. I'd love to make some pictures with you. Could I send a few ideas?");
   });
   it('have no message for a yes (Plan the mood board, 11 Dec), and Your photos are up with its starter from connect/NOTES.md', () => {
     expect(KINDS.yes.starter).toBe('');
@@ -39,7 +47,7 @@ describe('the kinds', () => {
     expect(KINDS.delivered.starter).toBe("Hi [name]! Hope you're loving the photos from [shoot]. It was so good making them with you. Want to plan the next one?");
   });
   it('are all listed on Messages, in the mockup order, but Plan the mood board (no message: 11 Dec)', () => {
-    expect(MESSAGE_ORDER).toEqual(['thanks', 'delivered', 'photos', 'hello', 'checkin', 'together', 'refresh', 'intros', 'pitch', 'followup']);
+    expect(MESSAGE_ORDER).toEqual(['thanks', 'delivered', 'photos', 'hello', 'checkin', 'together']);
     expect([...MESSAGE_ORDER, 'yes'].sort()).toEqual([...KIND_KEYS].sort());
   });
   it('draw their marks from the suite shapes', () => {
@@ -55,10 +63,11 @@ describe('the kinds', () => {
 });
 
 describe('isKind', () => {
-  it('knows the eleven and nothing else', () => {
-    expect(KIND_KEYS).toHaveLength(11);
+  it('knows the seven and nothing else', () => {
+    expect(KIND_KEYS).toHaveLength(7);
     expect(KIND_KEYS.every(isKind)).toBe(true);
     expect(isKind('toString')).toBe(false);
+    expect(isKind('pitch')).toBe(false);
     expect(isKind('')).toBe(false);
     expect(isKind(undefined)).toBe(false);
   });
@@ -67,16 +76,12 @@ describe('isKind', () => {
 describe('kindFromName', () => {
   it('reads a kind however it is written', () => {
     expect(kindFromName('Say hello')).toBe('hello');
-    expect(kindFromName('  ask   for INTROS ')).toBe('intros');
     expect(kindFromName('Check in')).toBe('checkin');
     expect(kindFromName('checkin')).toBe('checkin');
     expect(kindFromName('Working together')).toBe('together');
     expect(kindFromName(' working   TOGETHER ')).toBe('together');
-    expect(kindFromName('Follow up')).toBe('followup');
-    expect(kindFromName('Refresh offer')).toBe('refresh');
     expect(kindFromName('Say thanks')).toBe('thanks');
     expect(kindFromName('thanks')).toBe('thanks');
-    expect(kindFromName('PITCH')).toBe('pitch');
     expect(kindFromName('Your photos are up')).toBe('photos');
     expect(kindFromName('plan the MOOD board')).toBe('yes');
     expect(kindFromName('say thanks for the YES')).toBe(null);
@@ -86,6 +91,8 @@ describe('kindFromName', () => {
     expect(kindFromName(null)).toBe(null);
     expect(kindFromName('Wave')).toBe(null);
     expect(kindFromName('say')).toBe(null);
+    expect(kindFromName('Pitch')).toBe(null); // left on 18 Dec
+    expect(kindFromName('Ask for intros')).toBe(null);
   });
 });
 
@@ -101,7 +108,7 @@ describe('moveName and moveLook', () => {
   it("name a move by its kind, and draw it in its kind's colours", () => {
     expect(moveName({ kind: 'checkin' })).toBe('Check in');
     expect(moveName({ kind: 'photos', shoot: 'Rooftop portraits' })).toBe('Your photos are up');
-    expect(moveLook({ kind: 'pitch' })).toBe('pitch');
+    expect(moveLook({ kind: 'hello' })).toBe('hello');
   });
   it('call A year since by its own name, drawn in mango and the sun (as Your photos are up)', () => {
     expect(moveName({ kind: 'checkin', year })).toBe('A year since');
@@ -122,6 +129,7 @@ describe('Other (the one sheet, 16 Nov)', () => {
     expect(K.OTHER).toBe('other');
     expect(K.lookOf('other')).toBe(K.OTHER_LOOK);
     expect(K.lookOf('nonsense')).toBe(K.OTHER_LOOK);
+    expect(K.lookOf('toString')).toBe(K.OTHER_LOOK);
     expect(K.lookOf('hello')).toBe(KINDS.hello);
     expect(moveName({ kind: 'other' })).toBe('Other');
     expect(markSvg('other', 10)).toBe(`<svg viewBox="0 0 24 24" width="10" height="10" fill="#313D45" aria-hidden="true">${MARKS.tag}</svg>`);
@@ -133,7 +141,8 @@ describe('messageWord', () => {
     expect(K.messageWord('thanks')).toBe('thank-you');
     expect(K.messageWord('yes')).toBe('thank-you');
     expect(K.messageWord('checkin')).toBe('check-in');
-    expect(K.messageWord('followup')).toBe('follow-up');
+    expect(K.messageWord('together')).toBe('working together');
+    expect(K.messageWord('followup')).toBe('own');
   });
   it('every kind has one', () => {
     for (const k of K.KIND_KEYS) expect(K.messageWord(k)).not.toBe('own');

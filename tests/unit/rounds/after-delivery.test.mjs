@@ -60,11 +60,12 @@ describe('followUpPhotos', () => {
     expect(bare).toEqual({ kind: 'delivered', due: '2026-12-10', step: 0, shootId: 's3' });
     expect(followUpPhotos({ ...june, next: { kind: 'delivered', due: T, step: 0 } }, shoot('s4', { title: undefined }), T).next.then).toBeUndefined();
   });
-  it("once done with nothing waiting: a check-in later for most, a Client's own moves for a Client", () => {
+  it('once done with nothing waiting: a check-in later, for a Collaborator (an old Client) too', () => {
     const done = followUpPhotos({ ...june, next: null }, shoot('s1'), T);
     expect(afterDone(done, T)).toEqual(move('checkin', '2027-01-18'));
     expect(afterDone({ ...done, group: 'prospect' }, T)).toEqual(move('checkin', '2027-01-18'));
-    expect(afterDone({ ...done, group: 'client', groups: ['client'] }, T)).toEqual(move('intros', '2027-03-07'));
+    expect(afterDone({ ...done, group: 'client', groups: ['client'] }, T)).toEqual(move('checkin', '2027-01-18'));
+    expect(afterDone({ ...done, group: 'regular', groups: ['regular'] }, T)).toEqual(move('checkin', '2027-01-18'));
   });
 });
 

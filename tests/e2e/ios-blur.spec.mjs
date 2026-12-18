@@ -1,6 +1,7 @@
 // Since iOS 26 (Starky, 2 Dec), the home-screen app blurs a strip under the
-// clock that reaches about 43pt below the status bar, and the shelf's title,
-// list and search sat in it. Installed on an iPhone, they now sit below it.
+// clock that reaches about 43pt below the status bar, and the shelf's title
+// sat in it. Installed on an iPhone, it now sits below it. (The list and
+// search buttons beside it moved into the pencil sheet, 18 Dec.)
 // (Chromium has no status bar: --test-safe-top stands in for iOS's 47px.)
 import { test, expect } from '@playwright/test';
 import { freshPage } from './_helpers.mjs';
@@ -12,14 +13,14 @@ function asIPhoneApp() {
   Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' });
   document.addEventListener('DOMContentLoaded', () => document.documentElement.style.setProperty('--test-safe-top', '47px'));
 }
-const tops = (page) => page.evaluate(() => ['.shelf-title', '[data-pending]', '#searchBtn'].map((s) => document.querySelector(s).getBoundingClientRect().top));
+const tops = (page) => page.evaluate(() => ['.shelf-title'].map((s) => document.querySelector(s).getBoundingClientRect().top));
 
-test('installed on an iPhone, the title, list and search sit below the blurred strip', async ({ browser }, testInfo) => {
+test('installed on an iPhone, the title sits below the blurred strip', async ({ browser }, testInfo) => {
   const { ctx, page } = await freshPage(browser, testInfo, '/', { returning: true });
   await ctx.addInitScript(asIPhoneApp);
   await page.goto('/?still');
   await page.waitForTimeout(300);
-  for (const top of await tops(page)) expect(top).toBeGreaterThanOrEqual(SAFE + STRIP - 14); // the buttons' 44px tap areas start 14px above the words
+  for (const top of await tops(page)) expect(top).toBeGreaterThanOrEqual(SAFE + STRIP - 14);
   await ctx.close();
 });
 

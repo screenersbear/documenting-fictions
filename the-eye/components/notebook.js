@@ -107,13 +107,16 @@ window.EyeParts.addNotebook = function addNotebook(ed) {
     const atProject = suite && suite.get && !atShoot ? ed.findProject(suite.get('project')) : null;
     // Ref's + New shoot from this board (?newShootFromBoard=<link id>).
     const fromBoard = suite && suite.get ? suite.get('newShootFromBoard') : null;
-    ed.resumePlace = resuming && !startShut && !suiteAt && !atShoot && !atProject && !fromBoard && place ? place : null;
+    // The shelf's pencil bubble, "A shoot in mind?" (?newShoot=1): a new shoot.
+    const newShoot = suite && suite.get && !atShoot && !atProject && !fromBoard && suite.get('newShoot') === '1';
+    ed.resumePlace = resuming && !startShut && !suiteAt && !atShoot && !atProject && !fromBoard && !newShoot && place ? place : null;
     if (startShut) notebook.show('closed');
     if (suiteAt) document.querySelector(`.tabbar .tab[data-view="${suiteAt}"]`).click();
     // Back from Ref's Open in Ref: on the page it was on (components/ref-return.js).
     if (atShoot) setTimeout(() => { ed.shootOpenAt = ed.refReturnPage(atShoot.id); ed.openShootModal(atShoot.id); }, 120);
     else if (atProject) setTimeout(() => ed.openProjectPopup(atProject.id), 120);
     else if (fromBoard) setTimeout(() => ed.openShootFromBoard(fromBoard), 120);
+    else if (newShoot) setTimeout(() => ed.openShootModal(null), 120);
     notebook.remember(startShut ? 'shut' : 'open');
     if (suite && suite.firstVisit) setTimeout(() => ed.eyeWelcome(ed.launchPopups), 400);
     // Once: the way back to the notebooks is down in the section bar now.

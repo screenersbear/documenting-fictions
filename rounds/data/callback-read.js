@@ -18,8 +18,9 @@ import { NOTE_MOST } from './done-notes.js';
 import { WHAT_MOST } from './promises.js';
 
 export const NOT_CALLBACK = "This file isn't a Callback backup. In Callback's Settings, Export backup makes one.";
-// Callback's relationship types as Rounds' groups (its Other has none: New).
-const GROUP_OF = { pastClient: 'client', collaborator: 'regular', prospect: 'prospect', industry: 'new' };
+// Callback's relationship types as Rounds' groups (its Other has none: New;
+// a past client is a Collaborator, a prospect New, since 18 Dec).
+const GROUP_OF = { pastClient: 'regular', collaborator: 'regular', prospect: 'new', industry: 'new' };
 // Callback's touchpoint types that are a moment of their own.
 const MOMENT_OF = { text: 'text', dm: 'instagram', call: 'call', meeting: 'met', event: 'met', sent_work: 'photos', comment: 'comment', email: 'email' };
 // The rest are Other, with the type's words first in the note (Other's own needs none).

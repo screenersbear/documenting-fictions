@@ -41,6 +41,8 @@
   // backup of all four; a notebook on its own keeps its own, in its backup.
   const YOURS = 'df-yours';
   const yoursOf = (app) => `df-yours-${app}`;
+  // The shelf's pencil sheet: its loose notes, and Where I want to be (where.js).
+  const SHELF = ['df-notes', 'df-where'];
 
-  Object.assign(B, { BOOKS, ORDER, DBS, EYE_DB, EYE_STATE, EYE_LAST_BACKUP, YOURS, yoursOf });
+  Object.assign(B, { BOOKS, ORDER, DBS, EYE_DB, EYE_STATE, EYE_LAST_BACKUP, YOURS, yoursOf, SHELF });
 })();
