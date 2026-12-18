@@ -60,7 +60,7 @@ export async function renderPage(board, page, { selected = -1, editing = false, 
     Object.assign(slot.style, { left: pct(s.x), top: pct(s.y), width: pct(s.w), height: pct(s.h) });
     el.append(slot);
     const im = page.images[i], rec = im && photoById(im.id);
-    if (!rec) { if (editing) slot.innerHTML = '<span class="slot-hint">Tap a photo below</span>'; return; }
+    if (!rec) { if (editing) slot.innerHTML = '<span class="slot-hint" data-wide="Click a photo at the left">Tap a photo below</span>'; return; }
     const img = document.createElement('img');
     img.draggable = false;
     img.alt = '';

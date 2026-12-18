@@ -1,0 +1,37 @@
+/* A layout open on a wide window (Starky, 2026-12-18: "lay it out in a way
+   that makes sense on a widescreen"; DESIGN.md 9.11), the same move as Ref's
+   board. The same editor, laid out for the width: the photo tray (+ PHOTOS
+   and its photos) is a 372px column at the left instead of a row under the
+   page; the pages stand in the middle with the room that leaves, their name
+   and dots under them as ever; the tools sit above them at the right instead
+   of along the foot. Same parts, words and buttons as the phone; a narrower
+   window is the phone's layout. pages/editor-tray-drag.js lifts a photo out
+   toward the page from the column (components/tray-move.js). At least 1100px
+   wide, with a mouse or on an iPad on its side. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 1100px) and (min-height: 600px) and (pointer: coarse) {
+  :root { --beside: 1; }
+  :where(html:not(.is-turned)) .editor { display: grid; grid-template-columns: 372px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  :where(html:not(.is-turned)) .editor > .ed-line { grid-column: 1 / -1; grid-row: 1; }
+
+  /* The tray, down the left: + PHOTOS, then the photos three to a row. */
+  :where(html:not(.is-turned)) .editor > .tray {
+    grid-column: 1; grid-row: 2 / -1; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-height: 0;
+    margin: 0; padding: 20px 24px 24px 48px; border-top: 0; border-right: 1px solid #E1E1DC;
+  }
+  :where(html:not(.is-turned)) .editor .tray-add { flex: none; width: calc((100% - 12px) / 3); height: auto; aspect-ratio: 1; }
+  :where(html:not(.is-turned)) .editor .tray-list {
+    flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; align-items: start; gap: 6px; min-height: 0;
+    margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; pointer-events: auto;
+  }
+  :where(html:not(.is-turned)) .editor .tray-item { width: auto; height: auto; aspect-ratio: 1; }
+  :where(html:not(.is-turned)) .editor .tray-hint { grid-column: 1 / -1; }
+
+  /* The tools, above the pages at the right. */
+  :where(html:not(.is-turned)) .editor > .ed-tools { grid-column: 2; grid-row: 2; justify-content: flex-end; margin: 0; padding: 8px 40px 0 24px; border-top: 0; }
+  :where(html:not(.is-turned)) .editor .ed-tools .tool { flex: 0 0 72px; }
+  :where(html:not(.is-turned)) .editor > .ws { grid-column: 2; grid-row: 3; }
+  :where(html:not(.is-turned)) .editor > .ed-adjust { grid-column: 2; grid-row: 4; margin: 0 48px 16px; }
+  /* The name and dots under the pages keep to the pages' side. */
+  :where(html:not(.is-turned)) .editor > .ed-under { left: calc(372px + 16px); }
+  :where(html:not(.is-turned)) body[data-route="edit"] .toast { left: calc(50% + 186px); bottom: 32px; }
+}

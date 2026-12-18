@@ -68,6 +68,7 @@ window.EyeParts.addShootRow = function addShootRow(ed) {
     const flags = showFlags ? shootFlagWords(s) : [];
     const div = document.createElement('div');
     div.className = 'shoot-row';
+    div.dataset.shoot = s.id; // which shoot, for the row of the one that's open (components/beside.js)
     div.innerHTML = `
       ${shootThumbHtml(s)}
       <div class="shoot-row-body">
