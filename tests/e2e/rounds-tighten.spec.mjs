@@ -206,7 +206,7 @@ test.describe('Rounds: tightened', () => {
     await alike.locator('[data-merge]').click();
     const s = await opened(page, 'Merge into one person');
     await expect(s.locator('.merge-name')).toHaveText(['Lindsay Tran', 'Lindsey Tran']);
-    await expect(s.locator('.merge-count')).toHaveText(['New · 1 thing logged', 'Regular · 1 thing logged']);
+    await expect(s.locator('.merge-count')).toHaveText(['New · 1 thing logged', 'Collaborator · 1 thing logged']);
     await expect(s.locator('[data-keep][aria-pressed="true"] .merge-name')).toHaveText('Lindsay Tran');
     await s.locator('[data-keep="l"]').click();
     await expect(s.locator('[data-keep][aria-pressed="true"] .merge-name')).toHaveText('Lindsey Tran');

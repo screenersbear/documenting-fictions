@@ -54,7 +54,7 @@ test("a quick tap on the photo still opens the shoot, with The details in Starky
   await hold(page, row.locator('.shoot-thumb'), 60);
   await expect(page.locator('#shootFront')).toBeVisible();
   await expect(page.locator('#shootDetailRows .detail-label')).toHaveText(
-    ['Category', 'Logistics', 'Talent', 'Team', 'Direction', 'Mood board', 'Shot list', 'Deadline', 'Reflection'],
+    ['Category', 'Whose shoot is it?', 'Logistics', 'Talent', 'Team', 'Direction', 'Mood board', 'Shot list', 'Deadline', 'Reflection'],
   );
   expect(problems).toEqual([]);
   await ctx.close();
