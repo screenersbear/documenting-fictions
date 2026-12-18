@@ -21,6 +21,7 @@
   window.EyeParts.addFinalsTags(ed);
   window.EyeParts.addStatusSteps(ed);
   window.EyeParts.addDetailOrder(ed);
+  window.EyeParts.addPartSteps(ed);
   window.EyeParts.addProjectCover(ed);
   window.EyeParts.addProfilePhotos(ed);
   window.EyeParts.addIdeaShots(ed);
@@ -167,6 +168,7 @@
   window.EyeParts.addShootOptionsAddToProject(ed);
   // The shoot's page in the round 2 look: front page, cards, next step, status.
   window.EyeParts.addShootFront(ed);
+  window.EyeParts.addPartStepsNav(ed);
   window.EyeParts.addShareCallSheet(ed);
   window.EyeParts.addCategoryRow(ed);
   window.EyeParts.addShootFrontCards(ed);

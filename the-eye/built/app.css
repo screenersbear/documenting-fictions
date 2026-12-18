@@ -5711,6 +5711,19 @@ font: 300 30px/36px var(--ui) !important; letter-spacing: 0 !important; text-tra
 .eye-thanks-who .df-slip-line { font-size: 14px; line-height: 19px; }
 .eye-thanks .eye-thanks-open { background: #313D45; color: #FFD100; }
 
+/* ---- styles/part-steps.css ---- */
+.part-steps { display: flex; justify-content: space-between; gap: 12px; margin: 32px 0 8px; border-top: 1px solid var(--text); }
+.part-steps[hidden], .part-step[hidden], #shootModalOverlay:has(#shootWizard:not([hidden])) .part-steps { display: none; }
+.part-step {
+display: flex; flex-direction: column; justify-content: center; gap: 4px; flex: 0 1 auto; max-width: 48%; height: auto; min-height: 64px;
+margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text);
+text-align: left; text-transform: none; letter-spacing: 0; cursor: pointer;
+}
+.part-step-next { margin-left: auto; align-items: flex-end; text-align: right; }
+.part-step-dir { display: inline-flex; align-items: center; gap: 4px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.part-step-dir svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.part-step-name { max-width: 100%; font: 400 17px/22px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---- styles/status-card.css ---- */
 #shootFront .status-card {
 display: block; width: 100%; height: auto; min-height: 0; margin: 12px 0 0; padding: 12px 14px;
