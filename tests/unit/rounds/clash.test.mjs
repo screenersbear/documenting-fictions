@@ -15,14 +15,17 @@ describe('valueWords', () => {
     for (const v of [undefined, null, '']) expect(valueWords('note', v)).toBe('Nothing');
     expect(valueWords('letGo', true)).toBe('Yes');
     expect(valueWords('lists.email', false)).toBe('No');
-    expect(valueWords('group', 'guest')).toBe('Event guest');
+    expect(valueWords('group', 'guest')).toBe('Met at an event');
+    expect(valueWords('group', 'client')).toBe('Collaborator');
     expect(valueWords('group', 'other')).toBe('other');
-    expect(valueWords('groups', ['regular', 'client'])).toBe('Regular, Client'); // more than one group (people/NOTES.md)
+    expect(valueWords('groups', ['regular', 'new'])).toBe('Collaborator, New'); // more than one group (people/NOTES.md)
     expect(valueWords('groups', ['other'])).toBe('other');
     expect(valueWords('groups', [])).toBe('Nothing');
   });
   it('a next move or a draft, by name and day', () => {
-    expect(valueWords('next', { kind: 'pitch', due: '2026-11-16', step: 0 })).toBe('Pitch, due 2026-11-16');
+    expect(valueWords('next', { kind: 'hello', due: '2026-11-16', step: 0 })).toBe('Say hello, due 2026-11-16');
+    expect(valueWords('next', { kind: 'pitch', due: '2026-11-16', step: 0 })).toBe('Pitch, due 2026-11-16'); // from before 18 Dec
+    expect(valueWords('next', { kind: 'toString' })).toBe('Nothing');
     expect(valueWords('draft', { kind: 'followup', where: 'Gmail' })).toBe('Follow up');
     expect(valueWords('next', { kind: 'wave' })).toBe('Nothing');
   });

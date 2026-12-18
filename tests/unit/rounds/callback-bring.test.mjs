@@ -94,7 +94,7 @@ describe('bring', () => {
   let n = 0;
   const makeId = () => `id${++n}`;
   const item = (o) => ({ row: entry('X').row, to: null, letGo: false, nextDay: '', touches: [], ...o });
-  const row = (name, group = 'prospect') => ({ ...entry(name).row, groups: [group], group });
+  const row = (name, group = 'new') => ({ ...entry(name).row, groups: [group], group });
 
   it('a new person: as an import, Let go kept, the next touchpoint a Check in due that day', () => {
     n = 0;
@@ -102,11 +102,11 @@ describe('bring', () => {
     expect(people).toHaveLength(1);
     expect(people[0]).toMatchObject({ id: 'id1', name: 'Maya', source: 'import', letGo: true, where: 'Met at a show', note: 'Editor at Acme', added: TODAY, lastMove: '', next: { kind: 'checkin', due: '2026-11-02', step: 0 } });
   });
-  it('without one, their group\'s first move, a few a day', () => {
+  it('without one, their group\'s first move, a few a day (an old Prospect is New, an old Client a Collaborator)', () => {
     n = 0;
-    const items = [item({ row: row('A') }), item({ row: row('B', 'regular'), nextDay: '2026-12-01' }), item({ row: row('C', 'client') }), item({ row: row('D', 'new') })];
+    const items = [item({ row: row('A', 'prospect') }), item({ row: row('B', 'regular'), nextDay: '2026-12-01' }), item({ row: row('C', 'client') }), item({ row: row('D', 'new') })];
     const { people } = bring(items, TODAY, 2, makeId, 99);
-    expect(people.map((p) => [p.name, p.next.kind, p.next.due])).toEqual([['A', 'pitch', TODAY], ['B', 'checkin', '2026-12-01'], ['C', 'intros', TODAY], ['D', 'hello', '2026-11-17']]);
+    expect(people.map((p) => [p.name, p.next.kind, p.next.due])).toEqual([['A', 'hello', TODAY], ['B', 'checkin', '2026-12-01'], ['C', 'checkin', TODAY], ['D', 'hello', '2026-11-17']]);
     expect(people.map((p) => p.letGo)).toEqual([false, false, false, false]);
   });
   it('touchpoints as moments that count, a project wrapped as a note; the last move from the latest moment up to today', () => {
@@ -125,7 +125,7 @@ describe('bring', () => {
       { id: 'cb-b', at: 99, personId: 'id1', kind: 'moment', day: '2026-11-01', what: 'text', keeps: true, wasLast: '' },
     ]);
     expect(people[0].lastMove).toBe('2026-11-01');
-    expect(people[0].next.kind).toBe('pitch');
+    expect(people[0].next.kind).toBe('hello');
   });
   it('a moment today counts as the last move; a note never does', () => {
     n = 0;

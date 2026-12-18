@@ -1,5 +1,7 @@
-// Work days and days off (Options, rounds/NOTES.md): a Pitch or a Follow up
-// only comes up on a work day, and one due on another day waits for the next
+// Work days and days off (Options, rounds/NOTES.md). The work days only
+// ever held back the sales moves, which left on 18 Dec with their chips in
+// Options (Rounds tidies any left as it opens; one synced from an older copy
+// still waits as before): a Pitch or a Follow up only comes up on a work day, and one due on another day waits for the next
 // work day. Say thanks, Say hello, Check in, Working together, Follow up on the photos and Ask come up any day (they're
 // about timing), except a day off: on those nothing comes up at all, and
 // anything due waits for the next day that isn't off. A Say thanks after a

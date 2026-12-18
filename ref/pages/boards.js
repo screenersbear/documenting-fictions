@@ -1,6 +1,6 @@
 // Mood boards: every mood board on one page that scrolls, each a big cover
 // (its first photo) with its name, pages, date and the shoots it's on (or,
-// for a client's board not sent yet, their handle). Only the boards: what
+// for their board not sent yet, their handle). Only the boards: what
 // the other notebooks ask for (a yes from Rounds) comes in to Incoming
 // (pages/incoming.js, Starky 7 Dec). Send to shoot is left out
 // while Mood boards is switched off (the shelf's HOW THEY CONNECT). At the

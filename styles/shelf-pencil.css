@@ -1,0 +1,38 @@
+/* The pencil sheet's top (pages/shelf-pencil.js; mockup "One button", 18 Dec):
+   Your year is ready, Where I want to be, the jot box, the jumps with each
+   notebook's small tile, loose notes with a guess chip in the light colour of
+   where it might go, and "<notebook> on the shelf" over the options below. */
+.pencil-sheet { padding-top: 0; }
+.pencil-year { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; margin: 0 0 10px; padding: 0 12px 0 16px; border: 0; border-radius: 12px; background: var(--text); color: #FFD100; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.pencil-year svg { width: 18px; height: 18px; }
+.pencil-where { display: block; width: 100%; margin: 0 0 12px; padding: 0 0 4px; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.pencil-where .opt-label { margin: 0 0 4px; }
+.pencil-where-line { display: block; font-size: 17px; line-height: 23px; }
+.pencil-where-add { display: block; margin: 0 0 10px; padding: 4px 0; border: 0; background: none; color: var(--dim); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.jot-box { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 2px 0 14px; box-sizing: border-box; border-radius: 12px; background: #EFEFEA; }
+.jot-pen { display: flex; color: var(--dim); }
+.jot-input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 17px; outline: none; -webkit-appearance: none; appearance: none; }
+.jot-input::placeholder { color: #8A9398; }
+.jot-clear { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--dim); cursor: pointer; }
+.jot-clear[hidden] { display: none; }
+.pencil-rows { display: flex; flex-direction: column; }
+.pencil-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; border-bottom: 1px solid #E8E8E3; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.pencil-row .df-mini { width: 28px; height: 28px; border-radius: 6px; }
+.pencil-words { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.pencil-title { font-size: 17px; line-height: 22px; }
+.pencil-meta { font-size: 11px; font-weight: 500; letter-spacing: .12em; line-height: 16px; text-transform: uppercase; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pencil-chev { display: flex; color: var(--dim); }
+.pencil-chev svg { width: 16px; height: 16px; }
+.pencil-notes { display: flex; flex-direction: column; gap: 8px; }
+.pencil-note { padding: 12px 14px; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 1px #E1E1DC; }
+.pencil-note p { margin: 0 0 10px; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
+.pencil-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pencil-guesses { display: flex; flex-wrap: wrap; gap: 8px; }
+.pencil-guess { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--chip, #EFEFEA); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.pencil-guess.none { background: none; padding: 0; color: var(--dim); cursor: default; }
+.pencil-let-go { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--dim); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.pencil-keep { width: 100%; margin-top: 14px; }
+.pencil-found .opt-label { margin-top: 22px; }
+.pencil-found .search-people, .pencil-found .search-none { margin-left: 0; margin-right: 0; }
+/* One scroll down: the notebook in front, with a rule in its colour. */
+.shelf-head { margin: 28px 0 0; padding-top: 12px; border-top: 4px solid var(--book, var(--text)); }

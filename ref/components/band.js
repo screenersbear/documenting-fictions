@@ -1,7 +1,5 @@
 // The band on top of Mood boards and Tags (round 2, DESIGN.md 9.1): the
-// title in the partner colour, its two ring buttons (the list, what's
-// pending everywhere: shared/components/pending-sheet.js, 29 Nov; and
-// Options: 14 Nov, adding sits beside its list), the
+// title in the partner colour, its Options ring button (14 Nov: adding sits beside its list), the
 // rising mark (the 2 x 2 board turned 45 degrees and cut by the band's foot,
 // a peak 80 x 40: 14 Nov), and the label line: where you are, a hairline,
 // today's date.
@@ -20,7 +18,7 @@ export function bandHtml({ title, place }) {
   return `
     <header class="band">
       <h1 class="band-title">${esc(title)}</h1>
-      <div class="band-btns">${window.DFList ? window.DFList.buttonHtml() : ''}${ring('Options', 'data-app-menu', MENU)}</div>
+      <div class="band-btns">${ring('Options', 'data-app-menu', MENU)}</div>
       ${MARK}
       <p class="band-line"><b>${esc(place)}</b><span class="band-rule"></span><span class="band-date">${bandDate()}</span></p>
     </header>`;

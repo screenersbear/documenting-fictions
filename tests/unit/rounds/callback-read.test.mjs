@@ -79,22 +79,24 @@ describe('personOf', () => {
   const base = { id: 'p1', name: ' June Park ', relationshipTypes: ['prospect'], warmth: 'warm' };
   it('the row: name, handles, where met, role and organization in the note', () => {
     const p = personOf({ ...base, instagram: '@june.p', website: 'junepark.com', email: ' june@x.com ', howWeMet: 'Rialto screening', role: 'Casting director' }, 'Acme');
-    expect(p.row).toEqual({ name: 'June Park', groups: ['prospect'], group: 'prospect', instagram: 'june.p', website: 'https://junepark.com', email: 'june@x.com', where: 'Rialto screening', note: 'Casting director at Acme' });
+    expect(p.row).toEqual({ name: 'June Park', groups: ['new'], group: 'new', instagram: 'june.p', website: 'https://junepark.com', email: 'june@x.com', where: 'Rialto screening', note: 'Casting director at Acme' });
     expect(personOf({ ...base, role: 'Producer' }).row.note).toBe('Producer');
     expect(personOf(base, ' Acme ').row.note).toBe('Acme');
     expect(personOf(base).row.note).toBe('');
     expect(personOf({ ...base, name: 5 }).row.name).toBe('');
   });
-  it('relationship types as groups, several give several, Client leads', () => {
+  it('relationship types as groups: a past client and a collaborator are Collaborators, the rest New', () => {
     const groups = (relationshipTypes, relationshipType) => personOf({ ...base, relationshipTypes, relationshipType }).row;
-    expect(groups(['pastClient', 'collaborator']).groups).toEqual(['regular', 'client']);
-    expect(groups(['pastClient', 'collaborator']).group).toBe('client');
+    expect(groups(['pastClient', 'collaborator']).groups).toEqual(['regular']);
+    expect(groups(['pastClient', 'collaborator']).group).toBe('regular');
+    expect(groups(['pastClient', 'industry']).groups).toEqual(['regular', 'new']);
+    expect(groups(['pastClient', 'industry']).group).toBe('regular');
     expect(groups(['collaborator']).groups).toEqual(['regular']);
     expect(groups(['industry']).groups).toEqual(['new']);
     expect(groups(['other']).groups).toEqual(['new']);
-    expect(groups(['prospect', 'pastClient']).groups).toEqual(['client']);
+    expect(groups(['prospect', 'pastClient']).groups).toEqual(['regular', 'new']); // in Rounds' order
     expect(groups([], 'collaborator').groups).toEqual(['regular']);
-    expect(groups(undefined, undefined).groups).toEqual(['prospect']);
+    expect(groups(undefined, undefined).groups).toEqual(['new']);
     expect(groups('pastClient', 'industry').groups).toEqual(['new']);
   });
   it('Parked is Let go; the next touchpoint is a day or nothing', () => {

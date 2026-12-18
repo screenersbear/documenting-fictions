@@ -1,15 +1,11 @@
 // How the notebooks connect, in Rounds (round 2, connect/05 and NOTES.md):
-// after a pitch (anyone's, since 21 Nov), HOW DID THE PITCH GO? A yes makes a Client and passes them
+// SHOOTING TOGETHER SOON? (the pitch left on 18 Dec) A yes makes a collaborator and passes them
 // to Ref ("Passed to Ref", OPEN), with Plan the mood board next (11 Dec; was Say thanks for the yes); the
-// same Yes from the menu for someone who asks to shoot. A post shared from
+// same Yes from the menu. A post shared from
 // Layouts gives the people tagged in it Your photos are up, with a slip on
 // Today. The Eye's shoot people are noted for the shoot's record.
 import { test, expect } from '@playwright/test';
-import { openRounds, eyeShoot, goTo, opened, importCsv, weekdayNow, useMessage, doneNoSheet } from './_rounds.mjs';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const now = weekdayNow();
-const TODAY = `${now.getDate()} ${MONTHS[now.getMonth()]}`;
+import { openRounds, eyeShoot, goTo, opened, importCsv, useMessage, doneNoSheet } from './_rounds.mjs';
 
 async function addPeople(page, csv) {
   await importCsv(page, csv);
@@ -30,91 +26,37 @@ async function menu(page, name, label) {
   const m = await opened(page, name);
   await m.locator('.choice', { hasText: label }).click();
 }
-// The menu's Shooting together soon? (7 Dec), then Yes, as a client.
+// The menu's Shooting together soon? (7 Dec), then Yes.
 async function clientYes(page, name) {
   await menu(page, name, 'Shooting together soon?');
   await (await opened(page, 'Shooting together soon?')).locator('[data-key="yes"]').click();
 }
 
 const links = (page, match) => page.evaluate((m) => window.DFData.linksWhere(m), match);
-const chip = (page, label) => page.locator('#view .pitch-chip', { hasText: label });
 
 test.describe('Rounds: how the notebooks connect', () => {
-  test('after a pitch, a yes makes a Client and passes them to Ref; the answer can change', async ({ browser }, testInfo) => {
+  test('SHOOTING TOGETHER SOON? Yes makes a collaborator and passes them to Ref; Not now takes it back', async ({ browser }, testInfo) => {
     const { ctx, page, problems } = await openRounds(browser, testInfo);
-    await addPeople(page, 'name,group,instagram\nDana Ortiz,prospect,@danaortiz.studio\n');
+    await addPeople(page, 'name,group,instagram\nDana Ortiz,new,@danaortiz.studio\n');
     await personPage(page, 'Dana Ortiz');
-    await expect(page.locator('#view .pitch-label')).toHaveCount(0);
-    // The pitch, done.
-    await page.click('#view [data-move]');
-    const pitch = await opened(page, 'Dana Ortiz');
-    await expect(pitch.locator('[data-kind="pitch"]')).toHaveAttribute('aria-pressed', 'true');
-    await pitch.locator('[data-done]').click();
-    await doneNoSheet(page);
-    await expect(page.locator('#view .pitch-label')).toHaveText('How did the pitch go?');
-    await expect(page.locator('#view .pitch-chip')).toHaveText(['No reply yet', 'Not now', "Yes, let's shoot"]);
-    await expect(page.locator('#view .pitch-chip[aria-checked="true"]')).toHaveCount(0);
-    await expect(page.locator('#view .person-next-what')).toHaveText('Follow up');
-    // Yes, let's shoot.
-    await chip(page, "Yes, let's shoot").click();
-    await expect(page.locator('#view .person-line')).toHaveText(`Client now. Pitched ${TODAY}.`);
-    await expect(chip(page, "Yes, let's shoot")).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('#view .passed-ref')).toHaveCount(0);
+    await page.click('#view .person-acts [data-yes]');
+    await (await opened(page, 'Shooting together soon?')).locator('[data-key="yes"]').click();
+    await expect(page.locator('#view .person-line')).toHaveText('Shooting together soon. The mood board is next.');
     await expect(page.locator('#view .passed-ref-title')).toHaveText('Passed to Ref');
     await expect(page.locator('#view .passed-ref-line')).toHaveText("Dana's mood board is waiting there.");
     const [made] = await links(page, { type: 'new-client' });
     expect(made).toMatchObject({ fromApp: 'rounds', toApp: 'ref', toId: '', name: 'Dana Ortiz', handle: 'danaortiz.studio' });
-    expect(made.pitched).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(made.pitched).toBeUndefined();
     await expect(page.locator('#view .passed-ref-open')).toHaveAttribute('href', `../ref/?client=${made.id}`);
     await expect(page.locator('#view .person-next-what')).toHaveText('Plan the mood board');
     await expect(page.locator('#view .person-next-when')).toHaveText('Today');
-    // Changed to No reply yet: a prospect again, the follow up back, and Ref's offer taken back.
-    await chip(page, 'No reply yet').click();
-    await expect(page.locator('#view .person-line')).toHaveText('Prospect.');
-    await expect(page.locator('#view .person-next-what')).toHaveText('Follow up');
+    // Changed to Not now: back to New, and Ref's offer taken back.
+    await menu(page, 'Dana Ortiz', 'Shooting together soon?');
+    await (await opened(page, 'Shooting together soon?')).locator('[data-key="no"]').click();
+    await expect(page.locator('#view .person-line')).toHaveText('New.');
     await expect(page.locator('#view .passed-ref')).toHaveCount(0);
     expect(await links(page, { type: 'new-client' })).toHaveLength(0);
-    // Not now: Rounds lets them rest.
-    await chip(page, 'Not now').click();
-    await expect(page.locator('#view .person-rest')).toHaveText('Nothing planned. Rounds let this one rest.');
-    await expect(chip(page, 'Not now')).toHaveAttribute('aria-checked', 'true');
-    expect(problems).toEqual([]);
-    await ctx.close();
-  });
-
-  test('anyone pitched gets asked how it went, not only a Prospect; Not now keeps their moves', async ({ browser }, testInfo) => {
-    // Starky, 21 Nov: "Yes" to asking after any pitch.
-    const { ctx, page, problems } = await openRounds(browser, testInfo);
-    await addPeople(page, 'name,group,instagram\nSam Lee,regular,samlee\n');
-    await personPage(page, 'Sam Lee');
-    await expect(page.locator('#view .pitch-label')).toHaveCount(0);
-    await expect(page.locator('#view .person-next-what')).toHaveText('Check in');
-    // A Pitch, logged from the move sheet (not the check-in that's due).
-    await page.click('#view [data-move]');
-    const sheet = await opened(page, 'Sam Lee');
-    await sheet.locator('[data-kind="pitch"]').click();
-    await expect(sheet.locator('[data-kind="pitch"]')).toHaveAttribute('aria-pressed', 'true');
-    await sheet.locator('[data-done]').click();
-    await expect(page.locator('.sheet')).toHaveCount(0);
-    await expect(page.locator('#view .pitch-label')).toHaveText('How did the pitch go?');
-    await expect(page.locator('#view .person-next-what')).toHaveText('Check in');
-    // No reply yet keeps asking.
-    await chip(page, 'No reply yet').click();
-    await expect(chip(page, 'No reply yet')).toHaveAttribute('aria-checked', 'true');
-    // Not now: the question goes, and Sam keeps the check-ins.
-    await chip(page, 'Not now').click();
-    await expect(page.locator('#view .pitch-label')).toHaveCount(0);
-    await expect(page.locator('#view .person-next-what')).toHaveText('Check in');
-    // Pitched again, then Yes: a Client, passed to Ref.
-    await page.click('#view [data-move]');
-    const again = await opened(page, 'Sam Lee');
-    await again.locator('[data-kind="pitch"]').click();
-    await again.locator('[data-done]').click();
-    await expect(page.locator('#view .pitch-label')).toHaveText('How did the pitch go?');
-    await expect(page.locator('#view .pitch-chip[aria-checked="true"]')).toHaveCount(0);
-    await chip(page, "Yes, let's shoot").click();
-    await expect(page.locator('#view .person-line')).toHaveText(`Client now. Pitched ${TODAY}.`);
-    await expect(page.locator('#view .person-next-what')).toHaveText('Plan the mood board');
-    expect(await links(page, { type: 'new-client' })).toHaveLength(1);
     expect(problems).toEqual([]);
     await ctx.close();
   });
@@ -124,9 +66,7 @@ test.describe('Rounds: how the notebooks connect', () => {
     await addPeople(page, 'name,group\nAna Lima,new\n');
     await personPage(page, 'Ana Lima');
     await clientYes(page, 'Ana Lima');
-    await expect(page.locator('#view .pitch-label')).toHaveText('Shooting together?');
-    await expect(chip(page, "Yes, let's shoot")).toHaveAttribute('aria-checked', 'true');
-    await expect(page.locator('#view .person-line')).toHaveText('Client now.');
+    await expect(page.locator('#view .person-line')).toHaveText('Shooting together soon. The mood board is next.');
     await expect(page.locator('#view .passed-ref-line')).toHaveText("Ana's mood board is waiting there.");
     await expect(page.locator('#view .person-next-what')).toHaveText('Plan the mood board');
     expect(await links(page, { type: 'new-client' })).toHaveLength(1);
@@ -134,17 +74,17 @@ test.describe('Rounds: how the notebooks connect', () => {
     await page.click('#view [data-band-more]');
     const m = await opened(page, 'Ana Lima');
     await expect(m.locator('.choice', { hasText: 'Shooting together soon?' })).toHaveClass(/current/);
-    await expect(m.locator('.choice', { hasText: 'Shooting together soon?' })).toContainText('They said yes, as a client.');
+    await expect(m.locator('.choice', { hasText: 'Shooting together soon?' })).toContainText('They said yes.');
     await ctx.close();
   });
 
-  test('with New clients switched off, a yes passes nothing to Ref', async ({ browser }, testInfo) => {
+  test('with A yes to shoot switched off, a yes passes nothing to Ref', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRounds(browser, testInfo);
     await page.evaluate(() => localStorage.setItem('df-connect', JSON.stringify({ clients: false })));
     await addPeople(page, 'name,group\nAna Lima,new\n');
     await personPage(page, 'Ana Lima');
     await clientYes(page, 'Ana Lima');
-    await expect(page.locator('#view .person-line')).toHaveText('Client now.');
+    await expect(page.locator('#view .person-line')).toHaveText('Shooting together soon. The mood board is next.');
     await expect(page.locator('#view .passed-ref')).toHaveCount(0);
     expect(await links(page, { type: 'new-client' })).toHaveLength(0);
     await ctx.close();

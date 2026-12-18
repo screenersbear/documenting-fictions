@@ -1,0 +1,9 @@
+/* The pencil's bubble (pages/shelf-bubble.js): once a day, just over the
+   pencil, a white bubble with its tail pointing down at it. The words do it;
+   LATER brings it back another day. */
+.pencil-bubble { position: absolute; left: 50%; bottom: 66px; z-index: 5; display: flex; align-items: center; gap: 4px; width: max-content; max-width: min(320px, calc(100vw - 32px)); padding: 4px 4px 4px 14px; box-sizing: border-box; border-radius: 16px; background: #fff; box-shadow: 0 4px 16px rgba(49, 61, 69, .16); pointer-events: auto; opacity: 0; transform: translate(-50%, 6px) scale(.96); transform-origin: 50% 100%; transition: opacity .24s, transform .24s ease-out; }
+.pencil-bubble.in { opacity: 1; transform: translate(-50%, 0); }
+.pencil-bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px; background: #fff; transform: rotate(45deg); border-radius: 0 0 3px 0; }
+.bubble-words { flex: 1; min-height: 40px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; line-height: 20px; text-align: left; cursor: pointer; }
+.bubble-later { flex: none; position: relative; z-index: 1; min-height: 40px; padding: 0 10px; border: 0; border-radius: 12px; background: #EFEFEA; color: var(--text); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .pencil-bubble { transition: opacity .24s; transform: translate(-50%, 0); } }

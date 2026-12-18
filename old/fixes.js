@@ -1,5 +1,5 @@
 // Made by tools/join.mjs (tools/old-copy.mjs) from built/: the copy Safari 12 (iOS 12) can read. Never edit it.
-window.DF_OLD_CSS = {"aspect":[[".person-post",0.8,null]],"touch":[[".stage","none"],[".place-layer","none"],[".place-sheet","auto"],[".pl-dim","none"],[".pl-top","none"]],"has":[],"containers":[]};
+window.DF_OLD_CSS = {"aspect":[[".person-post",0.8,null]],"touch":[[".stage","none"],[".place-layer","none"],[".place-sheet","auto"]],"has":[],"containers":[]};
 // Loaded first in a notebook's old copy (old/, for Safari 12: Starky's iPad mini 3 on iOS 12). Today's browsers never
 // load it. It adds the few things the notebooks use that Safari 12 lacks, and does in code what the old stylesheet
 // couldn't (tools/old-styles.mjs lists those in window.DF_OLD_CSS, written just before this file):

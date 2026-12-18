@@ -42,7 +42,7 @@ test.describe('Ref: Incoming', () => {
     await expect(page.locator('.df-slip')).toHaveCount(0);
     const row = page.locator('.in-ask');
     await expect(row.locator('.in-ask-name')).toHaveText('Shooting with Dana Ortiz');
-    await expect(row.locator('.in-ask-meta')).toHaveText('@danaortiz.studio · Pitched 3 Nov.');
+    await expect(row.locator('.in-ask-meta')).toHaveText(/^@danaortiz\.studio · Agreed \d{1,2} \w{3}\.$/);
     await expect(page.locator('.list-head h2')).toContainText('Set aside');
     await row.locator('[data-ask-start]').click();
     await expect(page).toHaveURL(/#\/board\/.+$/);

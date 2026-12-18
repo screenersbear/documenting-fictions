@@ -1,5 +1,6 @@
 // Rounds starts here. Routes: #/today, #/people, #/promises, #/person/<id>,
-// #/messages (your messages, from Options since 21 Nov).
+// #/dream (the Dream list, from People since 18 Dec), #/messages (your
+// messages, from Options since 21 Nov).
 // Inside the suite, #/ goes back to the shelf.
 // Set up once, before anything else: sheets above the keyboard, the iPhone's
 // screen, no page zoom.
@@ -13,6 +14,7 @@ import { esc } from './components/util.js';
 import { drawSection } from './pages/sections.js';
 import { personScreen } from './pages/person.js';
 import { messagesScreen } from './pages/messages.js';
+import { dreamScreen } from './pages/dream.js';
 import { openOptions } from './pages/options.js';
 import { introSeen, openIntro } from './pages/intro.js';
 import { welcome, offerTour } from './pages/welcome.js';
@@ -22,12 +24,14 @@ import { takeAsks } from './data/asks.js';
 import { takePeopleEdits, tellPeople, tellPeopleFromNowOn } from './data/people-out.js';
 import { startAutoSync } from './data/auto-sync.js';
 import { openConflicts } from './pages/conflicts.js';
+import { refreshDreamCopy } from './data/dream-store.js';
+import { tidyPeople } from './data/tidy-store.js';
 
 const view = document.getElementById('view');
 const suite = window.DF_SUITE;
 const SECTION = { '/today': 0, '/people': 1, '/promises': 2 };
 // The section a route is in, or -1 for none. On its own, Rounds opens on Today.
-const sectionOf = (h) => (h in SECTION ? SECTION[h] : h.startsWith('/person/') ? 1 : h === '/' && !suite ? 0 : -1);
+const sectionOf = (h) => (h in SECTION ? SECTION[h] : h.startsWith('/person/') || h === '/dream' ? 1 : h === '/' && !suite ? 0 : -1);
 const routeNow = () => (location.hash || '#/').slice(1) || '/';
 let token = 0;
 
@@ -48,6 +52,9 @@ async function route() {
       if (mine === token) showSection(SECTION[h], true);
     } else if ((m = h.match(/^\/person\/(.+)$/))) {
       await personScreen(view, decodeURIComponent(m[1]));
+      if (mine === token) showSection(1);
+    } else if (h === '/dream') {
+      await dreamScreen(view);
       if (mine === token) showSection(1);
     } else if (h === '/messages') {
       await messagesScreen(view);
@@ -76,20 +83,17 @@ function redrawSoon() {
   }, 200);
 }
 
-// After each sync (data/auto-sync.js): changes from the repository, or new
-// leads from Claude, show once no sheet is open; a new clash asks which to
-// keep (or says where to find it, if something else is open). What went
-// wrong is shown in Options, Sync.
-let leadsSeen = null;
+// After each sync (data/auto-sync.js): changes from the repository show once
+// no sheet is open (the Dream list's copy for Ref too); a new clash asks
+// which to keep (or says where to find it, if something else is open). What
+// went wrong is shown in Options, Sync.
 function onSynced(r) {
   if (r.error) return;
   if (r.newConflicts) {
     if (!document.querySelector('.sheet-overlay')) { openConflicts(redrawSoon); return; }
     toast('Something was changed on two devices at once. Options, Sync has it.', { ms: 6000 });
   }
-  const leadsNew = leadsSeen === null ? r.leads > 0 : r.leads !== leadsSeen;
-  leadsSeen = r.leads;
-  if (r.changedHere || leadsNew) redrawSoon();
+  if (r.changedHere) { refreshDreamCopy(); redrawSoon(); }
 }
 
 window.addEventListener('hashchange', route);
@@ -106,16 +110,6 @@ if (suite && suite.get && suite.get('person')) {
   history.replaceState(null, '', `#/person/${encodeURIComponent(suite.get('person'))}`);
 }
 else if ((location.hash || '#/') === '#/') history.replaceState(null, '', suite && suite.at ? `#/${suite.at}` : '#/today');
-// The list's rows of Rounds' own: a person's move (the card for today), or a section.
-window.DFList?.setup({
-  here: 'rounds',
-  openHere: (p) => {
-    if (!p.person) { location.hash = `#/${p.at || 'today'}`; return; }
-    if (p.move) { try { sessionStorage.setItem('rounds-open-move', p.person); } catch (e) { /* the person page, then */ } }
-    const h = `#/person/${encodeURIComponent(p.person)}`;
-    if (location.hash === h) route(); else location.hash = h;
-  },
-});
 // People from The Eye's shoots, and the people in posts shared from
 // Layouts, come in first (and A year since for a shoot whose year came),
 // then the notebook's drawn; and again whenever Rounds comes back on screen.
@@ -129,7 +123,8 @@ const bringIn = suite
 tellPeopleFromNowOn();
 tellPeople(3000);
 markSection(sectionOf(routeNow())); // while what the other notebooks have for Rounds comes in
-bringIn().catch(console.error).finally(() => { route(); startAutoSync(onSynced); });
+refreshDreamCopy();
+tidyPeople().catch(console.error).then(bringIn).catch(console.error).finally(() => { route(); startAutoSync(onSynced); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || document.querySelector('.sheet-overlay')) return;
   bringIn().then((n) => { if (n && !document.querySelector('.sheet-overlay')) route(); }).catch(console.error);

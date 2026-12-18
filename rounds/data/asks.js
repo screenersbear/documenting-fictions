@@ -5,16 +5,38 @@
 // its note; its selects reminder sent: a moment (Texted, or Messaged on
 // Instagram, with what was said: data/moments.js). From before 16 Nov, the
 // shelf's ADD A NOTE, a row's how and note changed, and a note on its own
-// deleted (a reminder was a note then too). Each ask is taken once.
-import { listPeople, savePerson, listMoves, logMove, dropMove } from './db.js';
-import { markDone } from './person.js';
+// deleted (a reminder was a note then too). The shelf's Met someone new
+// (18 Dec): someone new, with what they do and, if one was taken, their photo
+// (the link's picture). Each ask is taken once.
+import { listPeople, savePerson, listMoves, logMove, dropMove, savePhoto } from './db.js';
+import { markDone, newPerson } from './person.js';
+import { cleanHandle } from './contact.js';
 import { withHowNote, noteLine, NOTE_HOWS_KEPT, HOWS, NOTE_KIND } from './done-notes.js';
 import { momentLine, afterMoment } from './moments.js';
-import { dayOf } from './dates.js';
+import { dayOf, isDay, shortDay } from './dates.js';
 import { uuid } from '../components/util.js';
 
+// Someone met, from the shelf's quick add: new in Rounds (in New), or, when
+// Rounds has them by that name already, what was missing filled in. What
+// they do goes in their note; the day met where they're from. { person,
+// photo: true when it's someone new, whose photo comes with the ask }.
+function metSomeone(a, people, today) {
+  const name = typeof a.name === 'string' ? a.name.trim() : '';
+  if (!name || !a.personId || people.some((p) => p.id === a.personId)) return null;
+  const roles = (Array.isArray(a.roles) ? a.roles : []).filter((r) => typeof r === 'string' && r.trim()).map((r) => r.trim()).join(', ');
+  const handle = cleanHandle(a.handle);
+  const same = people.find((p) => !p.letGo && p.name.trim().toLowerCase() === name.toLowerCase());
+  if (same) {
+    const filled = { ...same, instagram: same.instagram || handle, note: same.note || roles };
+    return filled.instagram === same.instagram && filled.note === same.note ? null : { person: filled, photo: false };
+  }
+  const met = isDay(a.met) ? a.met : today;
+  return { person: newPerson({ id: a.personId, name, instagram: handle, note: roles, where: `Met ${shortDay(met)}`, group: 'new', source: 'shelf' }, today), photo: true };
+}
+
 // One ask, worked out: { person (changed, or null), put (a line to save, or
-// null), drop (a line id to take out, or '') }. Nothing to do: all empty.
+// null), drop (a line id to take out, or ''), photo (true: the ask's picture
+// is their photo) }. Nothing to do: all empty.
 export function askResult(ask, people, lines, today, makeId, now) {
   const none = { person: null, put: null, drop: '' };
   const a = ask && typeof ask === 'object' ? ask : {};
@@ -34,6 +56,10 @@ export function askResult(ask, people, lines, today, makeId, now) {
     const r = afterMoment(person, momentLine(person.id, { ...a, day: a.day || today }, makeId(), now));
     return { person: r.person === person ? null : r.person, put: r.line, drop: '' };
   }
+  if (a.do === 'add') {
+    const met = metSomeone(a, people, today);
+    return met ? { ...none, person: met.person, photo: met.photo } : none;
+  }
   if (a.do === 'edit' && line) return { ...none, put: withHowNote(line, { how: a.how, note: a.note, said: line.said }, line.kind === NOTE_KIND ? NOTE_HOWS_KEPT : HOWS) };
   if (a.do === 'drop' && line && line.kind === NOTE_KIND) return { ...none, drop: line.id };
   return none;
@@ -49,7 +75,15 @@ export async function takeAsks() {
   let did = 0;
   for (const link of waiting) {
     const r = askResult(link.ask, people, lines, dayOf(), uuid, Date.now());
-    if (r.person) { await savePerson(r.person); people = people.map((p) => (p.id === r.person.id ? r.person : p)); }
+    if (r.person) {
+      await savePerson(r.person);
+      people = people.some((p) => p.id === r.person.id) ? people.map((p) => (p.id === r.person.id ? r.person : p)) : [...people, r.person];
+    }
+    if (r.photo) {
+      const pics = await D.linkPictures(link.id).catch(() => null);
+      const pic = Array.isArray(pics) ? pics[0] : pics;
+      if (pic && pic.bytes) await savePhoto(r.person.id, pic.bytes, pic.type || 'image/jpeg');
+    }
     if (r.put) { await logMove(r.put); lines = [...lines.filter((l) => l.id !== r.put.id), r.put]; }
     if (r.drop) { await dropMove(r.drop); lines = lines.filter((l) => l.id !== r.drop); }
     if (r.person || r.put || r.drop) did++;

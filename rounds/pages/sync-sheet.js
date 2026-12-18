@@ -16,7 +16,7 @@ import { deviceLabel } from '../data/sync-file.js';
 import { agoWords } from '../data/dates.js';
 import { openConflicts } from './conflicts.js';
 
-const OFF = () => (window.DF_SUITE ? 'Off. Lets Claude read Rounds and leave leads in it.' : 'Off. Keeps Rounds the same on all your devices.');
+const OFF = () => (window.DF_SUITE ? 'Off. Lets Claude read Rounds.' : 'Off. Keeps Rounds the same on all your devices.');
 const statusOf = (c) => `On, through ${c.repo}. Last synced: ${c.lastSyncAt ? agoWords(c.lastSyncAt) : 'not yet'}`;
 
 // Options' row.

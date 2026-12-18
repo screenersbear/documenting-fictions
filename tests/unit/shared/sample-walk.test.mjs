@@ -21,7 +21,7 @@ describe('the stops', () => {
   });
   it('says what each stop shows, word for word', () => {
     expect(W.STOPS.map((s) => [s.title, s.line])).toEqual([
-      ['Noor said yes, which passed her to Ref.', 'You met at a gallery opening, said hello, then pitched her a portrait shoot. Her page keeps every move.'],
+      ['Noor said yes, which passed her to Ref.', 'You met at a gallery opening, said hello, then asked her to make portraits together. Her page keeps every move.'],
       ['Her yes became a board in Ref.', 'Named for her and ready for references. From here a board goes to the shoot in The Eye.'],
       ['The shoot itself, in The Eye.', 'Planned, shot and delivered, with what went right and one lesson for next time.'],
       ['Her finals became two posts in Layouts.', 'A carousel and a single, waiting to be looked over. Nothing is ever posted for you.'],

@@ -2,7 +2,9 @@
 // 2, connect/11): ADD A NEW PERSON first (a name and an Instagram handle;
 // they join the one list of people), then the search, then RECENT people as
 // rows like Send to shoot's (their photo from Rounds, their name and a short
-// line: data/who-lines.js), and "No one, it's just for me" at the end.
+// line: data/who-lines.js), then anyone on Rounds' Dream list not in your
+// notebooks yet (18 Dec: pulled in as they're picked), and "No one, it's
+// just for me" at the end.
 // Resolves the person picked ({ id, name, instagram, tiktok, photo }),
 // 'nobody', or null when closed.
 import { openSheet } from './sheet.js';
@@ -10,6 +12,7 @@ import { esc } from './util.js';
 import { peopleMatching } from '../data/next-time.js';
 import { whoLine, aboutPerson, recentFirst, RECENT_MOST } from '../data/who-lines.js';
 import { eyeFaces } from '../data/eye-faces.js';
+import { readDream, dreamToAdd } from '../data/dream-ideas.js';
 
 const line = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PLUS = line('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>');
@@ -57,6 +60,7 @@ export async function pickPerson({ picked = null } = {}) {
         <label class="who-search">${SEARCH}<input type="search" data-find placeholder="Search people" aria-label="Search people" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" /></label>
         <p class="who-recent" data-head>Recent</p>
         <div class="send-list" data-list></div>
+        <div data-dream-list></div>
         <button type="button" class="who-nobody" data-nobody>No one, it's just for me</button>`,
       onClose: () => {
         photos.forEach((u, id) => { if (u.startsWith('blob:') && (!answer || answer.id !== id)) URL.revokeObjectURL(u); });
@@ -72,6 +76,8 @@ export async function pickPerson({ picked = null } = {}) {
       const shown = q ? peopleMatching(records, q) : recentFirst(records.map((r) => ({ record: r, ...about.get(r.id) }))).slice(0, RECENT_MOST).map((x) => x.record);
       head.hidden = !!q || !shown.length;
       list.innerHTML = shown.length ? shown.map(row).join('') : `<p class="send-lead">${q ? 'No one by that name.' : 'No one in your notebooks yet.'}</p>`;
+      const dream = dreamToAdd(readDream(localStorage), records).filter((e) => !q || e.name.toLowerCase().includes(q.toLowerCase()));
+      s.body.querySelector('[data-dream-list]').innerHTML = dream.length ? `<p class="who-recent">From your Dream list</p><div class="send-list">${dream.map((e) => `<button type="button" class="send-shoot who-pick" data-dream="${esc(e.id)}"><span class="send-thumb">${SOMEONE}</span><span class="send-words"><span class="send-name">${esc(e.name)}</span>${e.why ? `<span class="send-line">${esc(e.why)}</span>` : ''}</span></button>`).join('')}</div>` : '';
     };
     paint();
     find.addEventListener('input', paint);
@@ -80,6 +86,8 @@ export async function pickPerson({ picked = null } = {}) {
       const b = e.target.closest('[data-person]');
       if (b) { pick(records.find((r) => r.id === b.dataset.person)); return; }
       if (e.target.closest('[data-nobody]')) { answer = 'nobody'; s.close(); return; }
+      const fromDream = e.target.closest('[data-dream]');
+      if (fromDream) { addFromDream(fromDream.dataset.dream).catch(console.error); return; }
       if (e.target.closest('[data-add]')) {
         s.body.querySelector('[data-add]').hidden = true;
         const form = s.body.querySelector('[data-new]');
@@ -89,6 +97,13 @@ export async function pickPerson({ picked = null } = {}) {
         form.elements.name.focus();
       }
     });
+    // Someone from the Dream list joins the one list of people as they're picked.
+    async function addFromDream(id) {
+      const entry = readDream(localStorage).find((x) => x.id === id);
+      if (!entry) return;
+      records = await D().gatherPeople([{ name: entry.name }]);
+      pick(D().findPerson(records, { name: entry.name }));
+    }
     s.body.querySelector('[data-new]').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = { name: e.target.elements.name.value.trim(), instagram: D().cleanHandle(e.target.elements.instagram.value) };

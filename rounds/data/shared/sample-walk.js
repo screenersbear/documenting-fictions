@@ -17,7 +17,7 @@
   const stop = (app, params, title, line) => ({ app, params, title, line });
   const STOPS = [
     stop('rounds', { person: IDS.PERSON }, 'Noor said yes, which passed her to Ref.',
-      'You met at a gallery opening, said hello, then pitched her a portrait shoot. Her page keeps every move.'),
+      'You met at a gallery opening, said hello, then asked her to make portraits together. Her page keeps every move.'),
     stop('ref', { client: IDS.YES }, 'Her yes became a board in Ref.',
       'Named for her and ready for references. From here a board goes to the shoot in The Eye.'),
     stop('the-eye', { shoot: IDS.SHOOT }, 'The shoot itself, in The Eye.',
