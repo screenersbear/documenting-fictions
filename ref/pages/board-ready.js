@@ -1,12 +1,12 @@
 // Ready to send? (Starky, 18 Dec): a light look at what the board covers,
 // from the labels on its pages (data/page-labels.js) and the shoot's
 // elevator pitch for the story. Each thing missing is one tap to add a page
-// for it. It comes up before Export only when something is missing, and
-// from More any time; it never stops the export.
+// for it. It comes up before Export only on a board that uses labels and
+// still misses something, and from More any time; it never stops the export.
 import { choiceSheet } from '../components/dialogs.js';
 import { toast } from '../components/toast.js';
 import { boardPitch } from '../components/board-pitch.js';
-import { boardCover, isCovered, missingFrom, whereWords } from '../data/page-labels.js';
+import { boardCover, isCovered, missingFrom, whereWords, asksBeforeExport } from '../data/page-labels.js';
 
 export function addReady(ed) {
   Object.assign(ed, { readyCheck });
@@ -15,7 +15,7 @@ export function addReady(ed) {
   async function readyCheck(beforeExport) {
     const cover = boardCover(ed.board, await boardPitch(ed.board.id, ed.eyeShoot));
     const missing = missingFrom(cover);
-    if (beforeExport && !missing.length) return true;
+    if (beforeExport && !asksBeforeExport(cover)) return true;
     if (!missing.length) { toast('Story, styling, makeup, hair and location: all here'); return true; }
     const have = cover.filter(isCovered);
     const key = await choiceSheet({

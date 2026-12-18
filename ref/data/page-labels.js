@@ -51,3 +51,11 @@ export function whereWords(c) {
   if (n.length === 1) return `Page ${n[0]}`;
   return `Pages ${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`;
 }
+
+// Before Export, the check comes up only on a board that uses labels (a page
+// has one) and still misses something: a board that never picked any is
+// exported straight away, as it always was. From More it shows any time.
+export function asksBeforeExport(cover) {
+  const list = Array.isArray(cover) ? cover : [];
+  return list.some((c) => c.pages.length > 0) && missingFrom(list).length > 0;
+}

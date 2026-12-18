@@ -1,7 +1,7 @@
 // ref/data/page-labels.js: what a board page is for, and what the board
 // covers for the Ready to send? check (Starky, 18 Dec).
 import { describe, it, expect } from 'vitest';
-import { PAGE_LABELS, labelById, labelOf, withLabel, boardCover, isCovered, missingFrom, whereWords } from '../../../ref/data/page-labels.js';
+import { PAGE_LABELS, labelById, labelOf, withLabel, boardCover, isCovered, missingFrom, whereWords, asksBeforeExport } from '../../../ref/data/page-labels.js';
 
 describe('PAGE_LABELS', () => {
   it('are Story, Styling, Makeup, Hair and Location, in that order', () => {
@@ -87,5 +87,29 @@ describe('whereWords', () => {
   it('quotes the pitch when no page has it, and is empty for neither', () => {
     expect(whereWords({ pages: [], pitch: 'The night before' })).toBe('From the pitch: The night before');
     expect(whereWords({ pages: [], pitch: '' })).toBe('');
+  });
+});
+
+describe('asksBeforeExport', () => {
+  const cover = (pages, pitch = '') => boardCover({ pages }, pitch);
+  it('asks when the board uses labels and one is missing', () => {
+    expect(asksBeforeExport(cover([{ label: 'styling' }, {}]))).toBe(true);
+  });
+  it("doesn't ask on a board with no labels at all, even with a pitch", () => {
+    expect(asksBeforeExport(cover([{}, {}]))).toBe(false);
+    expect(asksBeforeExport(cover([{}], 'The night before the big fight.'))).toBe(false);
+    expect(asksBeforeExport(cover([]))).toBe(false);
+  });
+  it("doesn't ask once everything is there", () => {
+    const all = [{ label: 'styling' }, { label: 'makeup' }, { label: 'hair' }, { label: 'location' }];
+    expect(asksBeforeExport(cover(all, 'A pitch'))).toBe(false);
+    expect(asksBeforeExport(cover([...all, { label: 'story' }]))).toBe(false);
+  });
+  it('asks when only the story page is labelled and the rest are missing', () => {
+    expect(asksBeforeExport(cover([{ label: 'story' }]))).toBe(true);
+  });
+  it('takes a missing or empty list as nothing to ask about', () => {
+    expect(asksBeforeExport([])).toBe(false);
+    expect(asksBeforeExport(undefined)).toBe(false);
   });
 });
