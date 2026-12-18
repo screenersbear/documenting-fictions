@@ -144,13 +144,15 @@ test.describe('The Eye on a wide window', () => {
     // A click on its own row changes nothing.
     await page.locator('#shootList .shoot-row.is-open .shoot-row-title').click();
     await expect(page.locator('#shootFrontTitle')).toHaveText('Winter story');
-    // A popup takes its own Escape: the list of what's pending shuts, the shoot stays.
-    await page.locator('#view-shoots > .band [data-pending]').click();
-    await expect(page.locator('.pl-sheet')).toHaveCount(1);
+    // With a popup open (Options), Escape is the popup's: the shoot behind it stays.
+    await page.locator('#view-shoots > .band .band-options').click();
+    await expect(page.locator('#appMenuOverlay')).toBeVisible();
     await settle(page);
     await page.keyboard.press('Escape');
-    await expect(page.locator('.pl-sheet')).toHaveCount(0);
     expect(await overlayHidden(page)).toBe(false);
+    await page.click('#appMenuCancelBtn');
+    await expect(page.locator('#appMenuOverlay')).toBeHidden();
+    await expect(page.locator('#shootFrontTitle')).toHaveText('Winter story');
     // Escape on the front page: the list alone.
     await page.keyboard.press('Escape');
     expect(await overlayHidden(page)).toBe(true);

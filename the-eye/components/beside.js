@@ -139,7 +139,7 @@ window.EyeParts.addBeside = function addBeside(ed) {
   // page behind it stays.
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !root.dataset.beside || !wide()) return;
-    const popups = [...document.querySelectorAll('.modal-overlay:not([hidden]), .sheet-overlay, .pl-sheet')].filter(el => el !== overlay);
+    const popups = [...document.querySelectorAll('.modal-overlay:not([hidden]), .sheet-overlay')].filter(el => el !== overlay);
     if (popups.length) return;
     e.preventDefault();
     document.getElementById('shootBandBack').click();

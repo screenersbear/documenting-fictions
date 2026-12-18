@@ -110,7 +110,7 @@ document.getElementById('navbar').addEventListener('click', (e) => {
 }, true);
 // (Heard first, so a sheet that's open takes its own Escape and the page stays.)
 window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || pane.hidden || sheetIsOpen() || document.querySelector('.pl-sheet')) return;
+  if (e.key !== 'Escape' || pane.hidden || sheetIsOpen()) return;
   e.preventDefault();
   location.hash = `#/${KEYS[from]}`;
 }, true);
