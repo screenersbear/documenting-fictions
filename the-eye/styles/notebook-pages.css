@@ -26,6 +26,10 @@ h2.status-group-heading .collapse-arrow, .section-block h2 .collapse-arrow { mar
 #shootForm label, #journalForm label, #locationForm label, #talentForm label, #teamMemberForm label, #photographerForm label {
   gap: 0; font-size: 12.5px; font-weight: 400; color: var(--dim); letter-spacing: 0;
 }
+/* A field's name (Shoot date, Location...) in semibold, so it reads easily over its value (Starky, 18 Dec).
+   The two :not()s outrank notebook-popups.css's "everything 400" rule. Checkbox rows stay regular: they're choices, not names. */
+:is(#shootForm, #journalForm, #locationForm, #talentForm, #teamMemberForm, #photographerForm) label:not(.checkbox-row, .tag-check):not(#df-x),
+#shootForm :is(.aspect-ratio-field-label, .status-swatch-label):not(#df-x) { font-weight: 600 !important; }
 #shootForm input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.lighting-setup-name),
 #shootForm select, #shootForm textarea,
 #journalForm input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), #journalForm textarea,
