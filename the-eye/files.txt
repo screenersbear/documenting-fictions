@@ -136,6 +136,7 @@ built/app.css smaller
   styles/options-sheet.css
   styles/finals-ref.css
   styles/idea-shots.css
+  styles/wild-card-shots.css
   styles/profile-photos.css
   styles/remind-sheet.css
   styles/starter-lists.css
@@ -244,6 +245,7 @@ built/app.js smaller
   components/project-cover.js
   components/profile-photos.js
   components/idea-shots.js
+  components/wild-card-shots.js
   components/starter-drafts.js
   components/starter-lists.js
   components/idea-fit.js

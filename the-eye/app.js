@@ -24,6 +24,7 @@
   window.EyeParts.addProjectCover(ed);
   window.EyeParts.addProfilePhotos(ed);
   window.EyeParts.addIdeaShots(ed);
+  window.EyeParts.addWildCardShots(ed);
   window.EyeParts.addStarterDrafts(ed);
   window.EyeParts.addStarterLists(ed);
   window.EyeParts.addIdeaFit(ed);
