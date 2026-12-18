@@ -1,0 +1,59 @@
+/* A person's page on a wide window (Starky, 2026-12-18: "lay it out in a way
+   that makes sense on a widescreen"; DESIGN.md 9.11). The list it was opened
+   from (Today, People or Promises) stays in view as a 480px column at the
+   left, under its own band, which runs the width of the window; the person's
+   page opens beside it: picture, name, line and chips on top, More at the top
+   right, then the next move and ADD A MOMENT on the left and SO FAR on the
+   right. Today's cards stand one under the other there
+   (pages/today-stacked.js). Every part is still the phone's: same parts,
+   words, buttons and order. Layout only: components/list-pane.js draws the
+   list and says which (<html data-beside>); a narrower window shows the
+   phone's screen. At least 1100px wide, with a mouse or on an iPad on its side. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 1100px) and (min-height: 600px) and (pointer: coarse) {
+  :root { --beside: 1; --list-w: 480px; --under-band: 133.4px; }
+
+  /* ---- The list: a column under its band, scrolling on its own ---- */
+  html[data-beside] .list-pane { position: absolute; left: 0; top: 0; bottom: 0; width: var(--list-w); box-sizing: border-box; border-right: 1px solid #E1E1DC; background: var(--paper); }
+  html[data-beside] .list-pane .scroll { padding: calc(var(--under-band) + 12px) 24px 48px 48px; }
+  html[data-beside] .list-pane .band { position: fixed; z-index: 5; left: var(--rail); right: 0; top: var(--nb-top); margin: 0; }
+  html[data-beside] .list-pane .people-grid { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+  /* The open person: an ink ring on their card or tile, a white ground on their row. */
+  html[data-beside] .list-pane .stack-item.is-open { box-shadow: 0 0 0 2px var(--text); }
+  html[data-beside] .list-pane .person-card.is-open .ph { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--text); }
+  html[data-beside] .list-pane :is(.prom-row, .today-prom).is-open { background: #FFFFFF; box-shadow: inset 4px 0 0 var(--text); }
+  html[data-beside] .list-pane .prom-row.is-open { margin: 0 -24px 0 -16px; padding-left: 16px; padding-right: 24px; width: auto; }
+
+  /* Today's cards, one under the other, each with its buttons. */
+  .stack-col { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+  .stack-item { position: relative; overflow: hidden; padding-bottom: 16px; border-radius: 6px; background: var(--card); box-shadow: 0 1px 0 #E1E1DC, 0 10px 24px rgba(49, 61, 69, .10); }
+  .stack-item .card-top { position: relative; top: 0; left: 0; right: 0; }
+  .stack-item .card.top { border-radius: 0; box-shadow: none; }
+  .stack-item .today-btns { margin: 0 20px; }
+
+  /* ---- The person's page, beside it ---- */
+  html[data-beside] .frame > .paper { left: var(--list-w); top: var(--under-band); }
+  html[data-beside] #view .scroll { position: relative; padding: 20px 48px 48px 40px; }
+  html[data-beside] #view .scroll > :not(.band) { max-width: none; }
+  /* No band of its own, and no Back (the list is the way back): More at the top right. */
+  html[data-beside] #view .band-short { position: absolute; z-index: 1; left: auto; right: 46px; top: 16px; display: block; height: auto; margin: 0; padding: 0; background: none; color: var(--text); }
+  html[data-beside] #view .band-short::before, html[data-beside] #view .band-short::after { content: none; }
+  html[data-beside] #view .band-short > :is(a.ring-btn, .band-line) { display: none; }
+  /* Picture at the left, the name, line and chips beside it. */
+  html[data-beside] #view .person-top { display: block; margin-top: 0; padding-right: 56px; }
+  html[data-beside] #view .person-photo-btn { float: left; margin: 0 20px 0 0; }
+  html[data-beside] #view .person-name { margin-top: 0; }
+  html[data-beside] #view .person-cols, html[data-beside] #view .person-top ~ :not(.person-acts, .band) { clear: both; }
+}
+
+/* Two columns under the name once each has 300px: the next move and ADD A MOMENT, then SO FAR. */
+@media (min-width: 1312px) and (hover: hover) and (pointer: fine), (min-width: 1312px) and (min-height: 600px) and (pointer: coarse) {
+  html[data-beside] #view .person-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; align-items: start; margin-top: 28px; }
+  html[data-beside] #view .person-col > :first-child { margin-top: 0; }
+}
+
+/* A mouse over a tile or a row shows it can be pressed. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  :is(.prom-row, .done-today-row, .so-far-row:is(button)):hover { background: #EFEFEA; }
+  .person-card:hover .person-card-name { text-decoration: underline; text-underline-offset: 3px; }
+  .card.top, .person-card, .prom-row, .today-prom, .done-today-row, button.so-far-row { cursor: pointer; }
+}

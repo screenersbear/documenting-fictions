@@ -24,6 +24,7 @@ import { dayOf, dueWords } from '../data/dates.js';
 import { nextUpWords } from '../data/next-up.js';
 import { cardHtml, behindHtml, writeLabel, arcHtml } from './today-card.js';
 import { wireCard, cardAway, cardIn, settleBack } from './card-swipe.js';
+import { stackedHtml, wireStacked } from './today-stacked.js';
 import { writeTo } from './move-done.js';
 import { fresh, frontAt, flipTo, inFront, flipWords } from '../data/flip.js';
 import { openReachOut } from './reach-out.js';
@@ -72,7 +73,8 @@ function calmHtml(people, pick, today, week) {
   return `${head('', '')}<div class="today-calm"><h2>Nothing today.</h2><p>${when}</p></div>`;
 }
 
-export async function todayScreen(view, { beside = false, again = false } = {}) {
+// stacked: every card, one under the other (a wide window, beside a person's page: pages/today-stacked.js).
+export async function todayScreen(view, { beside = false, again = false, stacked = false } = {}) {
   const today = dayOf();
   if (!again) flip = fresh(today);
   const [{ people, pick, week }, { done: doneToday }] = await Promise.all([loadToday(), loadDone()]);
@@ -81,14 +83,16 @@ export async function todayScreen(view, { beside = false, again = false } = {}) 
   const left = waiting(pick).map((id) => byId.get(id));
   const ids = left.map((p) => p.id);
   const at = frontAt(ids, flip, today);
+  const n = pick.ids.length;
+  const cards = !left.length ? '' : stacked ? head(countWords(n, left.length), arcHtml(pick, left[0].id, `Move ${n - left.length + 1} of ${n}`)) + stackedHtml(left, today) : stackHtml(pick, left, today, at);
   // Drawn again (a swipe, LATER, an undo): the page stays where it was scrolled to.
   const was = again ? view.querySelector('.scroll')?.scrollTop || 0 : 0;
-  view.innerHTML = `<div class="screen"><div class="scroll">${bandHtml({ title: 'Rounds', place: 'Today' })}${slips}${events}${leads}${todayPromisesHtml(people, today)}${left.length ? stackHtml(pick, left, today, at) : calmHtml(people, pick, today, week)}${doneTodayHtml(doneToday)}</div></div>`;
+  view.innerHTML = `<div class="screen"><div class="scroll">${bandHtml({ title: 'Rounds', place: 'Today' })}${slips}${events}${leads}${todayPromisesHtml(people, today)}${left.length ? cards : calmHtml(people, pick, today, week)}${doneTodayHtml(doneToday)}</div></div>`;
   if (was) view.querySelector('.scroll').scrollTop = was;
   fillPhotos(view, people);
   if (beside) return;
-  const redraw = () => todayScreen(view, { again: true }).then(() => view.querySelector('.screen')?.classList.add('still'));
-  view.querySelector('[data-add]')?.addEventListener('click', () => openAddPerson(() => todayScreen(view)));
+  const redraw = () => todayScreen(view, { again: true, stacked }).then(() => view.querySelector('.screen')?.classList.add('still'));
+  view.querySelector('[data-add]')?.addEventListener('click', () => openAddPerson(() => todayScreen(view, { stacked })));
   wireDoneToday(view, doneToday, redraw);
   wireTodayPromises(view, people, today, redraw);
   wireEventAsks(view, redraw);
@@ -101,6 +105,7 @@ export async function todayScreen(view, { beside = false, again = false } = {}) 
     writeTo(p, redraw);
   });
   if (!left.length) return;
+  if (stacked) { wireStacked(view, left, redraw); return; }
   const top = left[at];
   // While flipping, the front stays where it is (its card gone, the one after it comes up); otherwise it's the first.
   flip = at ? { day: today, id: top.id, at } : fresh(today);

@@ -143,6 +143,9 @@ background: var(--bg);
 .df-walk-btns { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; }
 .df-walk-main { height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #313D45; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
 .df-walk-end { height: 44px; padding: 0 12px; border: 0; background: none; color: #5C666D; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
+.df-walk { left: 24px; right: auto; bottom: 24px !important; width: 440px; margin: 0; }
+}
 
 /* ---- styles/shared/backup.css ---- */
 .dfb-dim { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-end; justify-content: center; background: rgba(49, 61, 69, 0); transition: background .2s; }
@@ -2174,10 +2177,37 @@ padding: 28px 0; border-top: 0; border-right: 1px solid #E1E1DC; box-shadow: non
 .sheet-overlay { align-items: center; }
 .sheet-overlay > .sheet { border-radius: 14px; }
 }
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+:is(button, [role="button"], [role="tab"], summary, select, label[for]):not(:disabled) { cursor: pointer; }
+}
 
 /* ---- styles/desktop.css ---- */
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
 :where(html:not(.is-turned)) #app { --side: var(--desk-side); max-width: none; margin: 0 0 0 var(--rail); padding: 0 var(--desk-side) 64px; }
 :where(html:not(.is-turned)) .toc-page { --side: var(--desk-side); left: var(--rail); }
 .nb-toc .toc-page { bottom: 0; }
+}
+
+/* ---- styles/desktop-editor.css ---- */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 1100px) and (min-height: 600px) and (pointer: coarse) {
+:root { --beside: 1; }
+:where(html:not(.is-turned)) .editor { display: grid; grid-template-columns: 372px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+:where(html:not(.is-turned)) .editor > .ed-line { grid-column: 1 / -1; grid-row: 1; }
+:where(html:not(.is-turned)) .editor > .tray {
+grid-column: 1; grid-row: 2 / -1; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-height: 0;
+margin: 0; padding: 20px 24px 24px 48px; border-top: 0; border-right: 1px solid #E1E1DC;
+}
+:where(html:not(.is-turned)) .editor .tray-add { flex: none; width: calc((100% - 12px) / 3); height: auto; aspect-ratio: 1; }
+:where(html:not(.is-turned)) .editor .tray-list {
+flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; align-items: start; gap: 6px; min-height: 0;
+margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; pointer-events: auto;
+}
+:where(html:not(.is-turned)) .editor .tray-item { width: auto; height: auto; aspect-ratio: 1; }
+:where(html:not(.is-turned)) .editor .tray-hint { grid-column: 1 / -1; }
+:where(html:not(.is-turned)) .editor > .ed-tools { grid-column: 2; grid-row: 2; justify-content: flex-end; margin: 0; padding: 8px 40px 0 24px; border-top: 0; }
+:where(html:not(.is-turned)) .editor .ed-tools .tool { flex: 0 0 72px; }
+:where(html:not(.is-turned)) .editor > .ws { grid-column: 2; grid-row: 3; }
+:where(html:not(.is-turned)) .editor > .ed-adjust { grid-column: 2; grid-row: 4; margin: 0 48px 16px; }
+:where(html:not(.is-turned)) .editor > .ed-under { left: calc(372px + 16px); }
+:where(html:not(.is-turned)) body[data-route="edit"] .toast { left: calc(50% + 186px); bottom: 32px; }
 }

@@ -621,7 +621,7 @@ styles/shared/pending.css.
   and come back on restore.
 - Screen readers hear "Pending: 7 things" or "Pending: nothing". Works without Claude.
 
-### 9.11 On a computer monitor (Live, 4 Dec, Starky: "keep the same pages and aesthetic but make a layout that makes sense for a computer monitor")
+### 9.11 On a computer monitor (Live, 4 Dec, Starky: "keep the same pages and aesthetic but make a layout that makes sense for a computer monitor"; side by side and in columns since 18 Dec)
 
 On a window at least 1100px wide with a mouse (the Mac app, a browser on a computer), and on an iPad held whole, either
 way round (10 Dec, Starky: "just like you did for the stickers app"; a touch screen at least 700px wide and 600px tall).
@@ -635,8 +635,71 @@ The same pages, parts, words and colours.
 - **Lists become tiles side by side:** The Eye's shoots (each status group its own grid), Ref's mood boards, Layouts'
   drafts. The Eye's Overview is two columns: Today, New shoot and the next shoot; then the lists of shoots.
 - **Popups are cards in the middle of the window** (radius 14) instead of rising from the foot.
-- A shoot's page and a board use the whole window, with no rail.
+- With a mouse, what can be pressed shows the pointer, and a row a `track` ground under it.
 - Code: `styles/shared/desktop.css` (copied into each notebook) and each notebook's `styles/desktop.css`.
+
+**Side by side, and in columns (Live, 18 Dec, Starky: "it just looks weird being a replica of the phone. I dont want to
+add new buttons or anything, just lay it out in a way that makes sense on a widescreen as much as possible"; his yes
+to the drawing: "make sure each part of the page still corresponds to their own screens in the mobile version").**
+From 1100px wide, with a mouse or on an iPad on its side. Under that, everything above is unchanged.
+
+- **The rule that comes first: every pane is one whole phone screen,** drawn by that screen's own code: the same
+  parts, words and buttons, in the same order (read the left column top to bottom, then the right). Nothing moves from
+  one phone screen onto another, nothing is merged, nothing is shown twice, no new button.
+- **The app is always at exactly one phone screen.** With a shoot open beside the list, The Eye is on that shoot's
+  page; with a person open, Rounds is at `#/person/<id>`. The list beside it is only the screen you came from, kept
+  in view. Make the window narrow (under 1100px, or the Mac app's compact button) and you see that phone screen and
+  nothing else, with its Back going where it goes on the phone; widen it and both are back. Nothing is lost either way.
+- **Layout only.** Saved data, storage names, sync (SYNC.md), links between notebooks, hand-offs and the sample walk
+  are untouched.
+- **The Eye, a shoot open from Shoots or the Archive:** the list is a 400px column at the rail's right (a `line` rule
+  at its own right), one row under another instead of tiles, scrolling on its own; the open shoot's row is white with
+  a 4px ink bar at its left. The section's band stays, across the window. The shoot's page opens beside the list, under
+  the band: its name and date on top, More at the top right, no band of its own. Its front page is two columns, 40px
+  apart: **the phone's order, split once** (`the-eye/components/front-split.js`): the right column starts at the
+  pictures (FINAL IMAGES, a video's DELIVERABLES), else THE IDEA, else the mood board or the talent when something comes
+  before them, else THE DETAILS. So a delivered shoot reads: the status card, WHY and REFLECTION at the left; FINAL
+  IMAGES, NEXT STEP, PASSED ON, ON SET, THE IDEA, SHOOTING NOTES, THE DETAILS and SHARE CALL SHEET at the right. The
+  foot bar (COMPLETE, or whatever that status has) is fixed at the pane's foot, one column wide, at the right. A part
+  of the page (Logistics, the mood board) opens in the pane, with Back to the front page and the shoot's name on the
+  hairline. A shoot opened from the Overview (or the list, a report, another notebook) has the whole window as before,
+  with Back, in the same two columns. Reflections' VIEW SHOOT turns to Shoots or the Archive first, as on the phone,
+  so it opens beside that list. The new shoot guide, Shoot mode and popups are as they were.
+- **Rounds, a person open:** the section you came from (Today, People or Promises; People when the page opened
+  straight at a person, since that is where Back goes) is a 480px column at the rail's right, under its own band,
+  which runs across the window; the rail marks that section. The person's page opens beside it: picture at the left
+  with the name, line and chips beside it, More at the top right; then two columns: the next move, their promises and
+  ADD A MOMENT at the left, SO FAR at the right. **Today's cards stand one under the other there,** each with its own
+  DONE, LATER and WRITE TO (`rounds/pages/today-stacked.js`), instead of being flipped through one at a time; the open
+  person's card has a 2px ink ring, their tile in People an ink ring round its photo. With no person open, Today is
+  as it was. A change on either side shows on the other.
+- **Ref, a board (the whole window, no rail):** the tray (its tabs, + PHOTOS, its photos three to a row; the text
+  menu while words are edited) is a 372px column at the left instead of under the page. The page stands in the middle,
+  as big as the height allows. The board's name, PAGE N OF M and ADD A PAGE sit above it at the left, and the five
+  tools (LAYOUT, TEXT, UNDO, MORE, EXPORT) above it at the right instead of along the foot. PAGES stays a strip that
+  scrolls sideways, so a held page still drags along it.
+- **Layouts, a layout open:** the same move: the photo tray (+ PHOTOS, then the photos three to a row) is a 372px
+  column at the left, the pages have the rest, with their name, dots and + under them as ever, and the tools sit above
+  the pages at the right. A photo lifts out of the column toward the page (to the right) where it lifts up out of the
+  phone's row (`contact-sheet/components/tray-move.js`); the column doesn't swell.
+- **Room for two columns:** beside its list, a shoot's page is one column under 1272px, a person's under 1312px.
+- **What differs from the phone, and nothing else may:** Back is not shown in a pane that has its list beside it (the
+  list is the way back); it shows as soon as the window is narrow, and it stays in a board, a layout and a shoot that
+  has the whole window. An empty box on a Ref board says "Click a photo at the left" where the phone says "Tap a
+  photo below". Escape does what Back does (a part of a shoot's page to its front page, then the list alone). With a
+  list beside the page, a tap on another row, on NEW SHOOT or on the rail first shuts the open page the way Back does,
+  so what was typed is saved.
+- **The sample walk's card** stands at the foot of the window, at the left (it used to hang off the top, where the
+  rail's way back is).
+- What's saved while a shoot's page is open (a new shoot, a new name) shows in the list beside it. A popup takes its
+  own Escape first, so the page behind it stays. Fixed with it: The Eye's Overview no longer shows above the other
+  sections on a wide window (its two-column rule kept it on screen when put away).
+- A board, a layout, and a shoot opened from the Overview use the whole window, with no rail.
+- Code: The Eye `components/beside.js`, `components/front-split.js`, `styles/desktop-beside.css`; Rounds
+  `components/list-pane.js`, `pages/today-stacked.js`, `styles/desktop-beside.css`; Ref `styles/desktop-board.css`;
+  Layouts `styles/desktop-editor.css`, `components/tray-move.js`. Tests: `tests/e2e/wide-side-by-side.spec.mjs`, and
+  `tests/e2e/wide-sample-parts.spec.mjs`, which walks the sample shoot on a wide window and compares every pane with
+  the phone's screen part for part.
 
 **The Mac app's own window (Live, 5 Dec, Starky: "a styled frame like the rest of my apps, not the classic mac frame").**
 His house rule for every Mac app (taste.md, "Its own window out of full screen"), in this suite's parts:

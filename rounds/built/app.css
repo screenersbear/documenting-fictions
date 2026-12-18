@@ -48,6 +48,9 @@
 .df-walk-btns { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; }
 .df-walk-main { height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #313D45; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
 .df-walk-end { height: 44px; padding: 0 12px; border: 0; background: none; color: #5C666D; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
+.df-walk { left: 24px; right: auto; bottom: 24px !important; width: 440px; margin: 0; }
+}
 
 /* ---- styles/shared/backup.css ---- */
 .dfb-dim { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-end; justify-content: center; background: rgba(49, 61, 69, 0); transition: background .2s; }
@@ -741,10 +744,13 @@ padding: 28px 0; border-top: 0; border-right: 1px solid #E1E1DC; box-shadow: non
 .sheet-overlay { align-items: center; }
 .sheet-overlay > .sheet { border-radius: 14px; }
 }
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+:is(button, [role="button"], [role="tab"], summary, select, label[for]):not(:disabled) { cursor: pointer; }
+}
 
 /* ---- styles/desktop.css ---- */
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
-.frame { left: var(--rail); right: 0; }
+.frame { left: var(--rail); right: 0; height: calc(var(--app-h) - var(--nb-top)); }
 body:has(> .nav-bar[hidden]) .frame { left: 0; }
 .scroll { padding: 0 var(--desk-side) 48px; }
 .band { margin: 0 calc(-1 * var(--desk-side)) 53px; padding-left: var(--desk-side); padding-right: 40px; }
@@ -753,4 +759,41 @@ body:has(> .nav-bar[hidden]) .frame { left: 0; }
 .scroll > :not(.band) { max-width: 880px; }
 .scroll > :is([data-people], .list-head, .people-find, [data-sort-row], .look-alike) { max-width: none; }
 .people-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 24px; }
+}
+
+/* ---- styles/desktop-beside.css ---- */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 1100px) and (min-height: 600px) and (pointer: coarse) {
+:root { --beside: 1; --list-w: 480px; --under-band: 133.4px; }
+html[data-beside] .list-pane { position: absolute; left: 0; top: 0; bottom: 0; width: var(--list-w); box-sizing: border-box; border-right: 1px solid #E1E1DC; background: var(--paper); }
+html[data-beside] .list-pane .scroll { padding: calc(var(--under-band) + 12px) 24px 48px 48px; }
+html[data-beside] .list-pane .band { position: fixed; z-index: 5; left: var(--rail); right: 0; top: var(--nb-top); margin: 0; }
+html[data-beside] .list-pane .people-grid { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+html[data-beside] .list-pane .stack-item.is-open { box-shadow: 0 0 0 2px var(--text); }
+html[data-beside] .list-pane .person-card.is-open .ph { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--text); }
+html[data-beside] .list-pane :is(.prom-row, .today-prom).is-open { background: #FFFFFF; box-shadow: inset 4px 0 0 var(--text); }
+html[data-beside] .list-pane .prom-row.is-open { margin: 0 -24px 0 -16px; padding-left: 16px; padding-right: 24px; width: auto; }
+.stack-col { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+.stack-item { position: relative; overflow: hidden; padding-bottom: 16px; border-radius: 6px; background: var(--card); box-shadow: 0 1px 0 #E1E1DC, 0 10px 24px rgba(49, 61, 69, .10); }
+.stack-item .card-top { position: relative; top: 0; left: 0; right: 0; }
+.stack-item .card.top { border-radius: 0; box-shadow: none; }
+.stack-item .today-btns { margin: 0 20px; }
+html[data-beside] .frame > .paper { left: var(--list-w); top: var(--under-band); }
+html[data-beside] #view .scroll { position: relative; padding: 20px 48px 48px 40px; }
+html[data-beside] #view .scroll > :not(.band) { max-width: none; }
+html[data-beside] #view .band-short { position: absolute; z-index: 1; left: auto; right: 46px; top: 16px; display: block; height: auto; margin: 0; padding: 0; background: none; color: var(--text); }
+html[data-beside] #view .band-short::before, html[data-beside] #view .band-short::after { content: none; }
+html[data-beside] #view .band-short > :is(a.ring-btn, .band-line) { display: none; }
+html[data-beside] #view .person-top { display: block; margin-top: 0; padding-right: 56px; }
+html[data-beside] #view .person-photo-btn { float: left; margin: 0 20px 0 0; }
+html[data-beside] #view .person-name { margin-top: 0; }
+html[data-beside] #view .person-cols, html[data-beside] #view .person-top ~ :not(.person-acts, .band) { clear: both; }
+}
+@media (min-width: 1312px) and (hover: hover) and (pointer: fine), (min-width: 1312px) and (min-height: 600px) and (pointer: coarse) {
+html[data-beside] #view .person-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; align-items: start; margin-top: 28px; }
+html[data-beside] #view .person-col > :first-child { margin-top: 0; }
+}
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+:is(.prom-row, .done-today-row, .so-far-row:is(button)):hover { background: #EFEFEA; }
+.person-card:hover .person-card-name { text-decoration: underline; text-underline-offset: 3px; }
+.card.top, .person-card, .prom-row, .today-prom, .done-today-row, button.so-far-row { cursor: pointer; }
 }

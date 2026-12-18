@@ -274,6 +274,7 @@ to{transform:translate(260%)skew(-20deg)}}
 .df-walk-btns{justify-content:flex-end;align-items:center;gap:4px;margin-top:10px;display:flex}
 .df-walk-main{color:#fff;height:44px;font:inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:#313d45;border:0;border-radius:8px;padding:0 18px;font-size:13px;font-weight:700}
 .df-walk-end{color:#5c666d;height:44px;font:inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:0 0;border:0;padding:0 12px;font-size:12px;font-weight:700}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine),(min-width:700px) and (min-height:600px) and (pointer:coarse){.df-walk{width:440px;margin:0;left:24px;right:auto;bottom:24px!important}}
 .dfb-dim{z-index:2000;background:#313d4500;justify-content:center;align-items:flex-end;transition:background .2s;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}
 .dfb-dim.in{background:#313d4580}
 .dfb-sheet{overscroll-behavior-y:none;box-sizing:border-box;width:100%;max-width:480px;max-height:calc(100% - 40px);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));color:#313d45;text-align:left;background:#fff;border-radius:20px 20px 0 0;transition:transform .22s ease-out;overflow-y:auto;transform:translateY(100%)}
@@ -2364,6 +2365,8 @@ html.df-suite .tabbar{flex-direction:column;align-items:center;padding:28px 0}
 .nav-dock{display:none}
 .sheet-overlay{align-items:center}
 .sheet-overlay>.sheet{border-radius:14px}}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){:-webkit-any(button,[role=button],[role=tab],summary,select,label[for]):not(:disabled){cursor:pointer}
+button:not(:disabled),[role=button]:not(:disabled),[role=tab]:not(:disabled),summary:not(:disabled),select:not(:disabled),label[for]:not(:disabled){cursor:pointer}}
 input[type=date],input[type=time]{min-height:32px}
 input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:24px}
 input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:24px}
@@ -2373,7 +2376,7 @@ input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:24px}
 .band-mark{left:48px}
 .band-line{left:140px;right:48px}
 .shoot-status-rows{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));column-gap:40px;display:grid}
-#view-overview{grid-template-columns:minmax(360px,520px) minmax(0,1fr);align-items:start;column-gap:48px;display:grid}
+#view-overview:not([hidden]){grid-template-columns:minmax(360px,520px) minmax(0,1fr);align-items:start;column-gap:48px;display:grid}
 #view-overview>.band{grid-column:1/-1}
 .overview-col{min-width:0;display:block}
 .overview-col .mini-list,.overview-col .upcoming-subheading-rows{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:40px;display:grid}
@@ -2387,6 +2390,41 @@ input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:24px}
 .modal-overlay:not(#shootModalOverlay):not(#shootModeOverlay){justify-content:center;align-items:center}
 .modal-overlay:not(#shootModalOverlay):not(#shootModeOverlay)>.modal{border-radius:14px;max-width:620px}}
 @media (max-width:999px) and (min-width:700px) and (min-height:600px) and (pointer:coarse){#view-overview{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine),(min-width:1100px) and (min-height:600px) and (pointer:coarse){:root{--beside:1;--list-w:400px;--under-band:calc(var(--nb-top) + 133.4px)}
+html[data-beside] #app>.view:not([hidden]){left:var(--rail);box-sizing:border-box;width:var(--list-w);padding:calc(var(--under-band) + 12px) 24px 48px 48px;overscroll-behavior:none;border-right:1px solid var(--line);background:var(--paper);position:fixed;top:0;bottom:0;overflow-x:hidden;overflow-y:auto}
+html[data-beside] #app>.view:not([hidden])>.band{z-index:2;left:var(--rail);margin:0;position:fixed;top:0;right:0}
+html[data-beside] :-webkit-any(.shoot-status-rows:not([hidden]),#archiveList){display:block}
+html[data-beside] .shoot-status-rows:not([hidden]),html[data-beside] #archiveList{display:block}
+html[data-beside] .shoot-row.is-open{box-shadow:inset 4px 0 0 var(--text);background:#fff;border-bottom-color:#0000;margin:0 -24px 0 -16px;padding-left:16px;padding-right:24px}
+html[data-beside] #shootModalOverlay{left:calc(var(--rail) + var(--list-w));top:var(--under-band)}
+html[data-beside] #shootModalOverlay>.modal:not(#df-x){--shoot-side:0px;padding:20px 48px 120px 40px}
+html[data-beside] #shootModalOverlay .shoot-band{height:0;color:var(--text);background:0 0;margin:0}
+html[data-beside] #shootModalOverlay .shoot-band:after{content:none}
+html[data-beside] #shootModalOverlay .shoot-band .ring-btn{top:-4px}
+html[data-beside] #shootBandMore{right:-2px}
+html[data-beside] #shootModalOverlay.on-front :-webkit-any(#shootBandBack,.shoot-band-line){display:none}
+html[data-beside] #shootModalOverlay.on-front #shootBandBack,html[data-beside] #shootModalOverlay.on-front .shoot-band-line{display:none}
+html[data-beside] #shootModalOverlay:not(.on-front) .shoot-band{height:44px;margin-bottom:12px}
+html[data-beside] #shootModalOverlay:not(.on-front) #shootBandBack{left:-2px}
+html[data-beside] #shootModalOverlay:not(.on-front) .shoot-band-line{color:var(--text);top:11px;left:54px;right:54px}
+html[data-beside] #shootModalOverlay .shoot-band-line .band-rule{background:var(--text)}
+html[data-beside] #shootModalOverlay #shootFront .shoot-front-title{padding-right:56px}
+html[data-beside] #shootModalOverlay:not(.on-front) #shootForm{max-width:760px}
+#shootModalOverlay.on-front>.modal:not(#df-x){--shoot-side:max(48px, calc(50% - 560px))}
+#shootModalOverlay.on-front #shootFront{column-count:2;column-gap:40px}
+#shootModalOverlay.on-front #shootFront>:-webkit-any(.shoot-front-title,.shoot-front-when){column-span:all}
+#shootModalOverlay.on-front #shootFront>.shoot-front-title,#shootModalOverlay.on-front #shootFront>.shoot-front-when{column-span:all}
+#shootModalOverlay.on-front #shootFront>.shoot-front-when{margin-bottom:18px}
+#shootModalOverlay.on-front #shootFront .col-two{break-before:column;-webkit-column-break-before:always;margin-top:0}
+#shootModalOverlay.on-front #shootFront>:not(.shoot-front-cards),#shootModalOverlay.on-front #shootFrontCards>*{break-inside:avoid}
+#shootModalOverlay.on-front #shootFront>.status-card{width:100%}
+#shootModalOverlay.on-front .shoot-next{padding-left:calc(50% + 20px);padding-right:max(48px,50% - 560px)}
+html[data-beside] #shootModalOverlay .shoot-next{padding-left:40px;padding-right:48px}
+html[data-beside] #shootModalOverlay.on-front .shoot-next{padding-left:calc(50% + 16px)}}
+@media (min-width:1100px) and (max-width:1271.98px){html[data-beside] #shootModalOverlay.on-front #shootFront{column-count:auto}
+html[data-beside] #shootModalOverlay.on-front #shootFront .col-two{break-before:auto;-webkit-column-break-before:auto;margin-top:16px}
+html[data-beside] #shootModalOverlay.on-front .shoot-next{padding-left:40px}}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){.shoot-row:not(.is-open):hover{background:#efefea;box-shadow:-12px 0 #efefea,12px 0 #efefea}}
 #shootModalOverlay{--mother-w:0px}
 #shootModalOverlay.has-mother{--mother-w:64px}
 #shootModalOverlay.has-mother.mother-open{--mother-w:380px}

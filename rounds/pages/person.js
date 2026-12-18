@@ -9,7 +9,9 @@
 // and SO FAR, everything done with them (pages/so-far.js, thanks/06). In
 // the suite, EVERYTHING WITH <NAME>, IN ALL FOUR at the bottom opens their
 // page on the shelf (connect/08). The ... menu: Edit, a photo, Yes, Add a
-// promise, Merge with..., Let go and Delete.
+// promise, Merge with..., Let go and Delete. The two halves under the name
+// (.person-col: the next move and ADD A MOMENT; SO FAR) stand side by side on
+// a wide window (styles/desktop-beside.css, 18 Dec); on a phone they're one column.
 import { shortBandHtml } from '../components/band.js';
 import { photoHtml, fillPhotos } from '../components/photo.js';
 import { miniHtml } from '../components/marks.js';
@@ -73,12 +75,13 @@ export async function personScreen(view, id) {
     </div>
     ${actsHtml(p, asks)}
     ${asks ? await pitchHtml(p, pitched) : ''}
+    <div class="person-cols"><div class="person-col">
     ${next ? `<div class="person-next"><button type="button" class="person-next-main" data-move>${miniHtml(moveLook(p.next))}<span class="person-next-what">${esc(phrase(p.next.kind, p.name, p.next.year))} ${CHEV_SMALL}</span></button>
       <label class="person-next-when">${CALENDAR}<span class="person-next-day-words">${esc(dueWords(whenDue(p.next, week, dayOf()), dayOf()))}</span><input type="date" class="person-next-day" data-move-day min="${esc(dayOf())}" value="${esc(p.next.due)}" aria-label="Pick a day for it" /></label></div>`
       : `<p class="person-rest note">${esc(restHtml(p))}</p>`}
     ${personPromisesHtml(p)}
     <button type="button" class="btn secondary person-moment" data-moment>Add a moment</button>
-    ${soFarHtml(rows, p)}
+    </div><div class="person-col">${soFarHtml(rows, p)}</div></div>
   </div></div>`;
   fillPhotos(view, [p]);
   const screen = view.querySelector('.screen');
