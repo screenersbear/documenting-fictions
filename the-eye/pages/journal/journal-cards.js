@@ -14,7 +14,8 @@ window.EyeParts.addJournalCards = function addJournalCards(ed) {
     block.dataset.entryId = e.id;
     const linkedShoot = e.sourceShootId ? ed.state.shoots.find(s => s.id === e.sourceShootId) : null;
     const when = e.createdAt ? ed.rowDate(e.createdAt, ed.todayStr(), false) : '';
-    const label = ed.metaLine([linkedShoot ? `From ${ed.shootDisplayName(linkedShoot)}` : 'Journal entry', when]);
+    const kindWord = { season: 'Season check-in', pattern: 'Pattern' }[e.kind] || 'Journal entry';
+    const label = ed.metaLine([linkedShoot ? `From ${ed.shootDisplayName(linkedShoot)}` : kindWord, when]);
     const tags = (e.tags || []).map(t => `#${String(t).replace(/^#/, '')}`).join(' ');
     block.innerHTML = `
       <div class="journal-entry-words">

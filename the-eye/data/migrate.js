@@ -12,6 +12,11 @@ window.EyeParts.addMigrate = function addMigrate(ed) {
       createdAt: e.createdAt || ed.todayStr(),
     };
     if (e.sourceShootId) entry.sourceShootId = e.sourceShootId;
+    // A season check-in or a Pattern keeps its answers (components/season-check.js, lesson-echoes.js).
+    if (e.kind === 'season' || e.kind === 'pattern') {
+      ['kind', 'season', 'answers', 'finalPick', 'fromShootId', 'shootIds', 'why', 'tryNext', 'nextShootId']
+        .forEach((k) => { if (e[k] !== undefined) entry[k] = e[k]; });
+    }
     return entry;
   }
 
@@ -133,6 +138,7 @@ window.EyeParts.addMigrate = function addMigrate(ed) {
       secondShooterBrief: s.secondShooterBrief || '',
       shootGoals: s.shootGoals || '',
       elevatorPitch: s.elevatorPitch || '',
+      gotIt: s.gotIt || '',
       deliverables: s.deliverables || '',
       aspectRatios: ed.normalizeAspectRatios(s.aspectRatios),
       deliverableDestinations: s.deliverableDestinations || '',

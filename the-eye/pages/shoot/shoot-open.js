@@ -137,6 +137,7 @@ window.EyeParts.addShootOpen = function addShootOpen(ed) {
     document.getElementById('shootWorldNotes').value = s ? (s.worldNotes || '') : '';
     document.getElementById('shootGoals').value = s ? (s.shootGoals || '') : '';
     document.getElementById('shootElevatorPitch').value = s ? (s.elevatorPitch || '') : '';
+    document.getElementById('shootGotIt').value = s ? (s.gotIt || '') : '';
     document.getElementById('shootDeliverables').value = s ? (s.deliverables || '') : '';
     document.getElementById('shootDeliverableDestinations').value = s ? (s.deliverableDestinations || '') : '';
     const savedAspectRatios = s ? ed.normalizeAspectRatios(s.aspectRatios) : [];
@@ -154,6 +155,7 @@ window.EyeParts.addShootOpen = function addShootOpen(ed) {
     document.getElementById('shootCouldBeBetter').value = s ? (s.couldBeBetter || '') : '';
     document.getElementById('shootLessonsLearned').value = s ? (s.lessonsLearned || '') : '';
     ed.drawLessonsRef(!s || s.lessonsToRef !== false); // the lessons going to Ref, or kept (components/lessons-to-ref.js)
+    ed.drawLessonEcho(); // Run into this before? (pages/shoot/lesson-echo.js)
     document.getElementById('shootTalentDirections').value = s ? (s.talentDirections || '') : '';
     document.getElementById('shootTeamDirections').value = s ? (s.teamDirections || '') : '';
     document.getElementById('shootShootingNotes').value = s ? (s.shootingNotes || '') : '';

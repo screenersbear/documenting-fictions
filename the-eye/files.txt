@@ -94,6 +94,7 @@ built/app.css smaller
   styles/toast.css
   styles/stats-tab.css
   styles/regions-map.css
+  styles/hired-for.css
   styles/stats-detail.css
   styles/stat-box-detail.css
   styles/project-popup.css
@@ -137,6 +138,10 @@ built/app.css smaller
   styles/wild-card-shots.css
   styles/profile-photos.css
   styles/remind-sheet.css
+  styles/growth-sheets.css
+  styles/lesson-echo.css
+  styles/board-compare.css
+  styles/journal-waiting.css
   styles/starter-lists.css
   styles/shared/desktop.css
   styles/date-fields.css
@@ -178,6 +183,9 @@ built/markup.js
   pages/overview/claude-inbox-sheet.html
   pages/app-menu/starter-lists.html
   pages/selects/remind-sheet.html
+  pages/notices/season-check.html
+  pages/shoot/dig-sheet.html
+  pages/shoot/board-compare.html
   pages/app-menu/delete-all.html
   pages/concept-helper/helper.html
   pages/reflection-helper/helper.html
@@ -246,6 +254,11 @@ built/app.js smaller
   components/profile-photos.js
   components/idea-shots.js
   components/wild-card-shots.js
+  components/season-check.js
+  components/lesson-echoes.js
+  components/board-compare.js
+  components/hired-for.js
+  components/board-shoot.js
   components/starter-drafts.js
   components/starter-lists.js
   components/idea-fit.js
@@ -385,6 +398,11 @@ built/app.js smaller
   pages/shoot/status-card.js
   pages/selects/selects-acts.js
   pages/selects/remind-sheet.js
+  pages/notices/season-check.js
+  pages/shoot/dig-sheet.js
+  pages/shoot/lesson-echo.js
+  pages/shoot/board-compare.js
+  pages/journal/journal-waiting.js
   components/toast.js
   components/confirm.js
   components/load-lib.js
@@ -423,6 +441,7 @@ built/app.js smaller
   components/stats-words.js
   pages/stats/stats-tab.js
   pages/stats/regions-map.js
+  pages/stats/hired-for-page.js
   pages/stats/stats-pages.js
   components/render-all.js
   components/sync-shape.js
@@ -434,6 +453,7 @@ built/app.js smaller
   pages/shoot-mode/clock.js
   pages/shoot-mode/golden-hour.js
   pages/shoot-mode/last-time.js
+  pages/shoot-mode/try-next.js
   pages/new-shoot/last-time-notes.js
   pages/shoot-mode/quick-review.js
   pages/shoot-mode/wild-card.js

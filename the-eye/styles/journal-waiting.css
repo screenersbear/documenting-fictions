@@ -1,0 +1,14 @@
+/* Waiting on you, at the top of Reflections (pages/journal/journal-waiting.js):
+   a small quiet heading, then a row for each check-in or lesson to dig
+   into, its name over a quiet line, with Answer in ink on the right. */
+.journal-waiting { margin: 0 0 16px; }
+.journal-waiting[hidden] { display: none; }
+.journal-waiting-head { margin: 0 0 4px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.journal-waiting-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.journal-waiting-words { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.journal-waiting-name { font: 400 16px/21px var(--ui); color: var(--text); overflow-wrap: anywhere; }
+.journal-waiting-line { font: 400 13px/18px var(--ui); color: var(--dim); }
+.journal-waiting .journal-waiting-go {
+  flex: none; height: 36px; min-height: 0; margin: 0; padding: 0 14px; border: 0; border-radius: 8px; background: var(--text); color: #FAFAF7; box-shadow: none;
+  font: 700 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+}

@@ -48,6 +48,7 @@ window.EyeParts.addPdfDetails = function addPdfDetails(ed, pdf) {
       ['Brief for the second shooter: ', pdf.s.secondShooterBrief, 'secondShooterBrief'],
       ['Concept: ', pdf.s.premise, 'premise'],
       ['Elevator pitch: ', pdf.s.elevatorPitch, 'elevatorPitch'],
+      ["How you'll know you got it: ", pdf.s.gotIt, 'gotIt'],
       [`${ed.storyBoxLabel(pdf.s.category, 'character')}: `, pdf.s.character, 'character'],
       [`${ed.storyBoxLabel(pdf.s.category, 'worldNotes')}: `, pdf.s.worldNotes, 'worldNotes'],
       ['Shoot goals: ', pdf.s.shootGoals, 'shootGoals'],

@@ -251,13 +251,26 @@ window.EyeParts.addShootMoodboard = function addShootMoodboard(ed) {
       r.readAsDataURL(new Blob([c.bytes], { type: c.type || 'image/jpeg' }));
     }).catch(() => {});
   }
-  // On the way in: which shoots have boards, any shot since frozen, and a
-  // new shoot from a board that never got made (left over a day) dropped.
+  // On the way in: which shoots have boards, any shot since frozen, a new
+  // shoot from a board that never got made (left over a day) dropped, and
+  // the shoots Ref's Start a shoot for them asked for made
+  // (components/board-shoot.js).
   if (ed.refApi) {
     ed.refBoardsReady = loadRefBoardShoots().then(links => {
-      const stale = links.filter(l => l.pending && Date.now() - Date.parse(l.createdAt) > 86400000).map(l => l.id);
+      const stale = ed.staleBoardLinks(links, Date.now());
       if (stale.length) ed.refApi.dropLinks(stale).catch(() => {});
+      const make = ed.boardShootsToMake(links);
+      if (!make.length) return links;
+      make.forEach((l) => {
+        const shoot = ed.shootFromBoardLink(l);
+        ed.state.shoots.push(shoot);
+        l.toId = shoot.id;
+        l.pending = false;
+      });
+      ed.saveState();
+      return Promise.all(make.map(l => ed.refApi.saveLink({ ...l, makeShoot: false }))).then(loadRefBoardShoots);
+    }).then(() => {
       if (ed.refBoardShootIds.size) { ed.renderAll(); freezeShotBoards(); }
-    });
+    }).catch(() => {});
   }
 };

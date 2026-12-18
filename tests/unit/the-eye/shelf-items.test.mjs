@@ -134,3 +134,13 @@ describe('tellShelf', () => {
     expect(() => ed.tellShelf()).not.toThrow();
   });
 });
+
+describe('the season check-in and lessons that came back on the list (Starky, 18 Dec)', () => {
+  it('names the check-in, opening the front page, and a lesson to dig into, opening its shoot', () => {
+    const ed = app([], [{ kind: 'season', id: '2026-09', name: 'Fall 2026' }, { kind: 'dig', id: 's1', name: 'Rooftop' }]);
+    expect(ed.shelfItems()).toEqual([
+      { title: 'Fall 2026 check-in', line: 'Four short questions about the season', from: '2026-11-13', params: { at: 'overview' } },
+      { title: 'Rooftop', line: 'A lesson came back', from: '2026-11-13', params: { shoot: 's1' } },
+    ]);
+  });
+});

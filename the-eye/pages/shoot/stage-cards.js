@@ -105,7 +105,7 @@ window.EyeParts.addShootStageCards = function addShootStageCards(ed) {
     const reflect = reflectionCard(s);
     const covered = reflect ? ['reflection'] : [];
     if (s.status === 'captured') return { html: reflect + proofsCard(s, c) + onSet(s), onFront: covered };
-    if (IN_THE_EDIT.includes(s.status)) return { html: reflect + deadlineCard(s) + finalImagesCard(s, c), onFront: [...covered, 'finalImages'] };
+    if (IN_THE_EDIT.includes(s.status)) return { html: reflect + deadlineCard(s) + finalImagesCard(s, c) + ed.compareCardHtml(s, c), onFront: [...covered, 'finalImages'] };
     // Delivered or archived: its report (report-cards.js).
     return ed.drawReportCards(s, c, reflect);
   }
