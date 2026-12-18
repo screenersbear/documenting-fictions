@@ -1,9 +1,13 @@
-// Dragging photos up from the tray onto a frame, and the tray's swell
-// under the finger (like the Dock on a Mac).
+// Dragging photos from the tray onto a frame, and the tray's swell under the
+// finger (like the Dock on a Mac). The tray is a row under the page on a
+// phone, and a column at the page's left on a wide window (Starky, 18 Dec;
+// styles/desktop-editor.css): there a photo lifts out toward the right, the
+// column scrolls up and down, and nothing swells (components/tray-move.js).
 import { SLIDE_W } from '../data/formats.js';
 import { newFrame } from '../data/templates.js';
 import { slideBox } from '../data/slide-layouts.js';
 import { clamp } from '../components/util.js';
+import { trayMove, trayRoom } from '../components/tray-move.js';
 
 export function addTrayDrag(ed) {
   Object.assign(ed, { dropAt, setDropTarget });
@@ -34,9 +38,11 @@ export function addTrayDrag(ed) {
   // sideways scrolls the row (with a flick), a finger going up lifts a photo
   // out to drop on a frame, and a tap places it.
   const trayList = () => ed.trayEl.querySelector('[data-tray-list]');
+  // The styles say when the tray is the column at the left (--beside: 1 in their media query).
+  const column = () => getComputedStyle(document.documentElement).getPropertyValue('--beside').trim() === '1';
   const trayMax = (list) => {
     const last = list.querySelector('.tray-item:last-child');
-    return last ? Math.max(0, last.offsetLeft + last.offsetWidth + 2 - list.clientWidth) : 0;
+    return trayRoom(column(), { scrollHeight: list.scrollHeight, clientHeight: list.clientHeight, clientWidth: list.clientWidth, lastEnd: last ? last.offsetLeft + last.offsetWidth + 2 : 0 });
   };
   let trayInertia = 0;
   function stopTrayGlide() {
@@ -65,7 +71,7 @@ export function addTrayDrag(ed) {
     const item = e.target.closest('.tray-item');
     trayDrag.rec = {
       pid: item ? item.dataset.pid : null, id: e.pointerId, x0: e.clientX, y0: e.clientY, item, list, mode: null,
-      sl: list.scrollLeft, samples: [{ t: performance.now(), x: e.clientX }],
+      sl: list.scrollLeft, st: list.scrollTop, column: column(), samples: [{ t: performance.now(), x: e.clientX }],
     };
     trayDrag.suppressClick = false;
     if (e.pointerType !== 'mouse') traySwell(e.clientX);
@@ -75,10 +81,8 @@ export function addTrayDrag(ed) {
     if (!r || r.id !== e.pointerId) return;
     const dx = e.clientX - r.x0;
     if (!r.mode) {
-      const up = r.y0 - e.clientY;
-      if (r.item && up >= 12 && up >= Math.abs(dx)) r.mode = 'drag';
-      else if (Math.abs(dx) >= 6 && Math.abs(dx) >= Math.abs(e.clientY - r.y0)) r.mode = 'scroll';
-      else return;
+      r.mode = trayMove(dx, e.clientY - r.y0, !!r.item, r.column);
+      if (!r.mode) return;
       try {
         ed.trayEl.setPointerCapture(e.pointerId);
       } catch {}
@@ -91,6 +95,7 @@ export function addTrayDrag(ed) {
         trayDrag.ghost = ghost;
       }
     }
+    if (r.mode === 'scroll' && r.column) { r.list.scrollTop = clamp(r.st - (e.clientY - r.y0), 0, trayMax(r.list)); return; }
     if (r.mode === 'scroll') {
       r.list.scrollLeft = clamp(r.sl - dx, 0, trayMax(r.list));
       r.samples.push({ t: performance.now(), x: e.clientX });
@@ -114,7 +119,7 @@ export function addTrayDrag(ed) {
       const a = r.samples[0];
       const b = r.samples[r.samples.length - 1];
       const dt = b.t - a.t;
-      if (e.type === 'pointerup' && dt > 0 && performance.now() - b.t < 60) trayGlide(r.list, (b.x - a.x) / dt);
+      if (!r.column && e.type === 'pointerup' && dt > 0 && performance.now() - b.t < 60) trayGlide(r.list, (b.x - a.x) / dt);
       return;
     }
     if (trayDrag.ghost) trayDrag.ghost.remove();
@@ -150,7 +155,7 @@ export function addTrayDrag(ed) {
   let swellX = null;
   let swellRaf = 0;
   function traySwell(x) {
-    swellX = x;
+    swellX = column() ? null : x; // the swell is the row's: a column's photos stay as they are
     if (!swellRaf) swellRaf = requestAnimationFrame(applySwell);
   }
   function applySwell() {

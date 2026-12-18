@@ -10,6 +10,7 @@ import './components/no-zoom.js';
 import { closeAllSheets } from './components/sheet.js';
 import { hideToast, toast } from './components/toast.js';
 import { showSection, markSection } from './components/navbar.js';
+import { sawSection, keepList, markList, dropList } from './components/list-pane.js';
 import { esc } from './components/util.js';
 import { drawSection } from './pages/sections.js';
 import { personScreen } from './pages/person.js';
@@ -48,15 +49,22 @@ async function route() {
   let m;
   try {
     if (h in SECTION) {
+      dropList();
       await drawSection(SECTION[h], view);
-      if (mine === token) showSection(SECTION[h], true);
+      if (mine === token) { sawSection(SECTION[h]); showSection(SECTION[h], true); }
     } else if ((m = h.match(/^\/person\/(.+)$/))) {
-      await personScreen(view, decodeURIComponent(m[1]));
-      if (mine === token) showSection(1);
+      const id = decodeURIComponent(m[1]);
+      // On a wide window the list it was opened from stays in view beside it (components/list-pane.js).
+      const kept = keepList(id, () => personScreen(view, id).then(() => view.querySelector('.screen')?.classList.add('still')));
+      await personScreen(view, id);
+      await kept;
+      if (mine === token) { showSection(1); markList(); }
     } else if (h === '/dream') {
+      dropList();
       await dreamScreen(view);
       if (mine === token) showSection(1);
     } else if (h === '/messages') {
+      dropList();
       await messagesScreen(view);
       if (mine === token) showSection(-1);
     } else location.replace('#/today');
