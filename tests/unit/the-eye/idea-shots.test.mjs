@@ -28,13 +28,13 @@ describe('ideaKindName', () => {
 describe('ideasToShow', () => {
   it('the ones not put away, newest change first, cleaned', () => {
     const got = ed.ideasToShow([
-      { id: 'a', name: ' A ', kind: 'prop', note: ' n ', photoIds: ['p', '', null], updatedAt: '2026-12-01' },
+      { id: 'a', name: ' A ', kind: 'prop', note: ' n ', photoIds: ['p', '', null], updatedAt: '2026-12-01', createdAt: ' 2026-11-01T10:00:00Z ' },
       { id: 'b', name: 'B', putAway: true, updatedAt: '2026-12-09' },
       { id: 'c', name: '', kind: 'nope', updatedAt: '2026-12-05' },
     ]);
     expect(got).toEqual([
-      { id: 'c', name: 'New idea', kind: '', note: '', photoIds: [], tags: [] },
-      { id: 'a', name: 'A', kind: 'prop', note: 'n', photoIds: ['p'], tags: [] },
+      { id: 'c', name: 'New idea', kind: '', note: '', photoIds: [], tags: [], createdAt: '' },
+      { id: 'a', name: 'A', kind: 'prop', note: 'n', photoIds: ['p'], tags: [], createdAt: '2026-11-01T10:00:00Z' },
     ]);
   });
   it('leaves out records with no id', () => {

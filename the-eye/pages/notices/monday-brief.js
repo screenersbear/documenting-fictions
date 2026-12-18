@@ -33,6 +33,9 @@ window.EyeParts.addNoticesMondayBrief = function addNoticesMondayBrief(ed) {
   function mondayBriefDue() {
     const today = mondayBriefWaiting();
     if (!today) return null;
+    // A season's first Monday: the season check-in comes in its place
+    // (components/season-check.js).
+    if (ed.seasonTakesMonday()) return null;
     const end = ed.parseShootDate(today);
     end.setDate(end.getDate() - 1);
     const start = new Date(end);

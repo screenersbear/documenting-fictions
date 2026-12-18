@@ -63,6 +63,15 @@ export function triedOn(ideaId, shoots, name) {
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
 
+// The ideas to try split by whether The Eye has them tried on a shoot yet
+// (Starky, 18 Dec): { toTry, tried }, each in the order given.
+export function splitTried(ideas, shoots) {
+  const done = new Set();
+  for (const s of list(shoots)) for (const t of list(s && s.triedIdeas)) if (t && text(t.id)) done.add(t.id);
+  const all = list(ideas);
+  return { toTry: all.filter((i) => !done.has(i.id)), tried: all.filter((i) => done.has(i.id)) };
+}
+
 // Where The Eye keeps a shoot's finals (its database, starky-moodboards).
 export const finalsKey = (shootId) => `${shootId}__final`;
 

@@ -32,6 +32,7 @@ import { addGestures } from './editor-gestures.js';
 import { addDragEnd } from './editor-drag-end.js';
 import { addTrayDrag } from './editor-tray-drag.js';
 import { addKeys } from './editor-keys.js';
+import { showLayoutPitch } from '../components/layout-pitch.js';
 
 
 export async function mountEditor(view, id) {
@@ -269,6 +270,7 @@ export async function mountEditor(view, id) {
   ed.fitTo(ed.startMode(), 0);
   ed.render();
   if (!p.thumb) thumbSoon();
+  showLayoutPitch(ed, p); // the shoot's elevator pitch under the name (18 Dec)
 
   // Testing aid only: lets a test drive the editor without a camera roll.
   window.__editor = { p, photos, importInto: ed.importInto, render: ed.render, commit, undo, redo, get z() { return ed.z; }, get spread() { return ed.spread; }, get flipping() { return ed.flipping; }, setZoom: ed.setZoom, fitTo: ed.fitTo, select: ed.select, openSwap: ed.openSwap, flipTo: ed.flipTo, showSlide: ed.showSlide, addSlideNow: ed.addSlideNow };

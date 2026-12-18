@@ -1,0 +1,18 @@
+<!-- Compare with the mood board (pages/shoot/board-compare.js): the board in one strip on top, the finals in another below, each swiping on its own, and a plain note under them. -->
+<div id="boardCompareOverlay" class="modal-overlay options-overlay app-menu-overlay" hidden>
+  <div class="modal app-menu-modal opt-sheet growth-sheet compare-sheet" role="dialog" aria-modal="true" aria-labelledby="boardCompareTitle">
+    <header class="opt-sheet-head">
+      <h2 class="app-menu-header" id="boardCompareTitle">Compare</h2>
+      <button type="button" class="icon-btn close-btn opt-close" id="boardCompareCloseBtn" aria-label="Close"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="opt-sheet-body">
+      <p class="growth-intro" id="boardCompareShoot"></p>
+      <div class="compare-strip-head"><span class="growth-label">Mood board</span><span class="compare-place" id="compareBoardPlace"></span></div>
+      <div class="compare-strip" id="compareBoardStrip"></div>
+      <div class="compare-strip-head"><span class="growth-label">Finals</span><span class="compare-place" id="compareFinalsPlace"></span></div>
+      <div class="compare-strip" id="compareFinalsStrip"></div>
+      <label class="growth-label" for="compareNote">Note</label>
+      <textarea class="growth-text" id="compareNote" rows="3" maxlength="4000" placeholder="Add a note"></textarea>
+    </div>
+  </div>
+</div>

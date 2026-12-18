@@ -25,6 +25,9 @@ import { addTextBoxes } from './board-text.js';
 import { addExport } from './board-export.js';
 import { addFromPhone, BOARD_TRAY } from './board-phone.js';
 import { addPageDrag } from './board-pages-drag.js';
+import { showBoardPitch } from '../components/board-pitch.js';
+import { addReady } from './board-ready.js';
+import { labelOf } from '../data/page-labels.js';
 
 const session = () => { try { return window.sessionStorage; } catch { return null; } };
 
@@ -46,6 +49,7 @@ export async function boardScreen(view, id) {
   const tool = (t, icon, label) => `<button type="button" class="tool" data-t="${t}">${ICONS[icon]}<span>${label}</span></button>`;
   // Opened from a shoot's Open in Ref: Back goes back to that shoot (Starky, 21 Nov).
   const eyeShoot = returnFor(session(), board.id);
+  ed.eyeShoot = eyeShoot;
   const back = eyeShoot && window.DFData && window.DFData.notebookUrl('the-eye', { shoot: eyeShoot });
   view.innerHTML = `
     <div class="screen editor">
@@ -55,6 +59,7 @@ export async function boardScreen(view, id) {
         <span class="count" data-at></span>
         <button type="button" class="ed-add" data-add>${ICONS.plus}Add a page</button>
       </div>
+      <p class="board-pitch" data-pitch hidden></p>
       <div class="stage" data-stage></div>
       <div class="tpanel" data-tpanel hidden></div>
       <div class="tray-box" data-tray-box>
@@ -74,7 +79,8 @@ export async function boardScreen(view, id) {
   async function drawPage(turn = 0) {
     const token = ++drawToken;
     view.querySelector('[data-rename]').textContent = board.name;
-    view.querySelector('[data-at]').textContent = `Page ${ed.at + 1} of ${board.pages.length}`;
+    const label = labelOf(page());
+    view.querySelector('[data-at]').textContent = `Page ${ed.at + 1} of ${board.pages.length}${label ? ` · ${label.name}` : ''}`;
     const el = await renderPage(board, page(), { selected: ed.sel, editing: true, mainHint: ed.tsel === 'main' });
     if (token !== drawToken || destroyed) return;
     fit(el);
@@ -161,6 +167,7 @@ export async function boardScreen(view, id) {
   addTools(ed);
   addTextBoxes(ed);
   addExport(ed);
+  addReady(ed);
   addFromPhone(ed);
   addPageDrag(ed);
   ed.setTray = (id) => { tray = id; drawTray(); };
@@ -208,6 +215,7 @@ export async function boardScreen(view, id) {
   paintUndo();
   await drawPage();
   drawTray();
+  showBoardPitch(view.querySelector('[data-pitch]'), board.id, eyeShoot).then(() => { if (!destroyed) onResize(); });
   // Leaving a board that changed: a shoot it was sent to gets its pages drawn again.
   return () => {
     destroyed = true;

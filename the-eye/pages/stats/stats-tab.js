@@ -186,6 +186,7 @@ window.EyeParts.addStatsTab = function addStatsTab(ed) {
     { key: 'teamMembers', title: 'Team', build: buildTeamStats },
     { key: 'location', title: 'Locations', build: buildLocationStats },
     { key: 'regions', title: 'Regions', custom: true },
+    { key: 'hiredFor', title: 'Hired for, drawn to', custom: true }, // pages/stats/hired-for-page.js
     { key: 'status', title: 'Status', build: buildStatusStats },
   ];
   // Visual languages only while those tags are on (App options).
