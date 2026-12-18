@@ -358,7 +358,10 @@ test('Ref on a wide window: a board has its tray at the left, the page in the mi
   await putAll(page, 'boards', [{ id: 'b1', name: 'Test board', shape: 'letter-portrait', style: 'four', createdAt: now, updatedAt: now,
     pages: [{ template: 'lp-grid-4', images: [], title: 'Hello', text: 'Words' }, { template: 'lp-grid-4', images: [] }] }]);
   await page.goto('/ref/#/board/b1');
+  // (Everything the first page asked for has come: loading again mid-way would cut a font off, which WebKit reports.)
+  await page.waitForLoadState('networkidle').catch(() => {});
   await page.reload();
+  await page.waitForLoadState('networkidle').catch(() => {});
   await expect(page.locator('.editor .page')).toBeVisible();
   // The tray: a 372px column at the left, from under the band to the foot.
   const tray = await box(page, '.editor .tray-box');
