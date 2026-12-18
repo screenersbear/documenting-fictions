@@ -1,7 +1,7 @@
 // ref/components/board-pitch.js: the shoot's elevator pitch on its mood
 // board, one quiet line, read only (Starky, 18 Dec).
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { showBoardPitch } from '../../../ref/components/board-pitch.js';
+import { showBoardPitch, boardPitch } from '../../../ref/components/board-pitch.js';
 
 const line = () => { const p = document.createElement('p'); p.hidden = false; p.textContent = 'old'; return p; };
 const fake = (links, pitches) => ({
@@ -46,5 +46,19 @@ describe('showBoardPitch', () => {
     el = line();
     await showBoardPitch(el, 'b1');
     expect(el.hidden).toBe(true);
+  });
+});
+
+describe('boardPitch', () => {
+  it("gives the pitch for the board's shoots", async () => {
+    window.DFData = fake([{ toId: 's1' }], (ids, first) => `${ids.join('+')}/${first}`);
+    expect(await boardPitch('b1', 's1')).toBe('s1/s1');
+  });
+  it("is empty on a Ref on its own, or when the links can't be read", async () => {
+    expect(await boardPitch('b1')).toBe('');
+    window.DFData = { eyePitchOf: () => 'x' };
+    expect(await boardPitch('b1')).toBe('');
+    window.DFData = { linksWhere: async () => { throw new Error('no'); }, eyePitchOf: () => 'x' };
+    expect(await boardPitch('b1')).toBe('');
   });
 });

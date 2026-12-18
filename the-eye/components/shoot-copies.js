@@ -29,6 +29,7 @@ window.EyeParts.addShootCopies = function addShootCopies(ed) {
       character: '',
       shootGoals: '',
       elevatorPitch: '',
+      gotIt: '',
       deliverables: '',
       aspectRatios: [],
       deliverableDestinations: '',
@@ -103,6 +104,7 @@ window.EyeParts.addShootCopies = function addShootCopies(ed) {
     shoot.worldNotes = source.worldNotes || '';
     shoot.shootGoals = source.shootGoals || '';
     shoot.elevatorPitch = source.elevatorPitch || '';
+    shoot.gotIt = source.gotIt || '';
     shoot.deliverables = source.deliverables || '';
     shoot.aspectRatios = ed.normalizeAspectRatios(source.aspectRatios);
     shoot.deliverableDestinations = source.deliverableDestinations || '';

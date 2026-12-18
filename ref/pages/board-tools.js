@@ -1,6 +1,7 @@
 // The board's tools bar and the page's own buttons: the layout sheet, a new
-// page (its layout picked first, as in Layouts: Starky, 21 Nov), deleting a
-// page (its x, or More), and the page's menu (move, duplicate, delete).
+// page (what it's for, if anything, then its layout, as in Layouts: Starky,
+// 21 Nov and 18 Dec), deleting a page (its x, or More), and the page's menu
+// (move, duplicate, what it's for, Ready to send?, delete).
 // Export, with Send to shoot for the whole board since 7 Dec, is in
 // board-export.js.
 import { withTextDefaults } from '../components/textsize.js';
@@ -10,6 +11,7 @@ import { choiceSheet, confirmSheet } from '../components/dialogs.js';
 import { esc, clone } from '../components/util.js';
 import { cardHtml } from '../components/option-card.js';
 import { layoutLine, tell } from '../data/brain-lines.js';
+import { PAGE_LABELS, labelOf, withLabel } from '../data/page-labels.js';
 
 
 // A layout drawn small, for a page of this size.
@@ -43,20 +45,32 @@ export function addTools(ed) {
       tell(layoutLine({ name: layoutsFor(ed.board, ed.page()).find((t) => t.id === b.dataset.tpl)?.name, shape: ed.board.shape }));
     });
   }
-  // ADD A PAGE: which layout first (like this page, or any), then the page,
-  // after the one on screen. An imported board's new page is this page's size.
-  function addPage() {
+  // What the page is for, as a row of chips (none on for none).
+  const labelRow = (on) => `<p class="field-label page-labels-head">What's it for?</p><div class="page-labels" role="radiogroup" aria-label="What it's for">${
+    [{ id: '', name: 'None' }, ...PAGE_LABELS].map((l) => `<button type="button" class="chip${l.id === on ? ' on' : ''}" role="radio" aria-checked="${l.id === on}" data-label="${l.id}">${l.name}</button>`).join('')
+  }</div><p class="field-label page-labels-head">Layout</p>`;
+  // ADD A PAGE: what it's for (optional, or set already by Ready to send?),
+  // then which layout (like this page, or any), then the page, after the one
+  // on screen. An imported board's new page is this page's size.
+  function addPage(label = '') {
     const cur = ed.page();
     const size = nextSize(ed.board, cur);
     const probe = size ? { size, images: [] } : { images: [] };
     const like = layoutsFor(ed.board, probe).find((t) => t.id === cur.template) || layoutsFor(ed.board, probe)[0];
     const n = ed.at + 1;
-    const sh = openSheet({ title: 'New page', body: cards(probe, null, [{ id: like.id, name: 'Like this page', t: like }]) });
+    let picked = label;
+    const sh = openSheet({ title: 'New page', body: labelRow(picked) + cards(probe, null, [{ id: like.id, name: 'Like this page', t: like }]) });
     sh.body.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-label]');
+      if (chip) {
+        picked = chip.dataset.label;
+        sh.body.querySelectorAll('[data-label]').forEach((c) => { const on = c === chip; c.classList.toggle('on', on); c.setAttribute('aria-checked', String(on)); });
+        return;
+      }
       const b = e.target.closest('[data-tpl]');
       if (!b) return;
       ed.snapshot();
-      const page = withTextDefaults({ template: b.dataset.tpl, images: [], section: cur.section, ...(size ? { size } : {}) });
+      const page = withLabel(withTextDefaults({ template: b.dataset.tpl, images: [], section: cur.section, ...(size ? { size } : {}) }), picked);
       ed.board.pages.splice(n, 0, page);
       ed.persist(); sh.close();
       ed.goTo(n, 1);
@@ -73,6 +87,15 @@ export function addTools(ed) {
     ed.sel = -1; ed.tsel = null; ed.closePanel();
     ed.persist(); ed.drawPage(); ed.drawTray();
   }
+  // What it's for, changed from the page (More).
+  async function labelSheet() {
+    const now = labelOf(ed.page())?.id || '';
+    const key = await choiceSheet({ title: "What's this page for?", options: [{ id: '', name: 'None' }, ...PAGE_LABELS].map((l) => ({ key: l.id || 'none', label: l.name, current: l.id === now })) });
+    if (!key || (key === 'none' ? '' : key) === now) return;
+    ed.snapshot();
+    ed.board.pages[ed.at] = withLabel(ed.page(), key);
+    ed.persist(); ed.drawPage();
+  }
   async function moreSheet() {
     const key = await choiceSheet({
       title: `Page ${ed.at + 1}`,
@@ -80,11 +103,15 @@ export function addTools(ed) {
         ...(ed.at > 0 ? [{ key: 'up', label: 'Move earlier' }] : []),
         ...(ed.at < ed.board.pages.length - 1 ? [{ key: 'down', label: 'Move later' }] : []),
         { key: 'dup', label: 'Duplicate page' },
+        { key: 'label', label: "What it's for", detail: labelOf(ed.page())?.name || 'Nothing picked' },
+        { key: 'ready', label: 'Ready to send?', detail: 'What the board covers so far' },
         ...(ed.board.pages.length > 1 ? [{ key: 'delete', label: 'Delete page', danger: true }] : []),
       ],
     });
     if (!key) return;
     if (key === 'delete') { await deletePage(); return; }
+    if (key === 'ready') { await ed.readyCheck(false); return; }
+    if (key === 'label') { await labelSheet(); return; }
     ed.snapshot();
     if (key === 'up' || key === 'down') {
       const j = key === 'up' ? ed.at - 1 : ed.at + 1;

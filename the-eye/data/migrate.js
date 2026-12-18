@@ -138,6 +138,7 @@ window.EyeParts.addMigrate = function addMigrate(ed) {
       secondShooterBrief: s.secondShooterBrief || '',
       shootGoals: s.shootGoals || '',
       elevatorPitch: s.elevatorPitch || '',
+      gotIt: s.gotIt || '',
       deliverables: s.deliverables || '',
       aspectRatios: ed.normalizeAspectRatios(s.aspectRatios),
       deliverableDestinations: s.deliverableDestinations || '',

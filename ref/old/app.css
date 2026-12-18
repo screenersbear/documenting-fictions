@@ -59,6 +59,7 @@
 @supports not (inset:0){.editor .ed-add > * + *{margin-left:5px}}
 @supports not (inset:0){.editor .tray-row > * + *{margin-left:6px}}
 @supports not (inset:0){.editor .tray-add > * + *{margin-top:2px}}
+@supports not (inset:0){.page-labels > * + *{margin-left:8px}}
 @supports not (inset:0){.opt-sheet .opt-color > * + *{margin-top:6px}}
 @supports not (inset:0){.opt-row > * + *{margin-left:12px}}
 @supports not (inset:0){.send-shoot > * + *{margin-left:12px}}
@@ -886,6 +887,9 @@ html.is-short{--nb-foot:max(11px, calc(var(--safe-b) - 13px - var(--short-by,0px
 .editor .tray-page.page-drop-after{box-shadow:inset -4px 0 0 var(--ink)}
 .editor.text-mode .board-head,.editor.text-mode .board-pitch,.editor.text-mode .tools{display:none}
 .editor .tpanel>.tp-actions:first-child{z-index:1;background:var(--paper);padding:0 0 6px;position:-webkit-sticky;position:sticky;top:-10px}
+.page-labels{flex-wrap:wrap;gap:8px;margin:0 0 16px;display:flex}
+.page-labels .chip{height:32px;color:var(--text);font:400 13px/16px var(--ui);white-space:nowrap;background:#efefea;border:0;border-radius:16px;flex:none;padding:0 12px}
+.page-labels .chip.on{background:var(--ink);color:var(--on-ink)}
 .opt-sheet .opt-label{font:500 11px/14px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 10px;display:block}
 .opt-sheet .opt-label.opt-gap{margin-top:24px}
 .opt-sheet .opt-label.opt-gap.df-has-1{margin-bottom:0}

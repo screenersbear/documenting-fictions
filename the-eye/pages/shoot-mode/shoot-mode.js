@@ -66,6 +66,11 @@ window.EyeParts.addShootMode = function addShootMode(ed) {
     const pitch = document.getElementById('shootModePitch');
     pitch.textContent = window.DFData && window.DFData.eyePitch ? window.DFData.eyePitch(shoot) : '';
     pitch.hidden = !pitch.textContent;
+    // How he'll know he got it, beside the pitch (Starky, 18 Dec): hidden when empty.
+    const gotIt = document.getElementById('shootModeGotIt');
+    const words = typeof shoot.gotIt === 'string' ? shoot.gotIt.replace(/\s+/g, ' ').trim() : '';
+    gotIt.textContent = words ? `You'll know you got it: ${words}` : '';
+    gotIt.hidden = !words;
   }
 
   function openShootMode(shootId) {

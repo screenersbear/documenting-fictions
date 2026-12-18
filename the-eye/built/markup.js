@@ -463,6 +463,10 @@
           <label id="shootElevatorPitchField">Elevator pitch
             <textarea id="shootElevatorPitch" rows="2" maxlength="150" placeholder="One line description of your story." readonly></textarea>
           </label>
+
+          <label id="shootGotItField">How will you know you got it?
+            <textarea id="shootGotIt" rows="2" maxlength="200" placeholder="Like: her face the second she reads the text." readonly></textarea>
+          </label>
         </div>
       </div>
 
@@ -1854,6 +1858,7 @@
         <p class="shoot-mode-story" id="shootModeStory" hidden></p>
         <!-- The elevator pitch, read only under the story (Starky, 18 Dec); written on the shoot's page. -->
         <p class="shoot-mode-pitch" id="shootModePitch" hidden></p>
+        <p class="shoot-mode-pitch shoot-mode-got-it" id="shootModeGotIt" hidden></p>
         <!-- The shoot's clock (pages/shoot-mode/clock.js): how long is left
              as the big figure, the wrap time at the right. The time input
              lies invisibly over the wrap time, so a tap opens the phone's

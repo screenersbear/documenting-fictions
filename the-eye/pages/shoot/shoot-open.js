@@ -135,6 +135,7 @@ window.EyeParts.addShootOpen = function addShootOpen(ed) {
     document.getElementById('shootWorldNotes').value = s ? (s.worldNotes || '') : '';
     document.getElementById('shootGoals').value = s ? (s.shootGoals || '') : '';
     document.getElementById('shootElevatorPitch').value = s ? (s.elevatorPitch || '') : '';
+    document.getElementById('shootGotIt').value = s ? (s.gotIt || '') : '';
     document.getElementById('shootDeliverables').value = s ? (s.deliverables || '') : '';
     document.getElementById('shootDeliverableDestinations').value = s ? (s.deliverableDestinations || '') : '';
     const savedAspectRatios = s ? ed.normalizeAspectRatios(s.aspectRatios) : [];

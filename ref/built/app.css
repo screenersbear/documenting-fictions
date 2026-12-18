@@ -949,6 +949,9 @@ font: 700 9.5px/12px var(--ui); letter-spacing: .08em; text-transform: uppercase
 .editor .tray-page.page-drop-after { box-shadow: inset -4px 0 0 var(--ink); }
 .editor.text-mode .board-head, .editor.text-mode .board-pitch, .editor.text-mode .tools { display: none; }
 .editor .tpanel > .tp-actions:first-child { position: sticky; top: -10px; z-index: 1; padding: 0 0 6px; background: var(--paper); }
+.page-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.page-labels .chip { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: #EFEFEA; color: var(--text); font: 400 13px/16px var(--ui); white-space: nowrap; }
+.page-labels .chip.on { background: var(--ink); color: var(--on-ink); }
 
 /* ---- styles/options-sheet.css ---- */
 .opt-sheet .opt-label { display: block; margin: 0 0 10px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
