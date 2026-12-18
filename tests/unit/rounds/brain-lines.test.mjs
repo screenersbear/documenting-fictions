@@ -8,7 +8,10 @@ describe('moveName', () => {
   it('names a kind of move the way Rounds does', () => {
     expect(moveName('checkin')).toBe('Check in');
     expect(moveName('thanks')).toBe('Say thanks');
-    expect(moveName('pitch')).toBe('Pitch');
+    expect(moveName('together')).toBe('Working together');
+  });
+  it('is empty for a sales move Rounds no longer plans (18 Dec)', () => {
+    for (const old of ['pitch', 'followup', 'intros', 'refresh']) expect(moveName(old)).toBe('');
   });
   it('names a move logged as Other', () => {
     expect(moveName('other')).toBe('Other');
@@ -42,7 +45,7 @@ describe('moveLine', () => {
     expect(moveLine({ kind: 'other', due: false, promised: true, kept: true })).toEqual({
       kind: 'moves', action: 'send', item: 'Other', context: { how: '', due: false, promised: true, kept: true },
     });
-    expect(moveLine({ kind: 'pitch', due: 'yes', promised: 1, kept: 'true' }).context).toEqual({ how: '', due: false, promised: false, kept: false });
+    expect(moveLine({ kind: 'hello', due: 'yes', promised: 1, kept: 'true' }).context).toEqual({ how: '', due: false, promised: false, kept: false });
   });
   it('is null for a kind it does not know', () => {
     for (const bad of [undefined, {}, { kind: '' }, { kind: 'wave' }, { how: 'text', due: true }]) expect(moveLine(bad)).toBeNull();
@@ -51,14 +54,14 @@ describe('moveLine', () => {
 
 describe('laterLine', () => {
   it('writes the kind of move put off', () => {
-    expect(laterLine('pitch')).toEqual({ kind: 'later', action: 'move', item: 'Pitch' });
+    expect(laterLine('hello')).toEqual({ kind: 'later', action: 'move', item: 'Say hello' });
   });
   it('writes any of Rounds\' kinds', () => {
-    expect(laterLine('followup').item).toBe('Follow up');
+    expect(laterLine('together').item).toBe('Working together');
     expect(laterLine('other').item).toBe('Other');
   });
   it('is null for a kind it does not know', () => {
-    for (const bad of [undefined, null, '', 'wave', 7]) expect(laterLine(bad)).toBeNull();
+    for (const bad of [undefined, null, '', 'wave', 'pitch', 7]) expect(laterLine(bad)).toBeNull();
   });
 });
 

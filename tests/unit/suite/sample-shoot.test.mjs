@@ -71,6 +71,7 @@ const EXPECTED = {
           id: "sample-shoot-noor",
           title: "Noor's portraits",
           category: "headshot",
+          whose: "commissioned",
           status: "delivered",
           date: "2026-11-29",
           startTime: "10:00",

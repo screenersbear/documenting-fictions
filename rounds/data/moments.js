@@ -2,9 +2,8 @@
 // the planned moves: sent photos, a call, ran into them. A moment is a line
 // of kind 'moment' in the moves log ({ what, day, note, keeps }), so it
 // syncs in rounds.json like a note. When it COUNTS AS KEEPING IN TOUCH (on
-// unless switched off), their next Check in, and a Client's Refresh offer or
-// Ask for intros, moves out from that day, so Rounds doesn't ask again too
-// soon; a Pitch, a Follow up and the rest never move. The line keeps what it
+// unless switched off), their next Check in moves out from that day, so
+// Rounds doesn't ask again too soon; the other moves never move. The line keeps what it
 // moved (moved: the due before and after, wasLast: the last move before),
 // so deleting it puts things back.
 import { addDays, later } from './dates.js';
@@ -21,8 +20,8 @@ export const MOMENTS = {
   ran: 'Ran into [who]', met: 'Met up', comment: 'Commented on a post', other: 'Other',
 };
 // How far out each move goes from the moment's day; the others stay.
-const MOVES_OUT = { checkin: GAP.checkin, refresh: GAP.client, intros: GAP.client };
-const NEXT_WORDS = { checkin: 'next check-in', refresh: 'next refresh offer', intros: 'next ask for intros' };
+const MOVES_OUT = { checkin: GAP.checkin };
+const NEXT_WORDS = { checkin: 'next check-in' };
 
 // With their whole name, for DONE TODAY's rows on Today (data/done-rows.js).
 export const MOMENT_WITH = {

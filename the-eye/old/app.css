@@ -55,7 +55,6 @@
 @supports not (inset:0){.talent-summary-handles > * + *{margin-top:2px}}
 @supports not (inset:0){.talent-photo-wrap > * + *{margin-top:4px}}
 @supports not (inset:0){.name-suggest-row > * + *{margin-left:8px}}
-@supports not (inset:0){.booked-row > * + *{margin-left:12px}}
 @supports not (inset:0){.social-handles-list > * + *{margin-top:8px}}
 @supports not (inset:0){.social-handle-row > * + *{margin-left:8px}}
 @supports not (inset:0){.references-block > * + *,.references-list > * + *{margin-top:8px}}
@@ -576,11 +575,6 @@ to{color:#fff;transform:scale(1)}}
 .name-suggest-row{width:100%;min-height:44px;color:var(--text);font:inherit;text-align:left;cursor:pointer;background:0 0;border:0;border-bottom:1px solid #e1e1dc;align-items:baseline;gap:8px;padding:10px 0;display:flex}
 .name-suggest-name{font-size:16px;line-height:22px}
 .name-suggest-label{color:#5c666d;font-size:13px;line-height:18px}
-.booked-row{align-items:center;gap:12px;margin:4px 0 14px;display:flex}
-.booked-row[hidden]{display:none}
-.booked-words{flex:1;min-width:0}
-.booked-title{color:var(--text);font-size:16px;line-height:22px;display:block}
-.booked-line{color:#5c666d;font-size:13px;line-height:18px;display:block}
 .known-find{-webkit-appearance:none;appearance:none}
 .known-find::-webkit-search-cancel-button{-webkit-appearance:none}
 .social-handles-list{flex-direction:column;gap:8px;display:flex}

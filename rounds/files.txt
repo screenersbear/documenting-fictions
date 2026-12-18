@@ -68,7 +68,8 @@ built/app.css smaller
   styles/promises.css
   styles/options.css
   styles/sync.css
-  styles/pitch.css
+  styles/passed-ref.css
+  styles/dream.css
   styles/post-slip.css
   styles/shared/pending.css
   styles/shared/desktop.css

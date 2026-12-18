@@ -9,12 +9,12 @@ const TODAY = '2026-11-16';
 const lindsey = (o) => ({ id: 'l', name: 'Lindsey Tran', group: 'client', letGo: false, lastMove: '2026-10-01', next: { kind: 'checkin', due: '2026-11-20', step: 0 }, ...o });
 
 describe('the chips', () => {
-  it('are Check in, Working together, Say thanks, Say hello, Ask, Pitch and Other, in that order', () => {
-    expect(O.KIND_CHIPS.map(([, n]) => n)).toEqual(['Check in', 'Working together', 'Say thanks', 'Say hello', 'Ask', 'Pitch', 'Other']);
+  it('are Check in, Working together, Say thanks, Say hello and Other, in that order (no Ask or Pitch since 18 Dec)', () => {
+    expect(O.KIND_CHIPS.map(([, n]) => n)).toEqual(['Check in', 'Working together', 'Say thanks', 'Say hello', 'Other']);
   });
-  it('put each kind under its chip, and one it does not know under Other', () => {
+  it('put each kind under its chip, and one it does not know (an old Pitch or Ask too) under Other', () => {
     expect(['checkin', 'together', 'thanks', 'yes', 'photos', 'delivered', 'hello', 'intros', 'refresh', 'pitch', 'followup', 'other', 'odd'].map(O.chipOf))
-      .toEqual(['checkin', 'together', 'thanks', 'thanks', 'thanks', 'thanks', 'hello', 'ask', 'ask', 'pitch', 'pitch', 'other', 'other']);
+      .toEqual(['checkin', 'together', 'thanks', 'thanks', 'thanks', 'thanks', 'hello', 'other', 'other', 'other', 'other', 'other', 'other']);
   });
   it('start on their next move, or Check in when there is none (or they were let go)', () => {
     expect(O.startChip(lindsey({ next: { kind: 'yes', due: TODAY } }))).toBe('thanks');
@@ -31,10 +31,11 @@ describe('doesDue and kindFor', () => {
   });
   it('log the chip\'s own kind for any other pick', () => {
     const p = lindsey();
-    expect(O.doesDue(p, 'pitch')).toBe(false);
-    expect(O.kindFor(p, 'pitch')).toBe('pitch');
-    expect(O.kindFor(p, 'ask')).toBe('intros');
+    expect(O.doesDue(p, 'hello')).toBe(false);
+    expect(O.kindFor(p, 'hello')).toBe('hello');
+    expect(O.kindFor(p, 'together')).toBe('together');
     expect(O.kindFor(p, 'other')).toBe('other');
+    expect(O.kindFor(p, 'pitch')).toBe('other');
     expect(O.kindFor(p, 'nonsense')).toBe('other');
     expect(O.doesDue(p, 'nonsense')).toBe(false);
   });
@@ -47,24 +48,12 @@ describe('doesDue and kindFor', () => {
 
 describe('extraMove', () => {
   it('is a line of its own that counts as keeping in touch: their check-in moves out', () => {
-    const { person, line } = O.extraMove(lindsey(), 'pitch', TODAY, { said: ' Hi! ', how: 'text', note: 'Liked it' }, 'x1', 5);
-    expect(line).toEqual({ id: 'x1', at: 5, personId: 'l', kind: 'pitch', day: TODAY, extra: true, keeps: true, said: 'Hi!', how: 'text', note: 'Liked it', was: {}, wasLast: '2026-10-01', moved: { from: '2026-11-20', to: '2026-12-28' } });
+    const { person, line } = O.extraMove(lindsey(), 'hello', TODAY, { said: ' Hi! ', how: 'text', note: 'Liked it' }, 'x1', 5);
+    expect(line).toEqual({ id: 'x1', at: 5, personId: 'l', kind: 'hello', day: TODAY, extra: true, keeps: true, said: 'Hi!', how: 'text', note: 'Liked it', wasLast: '2026-10-01', moved: { from: '2026-11-20', to: '2026-12-28' } });
     expect(person.lastMove).toBe(TODAY);
     expect(person.next.due).toBe('2026-12-28');
   });
-  it('a Pitch to anyone keeps its day, so their page asks how it went (21 Nov)', () => {
-    const { person, line } = O.extraMove(lindsey(), 'pitch', TODAY, {}, 'x3', 7);
-    expect(person.pitched).toBe(TODAY);
-    expect(line.was).toEqual({});
-  });
-  it('a Pitch clears an answer to an earlier one, and its line keeps both as they were', () => {
-    const before = lindsey({ pitched: '2026-09-01', pitch: { answer: 'no', on: '2026-09-10' } });
-    const { person, line } = O.extraMove(before, 'pitch', TODAY, {}, 'x4', 8);
-    expect(person.pitched).toBe(TODAY);
-    expect(person).not.toHaveProperty('pitch');
-    expect(line.was).toEqual({ pitched: '2026-09-01', pitch: { answer: 'no', on: '2026-09-10' } });
-  });
-  it('any other kind leaves their pitch alone', () => {
+  it('leaves an old pitch on their record as it was', () => {
     const before = lindsey({ pitched: '2026-09-01', pitch: { answer: 'waiting', on: '2026-09-10' } });
     const { person, line } = O.extraMove(before, 'hello', TODAY, {}, 'x5', 9);
     expect(person.pitched).toBe('2026-09-01');
@@ -72,8 +61,8 @@ describe('extraMove', () => {
     expect(line).not.toHaveProperty('was');
   });
   it('leaves out what was left empty', () => {
-    const { line } = O.extraMove(lindsey({ next: { kind: 'pitch', due: TODAY } }), 'other', TODAY, {}, 'x2', 6);
-    expect(line).toEqual({ id: 'x2', at: 6, personId: 'l', kind: 'other', day: TODAY, extra: true, keeps: true, wasLast: '2026-10-01' });
+    const { line } = O.extraMove(lindsey({ next: { kind: 'checkin', due: '2026-12-01' } }), 'other', TODAY, {}, 'x2', 6);
+    expect(line).toEqual({ id: 'x2', at: 6, personId: 'l', kind: 'other', day: TODAY, extra: true, keeps: true, wasLast: '2026-10-01', moved: { from: '2026-12-01', to: '2026-12-28' } });
   });
 });
 

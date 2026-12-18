@@ -1,10 +1,13 @@
 // A yes passed to Ref (round 2, connect/05): a 'new-client' link in
 // df-links with who it is, their handle and their photo, which Ref shows as
-// a slip and makes a mood board from. Only while New clients is switched on
-// (the shelf's Options, HOW THEY CONNECT). Rounds only writes the link.
+// a slip and makes a mood board from, with the idea you had for them on the
+// Dream list (data/dream.js), if any. Only while A yes to shoot is switched
+// on (the shelf's Options, HOW THEY CONNECT). Rounds only writes the link.
 import { getPhoto } from './db.js';
 import { eyePhoto } from './eye.js';
-import { clientFor } from './pitch.js';
+import { clientFor } from './shoot-yes.js';
+import { getDream } from './dream-store.js';
+import { ideaFor } from './dream.js';
 
 const D = () => window.DFData;
 const C = () => window.DFConnect;
@@ -29,11 +32,13 @@ async function photoOf(person) {
 }
 
 // A yes: the link made (or brought up to date), with their photo.
-export async function passToRef(person, pitched) {
+export async function passToRef(person) {
   if (!ready() || !C().connectOn('clients')) return null;
   const had = await refLinkFor(person);
   const photo = await photoOf(person).catch(() => null);
-  const link = { ...(had || {}), fromApp: 'rounds', fromId: person.id, toApp: 'ref', toId: (had && had.toId) || '', type: 'new-client', ...clientFor(person, pitched) };
+  const idea = ideaFor(await getDream().catch(() => []), person);
+  const { pitched, ...rest } = had || {};
+  const link = { ...rest, fromApp: 'rounds', fromId: person.id, toApp: 'ref', toId: (had && had.toId) || '', type: 'new-client', ...clientFor(person, idea) };
   return D().saveLink(link, photo ? { cover: photo } : undefined);
 }
 
@@ -53,7 +58,7 @@ export async function handOverRef(other, kept) {
   const l = await refLinkFor(other);
   if (!l) return null;
   const pictures = await D().linkPictures(l.id).catch(() => null);
-  if (!(await refLinkFor(kept))) await D().saveLink({ ...l, fromId: kept.id, ...clientFor(kept, l.pitched) });
+  if (!(await refLinkFor(kept))) await D().saveLink({ ...l, fromId: kept.id, ...clientFor(kept, l.idea) });
   else if (!l.toId) await D().dropLinks([l.id]);
   else return null;
   return { link: l, pictures };

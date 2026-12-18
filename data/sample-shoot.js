@@ -55,7 +55,7 @@
   // The Eye: her shoot, delivered, with its shot list, reflection and lesson.
   function eyeShoot(today) {
     return {
-      id: SHOOT, title: TITLE, category: 'headshot', status: 'delivered',
+      id: SHOOT, title: TITLE, category: 'headshot', whose: 'commissioned', status: 'delivered',
       date: dayFrom(today, -12), startTime: '10:00', endTime: '12:00', crewCallTime: '', talentCallTime: '09:30', deadline: '',
       location: { name: 'The studio', address: '' },
       talents: [{ id: TALENT, name: NAME, socialHandles: [], photo: '', bookedMe: true }],

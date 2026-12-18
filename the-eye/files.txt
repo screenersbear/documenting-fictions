@@ -236,6 +236,7 @@ built/app.js smaller
   components/talent-since.js
   components/past-boards.js
   components/say-thanks.js
+  components/whose-shoot.js
   components/lessons-to-ref.js
   components/mother-cards.js
   components/finals-tags.js
@@ -368,6 +369,7 @@ built/app.js smaller
   pages/shoot/shoot-front.js
   pages/shoot/share-call-sheet.js
   pages/shoot/category-row.js
+  pages/shoot/whose-row.js
   pages/shoot/front-cards.js
   pages/shoot/stage-cards.js
   pages/shoot/report-cards.js

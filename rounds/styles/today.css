@@ -57,9 +57,6 @@
 .done-today-what span { color: var(--dim); }
 .done-today-said { display: block; margin-top: 3px; font: 400 14px/19px var(--ui); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .done-today-chev { flex: none; padding-top: 3px; color: var(--off-1); }
-/* Leads from Claude: one quiet line above the cards, with REVIEW. */
-.today-leads { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0 0 4px; border-bottom: 1px solid var(--line); font: 400 15px/20px var(--ui); }
-.today-leads .text-btn { margin-right: -10px; color: var(--text); }
 /* Promises due today, or late (1 Dec): a white card each above the moves, as
    the passed-to-Ref card: their photo (40 x 50), who promised and when in
    small capitals (late in crimson), what in 17px, their name dim, a chevron. */

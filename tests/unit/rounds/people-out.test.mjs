@@ -41,7 +41,8 @@ describe('personThing: DONE SO FAR and a Say thanks waiting', () => {
     const p = person({ group: 'new', shoots: ['s1'], next: { kind: 'thanks', due: '2026-11-15', step: 0 } });
     expect(R.personThing(p, TODAY, WEEK, false).more.thanks).toEqual({ due: '2026-11-15', shoots: ['s1'] });
     // More than one group (people/NOTES.md): both, for the person page.
-    expect(R.personThing(person({ group: 'client', groups: ['regular', 'client'] }), TODAY, WEEK, false).more.group).toBe('Regular. Client');
+    expect(R.personThing(person({ group: 'regular', groups: ['regular', 'guest'] }), TODAY, WEEK, false).more.group).toBe('Collaborator. Met at an event');
+    expect(R.personThing(person({ group: 'client', groups: ['client'] }), TODAY, WEEK, false).more.group).toBe('Collaborator'); // from before 18 Dec
     expect(R.personThing({ ...p, shoots: undefined }, TODAY, WEEK, false).more.thanks).toEqual({ due: '2026-11-15', shoots: [] });
   });
   it('no Say thanks waiting: none (another move, let go, or nothing planned)', () => {
@@ -58,7 +59,7 @@ describe('personThing', () => {
       id: 'r1', kind: 'person', title: 'June Park', line: 'Check in, due 2 Dec', day: '2026-12-02',
       people: [{ name: 'June Park', instagram: 'junepark.jpg', tiktok: '', roundsId: 'r1', at: '2026-11-01T00:00:00.000Z' }],
       params: { person: 'r1' }, coverKey: '',
-      more: { next: { title: 'Check in', line: 'Due 2 Dec', bg: '#0A4FD6' }, group: 'Regular', happened: [] },
+      more: { next: { title: 'Check in', line: 'Due 2 Dec', bg: '#0A4FD6' }, group: 'Collaborator', happened: [] },
     });
     expect(t.more.next.icon).toContain('<svg');
   });
@@ -70,7 +71,8 @@ describe('personThing', () => {
     expect(R.personThing(person({ name: '' }), TODAY, WEEK, false).title).toBe('@junepark.jpg');
     expect(R.personThing(person({ name: '', instagram: '', tiktok: 'jp' }), TODAY, WEEK, false).title).toBe('@jp');
     expect(R.personThing(person({ name: '', instagram: '' }), TODAY, WEEK, false).title).toBe('Someone');
-    expect(R.personThing(person({ next: { kind: 'intros', due: TODAY } }), TODAY, WEEK, false).line).toBe('Ask who June knows, due today');
+    expect(R.personThing(person({ next: { kind: 'together', due: TODAY } }), TODAY, WEEK, false).line).toBe('Working together, due today');
+    expect(R.personThing(person({ next: { kind: 'intros', due: TODAY } }), TODAY, WEEK, false).line).toBe('Ask for intros, due today'); // from before 18 Dec
   });
   it('names A year since as itself, in mango with the sun', () => {
     const next = { kind: 'checkin', due: TODAY, step: 0, year: { shootId: 's1', shoot: 'Rooftop portraits' } };
@@ -120,17 +122,13 @@ describe('tellPeople', () => {
     await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
     await vi.waitFor(async () => expect((await D.peopleAll()).map((p) => p.name).sort()).toEqual(['June P.', 'Leo']));
   });
-  it("tells the year page Rounds' part with them (from the log and The Eye's shoots), and tells the list without it", async () => {
-    localStorage.setItem('dailies_state_v1', JSON.stringify({ shoots: [{ id: 's1', status: 'delivered', date: '2026-03-01' }, { id: 's2', status: 'delivered', date: '2026-10-01' }] }));
-    await db.savePeople([person({ id: 'a', pitch: { answer: 'yes', on: '2026-05-04' }, pitched: '2026-05-01' }), person({ id: 'b', shoots: ['s1', 's2'] })]);
-    await db.logMove({ id: 'm1', personId: 'a', kind: 'pitch', day: '2026-05-01', at: 1 });
-    await db.logMove({ id: 'm2', personId: 'b', kind: 'checkin', day: '2026-09-01', at: 2 });
+  it("tells the year page Rounds' part with them (from The Eye's shoots), and tells the list without it", async () => {
+    localStorage.setItem('dailies_state_v1', JSON.stringify({ shoots: [{ id: 's1', status: 'delivered', date: '2026-03-01' }, { id: 's2', status: 'delivered', date: '2026-10-01' }, { id: 's0', status: 'delivered', date: '2025-06-01' }] }));
+    await db.savePeople([person({ id: 'a', name: 'Ana', shoots: ['s0'] }), person({ id: 'b', shoots: ['s1', 's2'] })]);
     const spy = vi.spyOn(D, 'publishThings');
     R.tellPeople(0);
     await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
-    const year = window.DFYear.readYear('rounds')[2026];
-    expect(year).toMatchObject({ pitched: 1, yes: 1 });
-    expect(year.led.map((r) => [r.title, r.line])).toEqual([['Check ins', '1 sent, 1 booked again'], ['Pitches', '1 sent, 1 yes']]);
+    expect(window.DFYear.readYear('rounds')[2026]).toEqual({ newPeople: 1, twice: 1, faded: ['Ana'] });
     delete window.DFYear;
     R.tellPeople(0);
     await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
