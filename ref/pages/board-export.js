@@ -22,6 +22,7 @@ export function addExport(ed) {
   Object.assign(ed, { exportBoard });
 
   async function exportBoard() {
+    if (ed.readyCheck && !(await ed.readyCheck(true))) return;
     const n = ed.board.pages.length;
     const key = await choiceSheet({ title: sending() ? 'Export or send' : 'Export', options: [
       { key: 'images', label: 'Images', detail: `${count(n, 'picture', 'pictures')}, one for each page. For Photos or to send` },

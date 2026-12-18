@@ -26,6 +26,11 @@
   window.EyeParts.addProjectCover(ed);
   window.EyeParts.addProfilePhotos(ed);
   window.EyeParts.addIdeaShots(ed);
+  window.EyeParts.addSeasonCheck(ed);
+  window.EyeParts.addLessonEchoes(ed);
+  window.EyeParts.addBoardCompare(ed);
+  window.EyeParts.addHiredFor(ed);
+  window.EyeParts.addBoardShoot(ed);
   window.EyeParts.addStarterDrafts(ed);
   window.EyeParts.addStarterLists(ed);
   window.EyeParts.addIdeaFit(ed);
@@ -186,6 +191,11 @@
   window.EyeParts.addShootStatusCard(ed);
   window.EyeParts.addSelectsActs(ed);
   window.EyeParts.addRemindSheet(ed);
+  window.EyeParts.addSeasonCheckSheet(ed);
+  window.EyeParts.addDigSheet(ed);
+  window.EyeParts.addLessonEcho(ed);
+  window.EyeParts.addBoardCompareSheet(ed);
+  window.EyeParts.addJournalWaiting(ed);
   window.EyeParts.addToast(ed);
   window.EyeParts.addConfirm(ed);
   window.EyeParts.addLoadLib(ed);
@@ -220,6 +230,7 @@
   window.EyeParts.addStatsWords(ed);
   window.EyeParts.addStatsTab(ed);
   window.EyeParts.addStatsRegionsMap(ed);
+  window.EyeParts.addHiredForPage(ed);
   window.EyeParts.addStatsPages(ed);
   window.EyeParts.addRenderAll(ed);
   window.EyeParts.addNoticesReportDay(ed);
@@ -229,6 +240,7 @@
   window.EyeParts.addShootModeClock(ed);
   window.EyeParts.addShootModeGoldenHour(ed);
   window.EyeParts.addShootModeLastTime(ed);
+  window.EyeParts.addShootModeTryNext(ed);
   window.EyeParts.addNewShootLastTimeNotes(ed);
   window.EyeParts.addShootModeQuickReview(ed);
   window.EyeParts.addShootModeWildCard(ed);

@@ -1,0 +1,8 @@
+/* Hired for, drawn to, the last page on Stats (pages/stats/hired-for-page.js):
+   two sides one over the other, each with its name and count in small quiet
+   capitals, then its kinds and visual languages as legend rows with no
+   swatch (styles/stats-tab.css draws the rows). */
+.stats-page-hired .hired-side { margin: 18px 0 0; }
+.hired-side-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 4px; padding: 0 0 6px; border-bottom: 1px solid var(--line); font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+.hired-side-count { font: 500 11px/14px var(--ui); letter-spacing: .12em; color: var(--dim); }
+.hired-group { margin: 12px 0 2px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }

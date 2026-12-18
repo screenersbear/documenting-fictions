@@ -3,8 +3,10 @@
 // "Nothing to report today" while the card had things on it). A shoot ready
 // to shoot today, a shoot whose day went by without an answer, selects
 // waited on 3 days or more (selects-wait.js), deadlines gone by, notes from
-// Claude to look at (claude-inbox.js), and
-// Monday's look back, most urgent first. The shoots in, plain
+// Claude to look at (claude-inbox.js), the season check-in
+// (season-check.js), a lesson that came back to dig into (lesson-echoes.js),
+// and Monday's look back, most urgent first. The check-in and the dig wait
+// here until answered or set aside (then they wait in Reflections). The shoots in, plain
 // items and their markup out (no page, no saved data), so it's unit tested
 // (tests/unit/the-eye/today-items.test.mjs).
 // (Loaded before app.js, which runs it in its turn.)
@@ -63,6 +65,12 @@ window.EyeParts.addTodayItems = function addTodayItems(ed) {
     const fromClaude = (ed.claudeInboxWaiting || []).filter(w => w.shoot && shoots.some(s => s.id === w.shoot.id)).length;
     if (fromClaude) list.push({ kind: 'claude', id: '', count: fromClaude });
 
+    // Last season, looked back on (from its first Monday, all season).
+    const season = ed.seasonCheckDue();
+    if (season) list.push({ kind: 'season', id: season.key, name: season.label });
+    // A lesson that came back, to dig into.
+    ed.digsWaiting().forEach(d => list.push({ kind: 'dig', id: d.id, name: d.name }));
+
     // On a Monday: last week, looked back on, until it's been read.
     if (ed.mondayBriefDue()) list.push({ kind: 'brief', id: '' });
     return list;
@@ -90,6 +98,12 @@ window.EyeParts.addTodayItems = function addTodayItems(ed) {
           + answer('still-waiting', item.id, 'Still waiting', 'quiet'));
       case 'claude':
         return ask(`Claude left ${b(item.count === 1 ? '1 note' : `${item.count} notes`)} for your shoots.`, answer('claude-inbox', '', 'Review', 'primary'));
+      case 'season':
+        return ask(`Your ${b(`${item.name} check-in`)} is ready: four short questions about the season.`,
+          answer('season', item.id, 'Check in', 'primary') + answer('season-aside', item.id, 'Set aside', 'quiet'));
+      case 'dig':
+        return ask(`A lesson from ${b(item.name)} came back. Dig into it?`,
+          answer('dig', item.id, 'Dig into it', 'primary') + answer('dig-aside', item.id, 'Set aside', 'quiet'));
       case 'late':
         return link(item.act, item.id, `${b(item.name)} is <span class="today-late">${ed.escapeHtml(item.late)}</span> its deadline.`);
       default:
@@ -104,6 +118,12 @@ window.EyeParts.addTodayItems = function addTodayItems(ed) {
   // "2 more in today's report".
   function todayMoreWords(n) {
     return `${n} more in today's report`;
+  }
+
+  function setAside(key) {
+    ed.setPromptAside(key);
+    ed.renderAll();
+    ed.showToast("Set aside. It's waiting in Reflections whenever you want it.");
   }
 
   // An answer or a line, tapped (on the card or in the report).
@@ -128,6 +148,11 @@ window.EyeParts.addTodayItems = function addTodayItems(ed) {
       case 'project': ed.openProjectPopup(id); break;
       case 'brief': ed.maybeShowMondayBrief(); break;
       case 'claude-inbox': ed.openClaudeInbox(); break;
+      // Set aside: off the card, waiting in Reflections to answer later.
+      case 'season': ed.openSeasonCheck(id); break;
+      case 'season-aside': setAside(`season:${id}`); break;
+      case 'dig': ed.openDigSheet(id); break;
+      case 'dig-aside': setAside(`dig:${id}`); break;
       // Anything else: nothing.
     }
   }

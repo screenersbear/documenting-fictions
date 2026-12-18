@@ -132,7 +132,7 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
     talent: { label: 'Talent', page: 'basicInfoHeading', words: s => (s.talents || []).map(t => t.name).filter(has).join(', ') },
     logistics: { label: 'Logistics', page: 'logisticsHeading', words: s => ed.metaLine([s.date ? ed.rowDate(s.date, ed.todayStr(), true) : unsure(s, 'date', 'Date not set'), placeWords(s.location) || unsure(s, 'location', 'Location to be decided')]) },
     team: { label: 'Team', page: 'teamHeading', words: s => (s.teamRequired === 'no' ? 'Just me' : (s.teamMembers || []).map(m => m.name).filter(has).join(', ') || unsure(s, 'team', 'Not sure yet')) },
-    direction: { label: 'Direction', page: 'directionHeading', words: s => ['story', 'premise', 'shootGoals', 'elevatorPitch', 'character', 'worldNotes', 'deliverables'].map(k => s[k]).find(has) || '' },
+    direction: { label: 'Direction', page: 'directionHeading', words: s => ['story', 'premise', 'shootGoals', 'elevatorPitch', 'gotIt', 'character', 'worldNotes', 'deliverables'].map(k => s[k]).find(has) || '' },
     // The mood board (Starky, 6 Dec: called that before the shoot too).
     visuals: { label: s => ed.moodboardTerm(s.category || ''), page: 'visualsHeading', words: (s, c) => ed.metaLine([boardWords(c), c.boards > 1 ? plural(c.boards, 'board') : '', c.moodboard ? plural(c.moodboard, 'photo') : '', (s.references || []).length ? plural(s.references.length, 'link') : '', (s.lightingSetups || []).length ? plural(s.lightingSetups.length, 'lighting setup') : '']) },
     shotList: { label: 'Shot list', page: 'shotListHeading', words: shotListWords },

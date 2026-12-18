@@ -1,6 +1,6 @@
 // ref/data/ideas.js: Ideas (Starky, 10 Dec), shots he wants to try, as words and lists.
 import { describe, it, expect } from 'vitest';
-import { KINDS, kindName, newIdea, cleanIdea, ideaLists, ideaPhotoIds, withPhotos, withoutPhoto, withBoard, triedOn, finalsKey, examplesOf } from '../../../ref/data/ideas.js';
+import { KINDS, kindName, newIdea, cleanIdea, ideaLists, ideaPhotoIds, withPhotos, withoutPhoto, withBoard, triedOn, splitTried, finalsKey, examplesOf } from '../../../ref/data/ideas.js';
 
 describe('KINDS and kindName', () => {
   it('are Technique, Prop and Concept, in that order', () => {
@@ -160,5 +160,19 @@ describe('examplesOf', () => {
     expect(examplesOf('i1', undefined)).toEqual([]);
     expect(examplesOf('i1', 'x')).toEqual([]);
     expect(examplesOf('i1', { s: 'x' })).toEqual([]);
+  });
+});
+
+describe('splitTried (Starky, 18 Dec)', () => {
+  const ideas = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  it('splits the ideas into still to try and tried, keeping their order', () => {
+    const shoots = [{ triedIdeas: [{ id: 'c' }, null, { id: ' ' }] }, null, { triedIdeas: [{ id: 'a' }] }, {}];
+    expect(splitTried(ideas, shoots)).toEqual({ toTry: [{ id: 'b' }], tried: [{ id: 'a' }, { id: 'c' }] });
+  });
+  it('has everything still to try with no shoots', () => {
+    expect(splitTried(ideas, undefined)).toEqual({ toTry: ideas, tried: [] });
+  });
+  it('is empty with no ideas', () => {
+    expect(splitTried(null, [{ triedIdeas: [{ id: 'a' }] }])).toEqual({ toTry: [], tried: [] });
   });
 });

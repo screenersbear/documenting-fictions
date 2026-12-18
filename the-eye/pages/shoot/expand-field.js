@@ -11,6 +11,7 @@ window.EyeParts.addShootExpandField = function addShootExpandField(ed) {
     shootSecondBrief: 'Brief for the second shooter',
     shootGoals: 'Shoot goals',
     shootElevatorPitch: 'Elevator pitch',
+    shootGotIt: 'How will you know you got it?',
     shootWentRight: 'What went right',
     shootCouldBeBetter: "What could've gone better",
     shootLessonsLearned: 'Lessons for next time',
@@ -94,7 +95,7 @@ window.EyeParts.addShootExpandField = function addShootExpandField(ed) {
   [
     'shootStory', 'shootSecondBrief',
     'shootPremise', 'shootCharacter', 'shootWorldNotes', 'shootGoals',
-    'shootElevatorPitch',
+    'shootElevatorPitch', 'shootGotIt',
     'shootWentRight', 'shootCouldBeBetter', 'shootLessonsLearned',
     'shootTalentDirections', 'shootTeamDirections', 'shootLocationDirections',
     'shootShootingNotes', 'shootDeliverables',

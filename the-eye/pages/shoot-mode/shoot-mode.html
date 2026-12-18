@@ -17,6 +17,9 @@
         <h2 id="shootModeTitle"></h2>
         <!-- The shoot's story, in front of him while shooting (Starky, 11 Dec). -->
         <p class="shoot-mode-story" id="shootModeStory" hidden></p>
+        <!-- The elevator pitch, read only under the story (Starky, 18 Dec); written on the shoot's page. -->
+        <p class="shoot-mode-pitch" id="shootModePitch" hidden></p>
+        <p class="shoot-mode-pitch shoot-mode-got-it" id="shootModeGotIt" hidden></p>
         <!-- The shoot's clock (pages/shoot-mode/clock.js): how long is left
              as the big figure, the wrap time at the right. The time input
              lies invisibly over the wrap time, so a tap opens the phone's
@@ -42,6 +45,8 @@
            showShootModeLastTime in app.js), the same "Last time" line the
            shoot page's guide shows. -->
       <p class="field-hint shoot-mode-last-time" id="shootModeLastTime" hidden></p>
+      <!-- To try this shoot: from a Pattern in Reflections (pages/shoot-mode/try-next.js). -->
+      <p class="field-hint shoot-mode-last-time" id="shootModeTryNext" hidden></p>
       <h3 class="shoot-mode-section-heading">Quick review</h3>
       <div class="shoot-mode-quick-review">
         <button type="button" class="shoot-mode-quick-review-btn" id="shootModeReviewDirectionBtn">Direction</button>

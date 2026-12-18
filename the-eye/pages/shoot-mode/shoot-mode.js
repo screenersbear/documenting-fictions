@@ -62,6 +62,15 @@ window.EyeParts.addShootMode = function addShootMode(ed) {
     const story = document.getElementById('shootModeStory');
     story.textContent = ed.storyLine(shoot);
     story.hidden = !story.textContent;
+    // The elevator pitch under it, read only (Starky, 18 Dec): written on the shoot's page.
+    const pitch = document.getElementById('shootModePitch');
+    pitch.textContent = window.DFData && window.DFData.eyePitch ? window.DFData.eyePitch(shoot) : '';
+    pitch.hidden = !pitch.textContent;
+    // How he'll know he got it, beside the pitch (Starky, 18 Dec): hidden when empty.
+    const gotIt = document.getElementById('shootModeGotIt');
+    const words = typeof shoot.gotIt === 'string' ? shoot.gotIt.replace(/\s+/g, ' ').trim() : '';
+    gotIt.textContent = words ? `You'll know you got it: ${words}` : '';
+    gotIt.hidden = !words;
   }
 
   function openShootMode(shootId) {
@@ -81,6 +90,7 @@ window.EyeParts.addShootMode = function addShootMode(ed) {
     renderShootModeMoodboard(shoot);
     document.getElementById('shootModeShootingNotes').value = shoot.shootingNotes || '';
     ed.showShootModeLastTime(shoot);
+    ed.showShootModeTryNext(shoot);
     ed.startShootModeClock();
     ed.shootModeOverlay.hidden = false;
     // renderShootModeShots() ran while shootModeOverlay was still hidden, so

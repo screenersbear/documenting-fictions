@@ -14,6 +14,7 @@ window.EyeParts.addShootModeQuickReview = function addShootModeQuickReview(ed) {
     ['worldNotes', 'World-building notes', 1000],
     ['shootGoals', 'Shoot goals', 1000],
     ['elevatorPitch', 'Elevator pitch', 150],
+    ['gotIt', 'How will you know you got it?', 200],
     ['talentDirections', 'Directions for talent', 1000],
     ['teamDirections', 'Directions for team', 1000],
   ];

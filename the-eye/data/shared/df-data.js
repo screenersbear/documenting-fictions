@@ -4,7 +4,7 @@
   'use strict';
   const parts = window.DFDataParts;
   const {
-    open, rows, getOne, putMany, deleteOne, hasText, nowIso, todayStr, uid, eyeState, eyeShootName,
+    open, rows, getOne, putMany, deleteOne, hasText, nowIso, todayStr, uid, eyeState, eyeShootName, eyePitch, eyePitchOf,
     exportDb, importDb, sizeText, zipBackup, backupSteps, isZipFile, restoreZip, backupManifest, linksWhere,
     getLink, saveLink, linkPictures, dropLinks, pictureUrl, boardFile, readBoardFile, saveFile,
     pickFiles, pickFile, inSuite, notebookUrl, cleanHandle, personKeys, findPerson, maybePairs,
@@ -15,7 +15,7 @@
 
   window.DFData = {
     open, rows, getOne, putMany, deleteOne, hasText, todayStr, uid, nowIso,
-    eyeState, eyeShootName,
+    eyeState, eyeShootName, eyePitch, eyePitchOf,
     exportDb, importDb, saveFile, pickFile, pickFiles,
     zipBackup, backupSteps, isZipFile, restoreZip, backupManifest, sizeText,
     inSuite, notebookUrl,

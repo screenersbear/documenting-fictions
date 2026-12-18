@@ -36,6 +36,8 @@ function app(shoots = [], over = {}) {
     },
     pastDeadlineWords: (deadline, today) => `past ${deadline} on ${today}`,
     mondayBriefDue: () => false,
+    seasonCheckDue: () => null,
+    digsWaiting: () => [],
     UNTITLED_PROJECT_NAME: 'Untitled project',
     escapeHtml: t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
     dayWords: d => `day ${d}`,
@@ -356,5 +358,41 @@ describe('notes from Claude on the Today card', () => {
     const ed = app([], { openClaudeInbox: vi.fn() });
     ed.runTodayAct('claude-inbox', '');
     expect(ed.openClaudeInbox).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the season check-in and lessons that came back (Starky, 18 Dec)', () => {
+  const fall = { key: '2026-09', label: 'Fall 2026' };
+  it('lists the check-in, then each lesson to dig into, before the look back', () => {
+    const ed = app([], { mondayBriefDue: () => true, seasonCheckDue: () => fall, digsWaiting: () => [{ id: 's1', name: 'Rooftop' }, { id: 's2', name: 'Dock' }] });
+    expect(ed.todayItems()).toEqual([
+      { kind: 'season', id: '2026-09', name: 'Fall 2026' },
+      { kind: 'dig', id: 's1', name: 'Rooftop' },
+      { kind: 'dig', id: 's2', name: 'Dock' },
+      { kind: 'brief', id: '' },
+    ]);
+  });
+  it('asks the check-in with Check in and Set aside', () => {
+    expect(app().todayItemHtml({ kind: 'season', id: '2026-09', name: 'Fall 2026' })).toBe(
+      '<div class="today-item"><p>Your <b>Fall 2026 check-in</b> is ready: four short questions about the season.</p><div class="today-btns"><button type="button" class="primary" data-act="season" data-id="2026-09">Check in</button><button type="button" class="quiet" data-act="season-aside" data-id="2026-09">Set aside</button></div></div>');
+  });
+  it('asks to dig into a lesson with Dig into it and Set aside', () => {
+    expect(app().todayItemHtml({ kind: 'dig', id: 's<1', name: 'Roof & sky' })).toBe(
+      '<div class="today-item"><p>A lesson from <b>Roof &amp; sky</b> came back. Dig into it?</p><div class="today-btns"><button type="button" class="primary" data-act="dig" data-id="s&lt;1">Dig into it</button><button type="button" class="quiet" data-act="dig-aside" data-id="s&lt;1">Set aside</button></div></div>');
+  });
+  it('opens the check-in or the dig', () => {
+    const ed = app([], { openSeasonCheck: vi.fn(), openDigSheet: vi.fn() });
+    ed.runTodayAct('season', '2026-09');
+    ed.runTodayAct('dig', 's1');
+    expect(ed.openSeasonCheck).toHaveBeenCalledWith('2026-09');
+    expect(ed.openDigSheet).toHaveBeenCalledWith('s1');
+  });
+  it('sets either aside, redraws and says where it waits', () => {
+    const ed = app([], { setPromptAside: vi.fn(), renderAll: vi.fn(), showToast: vi.fn() });
+    ed.runTodayAct('season-aside', '2026-09');
+    ed.runTodayAct('dig-aside', 's1');
+    expect(ed.setPromptAside.mock.calls).toEqual([['season:2026-09'], ['dig:s1']]);
+    expect(ed.renderAll).toHaveBeenCalledTimes(2);
+    expect(ed.showToast).toHaveBeenCalledWith("Set aside. It's waiting in Reflections whenever you want it.");
   });
 });

@@ -16,13 +16,14 @@ window.EyeParts.addIdeaShots = function addIdeaShots(ed) {
   const ideaKindName = key => (Object.prototype.hasOwnProperty.call(KINDS, key) ? KINDS[key] : '');
 
   // Ref's ideas as The Eye shows them: [{ id, name, kind, note, photoIds,
-  // tags }] (tags: the Ref tags its photos are filed under, read by
-  // data/ref-ideas.js), not put away, newest change first.
+  // tags, createdAt }] (tags: the Ref tags its photos are filed under, read
+  // by data/ref-ideas.js; createdAt for the season check-in's ideas still
+  // untried), not put away, newest change first.
   function ideasToShow(ideas) {
     return list(ideas)
       .filter(i => i && text(i.id) && i.putAway !== true)
       .sort((a, b) => text(b.updatedAt).localeCompare(text(a.updatedAt)))
-      .map(i => ({ id: i.id, name: text(i.name) || 'New idea', kind: ideaKindName(i.kind) ? i.kind : '', note: text(i.note), photoIds: list(i.photoIds).filter(x => text(x)), tags: list(i.tags).filter(x => text(x)) }));
+      .map(i => ({ id: i.id, name: text(i.name) || 'New idea', kind: ideaKindName(i.kind) ? i.kind : '', note: text(i.note), photoIds: list(i.photoIds).filter(x => text(x)), tags: list(i.tags).filter(x => text(x)), createdAt: text(i.createdAt) }));
   }
 
   // The shot list with the idea as a shot at the end, marked with it, unless
