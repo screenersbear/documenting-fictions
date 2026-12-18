@@ -93,6 +93,9 @@ html.ios-app { --safe-t: calc(var(--status-bar) + min(52px, var(--status-bar) * 
 .df-walk-btns { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; }
 .df-walk-main { height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #313D45; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
 .df-walk-end { height: 44px; padding: 0 12px; border: 0; background: none; color: #5C666D; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
+.df-walk { left: 24px; right: auto; bottom: 24px !important; width: 440px; margin: 0; }
+}
 
 /* ---- styles/shared/backup.css ---- */
 .dfb-dim { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-end; justify-content: center; background: rgba(49, 61, 69, 0); transition: background .2s; }
@@ -1186,6 +1189,9 @@ padding: 28px 0; border-top: 0; border-right: 1px solid #E1E1DC; box-shadow: non
 .sheet-overlay { align-items: center; }
 .sheet-overlay > .sheet { border-radius: 14px; }
 }
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+:is(button, [role="button"], [role="tab"], summary, select, label[for]):not(:disabled) { cursor: pointer; }
+}
 
 /* ---- styles/desktop.css ---- */
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
@@ -1201,4 +1207,41 @@ body:has(> .nav-bar[hidden]) :is(.frame, .tools, .new-board .guide-foot) { left:
 .card-cover { height: 220px; }
 .boards-adds { max-width: 760px; }
 .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+}
+
+/* ---- styles/desktop-board.css ---- */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 1100px) and (min-height: 600px) and (pointer: coarse) {
+.frame:has(> .paper .screen.editor) { height: calc(var(--app-h) - var(--nb-top)); }
+.screen.editor {
+display: grid; grid-template-columns: 372px minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); padding: 0;
+}
+.screen.editor > .band-short { grid-column: 1 / -1; grid-row: 1; margin: 0 0 18px; }
+.editor :is(.tray-box, .tpanel) {
+grid-column: 1; grid-row: 2 / -1; box-sizing: border-box; min-height: 0; max-height: none; margin: 0; padding: 20px 24px 24px 48px;
+overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; border-top: 0; border-right: 1px solid #E1E1DC;
+}
+.editor .tray-head { flex-wrap: wrap; overflow: visible; padding: 0 0 6px; }
+.editor .tray-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.editor .tray:not(:has(.tray-page)) { display: contents; }
+.editor .tray-row :is(.tray-photo, .tray-add) { width: auto; height: auto; aspect-ratio: 1; }
+.editor .tray .note { grid-column: 1 / -1; }
+.editor .tray:has(.tray-page) { grid-column: 1 / -1; height: auto; padding-bottom: 6px; }
+.editor .tray .tray-page { width: 96px; height: 96px; aspect-ratio: auto; }
+.editor .board-head { grid-column: 2; grid-row: 2; justify-content: flex-start; gap: 20px; min-height: 56px; margin: 4px 0 0 48px; }
+.editor .board-head .board-name { flex: 0 1 auto; font-size: 30px; line-height: 36px; }
+.editor .tools {
+position: static; grid-column: 3; grid-row: 2; align-self: center; align-items: center; gap: 12px; width: auto; height: auto; max-width: none;
+margin: 4px 40px 0 24px; padding: 0; border-top: 0; background: none; box-shadow: none;
+}
+.editor .tools .tool { flex: none; width: 60px; height: 48px; }
+.editor .stage { grid-column: 2 / -1; grid-row: 3; margin: 12px 48px 28px; }
+.editor.text-mode .board-head, .editor.text-mode .tools { display: flex; visibility: hidden; }
+.slot-hint[data-wide] { font-size: 0; }
+.slot-hint[data-wide]::after { content: attr(data-wide); font: 400 13px/18px var(--ui); }
+}
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+.editor .board-head { gap: 12px; margin-left: 32px; }
+.editor .board-head .board-name { min-width: 96px; font-size: 22px; line-height: 28px; }
+.editor .tools { gap: 2px; margin: 4px 24px 0 8px; }
+.editor .tools .tool { width: 50px; }
 }

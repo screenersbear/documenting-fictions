@@ -30,3 +30,7 @@
   .sheet-overlay { align-items: center; }
   .sheet-overlay > .sheet { border-radius: 14px; }
 }
+/* With a mouse, what can be pressed shows the pointer (Starky's yes, 18 Dec). */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  :is(button, [role="button"], [role="tab"], summary, select, label[for]):not(:disabled) { cursor: pointer; }
+}
