@@ -1,5 +1,5 @@
-// Search from the shelf (round 2, connect/14): the magnifier at the top
-// right opens one box over all four notebooks. People first (their photo,
+// Search from the shelf (round 2, connect/14; since 18 Dec from the pencil
+// sheet's box, pages/shelf-pencil.js, which draws these same results). People first (their photo,
 // group or role, and handle; each opens their page, pages/shelf-person.js),
 // then what each notebook has under its small mark, in loop order (Rounds,
 // Ref, The Eye, Layouts), each row opening it there. In the suite's own look,
@@ -8,7 +8,7 @@
 window.ShelfParts = window.ShelfParts || {};
 window.ShelfParts.addSearch = function addSearch(ed) {
   'use strict';
-  Object.assign(ed, { openSearch });
+  Object.assign(ed, { openSearch, foundHtml: (page, found, q) => resultsHtml(page, found, q) });
   // The shared files load after the shelf's own (files.txt), so they're looked up when used.
   const D = () => window.DFData;
   const { BACK, CHEV, SOMEONE, esc, firstName, picture, partHtml, rowHtml, shootThumb, boardThumb, nextHtml, openThing } = window.ShelfParts.thingRows;
@@ -91,5 +91,4 @@ window.ShelfParts.addSearch = function addSearch(ed) {
     });
     return page;
   }
-  document.getElementById('searchBtn').addEventListener('click', () => { if (!ed.busy) openSearch(); });
 };

@@ -160,13 +160,14 @@ test.describe('Rounds: tightened', () => {
     await expect(page.locator('#view .person-card', { hasText: 'ana Lee' }).locator('.person-card-line')).toHaveText('Due today');
     await expect(page.locator('#view .person-card', { hasText: 'Cy Moss' }).locator('.person-card-line')).toHaveText(/^Last: checked in, /);
     // Filters.
-    await expect(page.locator('#view [data-filter]')).toHaveText(['All', 'Due', 'Regulars', 'Clients', 'New', 'Prospects']);
+    await expect(page.locator('#view [data-filter]')).toHaveText(['All', 'Due', 'Collaborators', 'New', 'Met at an event']);
     await page.click('#view [data-filter="due"]');
     await expect(names(page)).toHaveText(['ana Lee']);
-    await page.click('#view [data-filter="client"]');
-    await expect(page.locator('#view [data-filter][aria-pressed="true"]')).toHaveText('Clients');
-    await expect(names(page)).toHaveText(['Cy Moss']);
-    await page.click('#view [data-filter="prospect"]');
+    // Cy, kept as a Client before 18 Dec, reads as a Collaborator.
+    await page.click('#view [data-filter="regular"]');
+    await expect(page.locator('#view [data-filter][aria-pressed="true"]')).toHaveText('Collaborators');
+    await expect(names(page)).toHaveText(['Bo Park', 'Cy Moss']);
+    await page.click('#view [data-filter="guest"]');
     await expect(page.locator('#view [data-people] .note')).toHaveText('No one here.');
     await page.click('#view [data-filter="all"]');
     // The search: a name, a handle, their note.

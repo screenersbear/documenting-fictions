@@ -1,6 +1,6 @@
 // A board for a new client from Rounds (round 2, connect/06). A yes in
 // Rounds (a 'new-client' link in df-links: their name, Instagram handle and
-// pitch day) shows in Ref as one slip on Mood boards. START THE BOARD makes
+// the idea you had for them, from the Dream list) shows in Ref as one slip. START THE BOARD makes
 // the board from it: named for them, their handle kept on it (board.client),
 // with blank pages as New board's Start blank makes them. When it's sent to
 // a new shoot, The Eye's shoot has them as its talent (data/sendshoot.js
@@ -25,16 +25,18 @@ const nameOf = (link) => String(link.name ?? '').trim();
 const firstName = (name) => name.split(/\s+/)[0];
 
 // The slip's words: "Shooting with Dana Ortiz" (Starky, 12 Dec: "said yes"
-// was too dramatic), its line, the handle, and when.
+// was too dramatic), its line, the handle, the idea you reached out with
+// (18 Dec, in place of the pitch day) and the day they agreed.
 export function clientSlip(link) {
   const name = nameOf(link) || 'Someone';
-  const pitched = dayWords(link.pitched);
   const said = dayWords(link.createdAt);
+  const idea = String(link.idea ?? '').trim();
   return {
     title: `Shooting with ${nameOf(link) || 'someone'}`,
     line: `A new board for the shoot, named for ${firstName(name)}.`,
     handle: link.handle ? `@${link.handle}` : '',
-    when: pitched ? `Pitched ${pitched}.` : said ? `Agreed ${said}.` : '',
+    idea: idea ? `The idea: ${idea}` : '',
+    when: said ? `Agreed ${said}.` : '',
   };
 }
 

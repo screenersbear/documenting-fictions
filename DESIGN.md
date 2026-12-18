@@ -250,10 +250,8 @@ Ref's MOOD BOARDS a circle in quarters, TAGS a half circle over a dot). Inactive
 - **Title:** the section's name at the left, 16px in, 67px down (5.1). On a notebook's first section the title is the app's
   name and the label line says the section (The Eye's Overview: THE EYE over OVERVIEW).
 - **Buttons:** alone at the top right (67px down, 8px from the edge), 44px targets each holding a 40px ring: a 1.5px ring and a
-  glyph in the partner colour. Nothing you press sits over the mark. **Only two: the list and Options (Live, 29 Nov;
-  14 Nov it was Notebooks and Options).** No + and no bell in any band. The list button (9.10) is the band's ring with a
-  tick when nothing is pending; with something pending it's a filled 40px disc in the partner colour with the count in
-  the band colour (17px 700, tabular). The count is the button: no badge or dot on a corner.
+  glyph in the partner colour. Nothing you press sits over the mark. **Only one: Options (Live, 18 Dec; 29 Nov it was
+  the list and Options, 14 Nov Notebooks and Options).** No + and no bell in any band. The list (9.10) left on 18 Dec.
 - **Adding sits beside the list it adds to (14 Nov):** a text button with a 16px + glyph, 44px tall, 13px 700 capitals at
   `.12em`, in the app's colour (ink where the app colour is mango), right of the list's title or count. The Eye's NEW SHOOT
   beside the Shoots count, Ref's NEW BOARD and NEW TAG beside their titles, Layouts' NEW LAYOUT, Rounds' ADD SOMEONE. The
@@ -276,7 +274,7 @@ Ref's MOOD BOARDS a circle in quarters, TAGS a half circle over a dot). Inactive
 
 - In the suite, **the way back is the notebooks glyph at the left of the section bar** (9.4), labelled "Back to your
   notebooks". It opens the shelf. Until 29 Nov it was a ring button at the start of the band's buttons; the list took
-  that place (9.10).
+  that place (9.10), until it left on 18 Dec.
 - **Layouts** had a slim bar of its own for it (only the glyph) until 6 Dec, when it got two sections and the section bar
   like the others (9.4).
 - **The one-time note:** the first time each notebook opens after the change, an ink tag (`#313D45`, radius 2) above
@@ -443,12 +441,28 @@ then "No one, it's just for me" as a text button at the end.
   screen's width, the others cut by the edges and cut off under the title (paper over them); the bar under the books hides.
   Two fingers together, or a tap on the paper, ease them back. Follows the fingers, then settles (320ms), no bounce; Reduce
   Motion crossfades. Close up, a tap on the front book opens it and a swipe turns the shelf.
-- **Under the front book:** its name and one line about it, page dots, and the Options button: a 52px disc in the front
-  notebook's colour with three dots in its partner colour shrinking left to right (7, 5.5 and 4px, 4px apart), no ring. It
-  changes colour as the books turn; the same button in every arrangement.
-- **Options sheet:** the front book comes up close; colour (the seven pairs), STICKERS with REMOVE ONE and one ADD A STICKER
-  button, the rows How they connect, (from December) Your year, Save as image and Restore a backup, BACK UP (outline) and DONE
-  (berry blade black).
+- **Under the front book:** its name and one line about it, page dots, and the pencil (Live, 18 Dec, mockup "One
+  button"; in the Options disc's place): a 52px disc in the front notebook's colour with a pencil glyph in its partner
+  colour, no count, no ring, labelled "Write, find or change". It changes colour as the books turn; the same button in
+  every arrangement.
+- **The pencil sheet (Live, 18 Dec):** one sheet from the foot. At the top, in December till it's opened, YOUR YEAR IS
+  READY (a 48px ink bar, mango capitals); then WHERE I WANT TO BE, its line in 17px (or a dim underlined "Write where you
+  want to be", which opens Ref's Where page); then the jot box (52px on `#EFEFEA`, radius 12, 17px): Return keeps what's
+  typed as a loose note, and typing also finds (people first, then each notebook's results, as Search did). Under it the
+  jumps, 56px rows with a 28px notebook tile, a 17px title and an 11px caps dim line: START THE SHOOT (on a shoot day), Met
+  someone new, New idea, New layout. Then loose notes (16px), each with one guess chip in the light colour of the notebook
+  it might belong to ("About Maya?", "New idea in Ref?") and LET GO (dim caps; a toast with Undo). The shelf's Options come one scroll
+  down in the same sheet: the front book's colour (the seven pairs), STICKERS with REMOVE ONE and ADD A STICKER, the rows
+  How they connect, (from December) Your year, Save as image and Restore a backup, BACK UP (outline) and DONE (berry blade
+  black). Code: pages/shelf-pencil.js, pages/shelf-options.js, styles/shelf-pencil.css.
+- **Met someone new (Live, 18 Dec, mockup "Quick add"):** a sheet from the pencil: a 72 x 90 dashed photo box beside name
+  and handle, what they do as chips, a SET UP A SHOOT switch that shows the date and WHOSE SHOOT IS IT? (Commissioned,
+  Collab, Personal). SAVE adds them to Rounds (New) and, with the switch on, a shoot in The Eye with them on it, linked.
+  styles/shelf-quick-add.css.
+- **The bubble (Live, 18 Dec):** once a day, never on the first day the shelf is opened, a white bubble just over the
+  pencil with its tail pointing down at it: one creative nudge from what the notebooks hold ("Got an idea for Maya
+  yet?"). A tap on its words goes straight into it; LATER snoozes it to another day (a toast, "Later it is"). In the app
+  only, no notifications. styles/shelf-bubble.css.
 - **Save as image (Live, 16 Nov, shelf/08):** a white sheet: SAVE AS IMAGE, a preview (236 wide, 6px corners, a soft lift),
   WHAT (the front notebook's name, or The whole shelf) and SIZE (Post 4:5, Story 9:16, Square) as 36px pills, the picked one
   berry blade black, the rest `#EFEFEA`; SAVE AND SHARE (50px, berry blade black) opens the share sheet. The picture, 1080
@@ -464,13 +478,8 @@ then "No one, it's just for me" as a text button at the end.
   that one; inside a notebook, a backup of all four asks first, "This backup has all four notebooks.", JUST REF (main)
   or ALL FOUR (outline). The sheet looks the same everywhere: styles/shared/backup.css.
 - **No floating ! (Starky, 21 Nov):** the ! over a notebook with something waiting (15 Nov, in place of the slips tucked
-  into the covers) is gone. What's waiting shows inside each notebook (Today, its tray) and, since 29 Nov, in the list
-  (9.10), which reads what the notebooks keep (shared/data/waiting.js).
-- **The list (Live, 29 Nov, 9.10):** its button sits left of the magnifier: a 32px ink disc with the count in mango
-  (15px 700), or, with nothing pending, an ink tick glyph with no disc, like the magnifier. It opens the same sheet as
-  in the notebooks, the groups in shelf order, and a row opens its notebook at it. The ! stays gone.
-- **Search (Live, 15 Nov):** a magnifier at the top right. One box: people first, then each notebook's results under its
-  mark in loop order (Rounds, Ref, The Eye, Layouts).
+  into the covers) is gone. What's waiting shows inside each notebook (Today, its tray). The app-wide list (9.10) and the
+  magnifier left on 18 Dec: finding is in the pencil sheet's jot box.
 - **Paper pages (Live, 15 Nov):** the person page, HOW THEY CONNECT and YOUR YEAR are paper with no band: a back ring
   button, a small caps title, then rows on a 1px ink rule. Each notebook shows under its mark on its colour (28px tile,
   6px corners); a move's kind under its 16px mini. YOUR YEAR's numbers are 44px light.
@@ -590,36 +599,11 @@ then "No one, it's just for me" as a text button at the end.
 - **Plain pages once a notebook is open (Live):** no paper lines, stitching or ruled paper. The paper ground is a flat colour,
   not a notebook page. The 3D notebooks only live on the shelf.
 
-### 9.10 The list: what's pending, everywhere (Live, 29 Nov, list/)
+### 9.10 The list: what's pending, everywhere (Retired, 18 Dec)
 
-One list across the suite of what's pending in every notebook, plus things you type yourself. It's behind the list
-button in every band (9.1) and beside the shelf's magnifier (9.8), and the count on every button is every row in it.
-Code: shared/data/pending.js (what's in it), shared/components/pending-sheet.js (the button and sheet),
-styles/shared/pending.css.
-
-- **The sheet:** white, from the bottom (9.5), nearly full height when there's a lot, short when there isn't. PENDING and
-  the count (section type), a Close ring button.
-- **Add your own:** a 48px field on `#EFEFEA`, radius 8, a + glyph; no keyboard until you tap it. Return, or ADD (which
-  shows once there are words), puts it at the top of YOURS (200 characters at most).
-- **Groups, each under a header** (13px 700 capitals, a 24px chip of the notebook's mark in its colours, the count dim,
-  an ink rule under it): YOURS first, then the notebook you're in, then the others in shelf order (on the shelf, shelf
-  order). A notebook with nothing pending has no header.
-- **A notebook's row** (17px title over a 14px dim line, a chevron) opens the thing where it lives: The Eye's shoot or
-  project (or the section a brief is in), the person's move sheet in Rounds, the page a hand-off's slip is on (Ref's
-  Mood boards, The Eye's Overview, Layouts' contents, Rounds' Today). It has no box: it leaves the list on its own once
-  it's dealt with there. Overdue words in crimson ("N days past its deadline"), as on The Eye's Today card; a shoot
-  whose day has gone asks "Did it happen? It was set for ...".
-- **Your own rows** have a 24px box (1.5px ink ring, radius 4). A tap fills it (ink, mango tick) and the row asks in
-  place, "Done with this one?", DONE (ink, mango words) or NOT YET (outline). DONE takes it off and the count drops; NOT
-  YET clears the tick. Never a second sheet.
-- **Only what's pending now.** No Today and no Coming up: hand-offs not opened or tucked, and each notebook's own items
-  whose day has come and that aren't dealt with. Rounds' and The Eye's next two weeks don't show until their day.
-- **Nothing pending:** the sheet is short: Add your own, then a 72px mark (ink ring, a mango quarter), "Nothing pending."
-  (22px 300) and "What needs you in any notebook shows up here on its own." (14px dim).
-- **Your own items** are one list across the suite (`df-yours`); a notebook on its own keeps its own
-  (`df-yours-<notebook>`) and has only its own items, no hand-offs. They go in backups (one notebook's and all four's)
-  and come back on restore.
-- Screen readers hear "Pending: 7 things" or "Pending: nothing". Works without Claude.
+The app-wide Pending list (29 Nov) is gone, with its button in every band and beside the shelf's magnifier, and the
+magnifier with it (Starky, 18 Dec: the growth notebook). What's waiting shows inside each notebook (Today, its tray);
+loose things you type go in the pencil sheet's jot box (9.8), where finding is too.
 
 ### 9.11 On a computer monitor (Live, 4 Dec, Starky: "keep the same pages and aesthetic but make a layout that makes sense for a computer monitor")
 
@@ -708,10 +692,10 @@ His house rule for every Mac app (taste.md, "Its own window out of full screen")
 | — | Notebooks button | In every main section's band, suite only (round 2); moved to the section bar's left as the glyph (29 Nov) |
 | — | Contact Sheet | Renamed Layouts, for now (round 2) |
 | — | Shelf | The floating notebooks stay, on paper (round 2) |
-| — | Bands | Only Notebooks and Options; adding beside its list; The Eye's bell gone (14 Nov); the list in Notebooks' place (29 Nov) |
+| — | Bands | Only Notebooks and Options; adding beside its list; The Eye's bell gone (14 Nov); the list in Notebooks' place (29 Nov); Options alone (18 Dec) |
 | — | Turning sections | A plain slide, no page turn (14 Nov) |
 | — | Fourth notebook | Rounds, a light networking checklist, in Overthoughts' place (14 Nov); Overthoughts taken out (15 Nov) |
-| — | Shelf slips | Replaced by the floating ! and its preview (15 Nov); the ! taken off too (21 Nov); the list beside the magnifier (29 Nov) |
+| — | Shelf slips | Replaced by the floating ! and its preview (15 Nov); the ! taken off too (21 Nov); the list beside the magnifier (29 Nov); both gone for the pencil (18 Dec) |
 | — | Turned down | A Today strip on the shelf, and board colours carrying into posts (15 Nov) |
 
 Still open: the shelf's own mark (7), and the hidden up/down swipe on the

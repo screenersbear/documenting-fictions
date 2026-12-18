@@ -1,7 +1,7 @@
 // How the notebooks connect (round 2, connect/NOTES.md): each notebook hands
 // one thing to the next and the work goes round: Ref to The Eye (a mood
 // board), The Eye to Layouts (the finals) and to Rounds (the shoot's people),
-// Layouts to Rounds (the people in a post), Rounds to Ref (a new client).
+// Layouts to Rounds (the people in a post), Rounds to Ref (a yes to shoot).
 // Every hand-off is a link in df-links (links.js), so no notebook writes
 // into another's database. One that arrives shows once, as a slip at the top
 // of the receiving list, until it's opened or tucked away (NOT NOW); while
@@ -20,7 +20,7 @@
     { key: 'finals', from: 'the-eye', to: 'contact-sheet', type: 'finals', name: 'Final images', line: 'Delivered finals arrive, with two posts made.', waiting: 'finals from The Eye' },
     { key: 'people', from: 'the-eye', to: 'rounds', type: 'people', name: "The shoot's people", line: 'Talent and team come in with a thank-you ready.' },
     { key: 'posts', from: 'contact-sheet', to: 'rounds', type: 'post-people', name: 'New posts', line: 'When a post goes up, a nudge for the people in it.', waiting: 'a new post from Layouts' },
-    { key: 'clients', from: 'rounds', to: 'ref', type: 'new-client', name: 'New clients', line: 'A yes, or someone asking to shoot, starts a board.', waiting: 'a new client from Rounds' },
+    { key: 'clients', from: 'rounds', to: 'ref', type: 'new-client', name: 'A yes to shoot', line: 'A yes, or someone asking to shoot, starts a board.', waiting: 'a yes to shoot from Rounds' },
   ];
   const handoff = (type) => HANDOFFS.find((h) => h.type === type) || null;
 

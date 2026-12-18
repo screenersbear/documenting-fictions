@@ -1,4 +1,4 @@
-// The guided layer (plan of 5 Dec): GUIDE ME in the shelf's Options (on
+// The guided layer (plan of 5 Dec): GUIDE ME in the shelf's Options (in the pencil sheet since 18 Dec) (on
 // unless turned off), a next step after a hand-off (Rounds' PASSED TO REF:
 // NEXT STEP and NOT NOW until either is pressed), and a WHY under a move's
 // kind that unfolds where its note goes until Starky writes it.
@@ -17,7 +17,11 @@ async function personPage(page, name) {
   await page.locator('#view .person-card', { hasText: name }).click();
   await expect(page.locator('#view .person-name')).toHaveText(name);
 }
-const chip = (page, label) => page.locator('#view .pitch-chip', { hasText: label });
+// SHOOTING TOGETHER SOON? > YES on their page.
+async function sayYes(page) {
+  await page.click('#view .person-acts [data-yes]');
+  await (await opened(page, 'Shooting together soon?')).locator('[data-key="yes"]').click();
+}
 
 test('GUIDE ME in Options: on until turned off, and kept', async ({ browser }, testInfo) => {
   const r = await freshPage(browser, testInfo, '/', { returning: true });
@@ -55,7 +59,7 @@ test.describe('Rounds, guided', () => {
     await expect(move.locator('.one-why .df-why-text')).toHaveText(/^Why note to write: Rounds, a move: /);
     await move.locator('[data-done]').click();
     await doneNoSheet(page);
-    await chip(page, "Yes, let's shoot").click();
+    await sayYes(page);
     const card = page.locator('#view .passed-ref');
     await expect(card.locator('.df-next-label')).toHaveText('Next step');
     await expect(card.locator('.passed-ref-title')).toHaveText('Passed to Ref');
@@ -81,7 +85,7 @@ test.describe('Rounds, guided', () => {
     await expect(move.locator('[data-why]')).toHaveCount(0);
     await move.locator('[data-done]').click();
     await doneNoSheet(page);
-    await chip(page, "Yes, let's shoot").click();
+    await sayYes(page);
     await expect(page.locator('#view .passed-ref-title')).toHaveText('Passed to Ref');
     await expect(page.locator('#view .passed-ref .df-next-label')).toHaveCount(0);
     expect(problems).toEqual([]);

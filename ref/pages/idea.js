@@ -2,7 +2,8 @@
 // (Technique, Prop or Concept: tap to set, tap again to clear), a note, the
 // photos that inspire it, from the phone (into the library and tagged, or
 // just this idea), the shoots in The Eye it was tried on and the finals there
-// that show it, and START A BOARD, a mood board made of its photos.
+// that show it, and START A BOARD, a mood board made of its photos. Who it's
+// for, from the Dream list: components/idea-dream.js.
 import * as db from '../data/db.js';
 import { photoById, thumbUrl } from '../data/library.js';
 import { KINDS, cleanIdea, withPhotos, withoutPhoto, withBoard, triedOn, finalsKey, examplesOf } from '../data/ideas.js';
@@ -22,6 +23,7 @@ import { watchTopEdge } from '../components/top-edge.js';
 import { openViewer } from './viewer.js';
 import { defaultShape } from './options.js';
 import { eyeShoots, deleteIdea } from './ideas.js';
+import { wireDream } from '../components/idea-dream.js';
 
 const SMALL_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg>';
 
@@ -48,6 +50,7 @@ export async function ideaScreen(view, id) {
           <label class="idea-note-wrap"><span class="idea-label">Note</span>
             <textarea class="idea-note" rows="3" placeholder="What it is, how you'd do it">${esc(idea.note)}</textarea>
           </label>
+          <div class="idea-dream-box" data-dream-box></div>
           <div class="list-head"><h2>Photos <span>${photos.length}</span></h2><button type="button" class="list-act" data-add-photos>${ICONS.plus}Photos</button></div>
           <div class="list-rule"></div>
           ${photos.length ? `<div class="idea-photos">${photos.map((p, n) => `
@@ -93,6 +96,7 @@ export async function ideaScreen(view, id) {
     note.addEventListener('input', keep);
     note.addEventListener('blur', () => { if (note.value !== idea.note) save({ note: note.value }).catch(console.error); });
     view.querySelector('[data-add-photos]').addEventListener('click', () => { addPhotos().catch(console.error); });
+    wireDream(view.querySelector('[data-dream-box]'), () => idea, save);
     view.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
       openViewer(photos.map((p) => p.id), Number(b.dataset.open), () => draw());
     }));

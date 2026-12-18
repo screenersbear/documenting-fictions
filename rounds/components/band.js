@@ -1,7 +1,6 @@
 // The band on top of Today, People and Promises (DESIGN.md 9.1), in the
-// colours of Rounds' cover (styles/band-colors.css): the title, its two ring
-// buttons (the list, what's pending everywhere: shared/components/pending-sheet.js,
-// 29 Nov; and Options), Rounds' mark (an arc with three stops, as on the cover:
+// colours of Rounds' cover (styles/band-colors.css): the title, its Options ring
+// button, Rounds' mark (an arc with three stops, as on the cover:
 // on teal an ink arc with mango and white stops, cut by the band's foot), and the label line: where you are,
 // a hairline, today's date. And the short band on a person's page (9.3).
 import { esc } from './util.js';
@@ -18,7 +17,7 @@ export function bandHtml({ title, place }) {
   return `
     <header class="band">
       <h1 class="band-title">${esc(title)}</h1>
-      <div class="band-btns">${window.DFList ? window.DFList.buttonHtml() : ''}${ring('Options', 'data-app-menu', MENU)}</div>
+      <div class="band-btns">${ring('Options', 'data-app-menu', MENU)}</div>
       ${MARK}
       <p class="band-line"><b>${esc(place)}</b><span class="band-rule"></span><span class="band-date">${bandDate()}</span></p>
     </header>`;

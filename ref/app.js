@@ -1,5 +1,5 @@
 // Ref starts here. Routes: #/ shut, #/boards, #/incoming, #/folders, #/folder/<id>, #/new,
-// #/board/<id>, #/ideas, #/idea/<id>.
+// #/board/<id>, #/ideas, #/idea/<id>, #/where.
 // Set up once, before anything else: sheets above the keyboard, the iPhone's
 // screen, no page zoom.
 import './components/keyboard-fit.js';
@@ -11,6 +11,7 @@ import { foldersScreen } from './pages/folders.js';
 import { incomingScreen } from './pages/incoming.js';
 import { ideasScreen } from './pages/ideas.js';
 import { ideaScreen } from './pages/idea.js';
+import { whereScreen } from './pages/where.js';
 import { sectionOf, hrefFor, SECTIONS } from './data/sections.js';
 import { folderScreen } from './pages/folder.js';
 import { newBoardScreen } from './pages/newboard.js';
@@ -18,6 +19,7 @@ import { boardScreen } from './pages/board.js';
 import { setBook } from './pages/cover.js';
 import { openOptions, startPage, defaultShape } from './pages/options.js';
 import { startClientBoard } from './pages/client-slip.js';
+import { ideaFromShelf } from './pages/idea-start.js';
 import { introSeen, openIntro } from './pages/intro.js';
 import { welcome } from './pages/welcome.js';
 import { startGuide } from './components/guide-note.js';
@@ -78,6 +80,7 @@ async function route() {
     else if (h === '/folders') foldersScreen(view);
     else if (h === '/ideas') await ideasScreen(view);
     else if ((m = h.match(/^\/idea\/(.+)$/))) await ideaScreen(view, decodeURIComponent(m[1]));
+    else if (h === '/where') whereScreen(view);
     else if (h === '/new') newBoardScreen(view);
     else if ((m = h.match(/^\/folder\/(.+)$/))) folderScreen(view, decodeURIComponent(m[1]));
     else if ((m = h.match(/^\/board\/(.+)$/))) {
@@ -98,25 +101,27 @@ window.addEventListener('hashchange', route);
 // &shoot=<id>, its back goes to that shoot, data/eye-return.js). ?client=<link
 // id>: Rounds' OPEN on a yes, to the board for them (started if it isn't).
 // ?pickFor=<shoot id>: The Eye's FROM REF, a board to pick for that shoot.
+// ?idea=1 or ?idea=<words> (&dream=<id>): the shelf's pencil, a new idea.
 const client = suite && suite.get('client');
 const pickFor = suite && suite.get('pickFor');
-const handedOff = !!(suite && (suite.handedOff || client || pickFor));
+const ideaAsk = suite && suite.get('idea');
+const handedOff = !!(suite && (suite.handedOff || client || pickFor || ideaAsk));
 const firstOpen = suite ? suite.firstVisit : !introSeen(); // the first visit's cards come up instead
 if (suite && suite.get('board')) {
   noteReturn(session(), suite.get('board'), suite.get('shoot') || '');
   history.replaceState(null, '', `#/board/${encodeURIComponent(suite.get('board'))}`);
 }
 else if (client || pickFor) history.replaceState(null, '', '#/boards');
+else if (ideaAsk) history.replaceState(null, '', '#/ideas');
 else if (suite && (location.hash || '#/') === '#/') history.replaceState(null, '', hrefFor(suite.at));
 else if (!suite && startPage() && (location.hash || '#/') === '#/') history.replaceState(null, '', startPage());
-// The list's rows of Ref's own: a board, or a section (Incoming, where the slips are; Tags; Mood boards).
-window.DFList?.setup({ here: 'ref', openHere: (p) => { location.hash = p.board ? `#/board/${encodeURIComponent(p.board)}` : hrefFor(p.at); } });
 // Ref tells the one list of people its boards, now and after each change.
 tellPeopleFromNowOn();
 tellPeople(3000);
 route().then(() => {
   if (client) startClientBoard(client, defaultShape()).catch(console.error);
   else if (pickFor) pickBoardFor(pickFor).catch(console.error);
+  else if (ideaAsk) ideaFromShelf(ideaAsk, suite.get('dream') || '').catch(console.error);
   // Once the notebook is on screen: finals sent from The Eye come in, what's
   // in new photos is found, then any sent board changed elsewhere is drawn again.
   setTimeout(() => takeFinals().then(async (n) => {

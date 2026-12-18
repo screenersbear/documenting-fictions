@@ -12,11 +12,8 @@
 .year-n { width: 92px; font-size: 44px; font-weight: 300; line-height: 48px; font-variant-numeric: tabular-nums; }
 .year-words { flex: 1; min-width: 0; font-size: 17px; line-height: 22px; }
 .year-label { max-width: 480px; margin: 28px auto 0; font-size: 11px; font-weight: 500; letter-spacing: .12em; line-height: 14px; text-transform: uppercase; color: var(--dim); }
-.year-leds { max-width: 480px; margin: 8px auto 0; border-top: 1px solid var(--text); }
-.year-led { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E1E1DC; }
-.year-led-mark { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 3px; }
-.year-led-mark svg { display: block; }
-.year-led-words { flex: 1; min-width: 0; }
-.year-led-title { display: block; font-size: 17px; line-height: 22px; }
-.year-led-line { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; color: var(--dim); }
-.year-none { margin: 12px 0; font-size: 15px; line-height: 21px; color: var(--dim); }
+.year-lists { max-width: 480px; margin: 0 auto; }
+.year-list { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--text); }
+.year-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E1E1DC; font-size: 17px; line-height: 22px; overflow-wrap: anywhere; }
+.year-item-mark { flex-shrink: 0; width: 10px; height: 10px; border-radius: 2px; }
+.year-none { margin: 28px 0 0; font-size: 15px; line-height: 21px; color: var(--dim); }

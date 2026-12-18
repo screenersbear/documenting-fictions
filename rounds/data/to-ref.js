@@ -36,7 +36,7 @@ export async function passToRef(person) {
   if (!ready() || !C().connectOn('clients')) return null;
   const had = await refLinkFor(person);
   const photo = await photoOf(person).catch(() => null);
-  const idea = ideaFor(await getDream().catch(() => []), person);
+  const idea = ideaFor(await getDream(), person);
   const { pitched, ...rest } = had || {};
   const link = { ...rest, fromApp: 'rounds', fromId: person.id, toApp: 'ref', toId: (had && had.toId) || '', type: 'new-client', ...clientFor(person, idea) };
   return D().saveLink(link, photo ? { cover: photo } : undefined);

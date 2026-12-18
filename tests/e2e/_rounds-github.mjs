@@ -12,7 +12,7 @@ const CORS = {
 
 // files: { 'inbox.json': text }. Returns gh: gh.json(name) reads a file back,
 // gh.change(name, fn) changes it as another device would, gh.reads counts
-// each file's reads (a sync reads inbox.json last).
+// each file's reads (a sync reads rounds.json, and writes it when it has something new).
 export async function fakeGitHub(ctx, files = {}) {
   const gh = { files: {}, n: 0, reads: {} };
   for (const [name, text] of Object.entries(files)) gh.files[name] = { text, sha: `${name}-0` };

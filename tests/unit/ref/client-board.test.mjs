@@ -26,16 +26,21 @@ describe('dayWords', () => {
 });
 
 describe('clientSlip', () => {
-  it('says who the shoot is with, their handle and when they were pitched', () => {
-    expect(clientSlip(yes)).toEqual({ title: 'Shooting with Dana Ortiz', line: 'A new board for the shoot, named for Dana.', handle: '@danaortiz.studio', when: 'Pitched 3 Nov.' });
+  it('says who the shoot is with and their handle, and no pitch day (18 Dec)', () => {
+    expect(clientSlip(yes)).toEqual({ title: 'Shooting with Dana Ortiz', line: 'A new board for the shoot, named for Dana.', handle: '@danaortiz.studio', idea: '', when: 'Agreed 14 Nov.' });
   });
-  it('says the day they agreed for someone who asked first', () => {
-    const asked = { ...yes, pitched: '', createdAt: new Date(2026, 10, 14, 9).toISOString() };
+  it('says the idea you reached out with', () => {
+    expect(clientSlip({ ...yes, idea: '  Red coat in the rain ' }).idea).toBe('The idea: Red coat in the rain');
+    expect(clientSlip({ ...yes, idea: '   ' }).idea).toBe('');
+    expect(clientSlip({ ...yes, idea: null }).idea).toBe('');
+  });
+  it('says the day they agreed', () => {
+    const asked = { ...yes, createdAt: new Date(2026, 10, 14, 9).toISOString() };
     expect(clientSlip(asked).when).toBe('Agreed 14 Nov.');
     expect(clientSlip({ ...asked, createdAt: undefined }).when).toBe('');
   });
   it('gets by without a name or handle', () => {
-    expect(clientSlip({ name: '  ' })).toEqual({ title: 'Shooting with someone', line: 'A new board for the shoot, named for Someone.', handle: '', when: '' });
+    expect(clientSlip({ name: '  ' })).toEqual({ title: 'Shooting with someone', line: 'A new board for the shoot, named for Someone.', handle: '', idea: '', when: '' });
   });
 });
 
