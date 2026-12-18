@@ -204,9 +204,9 @@ describe('messages and settings', () => {
     await db.setSetting('pick', { date: 'x' });
     await db.setSetting('eyeSeen', ['s1']);
     expect(heard).not.toHaveBeenCalled();
-    for (const k of ['perDay', 'workDays', 'daysOff', 'offer', 'city', 'eventAsks']) await db.setSetting(k, 1);
-    expect(heard).toHaveBeenCalledTimes(6);
-    expect(db.SYNCED_SETTINGS).toEqual(['perDay', 'workDays', 'daysOff', 'offer', 'city', 'eventAsks']);
+    for (const k of ['perDay', 'workDays', 'daysOff', 'offer', 'city', 'eventAsks', 'dream']) await db.setSetting(k, 1);
+    expect(heard).toHaveBeenCalledTimes(7);
+    expect(db.SYNCED_SETTINGS).toEqual(['perDay', 'workDays', 'daysOff', 'offer', 'city', 'eventAsks', 'dream']);
   });
 });
 

@@ -76,13 +76,13 @@ describe('yearSince', () => {
 });
 
 describe('takeYears', () => {
-  it("gives the shoot's Regulars and Clients the move, and notes the shoot as seen", () => {
+  it("gives the shoot's Collaborators the move (an old Client is one), and notes the shoot as seen", () => {
     const people = [person('reg', 'regular', ['a']), person('cli', 'client', ['x', 'a']), person('new', 'new', ['a']), person('pro', 'prospect', ['a']), person('gue', 'guest', ['a'])];
     const { changed, seen } = takeYears(people, [shoot('a', '2025-11-15')], T, ['old']);
     expect(changed.map((p) => p.id)).toEqual(['reg', 'cli']);
     expect(changed.every((p) => p.next.year.shootId === 'a' && p.next.due === T)).toBe(true);
     expect(seen).toEqual(['old', 'a']);
-    expect(YEAR_GROUPS).toEqual(['regular', 'client']);
+    expect(YEAR_GROUPS).toEqual(['regular']);
   });
   it('leaves out anyone let go, and anyone not on the shoot', () => {
     const people = [person('gone', 'regular', ['a'], { letGo: true }), person('else', 'regular', ['b']), { ...person('none', 'regular', []), shoots: undefined }];

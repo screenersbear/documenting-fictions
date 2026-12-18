@@ -180,12 +180,13 @@ window.EyeParts.addStatsTab = function addStatsTab(ed) {
   }
 
   const ALL_STATS_PAGES = [
-    { key: 'status', title: 'Status', build: buildStatusStats },
+    // Growth first (Starky, 18 Dec): what you're making opens Stats, and Status (a to-do count) goes last.
     { key: 'visualLanguage', title: 'Visual languages', build: buildVisualLanguageStats },
     { key: 'shootCategory', title: 'Categories', build: buildCategoryStats },
     { key: 'teamMembers', title: 'Team', build: buildTeamStats },
     { key: 'location', title: 'Locations', build: buildLocationStats },
     { key: 'regions', title: 'Regions', custom: true },
+    { key: 'status', title: 'Status', build: buildStatusStats },
   ];
   // Visual languages only while those tags are on (App options).
   function statsPagesNow() {

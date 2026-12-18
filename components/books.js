@@ -40,7 +40,7 @@
       tabs: [['All layouts', 5.7, 26, .085, .2, true, 'contents'], ['New layout', 32.5, 20, .09, -.2, false, 'new']],
     },
     {
-      id: 'rounds', name: 'Rounds', short: 'Rounds', line: 'Stay in touch, find more work', key: 'rounds-book', color: 'leaf',
+      id: 'rounds', name: 'Rounds', short: 'Rounds', line: 'Stay in touch, keep a Dream list', key: 'rounds-book', color: 'leaf',
       colors: ['leaf', 'orange', 'mango', 'berry', 'fern', 'ocean', 'ink'], mark: MARKS.rounds,
       inks: { leaf: { p: '#313D45' }, orange: { s: '#FFFFFF' }, mango: { s: '#FFFFFF' }, fern: { s: '#FFFFFF' }, ink: { s: '#14BFA0' } },
       block: (c) => `rounds/art/${c}-block.webp`,

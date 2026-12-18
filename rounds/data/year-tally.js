@@ -1,75 +1,41 @@
-// Rounds' part of the year (round 2, connect/15), for the year page on the
-// shelf (shared/data/year.js): each year's people pitched, its yeses, and
-// WHAT LED TO WORK, from Rounds' history: the moves done (the log). Each yes
-// (an answer to a pitch, or a Yes for someone who asked to shoot) and each
-// shoot booked again (someone's second shoot in The Eye, or later) is put
-// down to the last move done with that person before it, within three
-// months; the thank-yous don't count, as they come after. A row for each kind
-// of move that led to any: "11 sent, 2 of the 6 yeses, 1 booked again".
-import { KINDS, KIND_KEYS, markSvg } from './kinds.js';
-import { isDay, daysBetween } from './dates.js';
+// Rounds' part of the year (round 2, connect/15; a growth recap since Dec 18),
+// for the year page on the shelf (shared/data/year.js): each year, the new
+// collaborators (people whose first shoot in The Eye was that year), the
+// people shot with twice or more that year, and the people shot with the
+// year before but not yet this one (their names, for the page to list).
+// Only shoots that were shot count, by their day in The Eye.
+import { isDay } from './dates.js';
 import { AFTER_SHOOT } from './eye-people.js';
 
-export const WITHIN = 90; // days from the move to the yes or shoot
-const THANKS = ['thanks', 'yes'];
-export const LED_WORDS = {
-  pitch: 'Pitches', followup: 'Follow ups', intros: 'Asking past clients for intros', refresh: 'Refresh offers',
-  checkin: 'Check ins', photos: 'Your photos are up', hello: 'Saying hello',
-};
 const yearOf = (day) => day.slice(0, 4);
-const add = (o, y, k, n = 1) => { const t = (o[y] = o[y] || {}); t[k] = (t[k] || 0) + n; };
+const prev = (y) => String(Number(y) - 1);
 
-// The yeses: { id, day } for everyone whose answer was yes.
-export const yesesOf = (people) => people.filter((p) => p.pitch && p.pitch.answer === 'yes' && isDay(p.pitch.on)).map((p) => ({ id: p.id, day: p.pitch.on }));
-
-// Shoots booked again: { id, day } for each shoot someone was on after
-// their first (shoots shot, by their day in The Eye).
-export function bookingsOf(people, shoots) {
+// Each person's days shot, oldest first: [{ person, days }] (only people shot with).
+export function shotDays(people, shoots) {
   const on = new Map((shoots || []).filter((s) => s && AFTER_SHOOT.includes(s.status) && isDay(s.date)).map((s) => [s.id, s.date]));
-  const out = [];
-  for (const p of people) {
-    const days = (p.shoots || []).map((id) => on.get(id)).filter(Boolean).sort();
-    for (const day of days.slice(1)) out.push({ id: p.id, day });
-  }
-  return out;
+  return (people || []).filter(Boolean)
+    .map((person) => ({ person, days: (person.shoots || []).map((id) => on.get(id)).filter(Boolean).sort() }))
+    .filter((p) => p.days.length);
 }
 
-// The move a yes or a shoot is put down to: the last done with them on or
-// before its day, within three months (null: none).
-export function ledBy(lines, ev) {
-  const before = lines.filter((l) => l.personId === ev.id && !THANKS.includes(l.kind) && LED_WORDS[l.kind] && isDay(l.day) && l.day <= ev.day && daysBetween(l.day, ev.day) <= WITHIN);
-  return before.sort((a, b) => a.day.localeCompare(b.day) || (a.at || 0) - (b.at || 0)).pop() || null;
-}
-
-const yesWords = (y, all) => (y === all ? (y === 1 ? '1 yes' : `all ${y} yeses`) : `${y} of the ${all} yeses`);
-// A row's line: "11 sent, 2 of the 6 yeses, 1 booked again".
-export function ledLine({ sent = 0, yes = 0, booked = 0 }, allYes) {
-  return [sent ? `${sent} sent` : '', yes ? yesWords(yes, allYes) : '', booked ? `${booked} booked again` : ''].filter(Boolean).join(', ');
-}
-
-// Every year Rounds has anything for: { '2026': { pitched, yes, led } }.
-export function yearTally(people, lines, shoots) {
-  const log = (lines || []).filter((l) => l && isDay(l.day));
-  const pitched = new Set([
-    ...log.filter((l) => l.kind === 'pitch').map((l) => `${yearOf(l.day)} ${l.personId}`),
-    ...people.filter((p) => isDay(p.pitched)).map((p) => `${yearOf(p.pitched)} ${p.id}`),
-  ]);
-  const counts = {}; // year: { pitched, yes }
-  const kinds = {}; // year: { 'sent pitch': n, 'yes pitch': n, 'booked intros': n }
-  for (const key of pitched) add(counts, key.slice(0, 4), 'pitched');
-  for (const l of log) if (LED_WORDS[l.kind]) add(kinds, yearOf(l.day), `sent ${l.kind}`);
-  const credit = (ev, what) => { const l = ledBy(log, ev); if (l) add(kinds, yearOf(ev.day), `${what} ${l.kind}`); };
-  for (const ev of yesesOf(people)) { add(counts, yearOf(ev.day), 'yes'); credit(ev, 'yes'); }
-  for (const ev of bookingsOf(people, shoots)) credit(ev, 'booked');
+// Every year Rounds has anything for: { '2026': { newPeople, twice, faded } }.
+export function yearTally(people, shoots) {
   const out = {};
-  for (const y of new Set([...Object.keys(counts), ...Object.keys(kinds)])) {
-    const c = counts[y] || {};
-    const k = kinds[y] || {};
-    const led = KIND_KEYS.filter((kind) => (k[`yes ${kind}`] || 0) + (k[`booked ${kind}`] || 0) > 0)
-      .map((kind) => ({ kind, sent: k[`sent ${kind}`] || 0, yes: k[`yes ${kind}`] || 0, booked: k[`booked ${kind}`] || 0 }))
-      .sort((a, b) => (b.yes + b.booked) - (a.yes + a.booked))
-      .map((r) => ({ title: LED_WORDS[r.kind], line: ledLine(r, c.yes || 0), bg: KINDS[r.kind].bg, icon: markSvg(r.kind, 10) }));
-    out[y] = { ...(c.pitched ? { pitched: c.pitched } : {}), ...(c.yes ? { yes: c.yes } : {}), led };
+  const one = (y) => (out[y] = out[y] || { newPeople: 0, twice: 0, faded: [] });
+  const all = shotDays(people, shoots);
+  for (const { days } of all) {
+    one(yearOf(days[0])).newPeople += 1;
+    const each = {};
+    for (const d of days) each[yearOf(d)] = (each[yearOf(d)] || 0) + 1;
+    for (const [y, n] of Object.entries(each)) if (n > 1) one(y).twice += 1;
+  }
+  // Shot with last year, not yet this one: for every year from the first year after a shoot to this one.
+  const years = new Set(all.flatMap(({ days }) => days.map((d) => String(Number(yearOf(d)) + 1))));
+  for (const y of years) {
+    for (const { person, days } of all) {
+      const ys = new Set(days.map(yearOf));
+      if (ys.has(prev(y)) && !ys.has(y) && person.name) one(y).faded.push(person.name);
+    }
   }
   return out;
 }

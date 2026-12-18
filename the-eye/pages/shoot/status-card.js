@@ -18,7 +18,7 @@ window.EyeParts.addShootStatusCard = function addShootStatusCard(ed) {
   const bars = document.getElementById('shootStatusBars');
   const ends = document.getElementById('shootStatusEnds');
   const offLine = document.getElementById('shootStatusOff');
-  const label = key => ed.STATUS_LABELS[key] || 'Prospect';
+  const label = key => ed.STATUS_LABELS[key] || 'Idea';
   const more = document.getElementById('shootStatusMore');
   const wait = document.getElementById('shootStatusWait');
   const remind = document.getElementById('shootRemindSelectsBtn');

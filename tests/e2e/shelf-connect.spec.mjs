@@ -33,7 +33,7 @@ test('How they connect: the loop, and a switch per hand-off, all on until turned
   let c = await openConnect(p);
   await expect(c.locator('h2')).toHaveText('How they connect');
   await expect(c.locator('svg.connect-loop')).toHaveAttribute('aria-label', /^Ref sends mood boards to The Eye/);
-  await expect(c.locator('.connect-name')).toHaveText(['Mood boards', 'Final images', "The shoot's people", 'New posts', 'New clients']);
+  await expect(c.locator('.connect-name')).toHaveText(['Mood boards', 'Final images', "The shoot's people", 'New posts', 'A yes to shoot']);
   await expect(c.locator('.df-switch[aria-checked="true"]')).toHaveCount(5);
   await c.locator('[data-switch="finals"]').click();
   await expect(c.locator('[data-switch="finals"]')).toHaveAttribute('aria-checked', 'false');

@@ -23,7 +23,6 @@ built/shared-data.js smaller
   data/shared/guide.js
   data/shared/sample-walk.js
   data/shared/waiting.js
-  data/shared/pending.js
   data/shared/year.js
   data/shared/handle-at.js
   data/shared/edge-pull.js
@@ -42,7 +41,6 @@ built/shared-data.js smaller
   data/shared/sync-photos.js
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
-  components/shared/pending-sheet.js
   components/shared/way-back.js
   components/shared/handle-at.js
   components/shared/sample-walk-card.js
@@ -139,7 +137,6 @@ built/app.css smaller
   styles/profile-photos.css
   styles/remind-sheet.css
   styles/starter-lists.css
-  styles/shared/pending.css
   styles/shared/desktop.css
   styles/date-fields.css
   styles/desktop.css
@@ -236,6 +233,7 @@ built/app.js smaller
   components/talent-since.js
   components/past-boards.js
   components/say-thanks.js
+  components/whose-shoot.js
   components/lessons-to-ref.js
   components/mother-cards.js
   components/finals-tags.js
@@ -368,6 +366,7 @@ built/app.js smaller
   pages/shoot/shoot-front.js
   pages/shoot/share-call-sheet.js
   pages/shoot/category-row.js
+  pages/shoot/whose-row.js
   pages/shoot/front-cards.js
   pages/shoot/stage-cards.js
   pages/shoot/report-cards.js

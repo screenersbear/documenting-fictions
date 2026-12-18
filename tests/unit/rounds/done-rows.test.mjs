@@ -15,8 +15,8 @@ describe('a move', () => {
       look: 'thanks', mark: '', before: 'Said thanks to ', name: 'Maya R.', after: '', how: 'text', said: 'Thank you for today!', note: 'Loved it',
     });
   });
-  it('each kind, the name where it goes; Other and anything unknown as Reached out', () => {
-    const all = [...KIND_KEYS, 'other', 'odd'].map((kind) => words(row({ kind })));
+  it('each kind, the name where it goes; one from before 18 Dec as it was; Other and anything unknown as Reached out', () => {
+    const all = [...KIND_KEYS, 'intros', 'refresh', 'followup', 'pitch', 'other', 'odd'].map((kind) => words(row({ kind })));
     expect(all).toEqual(['Said thanks to [Maya R.]', 'Said thanks to [Maya R.] for the yes', 'Followed up with [Maya R.] on the photos', 'Told [Maya R.] the photos were up', 'Said hello to [Maya R.]',
       'Checked in with [Maya R.]', 'Asked [Maya R.] to work together', 'Asked [Maya R.] for intros', 'Offered [Maya R.] a refresh', 'Followed up with [Maya R.]', 'Pitched [Maya R.]',
       'Reached out to [Maya R.]', 'Reached out to [Maya R.]']);

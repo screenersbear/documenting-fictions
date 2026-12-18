@@ -136,7 +136,7 @@ window.EyeParts.addHeldUpright = function addHeldUpright(ed) {
   // sit between 'captured' and 'delivered'. Which category sees which keys is
   // decided by PHOTO_ONLY_STATUSES / VIDEO_ONLY_STATUSES below.
   const STATUS_LABELS = {
-    prospect: 'Prospect',
+    prospect: 'Idea',
     planning: 'Active planning',
     waiting_to_shoot: 'Shoot ready',
     captured: 'Captured',

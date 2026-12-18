@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { FILE, VERSION, fileText, readFile, deviceLabel } from '../../../rounds/data/sync-file.js';
 
 const NOW = '2026-11-14T12:00:00.000Z';
-const ana = { id: 'a', name: 'Ana', next: { kind: 'pitch', due: '2026-11-16', step: 0 }, letGo: false };
+const ana = { id: 'a', name: 'Ana', next: { kind: 'hello', due: '2026-11-16', step: 0 }, letGo: false };
 
 describe('fileText', () => {
   it('is the app, its version, when, from which device, and the data, pretty', () => {
@@ -17,7 +17,7 @@ describe('fileText', () => {
   });
   it("gives each person their next move in plain words for Claude", () => {
     const f = JSON.parse(fileText({ people: [ana] }, { now: NOW }));
-    expect(f.data.people[0]).toEqual({ ...ana, nextMove: { kind: 'Pitch', due: '2026-11-16' } });
+    expect(f.data.people[0]).toEqual({ ...ana, nextMove: { kind: 'Say hello', due: '2026-11-16' } });
     expect(f.syncedFrom).toBe(null);
   });
   it('no next move once let go, with none planned, or an unknown one', () => {

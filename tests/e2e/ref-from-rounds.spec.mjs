@@ -47,10 +47,10 @@ test.describe('Ref: a new client from Rounds', () => {
     await expect(slip.locator('.df-slip-title')).toHaveText('Shooting with Dana Ortiz');
     await expect(slip.locator('.df-slip-line')).toHaveText('A new board for the shoot, named for Dana.');
     await expect(slip.locator('.ref-slip-handle')).toHaveText('@danaortiz.studio');
-    await expect(slip.locator('.ref-slip-when')).toHaveText('Pitched 3 Nov.');
+    await expect(slip.locator('.ref-slip-when')).toHaveText(/^Agreed \d{1,2} \w{3}\.$/);
     await expect(slip.locator('.ref-slip-photo img')).toHaveCount(1);
     await expect(slip.locator('[data-slip-open]')).toHaveText('Start the board');
-    expect((await page.evaluate(() => window.DFConnect.waitingByApp())).ref).toEqual([{ from: 'rounds', what: 'a new client from Rounds' }]);
+    expect((await page.evaluate(() => window.DFConnect.waitingByApp())).ref).toEqual([{ from: 'rounds', what: 'a yes to shoot from Rounds' }]);
     await slip.locator('[data-slip-open]').click();
     await expect(page).toHaveURL(/#\/board\/.+$/);
     const made = await link(page, id);

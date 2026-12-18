@@ -1,7 +1,7 @@
 // Rounds, People (rounds/03-people, 04-person): ADD SOMEONE with a name, an
 // Instagram and where you met, who starts as New with a hello due today.
 // Their page: the handle, the group and where you met, the next move. Its
-// ... menu: Edit (the group, the newsletter lists) and Let go, which keeps
+// ... menu: Edit (the groups, a note, an email) and Let go, which keeps
 // everything and can bring them back.
 import { test, expect } from '@playwright/test';
 import { openRounds, eyeShoot, goTo, sheet, opened } from './_rounds.mjs';
@@ -53,48 +53,38 @@ test.describe('Rounds: People', () => {
     await ctx.close();
   });
 
-  test('Edit turns groups on together (a Client and a Regular) and puts them on the email list', async ({ browser }, testInfo) => {
+  test('Edit turns groups on together (a Collaborator also met at an event) and keeps a note and an email', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRounds(browser, testInfo);
     await addDana(page);
     await goTo(page, 'people');
     await page.locator('#view .person-card', { hasText: 'Dana Ortiz' }).click();
     await menu(page, 'Dana Ortiz', 'Edit');
     const edit = await opened(page, 'Edit');
-    // Groups (people/NOTES.md): chips that turn on together; Client and Prospect never both.
-    await expect(edit.locator('.edit-groups [data-group]')).toHaveText(['Regular', 'New', 'Client', 'Prospect', 'Event guest']);
+    // Groups (18 Dec): chips that turn on together.
+    await expect(edit.locator('.edit-groups [data-group]')).toHaveText(['Collaborator', 'New', 'Met at an event']);
     const on = edit.locator('.edit-groups .on');
     await expect(on).toHaveText(['New']);
     await edit.locator('[data-group="new"]').click(); // the last one on stays on
     await expect(on).toHaveText(['New']);
-    await edit.locator('[data-group="client"]').click();
-    await expect(on).toHaveText(['New', 'Client']);
-    await edit.locator('[data-group="new"]').click();
     await edit.locator('[data-group="regular"]').click();
-    await expect(on).toHaveText(['Regular', 'Client']);
-    await edit.locator('[data-group="prospect"]').click();
-    await expect(on).toHaveText(['Regular', 'Prospect']);
-    await edit.locator('[data-group="client"]').click();
-    await expect(on).toHaveText(['Regular', 'Client']);
-    await expect(edit.locator('[data-group-words]')).toContainText('Repeat collaborators.');
-    await expect(edit.locator('[data-group="client"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(edit.locator('[data-email]')).toBeHidden();
-    await edit.locator('.switch-row', { hasText: 'email newsletter' }).click();
-    await expect(edit.locator('[data-email]')).toBeVisible();
+    await expect(on).toHaveText(['Collaborator', 'New']);
+    await edit.locator('[data-group="new"]').click();
+    await expect(on).toHaveText(['Collaborator']);
+    await edit.locator('[data-group="guest"]').click();
+    await expect(on).toHaveText(['Collaborator', 'Met at an event']);
+    await expect(edit.locator('[data-group-words]')).toContainText('People you make things with.');
+    await expect(edit.locator('[data-group="regular"]')).toHaveAttribute('aria-pressed', 'true');
     await edit.locator('input[name="email"]').fill('dana@example.com');
     await edit.locator('textarea[name="note"]').fill('Hired me for the spring lookbook');
     await edit.locator('button[type="submit"]').click();
     await expect(edit).toHaveCount(0);
-    await expect(page.locator('#view .person-line')).toHaveText('Regular. Client. Hired me for the spring lookbook.');
-    // The email list has them now: Options exports it as a CSV.
-    await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined }));
-    await goTo(page, 'today');
-    await page.click('#view [data-app-menu]');
-    const options = await opened(page, 'Options');
-    await expect(options.locator('[data-list="email"]')).toContainText('1 person');
-    const [file] = await Promise.all([page.waitForEvent('download'), options.locator('[data-list="email"]').click()]);
-    expect(file.suggestedFilename()).toMatch(/^rounds-email-list-\d{4}-\d\d-\d\d\.csv$/);
-    const fs = await import('node:fs/promises');
-    expect(await fs.readFile(await file.path(), 'utf8')).toContain('Dana Ortiz');
+    await expect(page.locator('#view .person-line')).toHaveText('Collaborator. Met at an event. Hired me for the spring lookbook.');
+    expect(await page.evaluate(async () => {
+      const req = indexedDB.open('rounds');
+      const db = await new Promise((ok) => { req.onsuccess = () => ok(req.result); });
+      const all = await new Promise((ok) => { const r = db.transaction('people').objectStore('people').getAll(); r.onsuccess = () => ok(r.result); });
+      return all.map((x) => x.email);
+    })).toEqual(['dana@example.com']);
     await ctx.close();
   });
 
