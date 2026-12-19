@@ -48,9 +48,11 @@ window.EyeParts.addReflectionHelperHelper = function addReflectionHelperHelper(e
   // One whose words are already in that box (the helper run before) isn't
   // asked again. A bare "yes" still says something (sayYes); a "no" is
   // left out like any other.
+  // One put on the shot list and checked off counts too (the page's own
+  // list, which may not be saved yet).
   function wildCardReflectQuestions() {
     const shoot = ed.state.shoots.find(s => s.id === ed.currentShootId);
-    const cards = shoot && Array.isArray(shoot.triedWildCards) ? shoot.triedWildCards : [];
+    const cards = ed.wildCardsTried({ triedWildCards: shoot && shoot.triedWildCards, shotList: ed.currentShotList });
     const wentRight = document.getElementById('shootWentRight').value;
     // Only a closing full stop comes off for the sentence: a card that ends
     // on a question keeps its question mark.

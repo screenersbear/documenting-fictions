@@ -140,13 +140,17 @@ window.EyeParts.addShootModeWildCard = function addShootModeWildCard(ed) {
     document.getElementById('shootModeWildCardOverlay').hidden = true;
   }
 
-  // "Tried it", or once it's been tapped for this card on this shoot, the
-  // line saying it's kept.
+  // "Add to shot list" and "Tried it", or once the card is tried here
+  // (tapped, or its shot checked off) the line saying it's kept, or once
+  // it's on the list unchecked, the line saying so.
   function syncWildCardTried() {
     const shoot = ed.state.shoots.find(s => s.id === ed.getShootModeShootId());
     const card = document.getElementById('shootModeWildCardText').textContent;
-    const tried = !!shoot && Array.isArray(shoot.triedWildCards) && shoot.triedWildCards.includes(card);
+    const tried = ed.wildCardsTried(shoot).includes(card.trim());
+    const onList = !tried && ed.wildCardOnList(shoot, card);
+    document.getElementById('shootModeWildCardAddBtn').hidden = tried || onList;
     document.getElementById('shootModeWildCardTriedBtn').hidden = tried;
+    document.getElementById('shootModeWildCardOnList').hidden = !onList;
     document.getElementById('shootModeWildCardSaved').hidden = !tried;
   }
 
@@ -167,6 +171,21 @@ window.EyeParts.addShootModeWildCard = function addShootModeWildCard(ed) {
     if (!Array.isArray(shoot.triedWildCards)) shoot.triedWildCards = [];
     if (!shoot.triedWildCards.includes(card)) shoot.triedWildCards.push(card);
     ed.saveState();
+    syncWildCardTried();
+  });
+  // Puts the card on this shoot's shot list as a shot of its own, marked as
+  // a wild card (components/wild-card-shots.js), and shows it there.
+  document.getElementById('shootModeWildCardAddBtn').addEventListener('click', () => {
+    const shoot = ed.state.shoots.find(s => s.id === ed.getShootModeShootId());
+    const card = document.getElementById('shootModeWildCardText').textContent;
+    if (!shoot || !card) return;
+    const { list, added } = ed.withWildCardShot(shoot.shotList, card);
+    if (added) {
+      shoot.shotList = list;
+      ed.saveState();
+      ed.renderShootModeShots(shoot);
+      ed.renderAll();
+    }
     syncWildCardTried();
   });
 };

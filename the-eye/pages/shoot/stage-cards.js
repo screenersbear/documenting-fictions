@@ -76,7 +76,7 @@ window.EyeParts.addShootStageCards = function addShootStageCards(ed) {
   function onSet(s) {
     const shots = (s.shotList || []).filter(i => ed.hasText(i.text));
     const ticked = shots.filter(i => i.checked).length;
-    const cards = Array.isArray(s.triedWildCards) ? s.triedWildCards.length : 0;
+    const cards = ed.wildCardsTried(s).length; // tried, or checked off the list
     const wrap = wrapWords(s);
     if (!ticked && !cards && !wrap) return '';
     const stat = (big, label) => `<span class="on-set-stat"><span class="on-set-big">${esc(big)}</span><span class="on-set-label">${esc(label)}</span></span>`;

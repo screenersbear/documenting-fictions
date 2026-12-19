@@ -27,6 +27,7 @@
   window.EyeParts.addProjectCover(ed);
   window.EyeParts.addProfilePhotos(ed);
   window.EyeParts.addIdeaShots(ed);
+  window.EyeParts.addWildCardShots(ed);
   window.EyeParts.addSeasonCheck(ed);
   window.EyeParts.addLessonEchoes(ed);
   window.EyeParts.addBoardCompare(ed);

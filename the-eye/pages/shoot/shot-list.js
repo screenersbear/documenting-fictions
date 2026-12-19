@@ -31,7 +31,7 @@ window.EyeParts.addShootShotList = function addShootShotList(ed) {
       <div class="shot-list-row${item.checked ? ' shot-checked' : ''}" data-idx="${item.idx}">
         <button type="button" class="shot-drag-handle" aria-label="Drag to reorder shot" tabindex="-1">&#8942;</button>
         <input type="checkbox" class="shot-check" data-idx="${item.idx}" ${item.checked ? 'checked' : ''} />
-        ${ed.ideaMarkHtml(item)}<textarea class="shot-text" data-idx="${item.idx}" rows="1" placeholder="Describe the shot">${ed.escapeHtml(item.text || '')}</textarea>
+        ${ed.ideaMarkHtml(item)}${ed.wildCardMarkHtml(item)}<textarea class="shot-text" data-idx="${item.idx}" rows="1" placeholder="Describe the shot">${ed.escapeHtml(item.text || '')}</textarea>
         ${shotStarButtonHtml(item, item.idx)}
         <button type="button" class="delete-shot" data-idx="${item.idx}"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
       </div>

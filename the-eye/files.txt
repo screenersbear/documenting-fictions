@@ -136,6 +136,7 @@ built/app.css smaller
   styles/options-sheet.css
   styles/finals-ref.css
   styles/idea-shots.css
+  styles/wild-card-shots.css
   styles/profile-photos.css
   styles/remind-sheet.css
   styles/growth-sheets.css
@@ -254,6 +255,7 @@ built/app.js smaller
   components/project-cover.js
   components/profile-photos.js
   components/idea-shots.js
+  components/wild-card-shots.js
   components/season-check.js
   components/lesson-echoes.js
   components/board-compare.js

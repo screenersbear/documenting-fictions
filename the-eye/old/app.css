@@ -196,6 +196,7 @@
 @supports not (inset:0){.shot-ideas-btn.secondary.small-btn > * + *{margin-left:6px}}
 @supports not (inset:0){.ideas-sheet-list > * + *{margin-top:12px}}
 @supports not (inset:0){.image-viewer-ideas > * + *{margin-left:6px}}
+@supports not (inset:0){.shoot-mode-wild-card-tried > * + *{margin-left:10px}}
 @supports not (inset:0){#remindSelectsOverlay .remind-offer > * + *{margin-left:10px}}
 @supports not (inset:0){.remind-ask-btns > * + *{margin-left:8px}}
 @supports not (inset:0){.claude-inbox-words > * + *{margin-top:2px}}
@@ -2254,6 +2255,12 @@ button.front-card{cursor:pointer}
 .image-viewer-ideas[hidden]{display:none}
 .image-viewer-ideas svg{fill:none;stroke:currentColor;stroke-width:1.8px;flex:none;width:16px;height:16px}
 .image-viewer-ideas span{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.shot-wild-card-mark{color:#0a4fd6;flex:none;align-self:center;align-items:center;margin-right:6px;display:inline-flex}
+.shot-wild-card-mark svg{width:16px;height:16px}
+.front-shot .shot-wild-card-mark{margin-right:-6px}
+#shootModeOverlay .shot-wild-card-mark{color:var(--accent)}
+.shoot-mode-wild-card-tried{flex-wrap:wrap;align-items:center;gap:10px;display:flex}
+.shoot-mode-wild-card-tried .field-hint{flex:1 0 100%;margin:0}
 #profilePhotosOverlay .finals-ref-title{font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#313d45;flex:1;margin:0}
 .profile-photos-people{margin-top:10px}
 .profile-photos-person img{object-fit:cover;border-radius:50%;width:24px;height:24px;margin-left:-8px}

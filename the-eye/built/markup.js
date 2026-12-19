@@ -1966,10 +1966,14 @@
     <div class="shoot-mode-body">
       <p class="shoot-mode-wild-card-text" id="shootModeWildCardText" aria-live="polite"></p>
       <!-- "Tried it" keeps the card with this shoot, for its reflection to
-           ask about (see Wild card in app.js). White, like the "+ Add to
-           shooting notes" sub-action, under the yellow OK. -->
+           ask about (pages/shoot-mode/wild-card.js). "Add to shot list" puts
+           it on the list, marked, to check off later; checked, it counts as
+           tried too. White, like the "+ Add to shooting notes" sub-action,
+           under the yellow OK. -->
       <div class="shoot-mode-wild-card-tried">
+        <button type="button" class="secondary small-btn" id="shootModeWildCardAddBtn">Add to shot list</button>
         <button type="button" class="secondary small-btn" id="shootModeWildCardTriedBtn">Tried it</button>
+        <p class="field-hint" id="shootModeWildCardOnList" hidden>On your shot list. Check it off once you've got it, and your reflection will ask how it went.</p>
         <p class="field-hint" id="shootModeWildCardSaved" hidden>Saved. Your reflection will ask how it went.</p>
       </div>
     </div>
