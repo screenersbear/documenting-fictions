@@ -1,0 +1,15 @@
+/* The links at the foot of a part of a shoot (pages/shoot/part-steps-nav.js):
+   under an ink rule like The details, PREVIOUS at the left and NEXT at the
+   right, each a small dim capital label over the part's name. They scroll
+   with the page, above the next step bar. Not on the front page or in the guide. */
+.part-steps { display: flex; justify-content: space-between; gap: 12px; margin: 32px 0 8px; border-top: 1px solid var(--text); }
+.part-steps[hidden], .part-step[hidden], #shootModalOverlay:has(#shootWizard:not([hidden])) .part-steps { display: none; }
+.part-step {
+  display: flex; flex-direction: column; justify-content: center; gap: 4px; flex: 0 1 auto; max-width: 48%; height: auto; min-height: 64px;
+  margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text);
+  text-align: left; text-transform: none; letter-spacing: 0; cursor: pointer;
+}
+.part-step-next { margin-left: auto; align-items: flex-end; text-align: right; }
+.part-step-dir { display: inline-flex; align-items: center; gap: 4px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.part-step-dir svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.part-step-name { max-width: 100%; font: 400 17px/22px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
