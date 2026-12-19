@@ -613,6 +613,11 @@
         </div>
       </div>
     </form>
+    <!-- At the foot of a part's page, the part before it and the part after it, in The details' order (pages/shoot/part-steps-nav.js; Starky, 18 Dec). Hidden on the front page and in the guide. -->
+    <nav class="part-steps" id="shootPartSteps" aria-label="Parts of this shoot" hidden>
+      <button type="button" class="part-step part-step-prev" id="shootPartPrev" hidden><span class="part-step-dir"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg>Previous</span><span class="part-step-name"></span></button>
+      <button type="button" class="part-step part-step-next" id="shootPartNext" hidden><span class="part-step-dir">Next<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></span><span class="part-step-name"></span></button>
+    </nav>
   </div>
   <div class="nb-turn-layer" aria-hidden="true"></div>
   <div class="nb-page-foot">

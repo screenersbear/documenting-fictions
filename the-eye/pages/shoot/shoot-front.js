@@ -5,7 +5,7 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootFront = function addShootFront(ed) {
-  Object.assign(ed, { frontShoot, frontCounts, showShootFront, showShootDetail, drawShootFront, lastFrontCounts: () => lastCounts });
+  Object.assign(ed, { frontShoot, frontCounts, showShootFront, showShootDetail, drawShootFront, detailRowLabel, lastFrontCounts: () => lastCounts });
   ed.shootOnFront = true;
   const front = document.getElementById('shootFront');
   const modal = ed.shootModalOverlay.querySelector('.modal');
@@ -54,6 +54,7 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
     document.getElementById('shootBandPlace').textContent = placeName();
     if (ed.currentShootId) ed.shootPageMemory[ed.currentShootId] = { id: 'front', sub: 0 };
     modal.scrollTop = 0;
+    ed.drawPartSteps(null);
     drawShootFront();
     ed.queueLastPlace();
   }
@@ -69,6 +70,7 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
     ed.syncAllShootFormFields();
     modal.scrollTop = 0;
     ed.drawNextStep(frontShoot(), lastCounts);
+    ed.drawPartSteps(pageId, frontShoot());
     ed.queueLastPlace();
   }
 
@@ -141,6 +143,13 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
     finalImages: { label: 'Final images', page: 'postShootHeading', empty: 'None yet', words: (s, c) => (c.finalImages ? plural(c.finalImages, 'final image') : '') },
   };
 
+  // A row's name, as The details show it (and the links between parts, part-steps-nav.js).
+  function detailRowLabel(key, s) {
+    const row = ROWS[key];
+    if (!row) return '';
+    return typeof row.label === 'function' ? row.label(s || {}) : row.label;
+  }
+
   // Which rows, in Starky's order (components/detail-order.js). A part
   // already on the front page isn't repeated.
   const rowKeys = (s, c, onFront) => ed.detailRowKeys(ed.isPostCaptureStatus(s.status), !!c.video, onFront);
@@ -156,7 +165,7 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
       const toGuide = planning && !words && ed.SETUP_CHAPTERS.some(ch => ch.key === chapter);
       return `<button type="button" class="detail-row" data-page="${row.page}"${toGuide ? ` data-chapter="${chapter}"` : ''}>
         <span class="detail-dot${words ? ' filled' : ''}" aria-hidden="true"></span>
-        <span class="detail-words"><span class="detail-label">${ed.escapeHtml(typeof row.label === 'function' ? row.label(s) : row.label)}</span><span class="detail-sum">${ed.escapeHtml(words || row.empty || 'Not added yet')}</span></span>
+        <span class="detail-words"><span class="detail-label">${ed.escapeHtml(detailRowLabel(key, s))}</span><span class="detail-sum">${ed.escapeHtml(words || row.empty || 'Not added yet')}</span></span>
         ${CHEVRON}</button>`;
     });
     // Before it's shot, the reflection waits: shown, but not a way in yet.

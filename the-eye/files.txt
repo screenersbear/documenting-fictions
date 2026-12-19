@@ -125,6 +125,7 @@ built/app.css smaller
   styles/reflections.css
   styles/shoot-band.css
   styles/shoot-front.css
+  styles/part-steps.css
   styles/status-card.css
   styles/shoot-report.css
   styles/guide-page.css
@@ -249,6 +250,7 @@ built/app.js smaller
   components/finals-tags.js
   components/status-steps.js
   components/detail-order.js
+  components/part-steps.js
   components/front-split.js
   components/project-cover.js
   components/profile-photos.js
@@ -381,6 +383,7 @@ built/app.js smaller
   pages/shoot-options/change-status.js
   pages/shoot-options/add-to-project.js
   pages/shoot/shoot-front.js
+  pages/shoot/part-steps-nav.js
   pages/shoot/share-call-sheet.js
   pages/shoot/category-row.js
   pages/shoot/whose-row.js
