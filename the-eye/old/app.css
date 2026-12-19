@@ -761,8 +761,8 @@ to{color:var(--text);transform:scale(1)}}
 .shoot-wizard-actions{flex-shrink:0;gap:10px;margin-top:18px;display:flex}
 .shoot-wizard-actions button{border-radius:var(--radius-xl);cursor:pointer;letter-spacing:1.5px;border:none;flex:1;padding:13px;font-size:17px;font-weight:600}
 #shootWizardExitRow{flex-shrink:0}
-#shootWizardDontShowBtn{flex-shrink:0;align-self:center;margin-top:12px;font-size:13px}
-#shootWizardDontShowBtn[hidden]{display:none}
+#shootWizardMyselfBtn{flex-shrink:0;align-self:center;margin-top:12px;font-size:13px}
+#shootWizardMyselfBtn[hidden]{display:none}
 #multiDayNoticeHideBtn,#postShootPromptWalkBtn{margin:12px auto 0;font-size:13px}
 #postShootPromptWalkBtn[hidden]{display:none}
 .concept-helper-modal #conceptHelperText{margin-bottom:8px}
@@ -812,7 +812,7 @@ to{color:var(--text);transform:scale(1)}}
 .app-menu-header{background:var(--accent);color:var(--on-accent);font-family:var(--font-title);text-transform:uppercase;letter-spacing:1px;text-align:center;flex-shrink:0;margin:0;padding:16px;font-size:20px}
 .team-member-overlay{justify-content:center;align-items:center;padding:24px}
 .modal.team-member-modal{border-radius:28px;width:100%;max-width:380px}
-#tabIntroCloseBtn,#postShootPromptDismissBtn,#dayAfterOkBtn,#dailyReportCloseBtn,#statusSwatchIntroCloseBtn,#exportPreviousIntroCloseBtn,#shootWizardOffOkBtn,#multiDayNoticeOkBtn{border-radius:var(--radius-xl);width:100%;font-size:19px;font-family:var(--font-title);cursor:pointer;letter-spacing:1.5px;border:none;padding:13px;font-weight:600}
+#tabIntroCloseBtn,#postShootPromptDismissBtn,#dayAfterOkBtn,#dailyReportCloseBtn,#statusSwatchIntroCloseBtn,#exportPreviousIntroCloseBtn,#multiDayNoticeOkBtn{border-radius:var(--radius-xl);width:100%;font-size:19px;font-family:var(--font-title);cursor:pointer;letter-spacing:1.5px;border:none;padding:13px;font-weight:600}
 @keyframes dailyReportPopIn{0%{opacity:0;transform:scale(.85)translateY(24px)}
 60%{opacity:1;transform:scale(1.03)translateY(-3px)}
 to{opacity:1;transform:scale(1)translateY(0)}}
@@ -1995,7 +1995,7 @@ button.front-card{cursor:pointer}
 #shootWizardBody .guide-part-head:first-child{margin-top:0}
 .guide-part-head .guide-part-title{font:700 12px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--text);margin:0}
 .guide-part-head .guide-part-hint{font:400 15px/21px var(--ui);color:var(--dim);margin:4px 0 0}
-#shootWizardCard #shootWizardDontShowBtn{margin:24px 0 0}
+#shootWizardCard #shootWizardMyselfBtn{margin:24px 0 0}
 #shootWizardCard .guide-bar{padding:10px var(--shoot-side) calc(12px + var(--sa-bottom,env(safe-area-inset-bottom)));border-top:1px solid var(--line);background:var(--paper);flex:none;gap:10px;margin:0;display:flex}
 #shootWizardCard .guide-bar button{height:48px;min-height:0;font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer;border-radius:8px;flex:1 1 0;justify-content:center;align-items:center;gap:6px;margin:0;padding:0 12px;display:inline-flex}
 #shootWizardCard .guide-bar button[hidden]{display:none}

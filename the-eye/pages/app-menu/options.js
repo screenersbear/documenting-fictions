@@ -1,8 +1,8 @@
-// App options: how shoots show, the new-shoot guide, the daily report, the look tags, notes from Claude.
+// App options: how shoots show, the daily report, the look tags, notes from Claude.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addAppMenuOptions = function addAppMenuOptions(ed) {
-  Object.assign(ed, { updateDisplayChoiceHighlight, updateNewShootGuideChoice, updateDailyReportChoice, updateLookTagsChoice, updateClaudeInboxChoice });
+  Object.assign(ed, { updateDisplayChoiceHighlight, updateDailyReportChoice, updateLookTagsChoice, updateClaudeInboxChoice });
   // ---------- Shoot display options (app-wide talent/title preference) ----------
   const markChoice = (id, on) => {
     const btn = document.getElementById(id);
@@ -28,23 +28,6 @@ window.EyeParts.addAppMenuOptions = function addAppMenuOptions(ed) {
     ed.saveState();
     ed.renderAll();
     updateDisplayChoiceHighlight();
-  });
-
-  // ---------- New shoot guide (on/off for the new-shoot wizard) ----------
-  function updateNewShootGuideChoice() {
-    const on = ed.isNewShootGuideOn();
-    markChoice('newShootGuideOnBtn', on);
-    markChoice('newShootGuideOffBtn', !on);
-  }
-
-  document.getElementById('newShootGuideOnBtn').addEventListener('click', () => {
-    ed.setNewShootGuideOn(true);
-    updateNewShootGuideChoice();
-  });
-
-  document.getElementById('newShootGuideOffBtn').addEventListener('click', () => {
-    ed.setNewShootGuideOn(false);
-    updateNewShootGuideChoice();
   });
 
   // ---------- Daily report: before a shoot, or everything ----------

@@ -203,9 +203,9 @@ window.EyeParts.addShootOpen = function addShootOpen(ed) {
     // planning wizard. Its first slide covers the status button, so it takes
     // over from the one-time status intro there; an id that no longer
     // resolves to a shoot keeps the intro, as before.
-    // Turned off (first slide's "Don't show again", or the app menu), a new
-    // shoot opens straight to the page, with the status intro as before.
-    if (!id && ed.isNewShootGuideOn()) ed.queueShootWizard();
+    // Every new shoot starts in it; its first slide's "I'll do it myself"
+    // leaves it for the page (Starky, 19 Dec).
+    if (!id) ed.queueShootWizard();
     else if (!s) ed.maybeShowStatusSwatchIntro();
 
     // The front page, or the page it was on when the app was last closed

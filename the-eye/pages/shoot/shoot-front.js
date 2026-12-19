@@ -186,7 +186,7 @@ window.EyeParts.addShootFront = function addShootFront(ed) {
   document.getElementById('shootDetailRows').addEventListener('click', (e) => {
     const row = e.target.closest('button.detail-row');
     if (!row) return;
-    if (row.dataset.chapter) ed.openShootPart(row.dataset.chapter, row.dataset.page);
+    if (row.dataset.chapter) ed.openShootPart(row.dataset.chapter);
     else ed.showShootPage(row.dataset.page);
   });
 

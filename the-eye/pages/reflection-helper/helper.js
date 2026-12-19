@@ -212,16 +212,6 @@ window.EyeParts.addReflectionHelperHelper = function addReflectionHelperHelper(e
     goReflectHelper(1);
   });
 
-  document.getElementById('shootWizardDontShowBtn').addEventListener('click', () => {
-    ed.setNewShootGuideOn(false);
-    ed.endShootWizard();
-    document.getElementById('shootWizardOffOverlay').hidden = false;
-  });
-
-  document.getElementById('shootWizardOffOkBtn').addEventListener('click', () => {
-    document.getElementById('shootWizardOffOverlay').hidden = true;
-  });
-
   // See queueShootWizard. animationend bubbles up from animated things inside
   // the modal too, so only the modal's own slide-in counts.
   ed.shootModalOverlay.querySelector('.modal').addEventListener('animationend', (e) => {
