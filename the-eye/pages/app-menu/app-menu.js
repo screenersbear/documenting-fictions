@@ -32,7 +32,6 @@ window.EyeParts.addAppMenu = function addAppMenu(ed) {
 
   document.getElementById('appMenuBtn').addEventListener('click', () => {
     ed.updateDisplayChoiceHighlight();
-    ed.updateNewShootGuideChoice();
     ed.updateDailyReportChoice();
     ed.updateLookTagsChoice();
     ed.updateClaudeInboxChoice();

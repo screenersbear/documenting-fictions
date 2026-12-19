@@ -3075,13 +3075,13 @@ letter-spacing: 1.5px;
 #shootWizardExitRow {
 flex-shrink: 0;
 }
-#shootWizardDontShowBtn {
+#shootWizardMyselfBtn {
 flex-shrink: 0;
 align-self: center;
 margin-top: 12px;
 font-size: 13px;
 }
-#shootWizardDontShowBtn[hidden] {
+#shootWizardMyselfBtn[hidden] {
 display: none;
 }
 #multiDayNoticeHideBtn {
@@ -3340,7 +3340,6 @@ border-radius: 28px;
 #dailyReportCloseBtn,
 #statusSwatchIntroCloseBtn,
 #exportPreviousIntroCloseBtn,
-#shootWizardOffOkBtn,
 #multiDayNoticeOkBtn {
 width: 100%;
 padding: 13px;
@@ -5816,7 +5815,7 @@ margin: 0 0 8px; font: 300 30px/36px var(--ui) !important; letter-spacing: 0; te
 #shootWizardBody .guide-part-head:first-child { margin-top: 0; }
 .guide-part-head .guide-part-title { margin: 0; font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
 .guide-part-head .guide-part-hint { margin: 4px 0 0; font: 400 15px/21px var(--ui); color: var(--dim); }
-#shootWizardCard #shootWizardDontShowBtn { margin: 24px 0 0; }
+#shootWizardCard #shootWizardMyselfBtn { margin: 24px 0 0; }
 #shootWizardCard .guide-bar {
 flex: none; display: flex; gap: 10px; margin: 0; padding: 10px var(--shoot-side) calc(12px + var(--sa-bottom, env(safe-area-inset-bottom)));
 border-top: 1px solid var(--line); background: var(--paper);

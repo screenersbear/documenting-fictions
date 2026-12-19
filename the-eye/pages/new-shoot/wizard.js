@@ -76,8 +76,8 @@ window.EyeParts.addNewShootWizard = function addNewShootWizard(ed) {
     nextBtn.innerHTML = next ? `Next: ${ed.escapeHtml(next.title)} ${CHEVRON}` : 'Done';
     document.getElementById('shootWizardExitBtn').hidden = !next;
     document.getElementById('shootWizardSkipBtn').hidden = !next;
-    // "Don't show the guide again", on a new shoot's first chapter only.
-    document.getElementById('shootWizardDontShowBtn').hidden = at !== 0 || ed.shootWizardAgain;
+    // "I'll do it myself", on a new shoot's first chapter only.
+    document.getElementById('shootWizardMyselfBtn').hidden = at !== 0 || ed.shootWizardAgain;
   }
 
   // Run from scheduleShootAutosave on every change while the wizard's up.

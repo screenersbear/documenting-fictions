@@ -165,16 +165,16 @@
   flex-shrink: 0;
 }
 
-/* "Don't show again" — first slide only, a small link under the buttons
+/* "I'll do it myself" — first slide only, a small link under the buttons
    rather than another full-size button. */
-#shootWizardDontShowBtn {
+#shootWizardMyselfBtn {
   flex-shrink: 0;
   align-self: center;
   margin-top: 12px;
   font-size: 13px;
 }
 
-#shootWizardDontShowBtn[hidden] {
+#shootWizardMyselfBtn[hidden] {
   display: none;
 }
 

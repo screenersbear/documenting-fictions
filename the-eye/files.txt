@@ -192,7 +192,6 @@ built/markup.js
   pages/concept-helper/helper.html
   pages/reflection-helper/helper.html
   pages/shoot/multi-day-notice.html
-  pages/new-shoot/guide-off.html
   pages/pdf/export-previous.html
   pages/stats/details.html
   pages/projects/project-detail.html

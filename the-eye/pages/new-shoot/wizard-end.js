@@ -1,8 +1,8 @@
-// The new-shoot guide: finishing or leaving it, and turning it on or off.
+// The new-shoot guide: finishing or leaving it.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addNewShootWizardEnd = function addNewShootWizardEnd(ed) {
-  Object.assign(ed, { endShootWizard, isNewShootGuideOn, setNewShootGuideOn });
+  Object.assign(ed, { endShootWizard });
   // Every way out: Done, Done for now, Back from the first chapter, the
   // post-shoot prompt's Yes, closeShootModal and openShootModal. Idempotent. `closing` skips the
   // landing-on-the-page work, since a close/reopen does its own next.
@@ -66,19 +66,8 @@ window.EyeParts.addNewShootWizardEnd = function addNewShootWizardEnd(ed) {
     else endShootWizard();
   });
 
-  // On/off for the whole guide, remembered on this device. Turned off from
-  // the first slide's "Don't show again", and back on (or off) from the App
-  // options' New shoot guide switch.
-  const NEW_SHOOT_GUIDE_OFF_KEY = 'dailies_new_shoot_guide_off_v1';
-
-  function isNewShootGuideOn() {
-    try { return localStorage.getItem(NEW_SHOOT_GUIDE_OFF_KEY) !== '1'; } catch (err) { return true; }
-  }
-
-  function setNewShootGuideOn(on) {
-    try {
-      if (on) localStorage.removeItem(NEW_SHOOT_GUIDE_OFF_KEY);
-      else localStorage.setItem(NEW_SHOOT_GUIDE_OFF_KEY, '1');
-    } catch (err) { /* storage unavailable — nothing to remember it in */ }
-  }
+  // "I'll do it myself", on a new shoot's first chapter: out of the guide,
+  // onto this shoot's page. Every New shoot still starts in the guide
+  // (Starky, 19 Dec), so nothing is remembered.
+  document.getElementById('shootWizardMyselfBtn').addEventListener('click', () => endShootWizard());
 };
