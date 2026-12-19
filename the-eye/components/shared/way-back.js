@@ -4,7 +4,7 @@
 // It took the place of the notebooks button in the band, which is the list
 // button now. The first time each notebook opens after the change, a note
 // says so. A notebook on its own has no shelf to go back to: no glyph, no
-// divider, no note (styles/shared/pending.css hides them). window.DFWayBack.
+// divider, no note (styles/shared/way-back.css hides them). window.DFWayBack.
 (function () {
   'use strict';
   const GLYPH = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.5" y="3" width="4.5" height="16" rx="1"/><path d="M16 6.2l3.6-1 3 12.6-3.6 1z"/></svg>';
