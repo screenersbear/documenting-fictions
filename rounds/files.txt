@@ -69,6 +69,7 @@ built/app.css smaller
   styles/passed-ref.css
   styles/dream.css
   styles/post-slip.css
+  styles/shared/way-back.css
   styles/shared/desktop.css
   styles/desktop.css
   styles/desktop-beside.css

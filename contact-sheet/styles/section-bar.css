@@ -1,6 +1,6 @@
 /* Layouts' section bar (DESIGN.md 9.4, 6 Dec): on paper under the home
    page, a 1px line on top, in the suite the way back to the notebooks at its
-   left (shared/pending.css draws it), then LAYOUTS and INCOMING, each a 28px
+   left (styles/shared/way-back.css draws it), then LAYOUTS and INCOMING, each a 28px
    mark over its name (10px capitals). The one you're on is in berry blade
    black and the notebook's colour, its name bold; the other in two greys.
    (components/section-bar.js draws it.) */
