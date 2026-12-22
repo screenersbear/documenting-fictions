@@ -1,4 +1,4 @@
-// Sync between devices, part 3 of 5: what this device keeps for itself. The
+// Sync between devices, part 4 of 6: what this device keeps for itself. The
 // key and the repository (given once, for every notebook), which device this
 // is, the copy both sides last agreed on, and how the last sync went. Kept in
 // a database of its own, df-sync, so none of it is ever in a backup or in the
@@ -84,9 +84,12 @@
   // The copy last agreed on, per notebook (null before the first sync).
   const getBase = (app) => getMeta(`base-${app}`);
   const setBase = (app, base) => setMeta(`base-${app}`, base);
+  // This device's changes since then, each with its time (sync-times.js).
+  const getEdits = (app) => getMeta(`edits-${app}`, {});
+  const setEdits = (app, edits) => setMeta(`edits-${app}`, edits);
   // How the last sync went, per notebook: { at, ok, error }.
   const getStatus = (app) => getMeta(`status-${app}`, { at: null, ok: null, error: null });
   const setStatus = (app, s) => setMeta(`status-${app}`, s);
 
-  Object.assign(S, { getMeta, setMeta, deviceLabel, repoOf, roundsKey, syncKey, setSyncKey, getBase, setBase, getStatus, setStatus });
+  Object.assign(S, { getMeta, setMeta, deviceLabel, repoOf, roundsKey, syncKey, setSyncKey, getBase, setBase, getEdits, setEdits, getStatus, setStatus });
 })();

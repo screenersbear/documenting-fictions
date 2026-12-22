@@ -1,4 +1,4 @@
-// Sync between devices, part 4 of 5: one sync, and when it runs. Each
+// Sync between devices, part 5 of 6: one sync, and when it runs. Each
 // notebook hands over a source: { app, file, stores, read(), apply(data), fresh() }.
 // read() gives its data cut into lists of records; apply(data) takes the lists
 // both sides now agree on; fresh() is true while the notebook has nothing of
@@ -7,7 +7,11 @@
 // repository, puts the two copies together (sync-merge.js), takes in what
 // came from the other side, and writes the file back only when this device
 // has something new, on top of the version read; GitHub refuses a write on an
-// older version, so it reads again and tries again, up to 4 times.
+// older version, so it reads again and tries again, up to 4 times. What was
+// changed here is dated before GitHub is asked, so a change made offline
+// keeps its own time (sync-times.js), and the newest one wins a clash.
+// Something saved here while GitHub was answering is never written over: the
+// two copies are put together again from what's here now (22 Dec).
 // It runs when the notebook opens, 1.5 s after anything is saved, every 5 s
 // while it's in front (a look at a file that hasn't changed costs nothing
 // against GitHub's limits), coming back to the front, when the connection
@@ -21,31 +25,52 @@
   const VERSION = 1;
 
   // The file as written: { app, version, savedAt, from, data }, pretty, so a
-  // person (or Mother, on the Mac) can read it.
-  const fileText = (app, data, device, now) => `${JSON.stringify({ app, version: VERSION, savedAt: now, from: device, data }, null, 2)}\n`;
+  // person (or Mother, on the Mac) can read it; edited: when things in it were
+  // changed, if any are known (sync-times.js).
+  const fileText = (app, data, device, now, edited = {}) => `${JSON.stringify({
+    app, version: VERSION, savedAt: now, from: device, data, ...(Object.keys(edited).length ? { edited } : {}),
+  }, null, 2)}\n`;
 
-  // The data in a file read back; anything else throws, in plain words.
-  function readText(text, app) {
+  // A file read back whole; anything else throws, in plain words.
+  function readFileText(text, app) {
     let payload = null;
     try { payload = JSON.parse(text); } catch (e) { /* said below */ }
     if (!payload || payload.app !== app || !payload.data || typeof payload.data !== 'object') {
       throw new S.SyncError(`The synced file for ${app} isn't one this notebook can read. Nothing was changed.`, 'file');
     }
-    return payload.data;
+    return payload;
   }
+  const readText = (text, app) => readFileText(text, app).data;
 
   async function syncWith(cfg, source, now) {
-    const base = await S.getBase(source.app);
+    const { app, stores } = source;
+    const base = await S.getBase(app);
+    let edits = await S.getEdits(app);
+    const note = async (data, from) => {
+      const next = S.noteEdits(stores, data, base, edits, now(), from);
+      if (!S.same(next, edits)) await S.setEdits(app, next);
+      edits = next;
+    };
+    if (base) await note(await source.read());
     for (let tries = 0; tries < TRIES; tries++) {
       const remote = await S.readFile(cfg, source.file);
-      const theirs = remote.text == null ? null : readText(remote.text, source.app);
+      const file = remote.text == null ? null : readFileText(remote.text, app);
+      const theirs = file && file.data;
       const takeWhole = !base && theirs && source.fresh && source.fresh();
-      const plan = S.planSync(source.stores, takeWhole ? theirs : await source.read(), theirs, base);
+      const mine = takeWhole ? theirs : await source.read();
+      if (!takeWhole) await note(mine, S.fromFile(file));
+      const plan = S.planSync(stores, mine, theirs, base, { later: S.laterThere(edits, file), join: source.join });
       if (takeWhole) plan.changedHere = true;
-      if (plan.changedHere) await source.apply(plan.data);
-      const done = !plan.changedThere || (await S.writeFile(cfg, source.file, fileText(source.app, plan.data, cfg.device, now()), remote.sha));
+      if (plan.changedHere) {
+        if (!takeWhole && !S.same(await source.read(), mine)) continue; // saved here meanwhile
+        await source.apply(plan.data);
+        await note(plan.data, S.fromFile(file));
+      }
+      const at = now();
+      const done = !plan.changedThere || (await S.writeFile(cfg, source.file, fileText(app, plan.data, cfg.device, at, S.editedTimes(stores, plan.data, edits, file, at)), remote.sha));
       if (done) {
-        await S.setBase(source.app, plan.base);
+        await S.setBase(app, plan.base);
+        await S.setEdits(app, {});
         return { changedHere: plan.changedHere, sent: plan.changedThere, clashes: plan.clashes };
       }
     }
@@ -116,6 +141,17 @@
     };
   }
 
+  // Whether nothing has been touched or typed for `ms`: a page may have a
+  // change on it that's saved a moment later, so what comes in for that page
+  // waits until his hands are off it.
+  let lastTouch = 0;
+  let held = false;
+  const touched = (down) => () => { lastTouch = Date.now(); if (down !== undefined) held = down; };
+  for (const [type, down] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false], ['dragend', false], ['blur', false], ['touchmove'], ['keydown'], ['input']]) {
+    window.addEventListener(type, touched(down), { capture: true, passive: true });
+  }
+  const quietFor = (ms) => !held && Date.now() - lastTouch >= ms;
+
   // The Mac app's window is closing: the notebook's own step first (Layouts
   // shuts a layout open on screen, so its words can go). Never stops the close.
   function windowClosing() {
@@ -126,5 +162,5 @@
     syncNow, autoSync, fileText, readText, windowClosing,
     syncKey: S.syncKey, setSyncKey: S.setSyncKey, getStatus: S.getStatus, repoOf: S.repoOf,
   };
-  Object.assign(S, { fileText, readText, syncWith, syncNow, autoSync });
+  Object.assign(S, { fileText, readText, syncWith, syncNow, autoSync, quietFor });
 })();

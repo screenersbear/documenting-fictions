@@ -15,7 +15,7 @@ import { whereScreen } from './pages/where.js';
 import { sectionOf, hrefFor, SECTIONS } from './data/sections.js';
 import { folderScreen } from './pages/folder.js';
 import { newBoardScreen } from './pages/newboard.js';
-import { boardScreen } from './pages/board.js';
+import { boardScreen, stayOnPage } from './pages/board.js';
 import { setBook } from './pages/cover.js';
 import { openOptions, startPage, defaultShape } from './pages/options.js';
 import { startClientBoard } from './pages/client-slip.js';
@@ -143,7 +143,7 @@ route().then(() => {
   // Then boards waiting on someone go on, once that person has a shoot.
   setTimeout(() => attachWaiting().catch(console.error), 4500);
   // The boards, the same on the phone and the Mac (data/sync.js): drawn again when the other side's come in.
-  startSync(() => refresh().then(route).catch(console.error));
+  startSync(() => { stayOnPage(); refresh().then(route).catch(console.error); });
 });
 // The first launch: the cards on how it works. Inside Documenting Fictions,
 // first how to get back to the shelf, and the cards only if they're wanted.

@@ -8,7 +8,7 @@ import './components/keyboard-fit.js';
 import './components/screen-fit.js';
 import './components/no-zoom.js';
 import { closeAllSheets } from './components/sheet.js';
-import { hideToast, toast } from './components/toast.js';
+import { hideToast } from './components/toast.js';
 import { showSection, markSection } from './components/navbar.js';
 import { sawSection, keepList, markList, dropList } from './components/list-pane.js';
 import { allCardsShow } from './pages/today-stacked.js';
@@ -26,7 +26,6 @@ import { takeFromLayouts } from './data/from-layouts.js';
 import { takeAsks } from './data/asks.js';
 import { takePeopleEdits, tellPeople, tellPeopleFromNowOn } from './data/people-out.js';
 import { startAutoSync } from './data/auto-sync.js';
-import { openConflicts } from './pages/conflicts.js';
 import { refreshDreamCopy } from './data/dream-store.js';
 import { tidyPeople } from './data/tidy-store.js';
 
@@ -94,15 +93,10 @@ function redrawSoon() {
 }
 
 // After each sync (data/auto-sync.js): changes from the repository show once
-// no sheet is open (the Dream list's copy for Ref too); a new clash asks
-// which to keep (or says where to find it, if something else is open). What
-// went wrong is shown in Options, Sync.
+// no sheet is open (the Dream list's copy for Ref too). What went wrong is
+// shown in Options, Sync.
 function onSynced(r) {
   if (r.error) return;
-  if (r.newConflicts) {
-    if (!document.querySelector('.sheet-overlay')) { openConflicts(redrawSoon); return; }
-    toast('Something was changed on two devices at once. Options, Sync has it.', { ms: 6000 });
-  }
   if (r.changedHere) { refreshDreamCopy(); redrawSoon(); }
 }
 

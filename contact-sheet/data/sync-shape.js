@@ -80,12 +80,19 @@ export function syncChanges(lists, data, same) {
 // True when there's nothing to write.
 export const nothingToWrite = (c) => SYNC_STORES.every((s) => !c.put[s].length && !c.gone[s].length);
 
-// True while sync should wait: a layout is open (its changes go once it's
-// shut), a sheet is open, or a box has the cursor.
+// True while what comes in should wait: a sheet is open, or a box has the
+// cursor. (What's changed here goes out all the same.)
 export function syncBusy(doc) {
-  if (doc.querySelector('.sheet-overlay, [data-route="edit"]')) return true;
+  if (doc.querySelector('.sheet-overlay')) return true;
   const el = doc.activeElement;
   return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable === true);
+}
+
+// Whether what's coming in is for the layout with this id: its draft changed
+// or went, or details of a photo of its.
+export function touchesLayout(changes, id) {
+  const is = (x) => String(x) === String(id);
+  return changes.put.projects.some((p) => is(p.id)) || changes.gone.projects.some(is) || changes.put.photos.some((ph) => is(ph.projectId));
 }
 
 // A photo placed on another device can reach this one before its picture does

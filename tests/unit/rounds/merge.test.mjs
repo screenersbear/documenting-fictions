@@ -1,9 +1,8 @@
 // rounds/data/merge.js: how sync combines this phone's records with
-// rounds.json's, field by field, asking on a real clash (Callback's design).
+// rounds.json's, field by field, the most recent change winning a clash.
 import { describe, it, expect } from 'vitest';
 import {
-  STORES, canonical, dataKey, content, sameContent, keyOf, getPath, setPath, quietField,
-  mergeFields, resolvedRecord, planMerge, fileData, nextBase,
+  STORES, canonical, dataKey, content, sameContent, getPath, setPath, mergeFields, planMerge, fileData, nextBase,
 } from '../../../rounds/data/merge.js';
 
 const NOW = '2026-11-14T12:00:00.000Z';
@@ -34,9 +33,6 @@ describe('comparing copies', () => {
     expect(sameContent(person('a', {}, t(1)), person('a', {}, t(5)))).toBe(true);
     expect(sameContent(person('a'), person('a', { note: 'y' }))).toBe(false);
   });
-  it('keyOf names a record by its store', () => {
-    expect(keyOf('people', 'p1')).toBe('people/p1');
-  });
 });
 
 describe('paths', () => {
@@ -57,10 +53,6 @@ describe('paths', () => {
     setPath(o, 'a.b', undefined);
     setPath(o, 'd', undefined);
     expect(o).toEqual({ a: { c: 2 } });
-  });
-  it('quietField: times and what The Eye brought in on this phone', () => {
-    for (const p of ['updatedAt', 'lists.changedAt', 'lastMove', 'lastShot', 'shoots', 'photoKey', 'groupPicked', 'shoots.0']) expect(quietField(p)).toBe(true);
-    for (const p of ['name', 'note', 'next', 'lists.email', 'group', 'value', 'atlas', 'draft']) expect(quietField(p)).toBe(false);
   });
 });
 
@@ -118,29 +110,11 @@ describe('mergeFields', () => {
   });
 });
 
-describe('resolvedRecord', () => {
-  const c = {
-    id: 'a', clashes: ['note', 'lists.email'],
-    merged: { name: 'Ana', note: 'x', lists: { email: true, mail: true } },
-    mine: { id: 'a', createdAt: t(0), note: 'x', lists: { email: true } },
-    theirs: { id: 'a', createdAt: t(2), note: 'y', lists: { email: false } },
-  };
-  it('the clashing fields from the side picked, the rest as merged', () => {
-    expect(resolvedRecord(c, 'theirs')).toEqual({ id: 'a', createdAt: t(0), name: 'Ana', note: 'y', lists: { email: false, mail: true } });
-    expect(resolvedRecord(c, 'mine')).toEqual({ id: 'a', createdAt: t(0), name: 'Ana', note: 'x', lists: { email: true, mail: true } });
-  });
-  it('a field missing on the side picked is removed; the merged copy is left as it was', () => {
-    const r = resolvedRecord({ ...c, mine: { id: 'a', lists: {} } }, 'mine');
-    expect(r).toEqual({ id: 'a', createdAt: t(2), name: 'Ana', lists: { mail: true } });
-    expect(c.merged.note).toBe('x');
-  });
-});
-
 describe('planMerge: no shared copy yet', () => {
   it('nothing to do when both sides are the same', () => {
     const r = plan({ people: [person('a')] }, { people: [person('a')] });
     expect(r.changed).toBe(false);
-    expect(r.conflicts).toEqual([]);
+    expect(Object.keys(r)).toEqual(['puts', 'dels', 'changed']);
   });
   it('takes what is only in the file; leaves what is only here (it goes out)', () => {
     const r = plan({ people: [person('mine')] }, { people: [person('theirs')] });
@@ -199,38 +173,59 @@ describe('planMerge: from the last agreed copy', () => {
   it('different fields on both: combined, out as the newest copy', () => {
     const r = plan({ people: [{ ...b, note: 'here', updatedAt: t(2) }] }, { people: [{ ...b, group: 'client', updatedAt: t(3) }] }, { people: [b] });
     expect(r.puts.people).toEqual([{ ...b, note: 'here', group: 'client', createdAt: t(0), updatedAt: NOW }]);
-    expect(r.conflicts).toEqual([]);
   });
-  it('a clash only in bookkeeping takes the newer side, without asking', () => {
+  it('a clash in the day of the last move takes the newer side', () => {
     const r = plan({ people: [{ ...b, lastMove: '2026-11-10', note: 'x', updatedAt: t(4) }] }, { people: [{ ...b, lastMove: '2026-11-12', updatedAt: t(3) }] }, { people: [b] });
     expect(r.puts.people[0]).toMatchObject({ lastMove: '2026-11-10', note: 'x', updatedAt: NOW });
     const r2 = plan({ people: [{ ...b, lastMove: '2026-11-10', updatedAt: t(2) }] }, { people: [{ ...b, lastMove: '2026-11-12', note: 'y', updatedAt: t(3) }] }, { people: [b] });
     expect(r2.puts.people[0]).toMatchObject({ lastMove: '2026-11-12', note: 'y' });
   });
-  it('the same field changed both ways: a conflict, held, nothing overwritten', () => {
-    const mine = { ...b, note: 'here', updatedAt: t(2) };
-    const theirs = { ...b, note: 'there', updatedAt: t(3) };
-    const r = plan({ people: [mine] }, { people: [theirs] }, { people: [b] });
-    expect(r.puts.people).toEqual([]);
-    expect(r.conflicts).toEqual([expect.objectContaining({ kind: 'both', store: 'people', id: 'a', mine, theirs, base: b, clashes: ['note'], loud: ['note'] })]);
-    expect([...r.held]).toEqual(['people/a']);
+  // Starky, 22 Dec: "changes overriden by the most recent ones if they
+  // overlap" (Rounds used to ask which to keep).
+  it('the same field changed both ways: the most recent one wins, whichever side it is on', () => {
+    const early = { ...b, note: 'early', updatedAt: t(2) };
+    const late = { ...b, note: 'late', updatedAt: t(3) };
+    expect(plan({ people: [early] }, { people: [late] }, { people: [b] }).puts.people).toEqual([{ ...b, note: 'late', updatedAt: NOW }]);
+    expect(plan({ people: [late] }, { people: [early] }, { people: [b] }).puts.people).toEqual([{ ...b, note: 'late', updatedAt: NOW }]);
+  });
+  it('what only one side changed is kept beside the clash the other side won', () => {
+    const mine = { ...b, note: 'mine', group: 'client', updatedAt: t(2) };
+    const theirs = { ...b, note: 'theirs', where: 'Gala', updatedAt: t(3) };
+    expect(plan({ people: [mine] }, { people: [theirs] }, { people: [b] }).puts.people[0]).toMatchObject({ note: 'theirs', group: 'client', where: 'Gala' });
+  });
+  it('changed at the very same moment, or with no times: this side stays', () => {
+    const at = (note, updatedAt) => ({ ...b, note, updatedAt });
+    expect(plan({ people: [at('mine', t(2))] }, { people: [at('theirs', t(2))] }, { people: [b] }).puts.people[0].note).toBe('mine');
+    expect(plan({ people: [at('mine')] }, { people: [at('theirs')] }, { people: [b] }).puts.people[0].note).toBe('mine');
+  });
+  it('a clash inside a field with parts: only the part that clashed goes to the newer side', () => {
+    const base = { ...b, lists: { email: false, mail: false, sms: false } };
+    const mine = { ...base, lists: { email: 'mine', mail: true, sms: false }, updatedAt: t(2) };
+    const theirs = { ...base, lists: { email: 'theirs', mail: false, sms: true }, updatedAt: t(3) };
+    expect(plan({ people: [mine] }, { people: [theirs] }, { people: [base] }).puts.people[0].lists).toEqual({ email: 'theirs', mail: true, sms: true });
+  });
+  it('a field the newer side cleared stays cleared', () => {
+    const had = { ...b, email: 'a@b.c' };
+    const { email, ...cleared } = had;
+    const r = plan({ people: [{ ...had, email: 'new@b.c', updatedAt: t(2) }] }, { people: [{ ...cleared, updatedAt: t(3) }] }, { people: [had] });
+    expect('email' in r.puts.people[0]).toBe(false);
   });
   it('deleted there, untouched here: deleted here', () => {
     expect(plan({ moves: [b] }, { tombstones: [tomb('a', 'moves', t(2))] }, { moves: [b] }).dels.moves).toEqual(['a']);
   });
-  it('deleted there, changed here: a conflict', () => {
-    const r = plan({ moves: [{ ...b, note: 'x' }] }, { tombstones: [tomb('a', 'moves', t(2))] }, { moves: [b] });
-    expect(r.conflicts[0]).toMatchObject({ kind: 'deletedThere', store: 'moves', id: 'a', theirs: null, tomb: tomb('a', 'moves', t(2)) });
-    expect(r.dels.moves).toEqual([]);
-    expect(r.puts.tombstones).toEqual([]); // the deletion is held too
+  it('deleted there, changed here: whichever was last', () => {
+    const file = { tombstones: [tomb('a', 'moves', t(3))] };
+    expect(plan({ moves: [{ ...b, note: 'x', updatedAt: t(2) }] }, file, { moves: [b] }).dels.moves).toEqual(['a']);
+    expect(plan({ moves: [{ ...b, note: 'x', updatedAt: t(4) }] }, file, { moves: [b] }).dels.moves).toEqual([]);
   });
   it('deleted here, untouched there: stays deleted', () => {
     expect(plan({ tombstones: [tomb('a', 'moves', t(2))] }, { moves: [b] }, { moves: [b] }).changed).toBe(false);
   });
-  it('deleted here, changed there: a conflict', () => {
-    const r = plan({ tombstones: [tomb('a', 'messages', t(2))] }, { messages: [{ ...b, note: 'x' }] }, { messages: [b] });
-    expect(r.conflicts[0]).toMatchObject({ kind: 'deletedHere', store: 'messages', id: 'a', mine: null });
-    expect(r.puts.messages).toEqual([]);
+  it('deleted here, changed there: whichever was last', () => {
+    const here = { tombstones: [tomb('a', 'messages', t(3))] };
+    const there = (h) => ({ messages: [{ ...b, note: 'x', updatedAt: t(h) }] });
+    expect(plan(here, there(4), { messages: [b] }).puts.messages).toEqual(there(4).messages);
+    expect(plan(here, there(2), { messages: [b] }).puts.messages).toEqual([]);
   });
 });
 
@@ -254,53 +249,23 @@ describe('planMerge: deletions', () => {
 });
 
 describe('fileData and nextBase', () => {
-  const mine = data({ people: [person('b'), person('a', { note: 'here' })], tombstones: [tomb('m', 'moves', t(2))] });
-  const theirs = data({ people: [person('a', { note: 'there' })], moves: [person('m')], tombstones: [tomb('a', 'people', t(9))] });
-  it("the file gets this phone's data, sorted, held records as the file had them", () => {
-    const out = fileData(mine, theirs, new Set(['people/a', 'moves/m']));
-    expect(out.people.map((p) => [p.id, p.note])).toEqual([['a', 'there'], ['b', '']]);
-    expect(out.moves.map((m) => m.id)).toEqual(['m']);
-    expect(out.tombstones).toEqual([tomb('a', 'people', t(9))]);
-  });
-  it('with nothing held, just this phone\'s, every store there', () => {
-    const out = fileData({ people: [person('b'), person('a')] }, {}, new Set());
+  it("the file gets this phone's data in id order, every store there", () => {
+    const out = fileData({ people: [person('b'), person('a')], tombstones: [tomb('m', 'moves', t(2))] });
     expect(out.people.map((p) => p.id)).toEqual(['a', 'b']);
+    expect(out.tombstones).toEqual([tomb('m', 'moves', t(2))]);
     expect(Object.keys(out)).toEqual(STORES);
-    expect(fileData(mine, {}, new Set(['people/a'])).people.map((p) => p.id)).toEqual(['b']);
+    expect(out.moves).toEqual([]);
   });
-  it('the new agreed copy is what was written, held ones keeping their old base', () => {
-    const written = data({ people: [person('a'), person('b')], moves: [person('m')] });
-    const old = { people: { a: person('a', { note: 'base' }) } };
-    const nb = nextBase(written, old, new Set(['people/a', 'moves/m']));
-    expect(nb.people.a.note).toBe('base');
-    expect(nb.people.b).toEqual(person('b'));
-    expect(nb.moves).toEqual({});
+  it('leaves the lists it was given as they were', () => {
+    const people = [person('b'), person('a')];
+    fileData({ people });
+    expect(people.map((p) => p.id)).toEqual(['b', 'a']);
+  });
+  it('the new agreed copy is what was written, by id, deletions left out', () => {
+    const nb = nextBase({ people: [person('a'), person('b')], tombstones: [tomb('m', 'moves', t(2))] });
     expect(Object.keys(nb)).toEqual(['people', 'moves', 'messages', 'settings', 'passed']);
-    expect(nextBase({}, null, new Set()).people).toEqual({});
-    expect(nextBase(written, null, new Set(['people/a'])).people.a).toBeUndefined();
-  });
-});
-
-describe('records missing their times (older or hand-made files)', () => {
-  it('a copy with a time is newer than one without', () => {
-    const { updatedAt, ...bare } = person('a');
-    expect(plan({ people: [bare] }, { people: [person('a', { note: 'n' })] }).puts.people).toHaveLength(1);
-    expect(plan({ people: [person('a', { note: 'n' })] }, { people: [bare] }).changed).toBe(false);
-  });
-  it('a deletion with no time counts as before anything with one', () => {
-    expect(plan({ moves: [person('m')] }, { tombstones: [{ id: 'm', store: 'moves' }] }).dels.moves).toEqual([]);
-    const { updatedAt, ...bare } = person('m');
-    expect(plan({ moves: [bare] }, { tombstones: [{ id: 'm', store: 'moves' }] }).dels.moves).toEqual(['m']);
-    expect(plan({ tombstones: [{ id: 'x', store: 'moves' }] }, { tombstones: [tomb('x', 'moves', t(1))] }).puts.tombstones).toHaveLength(1);
-    expect(plan({ tombstones: [tomb('x', 'moves', t(1))] }, { tombstones: [{ id: 'x', store: 'moves' }] }).puts.tombstones).toEqual([]);
-  });
-  it('a combined copy keeps the first time it was made, from either side', () => {
-    const b = person('a');
-    const { createdAt, ...here } = { ...b, note: 'x' };
-    const r = plan({ people: [here] }, { people: [{ ...b, group: 'client' }] }, { people: [b] });
-    expect(r.puts.people[0].createdAt).toBe(t(0));
-  });
-  it('two records with the same id still compare', () => {
-    expect(dataKey({ people: [person('a'), person('a')] })).toBe(dataKey({ people: [person('a'), person('a')] }));
+    expect(nb.people).toEqual({ a: person('a'), b: person('b') });
+    expect(nb.moves).toEqual({});
+    expect(nextBase({}).people).toEqual({});
   });
 });

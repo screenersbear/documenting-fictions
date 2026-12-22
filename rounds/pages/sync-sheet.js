@@ -9,12 +9,11 @@ import { openSheet } from '../components/sheet.js';
 import { toast } from '../components/toast.js';
 import { esc } from '../components/util.js';
 import { CHEV } from '../components/icons.js';
-import { syncConfig, getConflicts, turnOff } from '../data/sync.js';
+import { syncConfig, turnOff } from '../data/sync.js';
 import { queued, startAutoSync, stopAutoSync } from '../data/auto-sync.js';
 import { validRepo, repoOf } from '../data/github.js';
 import { deviceLabel } from '../data/sync-file.js';
 import { agoWords } from '../data/dates.js';
-import { openConflicts } from './conflicts.js';
 
 const OFF = () => (window.DF_SUITE ? 'Off. Lets Claude read Rounds.' : 'Off. Keeps Rounds the same on all your devices.');
 const statusOf = (c) => `On, through ${c.repo}. Last synced: ${c.lastSyncAt ? agoWords(c.lastSyncAt) : 'not yet'}`;
@@ -29,7 +28,6 @@ export async function syncRowHtml() {
 export async function openSync(onSynced, autoHandler) {
   const c = await syncConfig();
   if (!c) return openSetup(null, onSynced, autoHandler);
-  const clashes = (await getConflicts()).length;
   // SYNC NOW and TURN OFF SYNC reach GitHub or forget the key: the button clicker leaves them alone.
   const s = openSheet({
     title: 'Sync',
@@ -37,9 +35,7 @@ export async function openSync(onSynced, autoHandler) {
     body: `
       <p class="sync-status">${esc(statusOf(c))}</p>
       ${c.lastError ? `<p class="field-error">${esc(c.lastError)}</p>` : ''}
-      ${clashes ? `<p class="sync-status">${clashes === 1 ? 'One thing was' : `${clashes} things were`} changed on two devices at once.</p>` : ''}
       <div class="choice-list">
-        ${clashes ? '<button type="button" class="choice" data-clashes><span class="choice-text"><span class="choice-label">Choose which to keep</span></span></button>' : ''}
         <button type="button" class="choice" data-now data-test-skip><span class="choice-text"><span class="choice-label">Sync now</span></span></button>
         <button type="button" class="choice" data-key><span class="choice-text"><span class="choice-label">Change key</span></span></button>
         <button type="button" class="choice is-danger" data-off data-test-skip><span class="choice-text"><span class="choice-label">Turn off sync</span><span class="choice-detail">Rounds keeps everything on this phone.</span></span></button>
@@ -48,8 +44,7 @@ export async function openSync(onSynced, autoHandler) {
   s.body.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.matches('[data-clashes]')) { s.close(); openConflicts(onSynced); }
-    else if (b.matches('[data-key]')) { s.close(); openSetup(c, onSynced, autoHandler); }
+    if (b.matches('[data-key]')) { s.close(); openSetup(c, onSynced, autoHandler); }
     else if (b.matches('[data-off]')) {
       await turnOff();
       stopAutoSync();

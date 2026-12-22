@@ -17,7 +17,12 @@ export function addPhotosInOut(ed) {
   addAutoFill(ed);
   // ---------- Photos in and out ----------
   // targetIds: the frames to fill first, in order (one id or a list).
+  // (While photos come in, sync leaves this layout as it is: data/open-layout.js.)
   async function importInto(files, targetIds = []) {
+    ed.importing += 1;
+    try { await bringIn(files, targetIds); } finally { ed.importing -= 1; }
+  }
+  async function bringIn(files, targetIds) {
     askToPersist();
     // Progress shows on the + Photos button; render() puts its label back.
     const addLabel = ed.trayEl.querySelector('.tray-add span');

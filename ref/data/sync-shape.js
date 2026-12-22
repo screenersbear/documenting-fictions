@@ -81,7 +81,8 @@ export function syncChanges(lists, data, same) {
 // True when there's nothing to write.
 export const nothingToWrite = (c) => SYNC_STORES.every((s) => !c.put[s].length && !c.gone[s].length);
 
-// True while sync should wait: a sheet or a photo is open, or a box has the cursor.
+// True while what comes in should wait: a sheet or a photo is open, or a box
+// has the cursor. (What's changed here goes out all the same.)
 export function syncBusy(doc) {
   if (doc.querySelector('.sheet-overlay, .viewer')) return true;
   const el = doc.activeElement;

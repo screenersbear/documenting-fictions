@@ -149,6 +149,7 @@
   window.EyeParts.addIdeaReflectQuestions(ed);
   window.EyeParts.addReflectionHelperHelper(ed);
   window.EyeParts.addShootOpen(ed);
+  window.EyeParts.addShootRefresh(ed);
   window.EyeParts.addShootMoodboard(ed);
   window.EyeParts.addBoardGroups(ed);
   window.EyeParts.addBoardPictures(ed);
