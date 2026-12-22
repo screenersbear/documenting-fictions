@@ -84,6 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     frame.shouldClose = { [weak self] in self?.windowClosing() ?? true }
     if !window.setFrameUsingName("main") { window.center() }
     window.setFrameAutosaveName("main")
+    frame.fit()
     window.makeKeyAndOrderFront(nil)
     titleWatch = web.observe(\.title, options: [.new]) { [weak self] view, _ in
       let name = view.title ?? ""
