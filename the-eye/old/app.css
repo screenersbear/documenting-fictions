@@ -1117,10 +1117,11 @@ h2.status-group-heading .collapse-arrow,.section-block h2 .collapse-arrow{margin
 .chip.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .empty-state,.empty-hint{color:var(--dim)}
 #shootForm label,#journalForm label,#locationForm label,#talentForm label,#teamMemberForm label,#photographerForm label{color:var(--dim);letter-spacing:0;gap:0;font-size:12.5px;font-weight:400}
-:-webkit-any(#shootForm,#journalForm,#locationForm,#talentForm,#teamMemberForm,#photographerForm) label:not(.checkbox-row,.tag-check):not(#df-x){font-weight:600!important}
-#shootForm label:not(.checkbox-row,.tag-check):not(#df-x),#journalForm label:not(.checkbox-row,.tag-check):not(#df-x),#locationForm label:not(.checkbox-row,.tag-check):not(#df-x),#talentForm label:not(.checkbox-row,.tag-check):not(#df-x),#teamMemberForm label:not(.checkbox-row,.tag-check):not(#df-x),#photographerForm label:not(.checkbox-row,.tag-check):not(#df-x){font-weight:600!important}
-#shootForm :-webkit-any(.aspect-ratio-field-label,.status-swatch-label):not(#df-x){font-weight:600!important}
-#shootForm .aspect-ratio-field-label:not(#df-x),#shootForm .status-swatch-label:not(#df-x){font-weight:600!important}
+:-webkit-any(#shootForm,#journalForm,#locationForm,#talentForm,#teamMemberForm,#photographerForm) label:not(.checkbox-row,.tag-check):not(#df-x){font-family:var(--ui);text-transform:uppercase;letter-spacing:.12em;color:var(--dim);gap:4px;font-size:13px;line-height:18px;font-weight:700!important}
+#shootForm label:not(.checkbox-row,.tag-check):not(#df-x),#journalForm label:not(.checkbox-row,.tag-check):not(#df-x),#locationForm label:not(.checkbox-row,.tag-check):not(#df-x),#talentForm label:not(.checkbox-row,.tag-check):not(#df-x),#teamMemberForm label:not(.checkbox-row,.tag-check):not(#df-x),#photographerForm label:not(.checkbox-row,.tag-check):not(#df-x){font-family:var(--ui);text-transform:uppercase;letter-spacing:.12em;color:var(--dim);gap:4px;font-size:13px;line-height:18px;font-weight:700!important}
+#shootForm :-webkit-any(.aspect-ratio-field-label,.status-swatch-label):not(#df-x){font-family:var(--ui);text-transform:uppercase;letter-spacing:.12em;color:var(--dim);gap:4px;font-size:13px;line-height:18px;font-weight:700!important}
+#shootForm .aspect-ratio-field-label:not(#df-x),#shootForm .status-swatch-label:not(#df-x){font-family:var(--ui);text-transform:uppercase;letter-spacing:.12em;color:var(--dim);gap:4px;font-size:13px;line-height:18px;font-weight:700!important}
+#shootForm label:not(.checkbox-row,.tag-check):not(#df-x),#shootForm .aspect-ratio-field-label:not(#df-x){font-size:14px}
 #shootForm input:not([type=checkbox]):not([type=radio]):not([type=file]):not(.lighting-setup-name),#shootForm select,#shootForm textarea,#journalForm input:not([type=checkbox]):not([type=radio]):not([type=file]),#journalForm textarea,#locationForm input:not([type=checkbox]):not([type=radio]):not([type=file]),#locationForm select,#talentForm input:not([type=checkbox]):not([type=radio]):not([type=file]),#talentForm select,#teamMemberForm input:not([type=checkbox]):not([type=radio]):not([type=file]),#teamMemberForm select,#photographerForm input:not([type=checkbox]):not([type=radio]):not([type=file]),#photographerForm select{border:none;border-bottom:1px solid var(--line);font-family:var(--font-title);color:var(--text);background-color:#0000;border-radius:0;padding:2px 0 6px;font-size:17px;font-weight:400;line-height:24px}
 #shootTitle{font-family:var(--font-hand)!important;font-size:20px!important}
 #shootForm ::placeholder,#journalForm ::placeholder{color:var(--dim);opacity:1}
@@ -1593,6 +1594,9 @@ h1:not(#projectDetailTitle,#shootModeTitle,#journalViewTitle,.journal-entry-titl
 .shoot-wizard-head p{font-size:17px}
 #shootForm #shootWizardBody label:not(.checkbox-row,.tag-check){font-family:var(--head);text-transform:uppercase;letter-spacing:.06em;color:var(--text);text-shadow:none;font-size:20px;line-height:28px}
 #shootForm #shootWizardBody .status-swatch-label,#shootForm #shootWizardBody .talents-section>.team-question,#shootForm #shootWizardBody .aspect-ratio-field-label{font-family:var(--head);text-transform:uppercase;letter-spacing:.06em;color:var(--text);text-shadow:none;font-size:20px;line-height:28px}
+#shootForm #shootWizardBody label:not(.checkbox-row,.tag-check):not(#df-x){font-weight:400!important}
+#shootForm #shootWizardBody :-webkit-any(.status-swatch-label,.aspect-ratio-field-label):not(#df-x){font-weight:400!important}
+#shootForm #shootWizardBody .status-swatch-label:not(#df-x),#shootForm #shootWizardBody .aspect-ratio-field-label:not(#df-x){font-weight:400!important}
 #shootForm #shootWizardBody .time-range-row{align-items:flex-end}
 #shootWizardBody .moodboard-section>.moodboard-label,#shootWizardBody .references-block>.beats-label{display:none}
 .status-swatch-label{display:none}
