@@ -685,6 +685,23 @@ From 1100px wide, with a mouse or on an iPad on its side. Under that, everything
   `tests/e2e/wide-sample-parts.spec.mjs`, which walks the sample shoot on a wide window and compares every pane with
   the phone's screen part for part.
 
+**On a big monitor (Live, 22 Dec, Starky, with a shoot's page at 2,560px and most of the window empty: "I think it needs
+more work").** From 1680px wide, with a mouse. Every rule above still holds: each pane is one whole phone screen, its
+parts, words and buttons in the phone's order, and nothing new.
+
+- **The compact band runs edge to edge** on a shoot's page at every width (a computer's narrower windows too): it used to
+  stop with the column. The page itself fills the window, 48px at each side, from 1100px (it was held to 1120px).
+- **A shoot's front page is three columns,** 40px apart (`frontColumns` in `the-eye/components/front-split.js`): the first
+  two split where they did, and THE DETAILS with SHARE CALL SHEET are the third. When there was nothing but THE DETAILS to
+  split at, the status card stands alone at the left and the cards are the middle. The foot button stands under the
+  third. Beside its list, three from 1920px, two under that.
+- **Shoots:** a group is as wide as its shoots need, so small groups share a line, in the same order. The Overview's
+  Proofs pending and Upcoming deadlines are tiles like its Upcoming shoots (from 1100px).
+- **Rounds:** with no person open, Today shows every card side by side, each with its own DONE, LATER and WRITE TO, as it
+  does beside a person's page; YOU PROMISED and THEY PROMISED stand side by side.
+- **Ref:** a part's tags stand side by side, and the boards' covers are bigger. **Layouts:** the layouts stand side by side.
+- Code: each notebook's `styles/desktop-big.css`. Tests: `tests/e2e/wide-big.spec.mjs`.
+
 **The Mac app's own window (Live, 5 Dec, Starky: "a styled frame like the rest of my apps, not the classic mac frame").**
 His house rule for every Mac app (taste.md, "Its own window out of full screen"), in this suite's parts:
 - No Mac title bar, traffic lights or system shadow. A 1px `text` edge goes all the way round, square corners.

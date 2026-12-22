@@ -1,0 +1,8 @@
+/* Layouts on a wide window (Starky, 2026-12-22: "I think it needs more
+   work"; DESIGN.md 9.11): the layouts stand side by side as tiles, as many
+   as fit, instead of one row across the whole window. Same rows, words,
+   buttons and order. At least 1680px wide, with a mouse. */
+@media (min-width: 1680px) and (hover: hover) and (pointer: fine) {
+  :where(html:not(.is-turned)) .toc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); column-gap: 48px; align-items: start; }
+  :where(html:not(.is-turned)) .toc-list > .toc-empty { grid-column: 1 / -1; }
+}

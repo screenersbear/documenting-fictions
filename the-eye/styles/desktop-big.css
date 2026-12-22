@@ -1,0 +1,33 @@
+/* The Eye on a big monitor (Starky, 2026-12-22: "I think it needs more
+   work", a shoot's page at 2,560px with most of the window empty; DESIGN.md
+   9.11). At least 1680px wide with a mouse: a shoot's front page is three
+   columns (components/front-split.js says where the phone's order splits,
+   components/beside.js marks the parts), and Shoots' small groups stand
+   side by side. Same parts, words, buttons and order. Beside its list the
+   page needs a 1920px window for three. */
+@media (min-width: 1680px) and (hover: hover) and (pointer: fine) {
+  /* ---- A shoot's front page, across the whole window ---- */
+  html:not([data-beside]) #shootFront { --front-cols: 3; }
+  html:not([data-beside]) #shootModalOverlay.on-front .shoot-next { padding-left: calc(48px + (100% - 56px) * 2 / 3); }
+
+  /* ---- Shoots: a group is as wide as its shoots need, so small ones share a line ---- */
+  html:not([data-beside]) #shootList { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); column-gap: 40px; align-items: start; }
+  html:not([data-beside]) #shootList > * { grid-column: 1 / -1; }
+  html:not([data-beside]) #shootList > .shoot-status-group:not(:has(.shoot-row:nth-child(2))) { grid-column: span 1; }
+  html:not([data-beside]) #shootList > .shoot-status-group:has(.shoot-row:nth-child(2)):not(:has(.shoot-row:nth-child(3))) { grid-column: span 2; }
+  html:not([data-beside]) #shootList > .shoot-status-group:has(.shoot-row:nth-child(3)):not(:has(.shoot-row:nth-child(4))) { grid-column: span 3; }
+  html:not([data-beside]) #shootList > .shoot-status-group .status-group-heading { margin-top: 16px; }
+}
+
+@media (min-width: 1920px) and (hover: hover) and (pointer: fine) {
+  html[data-beside] #shootFront { --front-cols: 3; }
+  html[data-beside] #shootModalOverlay.on-front .shoot-next { padding-left: calc(40px + (100% - 48px) * 2 / 3); }
+}
+
+/* The three columns, wherever they are (beside.js adds .in-three when --front-cols is 3). */
+@media (min-width: 1680px) and (hover: hover) and (pointer: fine) {
+  #shootModalOverlay.on-front #shootFront.in-three :is(.col-left, .col-mid, .col-right) { box-sizing: border-box; width: calc((100% - 80px) / 3); }
+  #shootModalOverlay.on-front #shootFront.in-three .col-mid { margin-left: calc((100% + 40px) / 3); }
+  #shootModalOverlay.on-front #shootFront.in-three .col-right { margin-left: calc((100% + 40px) * 2 / 3); }
+  #shootModalOverlay.on-front #shootFront.in-three .col-three { margin-top: calc(-1 * var(--front-mid, 0px)); }
+}
