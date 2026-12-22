@@ -32,6 +32,9 @@ final class RingButton: NSView {
   enum Glyph { case close, hide, compact, fullScreen }
   let glyph: Glyph
   var action: () -> Void
+  var optionAction: (() -> Void)?     // a click with Option held
+  var places: PlaceMenu?              // the menu that comes when the pointer rests here (the full screen button)
+  private var resting: Timer?
   private var hover = false { didSet { needsDisplay = true } }
   private var down = false { didSet { needsDisplay = true } }
 
@@ -52,13 +55,35 @@ final class RingButton: NSView {
     trackingAreas.forEach(removeTrackingArea)
     addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways], owner: self))
   }
-  override func mouseEntered(with event: NSEvent) { hover = true }
-  override func mouseExited(with event: NSEvent) { hover = false; down = false }
-  override func mouseDown(with event: NSEvent) { down = true }
+  override func mouseEntered(with event: NSEvent) {
+    hover = true
+    resting?.invalidate()
+    guard places != nil else { return }
+    resting = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: false) { [weak self] _ in self?.rested() }
+  }
+  override func mouseExited(with event: NSEvent) { resting?.invalidate(); hover = false; down = false }
+  override func mouseDown(with event: NSEvent) { resting?.invalidate(); down = true }
+  override func menu(for event: NSEvent) -> NSMenu? { resting?.invalidate(); return places?.make() }
+
+  private var pointerInside: Bool {
+    guard let window else { return false }
+    return bounds.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil))
+  }
+
+  /// The pointer has rested here: the menu, just under the button. A click on the button itself while the menu is
+  /// open still counts as a click on the button.
+  private func rested() {
+    guard let places, let window, window.isKeyWindow, !isHiddenOrHasHiddenAncestor, pointerInside,
+          NSEvent.pressedMouseButtons == 0 else { return }
+    let picked = places.make().popUp(positioning: nil, at: NSPoint(x: 0, y: bounds.height + 4), in: self)
+    hover = pointerInside
+    if !picked, hover, NSEvent.pressedMouseButtons & 1 == 1 { action() }
+  }
   override func mouseUp(with event: NSEvent) {
     let inside = bounds.contains(convert(event.locationInWindow, from: nil))
     down = false
-    if inside { action() }
+    guard inside else { return }
+    if let optionAction, event.modifierFlags.contains(.option) { optionAction() } else { action() }
   }
 
   override func draw(_ dirty: NSRect) {

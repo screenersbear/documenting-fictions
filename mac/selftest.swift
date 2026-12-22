@@ -42,6 +42,7 @@ final class SelfTest: NSObject, WKScriptMessageHandler {
     try? FileManager.default.createDirectory(at: motherFolder, withIntermediateDirectories: true)
     rules()
     frameChecks()
+    resizeChecks()
     motherChecks()
     assistChecks()
     openPage(0)
