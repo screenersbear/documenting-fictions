@@ -24,7 +24,7 @@ import { dayOf, dueWords } from '../data/dates.js';
 import { nextUpWords } from '../data/next-up.js';
 import { cardHtml, behindHtml, writeLabel, arcHtml } from './today-card.js';
 import { wireCard, cardAway, cardIn, settleBack } from './card-swipe.js';
-import { stackedHtml, wireStacked } from './today-stacked.js';
+import { stackedHtml, wireStacked, allCardsShow } from './today-stacked.js';
 import { writeTo } from './move-done.js';
 import { fresh, frontAt, flipTo, inFront, flipWords } from '../data/flip.js';
 import { openReachOut } from './reach-out.js';
@@ -73,7 +73,8 @@ function calmHtml(people, pick, today, week) {
 }
 
 // stacked: every card, one under the other (a wide window, beside a person's page: pages/today-stacked.js).
-export async function todayScreen(view, { beside = false, again = false, stacked = false } = {}) {
+// On a big monitor Today is always that way, the cards side by side (Starky, 22 Dec).
+export async function todayScreen(view, { beside = false, again = false, stacked = allCardsShow() } = {}) {
   const today = dayOf();
   if (!again) flip = fresh(today);
   const [{ people, pick, week }, { done: doneToday }] = await Promise.all([loadToday(), loadDone()]);

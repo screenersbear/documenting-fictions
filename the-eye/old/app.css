@@ -1801,7 +1801,7 @@ body{font-family:var(--ui)}
 .journal-entry-act{gap:6px;height:44px;margin:0;padding:0 8px;font-size:13px;line-height:16px}
 .journal-entry-act-quiet{color:var(--dim)}
 #shootModalOverlay{background:var(--paper)}
-#shootModalOverlay>.modal:not(#df-x){--shoot-side:max(var(--page-side), calc(50% - 280px));height:auto;max-height:none;box-shadow:none;padding:0 var(--shoot-side) calc(130px + env(safe-area-inset-bottom));background:var(--paper);border:0;border-radius:0;top:0;bottom:0}
+#shootModalOverlay>.modal:not(#df-x){--shoot-side:max(var(--page-side), calc((100vw - var(--mother-w,0px)) / 2 - 280px));height:auto;max-height:none;box-shadow:none;padding:0 var(--shoot-side) calc(130px + env(safe-area-inset-bottom));background:var(--paper);border:0;border-radius:0;top:0;bottom:0}
 #shootModalOverlay .shoot-band{box-sizing:border-box;height:calc(var(--nb-top) + 56px);margin:0 calc(-1 * var(--shoot-side,16px)) 38px;background:var(--grain) 0 0 / 160px 160px, var(--band);background-blend-mode:overlay, normal;color:var(--partner);flex:none;padding:0;display:block;position:relative}
 #shootModalOverlay .shoot-band:after{content:"";pointer-events:none;background:linear-gradient(var(--step1) 0 10px, var(--step3) 10px 18px);height:18px;position:absolute;top:100%;left:0;right:0}
 #shootModalOverlay .shoot-band .ring-btn{top:calc(var(--nb-top) + 6px);position:absolute}
@@ -2415,13 +2415,13 @@ input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:24px}
 #view-overview:not([hidden]){grid-template-columns:minmax(360px,520px) minmax(0,1fr);align-items:start;column-gap:48px;display:grid}
 #view-overview>.band{grid-column:1/-1}
 .overview-col{min-width:0;display:block}
-.overview-col .mini-list,.overview-col .upcoming-subheading-rows{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:40px;display:grid}
+#view-overview .overview-col .mini-list,.overview-col .upcoming-subheading-rows{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:40px;display:grid}
 .overview-col .mini-list>:-webkit-any(.upcoming-subheading,.upcoming-subheading-rows){grid-column:1/-1}
 .overview-col .mini-list>.upcoming-subheading,.overview-col .mini-list>.upcoming-subheading-rows{grid-column:1/-1}
 #journalList{grid-template-columns:repeat(auto-fill,minmax(480px,1fr));align-items:start;column-gap:24px;display:grid}
 #archiveList{grid-template-columns:repeat(auto-fill,minmax(380px,1fr));align-items:start;column-gap:40px;display:grid}
 #view-stats>:not(.band){max-width:1100px}
-#shootModalOverlay>.modal:not(#df-x){--shoot-side:max(48px, calc(50% - 440px))}
+#shootModalOverlay>.modal:not(#df-x){--shoot-side:max(48px, calc((100vw - var(--mother-w,0px)) / 2 - 440px))}
 #shootModalOverlay .shoot-next{padding-left:max(48px,50% - 440px);padding-right:max(48px,50% - 440px)}
 .modal-overlay:not(#shootModalOverlay):not(#shootModeOverlay){justify-content:center;align-items:center}
 .modal-overlay:not(#shootModalOverlay):not(#shootModeOverlay)>.modal{border-radius:14px;max-width:620px}}
@@ -2446,14 +2446,14 @@ html[data-beside] #shootModalOverlay:not(.on-front) .shoot-band-line{color:var(-
 html[data-beside] #shootModalOverlay .shoot-band-line .band-rule{background:var(--text)}
 html[data-beside] #shootModalOverlay #shootFront .shoot-front-title{padding-right:56px}
 html[data-beside] #shootModalOverlay:not(.on-front) #shootForm{max-width:760px}
-#shootModalOverlay.on-front>.modal:not(#df-x){--shoot-side:max(48px, calc(50% - 560px))}
+#shootModalOverlay.on-front>.modal:not(#df-x){--shoot-side:48px}
 #shootModalOverlay.on-front #shootFront{min-height:var(--front-tall,0px)}
 #shootModalOverlay.on-front #shootFront>.shoot-front-when{margin-bottom:18px}
 #shootModalOverlay.on-front #shootFront :-webkit-any(.col-left,.col-right){box-sizing:border-box;width:calc(50% - 20px)}
 #shootModalOverlay.on-front #shootFront .col-left,#shootModalOverlay.on-front #shootFront .col-right{box-sizing:border-box;width:calc(50% - 20px)}
 #shootModalOverlay.on-front #shootFront .col-right{margin-left:calc(50% + 20px)}
 #shootModalOverlay.on-front #shootFront .col-two{margin-top:calc(-1 * var(--front-left,0px))}
-#shootModalOverlay.on-front .shoot-next{padding-left:calc(50% + 20px);padding-right:max(48px,50% - 560px)}
+#shootModalOverlay.on-front .shoot-next{padding-left:calc(50% + 20px);padding-right:48px}
 html[data-beside] #shootModalOverlay .shoot-next{padding-left:40px;padding-right:48px}
 html[data-beside] #shootModalOverlay.on-front .shoot-next{padding-left:calc(50% + 16px)}}
 @media (min-width:1100px) and (max-width:1271.98px){html[data-beside] #shootModalOverlay.on-front #shootFront{min-height:0}
@@ -2463,6 +2463,21 @@ html[data-beside] #shootModalOverlay.on-front #shootFront .col-right{margin-left
 html[data-beside] #shootModalOverlay.on-front #shootFront .col-two{margin-top:16px}
 html[data-beside] #shootModalOverlay.on-front .shoot-next{padding-left:40px}}
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){.shoot-row:not(.is-open):hover{background:#efefea;box-shadow:-12px 0 #efefea,12px 0 #efefea}}
+@media (min-width:1680px) and (hover:hover) and (pointer:fine){html:not([data-beside]) #shootFront{--front-cols:3}
+html:not([data-beside]) #shootModalOverlay.on-front .shoot-next{padding-left:calc(66.6667% + 10.6667px)}
+html:not([data-beside]) #shootList{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-items:start;column-gap:40px;display:grid}
+html:not([data-beside]) #shootList>*{grid-column:1/-1}
+html:not([data-beside]) #shootList>.shoot-status-group:not(.df-has-8){grid-column:span 1}
+html:not([data-beside]) #shootList>.shoot-status-group.df-has-8:not(.df-has-9){grid-column:span 2}
+html:not([data-beside]) #shootList>.shoot-status-group.df-has-10:not(.df-has-11){grid-column:span 3}
+html:not([data-beside]) #shootList>.shoot-status-group .status-group-heading{margin-top:16px}}
+@media (min-width:1920px) and (hover:hover) and (pointer:fine){html[data-beside] #shootFront{--front-cols:3}
+html[data-beside] #shootModalOverlay.on-front .shoot-next{padding-left:calc(66.6667% + 8px)}}
+@media (min-width:1680px) and (hover:hover) and (pointer:fine){#shootModalOverlay.on-front #shootFront.in-three :-webkit-any(.col-left,.col-mid,.col-right){box-sizing:border-box;width:calc(33.3333% - 26.6667px)}
+#shootModalOverlay.on-front #shootFront.in-three .col-left,#shootModalOverlay.on-front #shootFront.in-three .col-mid,#shootModalOverlay.on-front #shootFront.in-three .col-right{box-sizing:border-box;width:calc(33.3333% - 26.6667px)}
+#shootModalOverlay.on-front #shootFront.in-three .col-mid{margin-left:calc(33.3333% + 13.3333px)}
+#shootModalOverlay.on-front #shootFront.in-three .col-right{margin-left:calc(66.6667% + 26.6667px)}
+#shootModalOverlay.on-front #shootFront.in-three .col-three{margin-top:calc(-1 * var(--front-mid,0px))}}
 #shootModalOverlay{--mother-w:0px}
 #shootModalOverlay.has-mother{--mother-w:64px}
 #shootModalOverlay.has-mother.mother-open{--mother-w:380px}

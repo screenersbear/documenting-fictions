@@ -6,7 +6,7 @@ await import('../../../the-eye/components/front-split.js');
 
 const ed = {};
 window.EyeParts.addFrontSplit(ed);
-const { frontSplit } = ed;
+const { frontSplit, frontColumns } = ed;
 
 describe('frontSplit', () => {
   it('a delivered shoot: the final images start the right column', () => {
@@ -58,5 +58,35 @@ describe('frontSplit', () => {
     expect(frontSplit([null, 'Final images'])).toBe(1);
     expect(frontSplit([undefined, 7, 'The details'])).toBe(2);
     expect(frontSplit([0, 'talent'])).toBe(1);
+  });
+});
+
+// heads: where each title is among the page's parts (0 is the status card, 1 its WHY).
+describe('frontColumns', () => {
+  const T = ['Reflection', 'Final images', 'On set', 'The details'];
+  it('two columns: one place, where frontSplit says', () => {
+    expect(frontColumns([2, 4, 6, 9], T, 7, 2)).toEqual([4]);
+    expect(frontColumns([2], ['The details'], 0, 2)).toEqual([2]);
+    expect(frontColumns([4], ['The details'], 2, 2)).toEqual([4]);
+  });
+  it('three: the pictures start the second, The details the third', () => {
+    expect(frontColumns([2, 4, 6, 9], T, 7, 3)).toEqual([4, 9]);
+    expect(frontColumns([2, 3, 5], ['Talent', 'Mood board', 'The details'], 3, 3)).toEqual([3, 5]);
+  });
+  it('three, nothing but The details to split at: the first card starts the second', () => {
+    expect(frontColumns([4], ['The details'], 2, 3)).toEqual([2, 4]);
+    expect(frontColumns([2, 5], ['On set', 'The details'], 3, 3)).toEqual([2, 5]);
+  });
+  it('three, but no cards: only The details move over', () => {
+    expect(frontColumns([2], ['The details'], 0, 3)).toEqual([2]);
+  });
+  it('never leaves the first column empty', () => {
+    expect(frontColumns([2], ['The details'], 2, 3)).toEqual([2]);
+    expect(frontColumns([1], ['The details'], 5, 3)).toEqual([1]);
+  });
+  it('no sections: nowhere', () => {
+    expect(frontColumns([], [], 0, 3)).toEqual([]);
+    expect(frontColumns([], [], 0, 2)).toEqual([]);
+    expect(frontColumns([], null, 3, 3)).toEqual([]);
   });
 });

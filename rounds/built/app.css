@@ -739,3 +739,12 @@ html[data-beside] #view .person-col > :first-child { margin-top: 0; }
 .person-card:hover .person-card-name { text-decoration: underline; text-underline-offset: 3px; }
 .card.top, .person-card, .prom-row, .today-prom, .done-today-row, button.so-far-row { cursor: pointer; }
 }
+
+/* ---- styles/desktop-big.css ---- */
+@media (min-width: 1680px) and (hover: hover) and (pointer: fine) {
+:root { --all-cards: 1; }
+html:not([data-beside]) #view .scroll > :is(.stack-col, .prom-cols) { max-width: none; }
+html:not([data-beside]) #view .today-head { justify-content: flex-start; gap: 24px; }
+html:not([data-beside]) #view .stack-col { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; align-items: start; }
+html:not([data-beside]) #view .prom-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); column-gap: 48px; align-items: start; }
+}

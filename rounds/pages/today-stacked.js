@@ -12,6 +12,10 @@ import { laterMove } from '../data/moves.js';
 import { laterLine, tell } from '../data/brain-lines.js';
 import { esc } from '../components/util.js';
 
+// A big monitor shows every card, side by side, with no person open too
+// (--all-cards: 1 in styles/desktop-big.css).
+export const allCardsShow = () => getComputedStyle(document.documentElement).getPropertyValue('--all-cards').trim() === '1';
+
 // left: the people still waiting today, in order.
 export const stackedHtml = (left, today) => `<div class="stack-col">${left.map((p) => `
   <div class="stack-item" data-person="${esc(p.id)}">${cardHtml(p, today)}

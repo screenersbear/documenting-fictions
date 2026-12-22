@@ -9,7 +9,7 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addFrontSplit = function addFrontSplit(ed) {
-  Object.assign(ed, { frontSplit });
+  Object.assign(ed, { frontSplit, frontColumns });
   const ANYWHERE = ['final images', 'deliverables', 'the idea'];
   const NOT_FIRST = ['mood board', 'storyboard', 'talent'];
 
@@ -26,5 +26,21 @@ window.EyeParts.addFrontSplit = function addFrontSplit(ed) {
       if (at > 0) return at;
     }
     return list.length - 1;
+  }
+
+  // Where each column after the first starts, as places in the page's parts.
+  // heads: where each section's title is among the parts; titles: their words;
+  // cards: how many parts come before The details; cols: 2 or 3 (a big
+  // monitor, Starky, 22 Dec). With three, The details are the last column; when
+  // they'd also start the second, the first card does, so the status stands
+  // alone at the left, then what's next, then The details. Fewer places than
+  // asked for when there's nothing to fill a column.
+  function frontColumns(heads, titles, cards, cols) {
+    const two = heads[frontSplit(titles)];
+    if (two === undefined) return [];
+    if (cols !== 3) return [two];
+    const last = heads[heads.length - 1];
+    const second = two < last ? two : last - cards;
+    return second > 0 && second < last ? [second, last] : [last];
   }
 };

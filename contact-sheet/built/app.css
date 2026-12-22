@@ -2151,3 +2151,9 @@ margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior
 :where(html:not(.is-turned)) .editor > .ed-under { left: calc(372px + 16px); }
 :where(html:not(.is-turned)) body[data-route="edit"] .toast { left: calc(50% + 186px); bottom: 32px; }
 }
+
+/* ---- styles/desktop-big.css ---- */
+@media (min-width: 1680px) and (hover: hover) and (pointer: fine) {
+:where(html:not(.is-turned)) .toc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); column-gap: 48px; align-items: start; }
+:where(html:not(.is-turned)) .toc-list > .toc-empty { grid-column: 1 / -1; }
+}

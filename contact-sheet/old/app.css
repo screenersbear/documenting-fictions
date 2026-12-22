@@ -944,3 +944,5 @@ html:not(.is-turned) .editor>.ws{grid-area:3/2}
 html:not(.is-turned) .editor>.ed-adjust{grid-area:4/2;margin:0 48px 16px}
 html:not(.is-turned) .editor>.ed-under{left:388px}
 html:not(.is-turned) body[data-route=edit] .toast{bottom:32px;left:calc(50% + 186px)}}
+@media (min-width:1680px) and (hover:hover) and (pointer:fine){html:not(.is-turned) .toc-list{grid-template-columns:repeat(auto-fill,minmax(440px,1fr));align-items:start;column-gap:48px;display:grid}
+html:not(.is-turned) .toc-list>.toc-empty{grid-column:1/-1}}

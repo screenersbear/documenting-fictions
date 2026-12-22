@@ -49,7 +49,7 @@
      Each part is half the width; the right column's parts stand at the right,
      the first of them lifted up beside the top of the left column by its
      height (components/beside.js marks them and measures it). */
-  #shootModalOverlay.on-front > .modal:not(#df-x) { --shoot-side: max(48px, calc(50% - 560px)); }
+  #shootModalOverlay.on-front > .modal:not(#df-x) { --shoot-side: 48px; }
   #shootModalOverlay.on-front #shootFront { min-height: var(--front-tall, 0px); }
   #shootModalOverlay.on-front #shootFront > .shoot-front-when { margin-bottom: 18px; }
   #shootModalOverlay.on-front #shootFront :is(.col-left, .col-right) { box-sizing: border-box; width: calc(50% - 20px); }
@@ -57,7 +57,7 @@
   #shootModalOverlay.on-front #shootFront .col-two { margin-top: calc(-1 * var(--front-left, 0px)); }
 
   /* Its foot bar: one column wide, at the right. */
-  #shootModalOverlay.on-front .shoot-next { padding-left: calc(50% + 20px); padding-right: max(48px, calc(50% - 560px)); }
+  #shootModalOverlay.on-front .shoot-next { padding-left: calc(50% + 20px); padding-right: 48px; }
   html[data-beside] #shootModalOverlay .shoot-next { padding-left: 40px; padding-right: 48px; }
   html[data-beside] #shootModalOverlay.on-front .shoot-next { padding-left: calc(50% + 16px); }
 }

@@ -1,0 +1,9 @@
+/* Ref on a big monitor (Starky, 2026-12-22: "I think it needs more work";
+   DESIGN.md 9.11). At least 1680px wide with a mouse: a part's tags stand
+   side by side instead of one row across the whole window, and the boards'
+   covers are bigger. Same parts, words, buttons and order. */
+@media (min-width: 1680px) and (hover: hover) and (pointer: fine) {
+  .tag-rows .fold-body:not(.is-folded), .tag-rows.finding .fold-body.is-folded { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); column-gap: 48px; }
+  .board-cards { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+  .card-cover { height: 280px; }
+}

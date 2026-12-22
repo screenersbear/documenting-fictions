@@ -684,3 +684,9 @@ html[data-beside] #view .person-col>:first-child{margin-top:0}}
 .prom-row:hover,.done-today-row:hover,.so-far-rowbutton:hover{background:#efefea}
 .person-card:hover .person-card-name{text-underline-offset:3px;text-decoration:underline}
 .card.top,.person-card,.prom-row,.today-prom,.done-today-row,button.so-far-row{cursor:pointer}}
+@media (min-width:1680px) and (hover:hover) and (pointer:fine){:root{--all-cards:1}
+html:not([data-beside]) #view .scroll>:-webkit-any(.stack-col,.prom-cols){max-width:none}
+html:not([data-beside]) #view .scroll>.stack-col,html:not([data-beside]) #view .scroll>.prom-cols{max-width:none}
+html:not([data-beside]) #view .today-head{justify-content:flex-start;gap:24px}
+html:not([data-beside]) #view .stack-col{grid-template-columns:repeat(auto-fill,minmax(420px,1fr));align-items:start;gap:24px;display:grid}
+html:not([data-beside]) #view .prom-cols{grid-template-columns:repeat(auto-fit,minmax(560px,1fr));align-items:start;column-gap:48px;display:grid}}

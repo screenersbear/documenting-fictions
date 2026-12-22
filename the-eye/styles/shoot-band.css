@@ -7,7 +7,9 @@
    foot stays clear of the next step bar. */
 #shootModalOverlay { background: var(--paper); }
 #shootModalOverlay > .modal:not(#df-x) {
-  --shoot-side: max(var(--page-side), calc(50% - 280px));
+  /* From the window's width (less Mother's strip), not a %: the band pulls out by the
+     same amount, and a % there is of the column, so the band stopped short of the edges. */
+  --shoot-side: max(var(--page-side), calc((100vw - var(--mother-w, 0px)) / 2 - 280px));
   top: 0; bottom: 0; height: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none;
   padding: 0 var(--shoot-side) calc(130px + env(safe-area-inset-bottom)); background: var(--paper);
 }

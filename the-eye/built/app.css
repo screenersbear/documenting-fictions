@@ -5554,7 +5554,7 @@ font: 700 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase;
 /* ---- styles/shoot-band.css ---- */
 #shootModalOverlay { background: var(--paper); }
 #shootModalOverlay > .modal:not(#df-x) {
---shoot-side: max(var(--page-side), calc(50% - 280px));
+--shoot-side: max(var(--page-side), calc((100vw - var(--mother-w, 0px)) / 2 - 280px));
 top: 0; bottom: 0; height: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none;
 padding: 0 var(--shoot-side) calc(130px + env(safe-area-inset-bottom)); background: var(--paper);
 }
@@ -6392,12 +6392,12 @@ display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); col
 #view-overview:not([hidden]) { display: grid; grid-template-columns: minmax(360px, 520px) minmax(0, 1fr); column-gap: 48px; align-items: start; }
 #view-overview > .band { grid-column: 1 / -1; }
 .overview-col { display: block; min-width: 0; }
-.overview-col .mini-list, .overview-col .upcoming-subheading-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 40px; }
+#view-overview .overview-col .mini-list, .overview-col .upcoming-subheading-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 40px; }
 .overview-col .mini-list > :is(.upcoming-subheading, .upcoming-subheading-rows) { grid-column: 1 / -1; }
 #journalList { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); column-gap: 24px; align-items: start; }
 #archiveList { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); column-gap: 40px; align-items: start; }
 #view-stats > :not(.band) { max-width: 1100px; }
-#shootModalOverlay > .modal:not(#df-x) { --shoot-side: max(48px, calc(50% - 440px)); }
+#shootModalOverlay > .modal:not(#df-x) { --shoot-side: max(48px, calc((100vw - var(--mother-w, 0px)) / 2 - 440px)); }
 #shootModalOverlay .shoot-next { padding-left: max(48px, calc(50% - 440px)); padding-right: max(48px, calc(50% - 440px)); }
 .modal-overlay:not(#shootModalOverlay):not(#shootModeOverlay) { align-items: center; justify-content: center; }
 .modal-overlay:not(#shootModalOverlay):not(#shootModeOverlay) > .modal { max-width: 620px; border-radius: 14px; }
@@ -6433,13 +6433,13 @@ html[data-beside] #shootModalOverlay:not(.on-front) .shoot-band-line { left: 54p
 html[data-beside] #shootModalOverlay .shoot-band-line .band-rule { background: var(--text); }
 html[data-beside] #shootModalOverlay #shootFront .shoot-front-title { padding-right: 56px; }
 html[data-beside] #shootModalOverlay:not(.on-front) #shootForm { max-width: 760px; }
-#shootModalOverlay.on-front > .modal:not(#df-x) { --shoot-side: max(48px, calc(50% - 560px)); }
+#shootModalOverlay.on-front > .modal:not(#df-x) { --shoot-side: 48px; }
 #shootModalOverlay.on-front #shootFront { min-height: var(--front-tall, 0px); }
 #shootModalOverlay.on-front #shootFront > .shoot-front-when { margin-bottom: 18px; }
 #shootModalOverlay.on-front #shootFront :is(.col-left, .col-right) { box-sizing: border-box; width: calc(50% - 20px); }
 #shootModalOverlay.on-front #shootFront .col-right { margin-left: calc(50% + 20px); }
 #shootModalOverlay.on-front #shootFront .col-two { margin-top: calc(-1 * var(--front-left, 0px)); }
-#shootModalOverlay.on-front .shoot-next { padding-left: calc(50% + 20px); padding-right: max(48px, calc(50% - 560px)); }
+#shootModalOverlay.on-front .shoot-next { padding-left: calc(50% + 20px); padding-right: 48px; }
 html[data-beside] #shootModalOverlay .shoot-next { padding-left: 40px; padding-right: 48px; }
 html[data-beside] #shootModalOverlay.on-front .shoot-next { padding-left: calc(50% + 16px); }
 }
@@ -6452,6 +6452,28 @@ html[data-beside] #shootModalOverlay.on-front .shoot-next { padding-left: 40px; 
 }
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
 .shoot-row:not(.is-open):hover { background: #EFEFEA; box-shadow: -12px 0 0 #EFEFEA, 12px 0 0 #EFEFEA; }
+}
+
+/* ---- styles/desktop-big.css ---- */
+@media (min-width: 1680px) and (hover: hover) and (pointer: fine) {
+html:not([data-beside]) #shootFront { --front-cols: 3; }
+html:not([data-beside]) #shootModalOverlay.on-front .shoot-next { padding-left: calc(48px + (100% - 56px) * 2 / 3); }
+html:not([data-beside]) #shootList { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); column-gap: 40px; align-items: start; }
+html:not([data-beside]) #shootList > * { grid-column: 1 / -1; }
+html:not([data-beside]) #shootList > .shoot-status-group:not(:has(.shoot-row:nth-child(2))) { grid-column: span 1; }
+html:not([data-beside]) #shootList > .shoot-status-group:has(.shoot-row:nth-child(2)):not(:has(.shoot-row:nth-child(3))) { grid-column: span 2; }
+html:not([data-beside]) #shootList > .shoot-status-group:has(.shoot-row:nth-child(3)):not(:has(.shoot-row:nth-child(4))) { grid-column: span 3; }
+html:not([data-beside]) #shootList > .shoot-status-group .status-group-heading { margin-top: 16px; }
+}
+@media (min-width: 1920px) and (hover: hover) and (pointer: fine) {
+html[data-beside] #shootFront { --front-cols: 3; }
+html[data-beside] #shootModalOverlay.on-front .shoot-next { padding-left: calc(40px + (100% - 48px) * 2 / 3); }
+}
+@media (min-width: 1680px) and (hover: hover) and (pointer: fine) {
+#shootModalOverlay.on-front #shootFront.in-three :is(.col-left, .col-mid, .col-right) { box-sizing: border-box; width: calc((100% - 80px) / 3); }
+#shootModalOverlay.on-front #shootFront.in-three .col-mid { margin-left: calc((100% + 40px) / 3); }
+#shootModalOverlay.on-front #shootFront.in-three .col-right { margin-left: calc((100% + 40px) * 2 / 3); }
+#shootModalOverlay.on-front #shootFront.in-three .col-three { margin-top: calc(-1 * var(--front-mid, 0px)); }
 }
 
 /* ---- styles/mother-strip.css ---- */

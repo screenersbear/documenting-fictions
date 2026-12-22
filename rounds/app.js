@@ -11,6 +11,8 @@ import { closeAllSheets } from './components/sheet.js';
 import { hideToast, toast } from './components/toast.js';
 import { showSection, markSection } from './components/navbar.js';
 import { sawSection, keepList, markList, dropList } from './components/list-pane.js';
+import { allCardsShow } from './pages/today-stacked.js';
+import { todayScreen } from './pages/today.js';
 import { esc } from './components/util.js';
 import { drawSection } from './pages/sections.js';
 import { personScreen } from './pages/person.js';
@@ -141,5 +143,13 @@ document.addEventListener('visibilitychange', () => {
 // cards if they're wanted); on its own, an offer of the cards.
 if (suite) { if (suite.firstVisit) setTimeout(() => { if (!document.querySelector('.sheet-overlay')) welcome('Rounds', openIntro); }, 900); }
 else if (!introSeen()) setTimeout(() => { if (!document.querySelector('.sheet-overlay')) offerTour(openIntro); }, 1200);
+
+// Today shows every card on a big monitor and one at a time under it: drawn again as the window crosses over.
+let allCards = allCardsShow();
+window.addEventListener('resize', () => {
+  if (allCardsShow() === allCards) return;
+  allCards = !allCards;
+  if (routeNow() === '/today') todayScreen(view, { again: true }).then(() => view.querySelector('.screen')?.classList.add('still'));
+});
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
