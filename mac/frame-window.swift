@@ -2,7 +2,8 @@
 // traffic lights and no system shadow. Out of full screen the app draws its bar on top (frame-bar.swift) and a 1px
 // ink edge all the way round; in full screen the frame is gone and the page fills the screen. Narrower than
 // FrameRules.smallWidth it is the small form (the phone's layout), and the compact button goes there and back, each
-// form keeping its own size and place.
+// form keeping its own size and place. Its edges drag (frame-edges.swift), and the full screen button's menu
+// (frame-menu.swift), Zoom and a double-click on the bar make it bigger without going full screen.
 import AppKit
 import WebKit
 
@@ -42,7 +43,8 @@ final class FrameWindow: NSWindow {
 final class FrameView: NSView {
   let bar: FrameBar
   let page: NSView
-  var fullScreen = false { didSet { bar.isHidden = fullScreen; needsLayout = true; needsDisplay = true } }
+  let edges = FrameEdges()
+  var fullScreen = false { didSet { bar.isHidden = fullScreen; edges.isHidden = fullScreen; needsLayout = true; needsDisplay = true } }
 
   init(bar: FrameBar, page: NSView) {
     self.bar = bar
@@ -50,6 +52,7 @@ final class FrameView: NSView {
     super.init(frame: page.frame)
     addSubview(page)
     addSubview(bar)
+    addSubview(edges)
   }
   required init?(coder: NSCoder) { fatalError("not used") }
 
@@ -57,6 +60,7 @@ final class FrameView: NSView {
 
   override func layout() {
     super.layout()
+    edges.frame = bounds
     if fullScreen { page.frame = bounds; return }
     let e = FrameRules.edge, h = FrameRules.barHeight
     bar.frame = NSRect(x: e, y: e, width: bounds.width - 2 * e, height: h)
@@ -76,7 +80,9 @@ final class FrameController: NSObject, NSWindowDelegate {
   let remember: Bool
   private(set) var small = false
   private var unzoomed: NSRect?
-  private var switching = false  // the compact button is moving it: nothing is saved halfway
+  private var switching = false  // the app is moving or resizing it: nothing is saved halfway
+  /// The screen the window is on, without the menu bar and the Dock (the self-test, off screen, gives its own).
+  lazy var area: () -> NSRect? = { [weak self] in self?.window.screen?.visibleFrame }
 
   init(page: NSView, frame: NSRect, remember: Bool) {
     self.remember = remember
@@ -90,6 +96,13 @@ final class FrameController: NSObject, NSWindowDelegate {
                { [weak self] in self?.compact() }, { [weak self] in self?.window.toggleFullScreen(nil) })
     bar.onDoubleClick = { [weak self] in self?.doubleClick() }
     window.onZoom = { [weak self] in self?.zoom() }
+    let full = bar.buttons[3]
+    full.optionAction = { [weak self] in self?.zoom() }
+    full.places = PlaceMenu(filled: { [weak self] in self?.filled ?? false }, put: { [weak self] in self?.put($0) },
+                            fullScreen: { [weak self] in self?.window.toggleFullScreen(nil) })
+    view.edges.onDrag = { [weak self] in self?.drag(from: $0, sides: $1, by: $2) }
+    view.edges.onEnd = { [weak self] in self?.dragEnded() }
+    view.edges.onDoubleClick = { [weak self] in self?.stretch($0) }
     window.contentView = view
     window.delegate = self
     window.title = FrameRules.appName
@@ -97,7 +110,7 @@ final class FrameController: NSObject, NSWindowDelegate {
     window.isOpaque = true
     window.backgroundColor = Ink.paper
     window.collectionBehavior = [.fullScreenPrimary, .managed]
-    window.minSize = NSSize(width: 360, height: 560)
+    window.minSize = FrameRules.minSize
     window.isReleasedWhenClosed = false
     window.tabbingMode = .disallowed
     window.hideSystemButtons()
@@ -133,11 +146,15 @@ final class FrameController: NSObject, NSWindowDelegate {
   func compact() {
     guard !window.styleMask.contains(.fullScreen) else { return }
     save()
-    let to = FrameRules.target(from: window.frame, saved: saved(small: !small), toSmall: !small, screen: window.screen?.visibleFrame)
-    switching = true
-    window.setFrame(to, display: true, animate: remember && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
-    switching = false
+    move(to: FrameRules.target(from: window.frame, saved: saved(small: !small), toSmall: !small, screen: area()))
     unzoomed = nil
+  }
+
+  /// Every move the app makes itself: slides there (unless the Mac says less motion), then saves where it ended.
+  private func move(to rect: NSRect) {
+    switching = true
+    window.setFrame(rect, display: true, animate: remember && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+    switching = false
     formChanged()
     save()
   }
@@ -150,16 +167,37 @@ final class FrameController: NSObject, NSWindowDelegate {
     }
   }
 
+  // MARK: bigger without full screen
+  var filled: Bool { window.frame == area() }
+
   /// Zoom: fill the screen (menu bar and Dock left clear), and back.
   func zoom() {
-    guard let screen = window.screen?.visibleFrame, !window.styleMask.contains(.fullScreen) else { return }
-    if let back = unzoomed, window.frame == screen {
-      unzoomed = nil
-      window.setFrame(back, display: true, animate: true)
-    } else {
-      unzoomed = window.frame
-      window.setFrame(screen, display: true, animate: true)
-    }
+    guard let screen = area(), !window.styleMask.contains(.fullScreen) else { return }
+    let to = FrameRules.zoomed(window.frame, back: unzoomed, screen: screen)
+    unzoomed = filled ? nil : window.frame
+    move(to: to)
+  }
+
+  /// The full screen button's menu.
+  func put(_ place: Place) {
+    if place == .fill { return zoom() }
+    guard let screen = area(), !window.styleMask.contains(.fullScreen) else { return }
+    unzoomed = nil
+    move(to: FrameRules.rect(place, size: window.frame.size, screen: screen))
+  }
+
+  // The edges (frame-edges.swift).
+  private func drag(from start: NSRect, sides: Sides, by d: NSPoint) {
+    switching = true
+    window.setFrame(FrameRules.resized(start, sides: sides, dx: d.x, dy: d.y, screen: area()), display: true)
+  }
+  private func dragEnded() {
+    switching = false
+    save()
+  }
+  private func stretch(_ sides: Sides) {
+    guard let screen = area() else { return }
+    move(to: FrameRules.stretched(window.frame, sides: sides, screen: screen))
   }
 
   // MARK: the window's events

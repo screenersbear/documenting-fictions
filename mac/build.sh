@@ -14,8 +14,8 @@ NEW="$WORK/Documenting Fictions.app"
 mkdir -p "$NEW/Contents/MacOS" "$NEW/Contents/Resources/web"
 
 # The app itself.
-xcrun swiftc -O -swift-version 5 mac/main.swift mac/frame-rules.swift mac/frame-bar.swift mac/frame-window.swift mac/files.swift mac/page.swift mac/downloads.swift mac/menus.swift mac/link.swift mac/mother.swift mac/assist.swift mac/keep-sending.swift \
-  mac/selftest.swift mac/selftest-frame.swift mac/selftest-mother.swift -framework AppKit -framework WebKit -framework UniformTypeIdentifiers \
+xcrun swiftc -O -swift-version 5 mac/main.swift mac/frame-rules.swift mac/frame-bar.swift mac/frame-edges.swift mac/frame-menu.swift mac/frame-window.swift mac/files.swift mac/page.swift mac/downloads.swift mac/menus.swift mac/link.swift mac/mother.swift mac/assist.swift mac/keep-sending.swift \
+  mac/selftest.swift mac/selftest-frame.swift mac/selftest-resize.swift mac/selftest-mother.swift -framework AppKit -framework WebKit -framework UniformTypeIdentifiers \
   -o "$NEW/Contents/MacOS/DocumentingFictions"
 
 # Its card, with the suite's version (sw.js) and how many changes the repo has had.
