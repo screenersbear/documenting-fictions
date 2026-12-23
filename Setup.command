@@ -26,7 +26,7 @@ if [ -d "$COPY/.git" ]; then
   git -C "$COPY" fetch -q origin && git -C "$COPY" reset -q --hard origin/HEAD && echo "Up to date."
 else
   mkdir -p "$(dirname "$COPY")"
-  git clone -q "https://github.com/$SYNC_REPO.git" "$COPY" && echo "Copied."
+  git clone -q --no-tags "https://github.com/$SYNC_REPO.git" "$COPY" && echo "Copied."
 fi
 mkdir -p "$HOME/Library/LaunchAgents" "$COPY/../starky-sync-logs"
 GIT="$(command -v git)"

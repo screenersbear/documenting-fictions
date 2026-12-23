@@ -1,6 +1,7 @@
 // ref/data/reference-shape.js: his reference library as it travels between devices.
 import { describe, it, expect } from 'vitest';
-import { FROM, REFERENCE_STORES, LOOK_EVERY, isReference, referenceLists, referencesFresh, referenceChanges, noReferenceChanges, referencesDue } from '../../../ref/data/reference-shape.js';
+import { FROM, isReference, syncLists } from '../../../ref/data/sync-shape.js';
+import { REFERENCE_STORES, LOOK_EVERY, referenceLists, referencesFresh, referenceChanges, noReferenceChanges, referencesDue, referenceMark } from '../../../ref/data/reference-shape.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const tag = (id, more = {}) => ({ id, name: id, from: FROM, ...more });
@@ -82,4 +83,26 @@ describe('referencesDue', () => {
   it('at first, and after a save', () => { expect(referencesDue(false, 0, 5)).toBe(true); expect(referencesDue(true, 99, 100)).toBe(true); });
   it('not again within the minute', () => { expect(referencesDue(false, 1000, 1000 + LOOK_EVERY - 1)).toBe(false); });
   it('again once the minute is up', () => { expect(referencesDue(false, 1000, 1000 + LOOK_EVERY)).toBe(true); });
+});
+
+describe('syncLists, with references on a board', () => {
+  const board = { id: 'b', pages: [{ images: [{ id: 'a' }, { id: 'm' }] }] };
+  it('leaves references to travel their own way', () => {
+    expect(syncLists({ boards: [board], photos: [ref('a'), mine('m')] }).photos).toEqual([{ id: 'm' }]);
+  });
+  it('keeps the board itself whole', () => { expect(syncLists({ boards: [board], photos: [ref('a')] }).boards).toEqual([board]); });
+  it('with only references, no photos', () => { expect(syncLists({ boards: [board], photos: [ref('a')] }).photos).toEqual([]); });
+});
+
+describe('referenceMark', () => {
+  const lists = { folders: [tag('t'), { id: 'own' }], photos: [ref('a', ['t']), mine('m')] };
+  it('stays the same while the references do, whatever else changes', () => {
+    expect(referenceMark({ folders: [tag('t'), { id: 'new' }], photos: [ref('a', ['t', 'new'])] })).toBe(referenceMark(lists));
+  });
+  it('changes with a favorite, a tag, a name, a save or one gone', () => {
+    const was = referenceMark(lists);
+    const others = [ref('a', ['t'], { favorite: true }), ref('a', []), ref('a', ['t'], { name: 'n' }), ref('a', ['t'], { updatedAt: 'x' })].map((p) => ({ ...lists, photos: [p] }));
+    for (const l of [...others, { ...lists, photos: [] }, { ...lists, folders: [tag('t', { name: 'T' })] }]) expect(referenceMark(l)).not.toBe(was);
+  });
+  it('is empty for none, or bad input', () => { expect(referenceMark(null)).toBe(''); expect(referenceMark({ photos: [mine('m')] })).toBe(''); });
 });

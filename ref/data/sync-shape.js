@@ -9,6 +9,11 @@
 
 import { ideaPhotoIds } from './ideas.js';
 
+// His reference library (23 Dec 2026) travels whole, on its own
+// (data/reference-shape.js): its photos and tags carry from: 'references'.
+export const FROM = 'references';
+export const isReference = (rec) => !!rec && typeof rec === 'object' && rec.from === FROM;
+
 export const SYNC_STORES = ['boards', 'photos', 'ideas'];
 const OWN = ['folderIds', 'favorite', 'thumb']; // a photo's library fields, kept by each device
 
@@ -45,12 +50,13 @@ export function fromSynced(rec, had) {
   return out;
 }
 
-// What travels from here: { boards, photos, ideas } with only the photos on boards or ideas.
+// What travels from here: { boards, photos, ideas } with only the photos on boards or ideas
+// (references travel their own way).
 export function syncLists(lists) {
   const boards = Array.isArray(lists.boards) ? lists.boards : [];
   const ideas = Array.isArray(lists.ideas) ? lists.ideas : [];
   const on = travellingPhotoIds(boards, ideas);
-  const photos = (Array.isArray(lists.photos) ? lists.photos : []).filter((p) => on.has(String(p.id))).map(toSynced);
+  const photos = (Array.isArray(lists.photos) ? lists.photos : []).filter((p) => on.has(String(p.id)) && !isReference(p)).map(toSynced);
   return { boards, photos, ideas };
 }
 

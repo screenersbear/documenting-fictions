@@ -7,11 +7,9 @@
 // from: 'references'. Tags he made in Ref himself stay on their device, as
 // before (data/sync-shape.js). Plain functions, unit tested.
 
-import { travellingPhotoIds } from './sync-shape.js';
+import { travellingPhotoIds, isReference } from './sync-shape.js';
 
-export const FROM = 'references';
 export const REFERENCE_STORES = ['folders', 'photos'];
-export const isReference = (rec) => !!rec && typeof rec === 'object' && rec.from === FROM;
 
 const list = (v) => (Array.isArray(v) ? v : []);
 const byId = (recs) => new Map(recs.map((r) => [String(r.id), r]));
@@ -68,3 +66,11 @@ export const noReferenceChanges = (c) => REFERENCE_STORES.every((s) => !c.put[s]
 // runs every few seconds.
 export const LOOK_EVERY = 60 * 1000;
 export const referencesDue = (saved, lastLook, now) => !!saved || !lastLook || now - lastLook >= LOOK_EVERY;
+
+// The references as they are now, in one short-lived text: the same text means
+// nothing in them changed, so the slow look (field by field) can be skipped.
+export function referenceMark(lists) {
+  const { folders, photos } = referenceLists(lists);
+  const one = (r) => [r.id, r.name, r.updatedAt, r.favorite ? 1 : 0, ...idsOf(r)].join('|');
+  return [...folders, ...photos].map(one).join('\n');
+}

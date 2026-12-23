@@ -37,6 +37,7 @@ import { takePeopleEdits } from './data/people-in.js';
 import { toast } from './components/toast.js';
 import { noteReturn, keepReturn } from './data/eye-return.js';
 import './components/pull-shut.js';
+import './components/lazy-thumbs.js';
 import { startSync } from './data/sync.js';
 import { askOnOpen } from './components/new-batch.js';
 
