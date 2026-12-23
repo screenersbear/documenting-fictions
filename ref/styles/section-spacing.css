@@ -1,0 +1,12 @@
+/* The section bar on a phone: the same space between every name, and from the
+   divider and the screen's edge to the first and last (Starky, 23 Dec). Each
+   section is as wide as its own name; a share of the bar each left the long
+   MOOD BOARDS close to its neighbours and TAGS far from them. Comes after
+   shared/way-back.css and before shared/desktop.css, whose rail wins. */
+.nav-bar.has-way { padding-right: 0; }
+.way-back-rule { margin-right: 0; }
+.nav-bar > .sec-row, .nav-bar.has-way > .sec-row { justify-content: space-evenly; gap: 0; }
+.nav-bar .sec, .nav-bar.has-way .sec { flex: 0 0 auto; }
+/* Room for the name in bold is always kept, so nothing moves when it's picked. */
+.sec span { text-align: center; }
+.sec span::after { content: attr(data-bold); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
