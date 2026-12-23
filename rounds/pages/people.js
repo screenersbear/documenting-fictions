@@ -75,7 +75,11 @@ export async function peopleScreen(root, { beside = false } = {}) {
   if (list) draw();
   if (beside) return;
   const redraw = () => peopleScreen(root).then(() => root.querySelector('.screen')?.classList.add('still'));
-  root.querySelector('[data-add]').addEventListener('click', () => openAddPerson((p) => { location.hash = `#/person/${encodeURIComponent(p.id)}`; }));
+  root.querySelector('[data-add]').addEventListener('click', () => openAddPerson((p, connect) => {
+    // ADD + CONNECTION: their page opens with their move on top (pages/person.js).
+    if (connect) try { sessionStorage.setItem('rounds-open-move', p.id); } catch (e) { /* private mode: their page, then */ }
+    location.hash = `#/person/${encodeURIComponent(p.id)}`;
+  }));
   if (!list) return;
   const find = root.querySelector('[data-find]');
   find.value = view.q;

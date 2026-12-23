@@ -1,7 +1,7 @@
 /* The big buttons (DESIGN.md 9.4, Big button, Live 17 Nov), as The Eye has
    them: full width, 56px, radius 10, a 28px disc with a plus, the action in
-   capitals over a short line. Ink with mango here (Rounds' pair): SOMEONE
-   NEW on + CONNECTION's sheet. */
+   capitals over a short line. Ink with mango here (Rounds' pair): + PROMISE
+   on Promises. */
 .big-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px; border-radius: 10px; text-align: left; }
 .big-btn-plus { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; }
 .big-btn-plus svg { width: 16px; height: 16px; stroke-width: 2.5; }

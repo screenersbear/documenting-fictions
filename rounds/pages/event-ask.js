@@ -9,6 +9,7 @@ import { getSetting, setSetting } from '../data/db.js';
 import { eventAsks, noteAdded, noteDone, askWords } from '../data/event-asks.js';
 import { dayOf } from '../data/dates.js';
 import { openAddPerson } from './add-person.js';
+import { writeTo } from './move-done.js';
 
 const KEY = 'eventAsks';
 const tag = () => (window.DFConnect && window.DFConnect.tagHtml ? window.DFConnect.tagHtml('the-eye') : '');
@@ -47,9 +48,10 @@ export function wireEventAsks(view, redraw) {
     }
     const item = (await waitingAsks()).find((x) => x.shootId === id);
     if (!item) return;
-    openAddPerson(async () => {
+    openAddPerson(async (p, connect) => {
       await setSetting(KEY, noteAdded(await getSetting(KEY, {}), id));
-      redraw();
+      await redraw();
+      if (connect) writeTo(p, redraw);
     }, { where: askWords(item).where });
   }));
 }
