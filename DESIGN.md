@@ -310,6 +310,8 @@ button. Used for a shoot's page, a guide, a board.
   Ref has three since 7 Dec (Starky): MOOD BOARDS, INCOMING (the same tray mark: boards the other notebooks ask for, a
   yes from Rounds as a slip, ones tucked away under SET ASIDE until started; Mood boards lists only boards) and TAGS. Tags'
   parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS) fold shut with a tap on their heading, kept per device.
+  Mood boards ends with PAST SHOOTS (Starky, 23 Dec), the same fold, shut to start: boards whose shoots have all been captured.
+  USE IT AGAIN on each opens a fresh copy; sending one to a new shoot brings it back up.
 - **Ref's board editor (Starky, 7 Dec):** hold a photo and drag it onto another spot to swap them (the lifted copy has a
   lift shadow, the spot under the finger a mango ring); PAGES shows every page (a blank one as a paper tile) and a held
   page drags along the strip to move it; the board's tags (from New board's sections, then the last one used) lead the

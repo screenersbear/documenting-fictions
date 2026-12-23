@@ -8,11 +8,13 @@
 // ref/08-new-and-import; a board from a PDF says so after its name until
 // it's renamed. A board for someone with no shoot coming has Start a shoot
 // for them (pages/start-shoot.js, Starky 18 Dec): The Eye makes the shoot,
-// and Ref stays here.
+// and Ref stays here. Boards whose shoots have all been captured wait at the
+// bottom under Past shoots, folded shut (Starky, 23 Dec: data/past-boards.js);
+// they open as any board does, and Use it again starts a new one from them.
 import * as db from '../data/db.js';
 import { lib, thumbUrl, photoById } from '../data/library.js';
 import { remember, undoLast } from '../components/undo.js';
-import { sendToShoot, boardShoots, keepUp } from '../data/sendshoot.js';
+import { sendToShoot, boardShoots, pastBoards, keepUp } from '../data/sendshoot.js';
 import { choiceSheet, confirmSheet, promptSheet } from '../components/dialogs.js';
 import { toast } from '../components/toast.js';
 import { ICONS } from '../components/icons.js';
@@ -21,13 +23,19 @@ import { bandHtml } from '../components/band.js';
 import { watchTopEdge } from '../components/top-edge.js';
 import { importBoard } from './import.js';
 import { listName } from '../data/import-board.js';
+import { pastOpen, togglePast } from '../data/folds.js';
+import { boardCopy } from '../data/past-boards.js';
 import { startShootBoards, startShootFor } from './start-shoot.js';
 
+const FOLD_CHEV = '<svg class="fold-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
 const sending = () => !window.DFConnect || window.DFConnect.connectOn('moodboards');
 
 export async function boardsScreen(view) {
   const boards = await db.listBoards();
   const onShoots = await boardShoots().catch(() => ({})); // inside Documenting Fictions: the shoots each board was sent to
+  const pastIds = await pastBoards().catch(() => new Set());
+  const now = boards.filter((b) => !pastIds.has(b.id));
+  const past = boards.filter((b) => pastIds.has(b.id));
   const starts = await startShootBoards(boards, onShoots).catch(() => ({ can: new Set(), waiting: new Set() }));
   const firstPhoto = (b) => b.pages.flatMap((p) => p.images).map((im) => im && photoById(im.id)).find(Boolean);
   const card = (b) => {
@@ -49,6 +57,7 @@ export async function boardsScreen(view) {
           <button type="button" class="icon-btn card-more" data-more="${esc(b.id)}" aria-label="More for ${esc(b.name)}">${ICONS.more}</button>
         </div>
         ${starts.can.has(b.id) ? `<button type="button" class="board-start-shoot" data-start="${esc(b.id)}">Start a shoot for them</button>` : ''}
+        ${pastIds.has(b.id) ? `<button type="button" class="board-start-shoot" data-again="${esc(b.id)}">Use it again</button>` : ''}
       </div>`;
   };
   view.innerHTML = `
@@ -59,9 +68,12 @@ export async function boardsScreen(view) {
           <a class="big-btn big-btn-book" href="#/new"><span class="big-btn-plus" aria-hidden="true">${ICONS.plus}</span><span class="big-btn-words"><b>New board</b></span></a>
           <button type="button" class="big-btn big-btn-line" data-import><span class="big-btn-plus" aria-hidden="true">${ICONS.plus}</span><span class="big-btn-words"><b>Import</b><span>a PDF or photos</span></span></button>
         </div>
-        <div class="list-head"><h2>Boards <span>${boards.length}</span></h2></div>
+        <div class="list-head"><h2>Boards <span>${now.length}</span></h2></div>
         <div class="list-rule"></div>
-        <div class="board-cards">${boards.map(card).join('')}</div>
+        <div class="board-cards">${now.map(card).join('')}</div>
+        ${past.length ? `<div class="list-head past-boards-head"><h2><button type="button" class="fold-head" data-past aria-expanded="${pastOpen()}">Past shoots <span>${past.length}</span>${FOLD_CHEV}</button></h2></div>
+        <div class="list-rule"></div>
+        <div class="fold-body${pastOpen() ? '' : ' is-folded'}" data-past-body><div class="board-cards">${past.map(card).join('')}</div></div>` : ''}
         ${!lib.photos.length ? '<p class="note">Start in <a href="#/folder/incoming">Incoming</a>: bring in the photos you want to work with, then make a board from them.</p>' : ''}
       </div>
     </div>`;
@@ -71,6 +83,19 @@ export async function boardsScreen(view) {
     btn.disabled = true;
     const b = boards.find((x) => x.id === btn.dataset.start);
     if (await startShootFor(b).catch(() => false)) { if ((location.hash || '') === '#/boards') boardsScreen(view); } else btn.disabled = false;
+  }));
+  view.querySelector('[data-past]')?.addEventListener('click', (e) => {
+    const open = togglePast();
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+    view.querySelector('[data-past-body]').classList.toggle('is-folded', !open);
+  });
+  view.querySelectorAll('[data-again]').forEach((btn) => btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      const copy = await db.saveBoard(boardCopy(boards.find((x) => x.id === btn.dataset.again), boards.map((x) => x.name)));
+      location.hash = `#/board/${copy.id}`;
+      toast('This is a copy. The original stays in Past shoots.');
+    } catch (e) { console.error(e); btn.disabled = false; toast("The board couldn't be copied"); }
   }));
   view.querySelectorAll('[data-more]').forEach((btn) => btn.addEventListener('click', async () => {
     const b = boards.find((x) => x.id === btn.dataset.more);
