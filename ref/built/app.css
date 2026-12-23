@@ -1189,6 +1189,14 @@ padding: 0 0 max(8px, calc(env(safe-area-inset-bottom) - 2px)); background: #FAF
 .way-back-hair { position: fixed; z-index: 8500; width: 1px; height: 32px; background: #313D45; pointer-events: none; }
 html:not(.df-suite) :is(.way-back, .way-back-rule, .way-back-bar) { display: none; }
 
+/* ---- styles/section-spacing.css ---- */
+.nav-bar.has-way { padding-right: 0; }
+.way-back-rule { margin-right: 0; }
+.nav-bar > .sec-row, .nav-bar.has-way > .sec-row { justify-content: space-evenly; gap: 0; }
+.nav-bar .sec, .nav-bar.has-way .sec { flex: 0 0 auto; }
+.sec span { text-align: center; }
+.sec span::after { content: attr(data-bold); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+
 /* ---- styles/shared/desktop.css ---- */
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine), (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
 :root { --rail: 104px; --desk-side: 48px; }
