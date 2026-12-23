@@ -8,7 +8,7 @@
 import * as db from '../data/db.js';
 import { photoById, thumbUrl } from '../data/library.js';
 import { ideaLists, kindName, newIdea, splitTried, triedOn } from '../data/ideas.js';
-import { readDream, dreamOf, forLine, keepDreamIdeas } from '../data/dream-ideas.js';
+import { readDream, whoFor, forLine, keepDreamIdeas } from '../data/dream-ideas.js';
 import { remember, undoLast } from '../components/undo.js';
 import { choiceSheet, confirmSheet, promptSheet } from '../components/dialogs.js';
 import { toast } from '../components/toast.js';
@@ -40,7 +40,7 @@ export async function ideasScreen(view) {
   keepDreamIdeas(localStorage, [...out, ...away]);
   const { toTry, tried } = splitTried(out, shoots);
   const card = (i) => {
-    const forWho = forLine(dreamOf(i, dream));
+    const forWho = forLine(whoFor(i, dream));
     const photos = i.photoIds.map(photoById).filter(Boolean);
     const href = `#/idea/${encodeURIComponent(i.id)}`;
     const tried = triedOn(i.id, shoots, name).length;

@@ -14,7 +14,8 @@ const rowHtml = (e) => `<button type="button" class="msg-row dream-row" data-ent
   <span class="msg-words"><span class="msg-kind">${esc(e.name)} <span class="dream-kind">${esc(DREAM_KINDS[e.kind])}</span></span>
   <span class="msg-text">${esc(e.why || 'Why them? Tap to add a line.')}</span>${e.idea ? `<span class="msg-text dream-idea">Idea: ${esc(e.idea)}</span>` : ''}</span>${CHEV}</button>`;
 
-export async function dreamScreen(view) {
+// add: true opens the sheet for someone new straight away (the shelf's pencil).
+export async function dreamScreen(view, { add = false } = {}) {
   const list = await getDream();
   view.innerHTML = `<div class="screen"><div class="scroll">
     ${shortBandHtml({ place: 'Dream list', back: '#/people' })}
@@ -30,4 +31,5 @@ export async function dreamScreen(view) {
     const entry = list.find((x) => x.id === b.dataset.entry);
     if (entry) openDreamSheet(redraw, { entry });
   });
+  if (add) openDreamSheet(redraw);
 }

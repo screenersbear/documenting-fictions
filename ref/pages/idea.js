@@ -3,7 +3,7 @@
 // photos that inspire it, from the phone (into the library and tagged, or
 // just this idea), the shoots in The Eye it was tried on and the finals there
 // that show it, and START A BOARD, a mood board made of its photos. Who it's
-// for, from the Dream list: components/idea-dream.js.
+// for, someone you know, dream of or just met: components/idea-dream.js.
 import * as db from '../data/db.js';
 import { photoById, thumbUrl } from '../data/library.js';
 import { KINDS, cleanIdea, withPhotos, withoutPhoto, withBoard, triedOn, finalsKey, examplesOf } from '../data/ideas.js';

@@ -67,6 +67,27 @@ describe('askResult', () => {
     expect(askResult({ do: 'drop', lineId: 'm1' }, [], [note, moveLine], T, ids(), 1).drop).toBe('');
     expect(askResult({ do: 'drop', lineId: 'zz' }, [], [note], T, ids(), 1).drop).toBe('');
   });
+  it('add: from an idea in Ref, a dream person gets a page with no move, and a line on the Dream list', () => {
+    const ask = { do: 'add', from: 'ref', personId: 'n', name: ' Mia Wong ', handle: 'mia', dreamId: 'dr-1' };
+    const r = askResult(ask, [person('p')], [], T, ids(), 1);
+    expect(r.person).toMatchObject({ id: 'n', name: 'Mia Wong', instagram: 'mia', where: 'From an idea in Ref', source: 'ref', group: 'new', next: null });
+    expect(r.dream).toEqual({ id: 'dr-1', name: 'Mia Wong', kind: 'person', why: '', idea: '', personId: 'n' });
+    // Not a dream person: a page, with a first move as anyone new has.
+    const plain = askResult({ ...ask, dreamId: undefined }, [], [], T, ids(), 1);
+    expect(plain.person.next).toBeTruthy();
+    expect(plain.dream).toBeUndefined();
+  });
+  it('add: a dream person Rounds has already is tied to the one it has; nothing with no name or id', () => {
+    const has = person('p', { name: ' Lindsey Tran ', instagram: 'lt', note: 'Hair' });
+    const r = askResult({ do: 'add', from: 'ref', personId: 'n', name: 'lindsey tran', dreamId: 'dr-1' }, [has], [], T, ids(), 1);
+    expect(r.person).toBeNull();
+    expect(r.dream.personId).toBe('p');
+    expect(askResult({ do: 'add', from: 'ref', personId: 'n', name: 'Lindsey Tran', dreamId: 'dr-1' }, [person('p', { letGo: true })], [], T, ids(), 1).dream.personId).toBe('n');
+    expect(askResult({ do: 'add', personId: 'n', name: ' ', dreamId: 'dr-1' }, [has], [], T, ids(), 1)).toEqual(none);
+    expect(askResult({ do: 'add', personId: 'n', name: 7, dreamId: 'dr-1' }, [has], [], T, ids(), 1)).toEqual(none);
+    expect(askResult({ do: 'add', name: 'Mia', dreamId: 'dr-1' }, [has], [], T, ids(), 1)).toEqual(none);
+    expect(askResult({ do: 'add', personId: 'n', name: 'Mia', dreamId: 5 }, [], [], T, ids(), 1).dream).toBeUndefined();
+  });
   it("add: someone met, from the shelf's quick add, new in Rounds", () => {
     const r = askResult({ do: 'add', personId: 'n', name: ' Noor Ali ', handle: '@noor.ali', roles: ['Actor', ' Model ', '', 3], met: '2026-11-14' }, [person('p')], [], T, ids(), 1);
     expect(r.photo).toBe(true);
@@ -157,6 +178,21 @@ describe('takeAsks', () => {
     expect(await A.takeAsks()).toBe(1);
     expect(await db.getPerson('o')).toMatchObject({ name: 'Omar' });
     expect(await db.getPhoto('o')).toBeFalsy();
+  });
+  it('a dream person from Ref: a page, and on top of the Dream list, for Ref to read too', async () => {
+    const { getDream, saveDream } = await import('../../../rounds/data/dream-store.js');
+    await saveDream([{ id: 'd1', name: 'Maya Lin' }]);
+    await db.savePeople([person('p')]);
+    await D.askRounds('ref', { do: 'add', from: 'ref', personId: 'n', name: 'Mia Wong', dreamId: 'dr-1' });
+    expect(await A.takeAsks()).toBe(1);
+    expect(await db.getPerson('n')).toMatchObject({ name: 'Mia Wong', next: null });
+    expect((await getDream()).map((e) => [e.id, e.personId])).toEqual([['dr-1', 'n'], ['d1', '']]);
+    expect(JSON.parse(localStorage.getItem('df-dream')).map((e) => e.name)).toEqual(['Mia Wong', 'Maya Lin']);
+    // Someone Rounds has already, with nothing to fill in: only the list changes, and it still counts.
+    await D.askRounds('ref', { do: 'add', from: 'ref', personId: 'z', name: 'Lindsey Tran', dreamId: 'dr-2' });
+    expect(await A.takeAsks()).toBe(1);
+    expect((await getDream())[0]).toMatchObject({ id: 'dr-2', personId: 'p' });
+    expect(await db.getPerson('z')).toBeFalsy();
   });
   it('nothing outside the suite\'s shared files, or with nothing waiting', async () => {
     expect(await A.takeAsks()).toBe(0);
