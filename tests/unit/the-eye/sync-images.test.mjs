@@ -171,7 +171,7 @@ describe('joinItems', () => {
     expect(names(ed.joinItems([p('a'), p('b'), p('c')], [p('b'), p('c')], [p('a'), p('b')], same))).toBe('b');
   });
   it('a caption changed on one side is kept; on both, the other device\'s', () => {
-    const join = (m, t) => ed.joinItems([p('a', 'old')], [p('a', m)], [p('a', t)], same)[0].caption;
+    const join = (m, t) => ed.joinItems([p('a', 'old')], [p('a', m)], [p('a', t)], same).map(x => x.caption).join();
     expect(join('mine', 'old')).toBe('mine');
     expect(join('old', 'theirs')).toBe('theirs');
     expect(join('mine', 'theirs')).toBe('theirs');
@@ -179,9 +179,11 @@ describe('joinItems', () => {
   it('the same photo twice in a row stays twice', () => {
     expect(names(ed.joinItems([p('a'), p('a')], [p('a'), p('a'), p('m')], [p('a'), p('a')], same))).toBe('aam');
     expect(names(ed.joinItems([p('a'), p('a')], [p('a')], [p('a'), p('a')], same))).toBe('a');
+    expect(names(ed.joinItems([p('a')], [p('a'), p('a'), p('a')], [p('a')], same))).toBe('aaa');
   });
   it('photos kept as links have no name, and are told apart by what they are', () => {
     expect(ed.joinItems([], [{ src: 'x' }], [{ src: 'y' }, { src: 'x' }], same)).toEqual([{ src: 'y' }, { src: 'x' }]);
+    expect(ed.joinItems([], [{ src: 'x' }, null], [{ src: 'y' }, null], same)).toEqual([{ src: 'y' }, null, { src: 'x' }]);
   });
   it('nothing, or lists that are not lists', () => {
     expect(ed.joinItems(null, null, null, same)).toEqual([]);

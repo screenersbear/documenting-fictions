@@ -300,6 +300,7 @@ describe('quietFor', () => {
   it('never while a finger or the mouse is held down', () => {
     for (const end of ['pointerup', 'pointercancel', 'dragend', 'blur']) {
       fire('pointerdown');
+      fire('touchmove'); // moving isn't letting go
       vi.advanceTimersByTime(60000);
       expect(S.quietFor(1000)).toBe(false);
       fire(end);

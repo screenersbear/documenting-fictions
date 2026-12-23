@@ -221,6 +221,11 @@ describe('planMerge: from the last agreed copy', () => {
   it('deleted there, untouched here: deleted here', () => {
     expect(plan({ moves: [b] }, { tombstones: [tomb('a', 'moves', t(2))] }, { moves: [b] }).dels.moves).toEqual(['a']);
   });
+  it('deleted on one side and the same as agreed on the other goes, whatever the clocks say', () => {
+    const late = { ...b, updatedAt: t(9) };
+    expect(plan({ moves: [late] }, { tombstones: [tomb('a', 'moves', t(2))] }, { moves: [b] }).dels.moves).toEqual(['a']);
+    expect(plan({ tombstones: [tomb('a', 'moves', t(2))] }, { moves: [late] }, { moves: [b] }).puts.moves).toEqual([]);
+  });
   it('deleted there, changed here: whichever was last', () => {
     const file = { tombstones: [tomb('a', 'moves', t(3))] };
     expect(plan({ moves: [{ ...b, note: 'x', updatedAt: t(2) }] }, file, { moves: [b] }).dels.moves).toEqual(['a']);
