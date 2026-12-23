@@ -43,7 +43,7 @@ describe('rounds.json', () => {
   it("the first sync writes this phone's data, and remembers it's on", async () => {
     await db.savePerson(prospect('a', 'Ana'));
     await turnOn();
-    expect(await sync.syncNow()).toEqual({ changedHere: false, conflicts: 0, newConflicts: 0 });
+    expect(await sync.syncNow()).toEqual({ changedHere: false });
     const f = gh.json('rounds.json');
     expect(f).toMatchObject({ app: 'rounds', syncedFrom: 'iPhone', exportedAt: T(10) });
     expect(f.data.people).toEqual([expect.objectContaining({ id: 'a', name: 'Ana', nextMove: { kind: 'Say hello', due: '2026-11-16' } })]);
@@ -109,63 +109,40 @@ describe('rounds.json', () => {
   });
 });
 
+// Starky, 22 Dec: the most recent change wins (Rounds used to ask).
 describe('changed on two devices', () => {
-  // Both start from Ana as agreed; then each changes her note.
-  async function clash(theirs = { note: 'there' }) {
+  // Both start from Ana as agreed; the other device changes her at 11, this one at `here`.
+  async function clash(here, theirs = { note: 'there' }) {
     await db.savePerson({ ...prospect('a', 'Ana'), note: '' });
     await turnOn();
     await sync.syncNow();
     const f = gh.json('rounds.json');
     f.data.people[0] = { ...f.data.people[0], ...theirs, updatedAt: T(11) };
     gh.files['rounds.json'] = { text: JSON.stringify({ ...f, syncedFrom: 'the Mac' }), sha: 'other' };
-    at(12);
+    at(here);
     await db.savePerson({ ...(await db.getPerson('a')), note: 'here' });
+    at(15);
     return sync.syncNow();
   }
-  it("is held and asked about; nothing is overwritten, here or in the file", async () => {
-    expect(await clash()).toEqual({ changedHere: false, conflicts: 1, newConflicts: 1 });
-    expect((await db.getPerson('a')).note).toBe('here');
-    expect(gh.json('rounds.json').data.people[0].note).toBe('there');
-    const [c] = await sync.getConflicts();
-    expect(c).toMatchObject({ kind: 'both', store: 'people', id: 'a', from: 'the Mac', loud: ['note'], foundAt: T(12) });
-    expect(await sync.syncNow()).toMatchObject({ conflicts: 1, newConflicts: 0 });
+  const both = async () => [(await db.getPerson('a')).note, gh.json('rounds.json').data.people[0].note];
+  it('changed here last: this one goes out', async () => {
+    await clash(12);
+    expect(await both()).toEqual(['here', 'here']);
   });
-  it("answered with the other device's: saved here, and out next sync", async () => {
-    await clash();
-    const [c] = await sync.getConflicts();
-    expect(await sync.answer(c, 'theirs')).toEqual({ stale: false });
-    expect((await db.getPerson('a')).note).toBe('there');
-    expect(await sync.getConflicts()).toEqual([]);
-    await sync.syncNow();
-    expect(gh.json('rounds.json').data.people[0].note).toBe('there');
-    expect(await sync.getConflicts()).toEqual([]);
+  it('changed there last, though this phone syncs last: theirs comes in', async () => {
+    expect(await clash(10)).toEqual({ changedHere: true });
+    expect(await both()).toEqual(['there', 'there']);
   });
-  it("answered with this phone's: it goes out", async () => {
-    await clash();
-    const [c] = await sync.getConflicts();
-    await sync.answer(c, 'mine');
-    await sync.syncNow();
-    expect(gh.json('rounds.json').data.people[0].note).toBe('here');
+  it('different things changed: both are kept', async () => {
+    await clash(12, { where: 'Gala' });
+    expect(await db.getPerson('a')).toMatchObject({ note: 'here', where: 'Gala' });
+    expect(gh.json('rounds.json').data.people[0]).toMatchObject({ note: 'here', where: 'Gala' });
   });
-  it('changed again here since: asked afresh', async () => {
-    await clash();
-    const [c] = await sync.getConflicts();
-    at(13);
-    await db.savePerson({ ...(await db.getPerson('a')), note: 'again' });
-    expect(await sync.answer(c, 'theirs')).toEqual({ stale: true });
-    expect((await db.getPerson('a')).note).toBe('again');
-  });
-  it('the device that wrote it is left out when it was this one', async () => {
-    await db.savePerson({ ...prospect('a', 'Ana'), note: '' });
-    await turnOn();
-    await sync.syncNow();
-    const f = gh.json('rounds.json');
-    f.data.people[0] = { ...f.data.people[0], note: 'there', updatedAt: T(11) };
-    gh.files['rounds.json'] = { text: JSON.stringify(f), sha: 'other' };
-    at(12);
-    await db.savePerson({ ...(await db.getPerson('a')), note: 'here' });
-    await sync.syncNow();
-    expect((await sync.getConflicts())[0].from).toBe(null);
+  it('settled: the next sync writes nothing more', async () => {
+    await clash(12);
+    const n = gh.writes('rounds.json').length;
+    expect(await sync.syncNow()).toEqual({ changedHere: false });
+    expect(gh.writes('rounds.json')).toHaveLength(n);
   });
 });
 
@@ -178,92 +155,47 @@ describe('deleted on one device, changed on the other', () => {
     return gh.json('rounds.json');
   }
   const put = (f) => { gh.files['rounds.json'] = { text: JSON.stringify(f), sha: `x${Math.random()}` }; };
-  it('deleted there, changed here: Keep brings it back everywhere', async () => {
+  async function deletedThere(when) {
     const f = await agreed();
     f.data.messages = [];
-    f.data.tombstones = [{ id: 'pitch', store: 'messages', deletedAt: T(11) }];
+    f.data.tombstones = [{ id: 'pitch', store: 'messages', deletedAt: T(when) }];
     put(f);
     at(12);
     await db.saveMessage('pitch', 'v2');
+    at(15);
     await sync.syncNow();
-    const [c] = await sync.getConflicts();
-    expect(c.kind).toBe('deletedThere');
-    await sync.answer(c, 'keep');
     await sync.syncNow();
+  }
+  async function deletedHere(changedThere) {
+    const f = await agreed();
+    at(12);
+    await db.resetMessage('pitch');
+    f.data.messages = [{ ...f.data.messages[0], text: 'there', updatedAt: T(changedThere) }];
+    put(f);
+    at(15);
+    await sync.syncNow();
+    await sync.syncNow();
+  }
+  const texts = () => gh.json('rounds.json').data.messages.map((m) => m.text);
+  it('deleted there, then changed here: it stays, everywhere', async () => {
+    await deletedThere(11);
     expect(await db.getMessages()).toEqual({ pitch: 'v2' });
-    expect(gh.json('rounds.json').data.messages.map((m) => m.text)).toEqual(['v2']);
+    expect(texts()).toEqual(['v2']);
   });
-  it('deleted there, changed here: Delete deletes it', async () => {
-    const f = await agreed();
-    f.data.messages = [];
-    f.data.tombstones = [{ id: 'pitch', store: 'messages', deletedAt: T(11) }];
-    put(f);
-    at(12);
-    await db.saveMessage('pitch', 'v2');
-    await sync.syncNow();
-    await sync.answer((await sync.getConflicts())[0], 'delete');
+  it('changed here, then deleted there: it goes', async () => {
+    await deletedThere(13);
     expect(await db.getMessages()).toEqual({});
-    await sync.syncNow();
-    expect(gh.json('rounds.json').data.messages).toEqual([]);
+    expect(texts()).toEqual([]);
   });
-  it('deleted here, changed there: Keep takes theirs back', async () => {
-    const f = await agreed();
-    at(12);
-    await db.resetMessage('pitch');
-    f.data.messages = [{ ...f.data.messages[0], text: 'there', updatedAt: T(11) }];
-    put(f);
-    await sync.syncNow();
-    const [c] = await sync.getConflicts();
-    expect(c.kind).toBe('deletedHere');
-    await sync.answer(c, 'keep');
+  it('deleted here, then changed there: it comes back', async () => {
+    await deletedHere(13);
     expect(await db.getMessages()).toEqual({ pitch: 'there' });
-    expect((await db.exportData()).tombstones).toEqual([]);
+    expect(texts()).toEqual(['there']);
   });
-  it('deleted here, changed there: Delete keeps it deleted', async () => {
-    const f = await agreed();
-    at(12);
-    await db.resetMessage('pitch');
-    f.data.messages = [{ ...f.data.messages[0], text: 'there', updatedAt: T(11) }];
-    put(f);
-    await sync.syncNow();
-    await sync.answer((await sync.getConflicts())[0], 'delete');
+  it('changed there, then deleted here: it stays deleted', async () => {
+    await deletedHere(11);
     expect(await db.getMessages()).toEqual({});
-    await sync.syncNow();
-    expect(gh.json('rounds.json').data.messages).toEqual([]);
-  });
-  it('a deletion that has gone already: Delete adds none', async () => {
-    const f = await agreed();
-    at(12);
-    await db.resetMessage('pitch');
-    f.data.messages = [{ ...f.data.messages[0], text: 'there', updatedAt: T(11) }];
-    put(f);
-    await sync.syncNow();
-    const [c] = await sync.getConflicts();
-    await db.applySync({}, { tombstones: ['pitch'] });
-    await sync.answer(c, 'delete');
-    expect((await db.exportData()).tombstones.map((t) => t.id)).toEqual(['pitch']);
-  });
-  it('kept, but gone from here meanwhile: nothing to put back', async () => {
-    const f = await agreed();
-    f.data.messages = [];
-    f.data.tombstones = [{ id: 'pitch', store: 'messages', deletedAt: T(11) }];
-    put(f);
-    at(12);
-    await db.saveMessage('pitch', 'v2');
-    await sync.syncNow();
-    const [c] = await sync.getConflicts();
-    await db.applySync({}, { messages: ['pitch'] });
-    expect(await sync.answer(c, 'keep')).toEqual({ stale: false });
-    await db.applySync({}, { messages: ['pitch'] });
-    await sync.answer({ ...c, store: 'messages' }, 'delete');
-    expect(await db.getMessages()).toEqual({});
-  });
-  it('answered with no agreed copy kept at all', async () => {
-    await db.saveMessage('pitch', 'v1');
-    const c = { kind: 'both', store: 'messages', id: 'pitch', mine: (await db.exportData()).messages[0], theirs: { id: 'pitch', text: 'x' }, merged: { text: 'v1' }, clashes: ['text'] };
-    await sync.answer(c, 'theirs');
-    expect(await db.getMessages()).toEqual({ pitch: 'x' });
-    expect(await device.getMeta('syncBase')).toEqual({ messages: { pitch: { id: 'pitch', text: 'x' } } });
+    expect(texts()).toEqual([]);
   });
 });
 
@@ -273,7 +205,7 @@ describe('inbox.json', () => {
     await fresh({ 'inbox.json': JSON.stringify([{ id: '1', type: 'lead', name: 'Lead 1' }, { id: 'd', type: 'drafted', match: 'Ana', kind: 'Pitch' }]) });
     await db.savePerson(prospect('a', 'Ana'));
     await turnOn();
-    expect(await sync.syncNow()).toEqual({ changedHere: false, conflicts: 0, newConflicts: 0 });
+    expect(await sync.syncNow()).toEqual({ changedHere: false });
     expect(gh.writes('inbox.json')).toEqual([]);
     expect((await db.getPerson('a')).draft).toBeUndefined();
     expect(await device.getMeta('leads')).toBe(null);

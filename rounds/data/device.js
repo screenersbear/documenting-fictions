@@ -1,7 +1,7 @@
 // This phone's own values, kept apart from Rounds' data in a database of
 // their own ('rounds-device'), so they're never in the shelf's backup nor in
 // rounds.json: the sync repository and key and how the last sync went, the
-// copy both sides last agreed on, clashes waiting for an answer, and the
+// copy both sides last agreed on, and the
 // leads from Claude waiting to be looked at.
 const DB_NAME = 'rounds-device';
 

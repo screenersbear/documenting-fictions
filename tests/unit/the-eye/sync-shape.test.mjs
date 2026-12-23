@@ -1,6 +1,6 @@
 // the-eye/components/sync-shape.js: The Eye's notebook as the lists sync
 // carries, and back.
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 delete window.EyeParts;
 await import('../../../the-eye/components/sync-shape.js');
@@ -9,8 +9,8 @@ const ed = {};
 window.EyeParts.addSyncShape(ed);
 
 describe('addSyncShape', () => {
-  it('adds the lists sync carries and its three helpers', () => {
-    expect(Object.keys(ed)).toEqual(['SYNC_STORES', 'syncLists', 'fromSyncLists', 'syncFresh', 'syncBusy', 'syncWhy', 'syncHoldOff']);
+  it('adds the lists sync carries and its helpers', () => {
+    expect(Object.keys(ed)).toEqual(['SYNC_STORES', 'syncLists', 'fromSyncLists', 'syncFresh', 'syncBusy', 'syncWhy', 'syncHoldOff', 'photosHoldOff']);
     expect(ed.SYNC_STORES).toEqual(['shoots', 'projects', 'journalEntries', 'frameworks', 'settings']);
   });
   it('keeps the parts already on window.EyeParts', async () => {
@@ -245,5 +245,62 @@ describe('syncHoldOff with a shoot page open', () => {
   });
   it('still holds when something was saved during the sync', () => {
     expect(ed.syncHoldOff(open, lists('p', 'e'), lists('q', 'e'), same, lists('p', 'd'), 'k')).toBe(true);
+  });
+});
+
+// Starky, 22 Dec: opening the app is enough, with no page to close first.
+describe('syncHoldOff with a shoot page open and nothing unsaved on it', () => {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const lists = (a, b) => ({ shoots: [{ id: 'k', c: a }, { id: 'j', c: b }], settings: [] });
+  const was = lists('p', 'e');
+  const hold = (doc, data, free = true, id = 'k', now = was) => ed.syncHoldOff(doc, was, now, same, data, id, free);
+  const open = fakePage(null, ['shootModalOverlay']);
+  const box = (on, ids = ['shootModalOverlay']) => fakePage({ tagName: 'TEXTAREA', closest: sel => (sel === '#shootModalOverlay' && on ? {} : null) }, ids);
+  it('takes in a change to the open shoot', () => { expect(hold(open, lists('q', 'e'))).toBe(false); });
+  it('still waits when the page has something unsaved', () => { expect(hold(open, lists('q', 'e'), false)).toBe(true); });
+  it('still waits when the open shoot was deleted on the other device', () => { expect(hold(open, { shoots: [was.shoots[1]] })).toBe(true); });
+  it('typing on the page holds back that shoot only', () => {
+    expect(hold(box(true), lists('q', 'e'))).toBe(true);
+    expect(hold(box(true), lists('p', 'x'))).toBe(false);
+  });
+  it('typing anywhere else, or on the page under a popup, holds everything', () => {
+    expect(hold(box(false), lists('p', 'x'))).toBe(true);
+    expect(hold(box(true, ['shootModalOverlay', 'talentModalOverlay']), lists('p', 'x'))).toBe(true);
+  });
+  it('something saved here meanwhile, a popup, or no known shoot: waits', () => {
+    expect(hold(open, lists('q', 'e'), true, 'k', lists('z', 'e'))).toBe(true);
+    expect(hold(fakePage(null, ['shootModalOverlay', 'x']), lists('q', 'e'))).toBe(true);
+    expect(hold(open, lists('q', 'e'), true, null)).toBe(true);
+  });
+});
+
+describe('photosHoldOff', () => {
+  beforeEach(() => {
+    document.body.innerHTML = `<input id="list"><div id="shootModalOverlay" class="modal-overlay"><input id="title"></div>
+      <div id="pop" class="modal-overlay" hidden><input id="inPop"></div><div id="imageViewerOverlay" hidden></div>`;
+  });
+  const show = (id, on = true) => { document.getElementById(id).hidden = !on; };
+  it('photos come in with a shoot page open, even while typing on it', () => {
+    expect(ed.photosHoldOff(document)).toBe(false);
+    document.getElementById('title').focus();
+    expect(ed.photosHoldOff(document)).toBe(false);
+  });
+  it('they wait for a popup, or a photo open full screen', () => {
+    show('pop');
+    expect(ed.photosHoldOff(document)).toBe(true);
+    document.getElementById('inPop').focus();
+    expect(ed.photosHoldOff(document)).toBe(true);
+    show('pop', false);
+    show('imageViewerOverlay');
+    expect(ed.photosHoldOff(document)).toBe(true);
+  });
+  it('they wait while a box outside the page is being typed in', () => {
+    document.getElementById('list').focus();
+    expect(ed.photosHoldOff(document)).toBe(true);
+  });
+  it('a page with none of these on it', () => {
+    document.body.innerHTML = '';
+    expect(ed.photosHoldOff(document)).toBe(false);
+    expect(ed.photosHoldOff(fakePage(null))).toBe(false);
   });
 });

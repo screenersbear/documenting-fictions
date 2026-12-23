@@ -4,12 +4,13 @@
 // on top of the version read; GitHub refuses a write on an older version, so
 // it reads again and tries again, up to 4 times. (Claude's inbox.json, its
 // leads and drafted pitches, left on 18 Dec: Rounds leaves that file alone.)
+// Changed on two devices, the most recent change wins (Starky, 22 Dec).
 // This phone's own values (data/device.js): 'sync' (repository, key, how it
-// went), 'syncBase' (each record as last agreed) and 'syncConflicts'.
+// went) and 'syncBase' (each record as last agreed).
 import * as db from './db.js';
 import { getMeta, setMeta } from './device.js';
 import { readFile as fetchFile, writeFile, SyncError } from './github.js';
-import { STORES, dataKey, planMerge, fileData, nextBase, resolvedRecord, keyOf } from './merge.js';
+import { STORES, dataKey, planMerge, fileData, nextBase } from './merge.js';
 import { FILE, fileText, readFile } from './sync-file.js';
 import { nowISO } from '../components/util.js';
 
@@ -29,24 +30,19 @@ async function syncData(cfg) {
     const remote = await fetchFile(cfg, FILE);
     const read = remote.text == null ? null : readFile(remote.text, cfg.repo);
     const theirs = read ? read.data : empty();
-    let held = new Set();
-    let conflicts = [];
     if (read) {
       const plan = planMerge(await db.exportData(), theirs, oldBase, { now: nowISO() });
       if (await db.applySync(plan.puts, plan.dels)) changedHere = true;
-      held = plan.held;
-      const from = read.syncedFrom && read.syncedFrom !== cfg.device ? read.syncedFrom : null;
-      conflicts = plan.conflicts.map((c) => ({ ...c, from, foundAt: nowISO() }));
     }
-    const out = fileData(await db.exportData(), theirs, held);
+    const out = fileData(await db.exportData());
     const done = (read && dataKey(out) === dataKey(theirs)) || !!(await writeFile(cfg, FILE, fileText(out, { device: cfg.device, now: nowISO() }), remote.sha));
-    if (done) return { changedHere, conflicts, base: nextBase(out, oldBase, held) };
+    if (done) return { changedHere, base: nextBase(out) };
   }
   throw new SyncError('Another device kept syncing at the same moment. Rounds tries again shortly.', 'busy');
 }
 
 // One sync. Pass cfg to try a new repository or key before keeping it.
-// Returns { changedHere (the other side's changes came in), conflicts, newConflicts }.
+// Returns { changedHere } (the other side's changes came in).
 export async function syncNow(newCfg = null) {
   const cfg = newCfg || (await syncConfig());
   if (!cfg) return { off: true };
@@ -58,57 +54,13 @@ export async function syncNow(newCfg = null) {
     if (!newCfg) await setMeta('sync', { ...cfg, lastError: e.message, lastErrorKind: e.kind, lastErrorAt: nowISO() });
     throw e;
   }
-  const before = new Set((await getConflicts()).map((c) => keyOf(c.store, c.id)));
   await setMeta('syncBase', data.base);
-  await setMeta('syncConflicts', data.conflicts);
   await setMeta('sync', { ...cfg, joined: true, lastSyncAt: nowISO(), lastError: null, lastErrorKind: null });
-  const fresh = data.conflicts.filter((c) => !before.has(keyOf(c.store, c.id))).length;
-  return { changedHere: data.changedHere, conflicts: data.conflicts.length, newConflicts: fresh };
+  return { changedHere: data.changedHere };
 }
 
-// (leads and inboxHandled: from Claude's leads, which left on 18 Dec.)
+// (leads and inboxHandled: from Claude's leads, which left on 18 Dec;
+// syncConflicts: from when Rounds asked which copy to keep, until 22 Dec.)
 export async function turnOff() {
   for (const k of ['sync', 'syncBase', 'syncConflicts', 'leads', 'inboxHandled']) await setMeta(k, null);
-}
-
-export const getConflicts = () => getMeta('syncConflicts', []);
-
-// ---- Answering a conflict ----
-// side: 'mine' or 'theirs' for a record changed on both; 'keep' or 'delete'
-// when one side deleted it. The answer is saved here as the newest copy and
-// the last-agreed copy moves on, so the next sync sends it out. Returns
-// { stale } when it changed here again since (asked afresh next sync).
-export async function answer(c, side) {
-  const base = (await getMeta('syncBase')) || {};
-  base[c.store] = base[c.store] || {};
-  const here = await db.exportData();
-  const mine = here[c.store].find((r) => r.id === c.id) || null;
-  const puts = empty();
-  const dels = empty();
-  const now = nowISO();
-  const tomb = { id: c.id, store: c.store, deletedAt: now, createdAt: now, updatedAt: now };
-  let stale = false;
-  if (c.kind === 'both') {
-    if (!mine || mine.updatedAt !== c.mine.updatedAt) stale = true;
-    else {
-      puts[c.store].push({ ...resolvedRecord(c, side), updatedAt: now });
-      base[c.store][c.id] = c.theirs;
-    }
-  } else if (c.kind === 'deletedThere') {
-    if (side === 'keep') { if (mine) puts[c.store].push({ ...mine, updatedAt: now }); } else {
-      if (mine) dels[c.store].push(c.id);
-      puts.tombstones.push(tomb);
-    }
-    delete base[c.store][c.id];
-  } else {
-    if (side === 'keep') {
-      puts[c.store].push(c.theirs);
-      dels.tombstones.push(c.id);
-    } else if (!here.tombstones.some((t) => t.id === c.id)) puts.tombstones.push(tomb);
-    base[c.store][c.id] = c.theirs;
-  }
-  await db.applySync(puts, dels);
-  await setMeta('syncBase', base);
-  await setMeta('syncConflicts', (await getConflicts()).filter((x) => keyOf(x.store, x.id) !== keyOf(c.store, c.id)));
-  return { stale };
 }

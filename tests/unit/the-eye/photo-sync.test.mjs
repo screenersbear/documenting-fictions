@@ -45,7 +45,7 @@ async function device(rows = {}, shoots = []) {
   delete window.DFSync;
   delete window.EyeParts;
   vi.resetModules();
-  for (const f of ['sync-merge', 'sync-github', 'sync-key', 'sync-run', 'sync-photos']) await import(`../../../shared/data/${f}.js`);
+  for (const f of ['sync-merge', 'sync-times', 'sync-github', 'sync-key', 'sync-run', 'sync-photos']) await import(`../../../shared/data/${f}.js`);
   await import('../../../the-eye/components/sync-images.js');
   await import('../../../the-eye/data/photo-sync.js');
   const ed = {
@@ -53,6 +53,8 @@ async function device(rows = {}, shoots = []) {
     projectPhotoKey: (id) => `${id}__cover`,
     talentPhotoKey: (id, t) => `${id}__talent_${t}`,
     renderAll: vi.fn(),
+    refreshOpenPhotos: vi.fn(async () => {}),
+    photosHoldOff: () => dev.busy === true,
     hydratePhotos: vi.fn(async () => 0),
     idbTransaction: async (mode, run) => run({ getAllKeys: () => ({ result: [...dev.rows.keys()] }) })(),
     idbGetImages: async (k) => (dev.rows.get(k) || []).map((x) => ({ ...x })),
@@ -170,6 +172,95 @@ describe('photo sync between two devices', () => {
     await phone.S.setMeta('key', null);
     expect(await turns(phone)).toBe(false);
     expect(repo.f.mock.calls.filter(([url]) => /contents/.test(url))).toEqual([]);
+  });
+});
+
+// Starky, 22 Dec: finals added on the Mac come to the phone whatever is open.
+describe('rows changed on both, and pages open', () => {
+  const pic = (t) => ({ src: jpg(btoa(t)), caption: t });
+  const words = (dev, k) => (dev.rows.get(k) || []).map((x) => x.caption);
+  async function both(rows) {
+    const repo = repository();
+    const mac = await device(rows);
+    await turns(mac);
+    const phone = await device();
+    await turns(phone);
+    return { repo, mac, phone };
+  }
+  const add = async (dev, k, ...list) => { use(dev); await dev.ed.idbSetImages(k, [...(await dev.ed.idbGetImages(k)), ...list.map(pic)]); };
+
+  it('finals added on both devices at once all stay, on both', async () => {
+    const { mac, phone } = await both({ s1__final: [pic('one')] });
+    await add(mac, 's1__final', 'mac');
+    await add(phone, 's1__final', 'phone');
+    await turns(mac);
+    await turns(phone);
+    await turns(mac);
+    expect(words(phone, 's1__final')).toEqual(['one', 'mac', 'phone']);
+    expect(words(mac, 's1__final')).toEqual(['one', 'mac', 'phone']);
+  });
+
+  it('a cover changed on both is the newest one, never two', async () => {
+    const { mac, phone } = await both({ s1__cover: [pic('one')] });
+    use(phone);
+    await phone.ed.idbSetImages('s1__cover', [pic('phone')]);
+    await new Promise((ok) => setTimeout(ok, 5));
+    use(mac);
+    await mac.ed.idbSetImages('s1__cover', [pic('mac')]);
+    await turns(phone);
+    await new Promise((ok) => setTimeout(ok, 5));
+    await turns(mac);
+    await turns(phone);
+    expect(words(mac, 's1__cover')).toHaveLength(1);
+    expect(words(phone, 's1__cover')).toEqual(words(mac, 's1__cover'));
+  });
+
+  it('a photo added here while the row still waits for the other device\'s pictures is kept', async () => {
+    const { repo, mac, phone } = await both({ s1__final: [pic('one')] });
+    await add(mac, 's1__final', 'mac');
+    await turns(mac);
+    // The words of the row are up, its new picture isn't yet.
+    const late = Object.keys(repo.files).filter((k) => k.endsWith('.jpg')).pop();
+    const kept = repo.files[late];
+    delete repo.files[late];
+    await turns(phone);
+    expect(words(phone, 's1__final')).toEqual(['one']);
+    await add(phone, 's1__final', 'phone');
+    repo.files[late] = kept;
+    phone.S.resetPhotoPace();
+    await turns(phone, 2);
+    expect(words(phone, 's1__final')).toEqual(['one', 'mac', 'phone']);
+    await turns(mac);
+    expect(words(mac, 's1__final')).toEqual(['one', 'mac', 'phone']);
+  });
+
+  it('with a popup open nothing is written; what is here still goes out; then it all comes in', async () => {
+    const { repo, mac, phone } = await both({ s1__final: [pic('one')] });
+    await add(mac, 's1__final', 'mac');
+    await turns(mac);
+    await add(phone, 's2', 'board');
+    phone.busy = true;
+    await turns(phone);
+    expect(words(phone, 's1__final')).toEqual(['one']);
+    expect(phone.ed.refreshOpenPhotos).toHaveBeenCalledTimes(1); // only for the first sync's
+    expect(JSON.parse(repo.files['the-eye/photos.json'].text).data.images.map((r) => r.id)).toContain('s2');
+    phone.busy = false;
+    expect(await turns(phone)).toBe(true);
+    expect(words(phone, 's1__final')).toEqual(['one', 'mac']);
+    expect(phone.ed.refreshOpenPhotos).toHaveBeenLastCalledWith(['s1__final']);
+  });
+
+  it('a row taken away there waits too while a popup is open', async () => {
+    const { mac, phone } = await both({ s1__final: [pic('one')] });
+    use(mac);
+    await mac.ed.idbDeleteImages('s1__final');
+    await turns(mac);
+    phone.busy = true;
+    await expect(turns(phone)).rejects.toMatchObject({ kind: 'busy' });
+    expect(words(phone, 's1__final')).toEqual(['one']);
+    phone.busy = false;
+    await turns(phone);
+    expect(phone.rows.has('s1__final')).toBe(false);
   });
 });
 

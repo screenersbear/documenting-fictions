@@ -10,7 +10,7 @@ beforeEach(async () => {
   delete window.DFSyncParts;
   delete window.DFSync;
   vi.resetModules();
-  for (const f of ['sync-merge', 'sync-github', 'sync-key', 'sync-run', 'sync-photos']) await import(`../../../shared/data/${f}.js`);
+  for (const f of ['sync-merge', 'sync-times', 'sync-github', 'sync-key', 'sync-run', 'sync-photos']) await import(`../../../shared/data/${f}.js`);
   S = window.DFSyncParts;
 });
 afterEach(() => { vi.unstubAllGlobals(); });

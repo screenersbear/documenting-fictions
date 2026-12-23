@@ -3,7 +3,7 @@
 // (a fake GitHub here, tests/e2e/_rounds-github.mjs): Rounds writes
 // rounds.json, leaves Claude's old inbox.json alone (leads and drafted
 // pitches left with the sales work on 18 Dec), and a thing changed on two
-// devices at once asks which to keep.
+// devices at once keeps the most recent change.
 import { test, expect } from '@playwright/test';
 import { openRounds, goTo, opened, options, importCsv } from './_rounds.mjs';
 import { fakeGitHub, REPO } from './_rounds-github.mjs';
@@ -101,7 +101,7 @@ test.describe('Rounds: Work days and Sync', () => {
     await ctx.close();
   });
 
-  test('Changed on two devices: asked which to keep, and the one kept goes out', async ({ browser }, testInfo) => {
+  test('Changed on two devices: the most recent change wins, with nothing to answer', async ({ browser }, testInfo) => {
     const { ctx, page, problems } = await openRounds(browser, testInfo, '/rounds/', null, NO_SW);
     const gh = await fakeGitHub(ctx);
     await addAna(page);
@@ -124,22 +124,16 @@ test.describe('Rounds: Work days and Sync', () => {
     await edit.locator('textarea[name="note"]').fill('Met here');
     await edit.locator('button[type="submit"]').click();
     await expect(edit).toHaveCount(0);
-    // A few seconds after the change, it syncs, and asks.
-    const clash = page.locator('.sheet', { has: page.locator('.sheet-header h2', { hasText: 'Changed on two devices' }) });
-    await expect(clash).toBeVisible({ timeout: 10000 });
-    await expect(clash.locator('.clash-what')).toHaveText('Ana Lima');
-    await expect(clash.locator('.clash-row .field-label')).toHaveText(['Note']);
-    await expect(clash.locator('.clash-side').first()).toContainText('the Mac');
-    await expect(clash.locator('.clash-side').first()).toContainText('Met at the Mac');
-    await expect(clash.locator('.clash-side').nth(1)).toContainText('(newer)');
-    await expect(clash.locator('[data-side="mine"]')).toHaveClass(/primary/);
-    // Nothing overwritten while it waits.
-    expect(gh.json('rounds.json').data.people[0].note).toBe('Met at the Mac');
-    await page.waitForTimeout(500);
-    await clash.locator('[data-side="mine"]').click();
-    await expect(clash).toHaveCount(0);
+    // This one was changed last: it goes out, and nothing is asked.
     await expect.poll(() => gh.json('rounds.json').data.people[0].note, { timeout: 10000 }).toBe('Met here');
+    await expect(page.locator('.sheet')).toHaveCount(0);
+    // Changed on the Mac after that: the Mac's comes in here.
     await expect(page.locator('#view .person-line')).toContainText('Met here');
+    gh.change('rounds.json', (f) => {
+      Object.assign(f.data.people[0], { note: 'Met later at the Mac', updatedAt: new Date().toISOString() });
+      return { ...f, syncedFrom: 'Mac' };
+    });
+    await expect(page.locator('#view .person-line')).toContainText('Met later at the Mac', { timeout: 20000 });
     expect(problems).toEqual([]);
     await ctx.close();
   });

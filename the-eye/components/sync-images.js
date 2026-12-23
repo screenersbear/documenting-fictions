@@ -9,11 +9,41 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addSyncImages = function addSyncImages(ed) {
-  Object.assign(ed, { syncableKey, hashText, splitDataUrl, dataUrlOf, itemsOf, rowImages, picIds, picPlaces, imageRecords, imageChanges });
+  Object.assign(ed, { syncableKey, hashText, splitDataUrl, dataUrlOf, itemsOf, rowImages, picIds, picPlaces, imageRecords, imageChanges, onePhotoKey, joinItems });
 
   // A row that travels: The Eye's own keys, not its private ones ('__update_reload__').
   function syncableKey(key) {
     return typeof key === 'string' && key !== '' && !key.startsWith('__');
+  }
+
+  // A row that only ever holds one photo: a cover, a talent's, a sticker. The
+  // newest one takes its place; the others (mood boards, finals, Reflections
+  // pictures) can have photos added on two devices at once.
+  function onePhotoKey(key) {
+    return /__(cover|sticker|talent_.*)$/.test(String(key));
+  }
+
+  // A row changed on two devices, put together photo by photo against the
+  // row both had: what's gone on either side goes, what's new on either stays
+  // (22 Dec: finals added on the phone while the Mac's were still coming in).
+  // The other device's order, then the new ones from here. A photo both kept
+  // has the caption that was changed, the other device's if both did.
+  function joinItems(base, mine, theirs, same) {
+    const named = (items) => {
+      const seen = {};
+      return new Map((Array.isArray(items) ? items : []).map(item => {
+        const h = item && typeof item.h === 'string' ? item.h : JSON.stringify(item);
+        seen[h] = (seen[h] || 0) + 1;
+        return [`${h}#${seen[h]}`, item];
+      }));
+    };
+    const [b, m, t] = [named(base), named(mine), named(theirs)];
+    const out = [];
+    for (const [k, item] of t) {
+      if (!m.has(k)) { if (!b.has(k)) out.push(item); } else out.push(b.has(k) && same(b.get(k), item) ? m.get(k) : item);
+    }
+    for (const [k, item] of m) if (!t.has(k) && !b.has(k)) out.push(item);
+    return out;
   }
 
   // A short name for a long text: two 32-bit hashes (cyrb53) and the length.

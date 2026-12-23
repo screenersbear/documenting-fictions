@@ -2,11 +2,9 @@
 // strip behind them and frames that can sit across the spine of a spread.
 // Moving past a spread turns the page. Below are the photo tray and the tools.
 //
-// The strip is plain HTML: each frame is a box holding an <img> of the
-// photo's editing copy, placed with the same maths the export uses
-// (components/placement.js), so what you see is what exports. The area around the strip
-// and everything drawn over the photos stays grey, white or black, so the
-// colours of the photos are never thrown off by the app's own.
+// The strip is plain HTML: each frame is a box holding an <img> of the photo's editing copy, placed with the same
+// maths the export uses (components/placement.js), so what you see is what exports. The area around the strip and
+// everything drawn over the photos stays grey, white or black, so the photos' colours are never thrown off by the app's.
 // Its parts are in the editor-*.js files beside this one.
 import { slideH, pageWord } from '../data/formats.js';
 import { ICONS } from '../components/icons.js';
@@ -16,6 +14,7 @@ import { keepInSpreads } from '../data/spreads.js';
 import { getProject, saveProject, saveProjectThumb, photosForProject, deleteUnlistedPhotos } from '../data/db.js';
 import { previewCanvas } from '../components/render.js';
 import { toast } from '../components/toast.js';
+import { layoutOpened, layoutShut, slideToOpen } from '../data/open-layout.js';
 import { holdMissing, withHeld } from '../data/sync-shape.js';
 import { esc, debounce, canvasToBlob, loadImage } from '../components/util.js';
 import { OUT } from '../components/frame.js';
@@ -33,7 +32,6 @@ import { addDragEnd } from './editor-drag-end.js';
 import { addTrayDrag } from './editor-tray-drag.js';
 import { addKeys } from './editor-keys.js';
 import { showLayoutPitch } from '../components/layout-pitch.js';
-
 
 export async function mountEditor(view, id) {
   const ed = { view }; // what this screen's parts share (see the files it adds)
@@ -61,7 +59,7 @@ export async function mountEditor(view, id) {
     if (!f.crop) f.crop = defaultCrop();
   });
   const coming = Object.keys(ed.held).length;
-  if (coming) toast(`${coming} photo${coming === 1 ? ' is' : 's are'} still coming from your other device. Close this layout to let ${coming === 1 ? 'it' : 'them'} in.`, { ms: 6000 });
+  if (coming) toast(`${coming} photo${coming === 1 ? ' is' : 's are'} still coming from your other device.`, { ms: 6000 });
   // Photos taken out of the tray last time are gone for good now.
   const keep = new Set([...p.photoIds, ...p.frames.map((f) => f.photoId).filter(Boolean)]);
   if (recs.some((r) => !keep.has(r.id))) deleteUnlistedPhotos(id, [...keep]).catch(() => {});
@@ -99,7 +97,8 @@ export async function mountEditor(view, id) {
   ed.touched = null; // the page last tapped, when both are in view
   ed.dropTarget = null;
   ed.destroyed = false;
-  ed.gone = false; // deleted: nothing may save it again
+  ed.gone = false; // deleted, or a newer copy came from sync: nothing may save it again
+  ed.importing = 0; // photos being brought in
 
   const H = () => slideH(p); ed.H = H;
   const frameById = (fid) => p.frames.find((f) => f.id === fid); ed.frameById = frameById;
@@ -133,7 +132,6 @@ export async function mountEditor(view, id) {
     return saveProject(r.project);
   }
   const thumbSoon = debounce(makeThumb, 1500); ed.thumbSoon = thumbSoon;
-
   function commit() {
     const s = snapshot();
     if (s === ed.hist[ed.hi]) return;
@@ -150,10 +148,7 @@ export async function mountEditor(view, id) {
   function restore(s) {
     const o = JSON.parse(s);
     SNAP_KEYS.forEach((k) => (p[k] = o[k]));
-    if (ed.sel && !frameById(ed.sel)) {
-      ed.sel = null;
-      ed.photoMode = false;
-    }
+    if (ed.sel && !frameById(ed.sel)) { ed.sel = null; ed.photoMode = false; }
     ed.fitIfNeeded();
     ed.render();
     saveSoon();
@@ -267,16 +262,21 @@ export async function mountEditor(view, id) {
   ed.render();
   // Round 2 (04-editor) opened on two slides side by side; on a phone it now
   // opens on one, as big as it goes (Starky, 1 Dec).
-  ed.fitTo(ed.startMode(), 0);
+  ed.fitTo(ed.startMode(), Math.min(slideToOpen(id), p.slides - 1));
   ed.render();
   if (!p.thumb) thumbSoon();
   showLayoutPitch(ed, p); // the shoot's elevator pitch under the name (18 Dec)
+
+  // For sync: a newer copy from another device takes this one's place.
+  const asOpen = { id, free: () => !ed.importing, slide: () => ed.visibleSlide(), letGo: () => { ed.gone = true; thumbSoon.cancel(); commitSoon.cancel(); } };
+  layoutOpened(asOpen);
 
   // Testing aid only: lets a test drive the editor without a camera roll.
   window.__editor = { p, photos, importInto: ed.importInto, render: ed.render, commit, undo, redo, get z() { return ed.z; }, get spread() { return ed.spread; }, get flipping() { return ed.flipping; }, setZoom: ed.setZoom, fitTo: ed.fitTo, select: ed.select, openSwap: ed.openSwap, flipTo: ed.flipTo, showSlide: ed.showSlide, addSlideNow: ed.addSlideNow };
 
   return function destroy() {
     ed.destroyed = true;
+    layoutShut(asOpen);
     if (!ed.gone) {
       commitSoon.flush();
       saveSoon.flush();

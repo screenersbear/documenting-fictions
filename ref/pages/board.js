@@ -31,15 +31,26 @@ import { labelOf } from '../data/page-labels.js';
 
 const session = () => { try { return window.sessionStorage; } catch { return null; } };
 
+// The board on screen, and the page to open one at when sync draws it again.
+let onScreen = null;
+let backTo = null;
+export function stayOnPage() { if (onScreen) backTo = { id: onScreen.board.id, at: onScreen.at }; }
+
 export async function boardScreen(view, id) {
   const ed = { view }; // what this screen's parts share (see the files it adds)
   Object.assign(ed, { drawPage, drawTray, goTo });
   let board = await db.getBoard(id); ed.board = board;
   if (!board) { location.hash = '#/boards'; return () => {}; }
-  ed.at = 0; ed.sel = -1; let tray = trayStart(board); let destroyed = false; let drawToken = 0;
+  ed.at = backTo && backTo.id === id ? Math.min(backTo.at, board.pages.length - 1) : 0; backTo = null; onScreen = ed;
+  ed.sel = -1; let tray = trayStart(board); let destroyed = false; let drawToken = 0;
   ed.tsel = null; ed.panel = null; ed.lastTap = null; // the text box picked ('main' or a note's index), its menu
   const undo = []; ed.undo = undo;
-  const persist = debounce(() => db.saveBoard(board).then((b) => { board.updatedAt = b.updatedAt; }), 300); ed.persist = persist;
+  // Saved only when something on it changed: leaving, or being drawn again by
+  // sync, used to save the board as it was over a newer copy from another device (22 Dec).
+  let unsaved = false;
+  const save = debounce(() => { unsaved = false; return db.saveBoard(board).then((b) => { board.updatedAt = b.updatedAt; }); }, 300);
+  const persist = () => { unsaved = true; save(); }; ed.persist = persist;
+  persist.flush = () => (unsaved ? save.flush() : undefined);
   const snapshot = () => { undo.push(JSON.stringify(board.pages)); if (undo.length > 40) undo.shift(); paintUndo(); }; ed.snapshot = snapshot;
   const page = () => board.pages[ed.at]; ed.page = page;
   const asOpened = JSON.stringify([board.name, board.pages]); // to tell, on leaving, whether it changed
@@ -189,7 +200,7 @@ export async function boardScreen(view, id) {
   });
   // The whole board full screen; leaving it comes back on the page you ended on.
   view.querySelector('[data-show]').addEventListener('click', () => {
-    persist.flush?.();
+    persist.flush();
     showBoard(board, ed.at, (n) => { if (!destroyed && n !== ed.at) goTo(n, n > ed.at ? 1 : -1); });
   });
   view.querySelector('[data-add]').addEventListener('click', () => ed.addPage());
@@ -219,6 +230,7 @@ export async function boardScreen(view, id) {
   // Leaving a board that changed: a shoot it was sent to gets its pages drawn again.
   return () => {
     destroyed = true;
+    if (onScreen === ed) onScreen = null;
     const changed = JSON.stringify([board.name, board.pages]) !== asOpened;
     Promise.resolve(persist.flush()).then(() => { if (changed) keepUp(board.id); });
     window.removeEventListener('ref-layout', onResize);

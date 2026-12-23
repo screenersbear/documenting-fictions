@@ -35,6 +35,7 @@ built/shared-data.js smaller
   data/shared/backups.js
   data/shared/brain-notes.js
   data/shared/sync-merge.js
+  data/shared/sync-times.js
   data/shared/sync-github.js
   data/shared/sync-key.js
   data/shared/sync-run.js
@@ -358,6 +359,7 @@ built/app.js smaller
   pages/reflection-helper/idea-questions.js
   pages/reflection-helper/helper.js
   pages/shoot/shoot-open.js
+  pages/shoot/shoot-refresh.js
   pages/shoot/moodboard.js
   components/board-groups.js
   components/board-pictures.js

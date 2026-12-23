@@ -32,6 +32,7 @@ built/shared-data.js smaller
   data/shared/backups.js
   data/shared/brain-notes.js
   data/shared/sync-merge.js
+  data/shared/sync-times.js
   data/shared/sync-github.js
   data/shared/sync-key.js
   data/shared/sync-run.js

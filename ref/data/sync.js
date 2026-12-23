@@ -16,9 +16,16 @@ const source = {
   stores: SYNC_STORES,
   read: async () => syncLists(await db.listForSync(SYNC_STORES)),
   fresh: () => false, // set once the records are read (below)
+  // Waits for the next turn while something is open over the page, or a hand
+  // was on it a moment ago (a board saves itself just after a change, and
+  // would write its old copy back). The page is drawn again at once.
   apply: async (data) => {
-    const changes = syncChanges(await db.listForSync(SYNC_STORES), data, window.DFSyncParts.same);
-    if (!nothingToWrite(changes)) await db.applySynced(changes);
+    const { same, quietFor, SyncError } = window.DFSyncParts;
+    if (syncBusy(document) || !quietFor(1500)) throw new SyncError('Waiting for you to finish. It syncs again in a few seconds.', 'busy');
+    const changes = syncChanges(await db.listForSync(SYNC_STORES), data, same);
+    if (nothingToWrite(changes)) return;
+    await db.applySynced(changes);
+    drawAgain();
   },
 };
 
@@ -37,16 +44,34 @@ const pics = {
   },
 };
 
-// One turn: the words, then pictures each way (more: some still to move, so the next turn starts at once). Waits while a sheet or a
-// photo is open or a box has the cursor. True when anything came in.
+// One turn: the words, then pictures each way (more: some still to move, so
+// the next turn starts at once), whatever is open (Starky, 22 Dec: opening
+// the app is enough to load everything; it used to wait for a sheet to
+// close). Only taking the words in waits (apply, above).
 async function turn() {
-  if (syncBusy(document)) return { off: true };
   const lists = await db.listForSync(['boards', 'ideas']);
   source.fresh = () => syncFresh(lists);
-  const r = await window.DFSync.syncNow(source);
+  let r;
+  try {
+    r = await window.DFSync.syncNow(source);
+  } catch (err) {
+    if (err.kind !== 'busy') throw err;
+    const moved = await window.DFSync.movePhotos(pics);
+    owed = owed || moved.got > 0;
+    throw err;
+  }
   if (r.off) return r;
   const p = await window.DFSync.movePhotos(pics);
-  return { ...r, came: r.changedHere || p.got > 0, more: p.more };
+  owed = owed || p.got > 0;
+  if (owed && !syncBusy(document) && window.DFSyncParts.quietFor(1500)) drawAgain();
+  return { ...r, more: p.more };
+}
+
+let owed = false; // pictures came in that the page doesn't show yet
+let onScreen = () => {};
+function drawAgain() {
+  owed = false;
+  onScreen();
 }
 
 let auto = null;
@@ -55,12 +80,9 @@ let told = false; // a key GitHub turned down is said once, not every turn
 // Starts sync; onCame() draws the screen again when anything came in.
 export function startSync(onCame) {
   if (!window.DFSync || !window.DFSync.movePhotos || auto) return;
+  onScreen = onCame;
   auto = window.DFSync.autoSync(turn, (r) => {
-    if (r.error) {
-      if (r.error.kind === 'auth' && !told) { told = true; toast(`Sync: ${r.error.message}`, { ms: 6000 }); }
-      return;
-    }
-    if (r.came) onCame();
+    if (r.error && r.error.kind === 'auth' && !told) { told = true; toast(`Sync: ${r.error.message}`, { ms: 6000 }); }
   });
   db.onSaved(() => auto.soon());
 }

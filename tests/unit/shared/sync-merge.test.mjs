@@ -78,6 +78,29 @@ describe('mergeRecord', () => {
   });
 });
 
+describe('a clash: the newest wins, or the two are put together', () => {
+  const b = { id: 1, a: 0, list: [1] };
+  const [mine, theirs] = [{ id: 1, a: 1, list: [1, 2] }, { id: 1, a: 2, list: [1, 3] }];
+  it('later says which field was changed last on the other side', () => {
+    const r = S.mergeRecord(b, mine, theirs, false, { later: (k) => k === 'a' });
+    expect(r).toEqual({ record: { id: 1, a: 2, list: [1, 2] }, clash: true });
+  });
+  it('join puts the two together, or leaves it to the times', () => {
+    const join = (k, bv, mv, tv) => (k === 'list' ? [bv.length, ...mv, ...tv] : undefined);
+    expect(S.mergeRecord(b, mine, theirs, false, { join, later: () => true }).record).toEqual({ id: 1, a: 2, list: [1, 1, 2, 1, 3] });
+    expect(S.mergeRecord(b, mine, theirs, true, { join }).record.list).toEqual([1, 3]); // a device joining takes the synced copy's
+  });
+  it('planSync asks by list, record and field', () => {
+    const asked = [];
+    const p = S.planSync(['x'], { x: [mine] }, { x: [theirs] }, { x: { 1: b } }, {
+      later: (...at) => { asked.push(at); return true; },
+      join: (store, id, k, ...sides) => (k === 'list' ? [store, id, ...sides] : undefined),
+    });
+    expect(asked).toEqual([['x', '1', 'a']]);
+    expect(p.data.x[0]).toEqual({ id: 1, a: 2, list: ['x', '1', [1], [1, 2], [1, 3]] });
+  });
+});
+
 describe('mergeOne', () => {
   const b = { id: 1, a: 1 };
   it('the same on both sides: kept as it is', () => {

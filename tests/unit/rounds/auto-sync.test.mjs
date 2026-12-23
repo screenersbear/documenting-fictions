@@ -162,14 +162,6 @@ describe('one at a time', () => {
     await expect(auto.queued()).rejects.toThrow('x');
     await expect(auto.queued()).resolves.toMatchObject({ changedHere: false });
   });
-  it('a clash answered waits its turn, then syncs at once', async () => {
-    auto.startAutoSync(handler);
-    await tick(0);
-    expect(await auto.resolve({ id: 'a' }, 'theirs')).toEqual({ stale: false });
-    expect(fake.answers).toEqual([['a', 'theirs']]);
-    await tick(0);
-    expect(sync.syncNow).toHaveBeenCalledTimes(2);
-  });
   it('a sync asked for before auto sync starts still runs', async () => {
     auto.request(0);
     await tick(0);

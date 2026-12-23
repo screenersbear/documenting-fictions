@@ -7,7 +7,8 @@
 import { openSheet } from '../components/sheet.js';
 import { esc } from '../components/util.js';
 import { handleFieldHtml, wireHandles } from '../components/handle-field.js';
-import { savePerson } from '../data/db.js';
+import { getPerson, savePerson } from '../data/db.js';
+import { mergeFields } from '../data/merge.js';
 import { applyEdit } from '../data/person.js';
 import { passEdit } from '../data/pass-edit.js';
 import { GROUPS, GROUP_KEYS, groupsOf, toggleGroup } from '../data/plan.js';
@@ -60,7 +61,11 @@ export function openEdit(p, onSaved) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
-    const edited = applyEdit(p, { ...f, groups }, dayOf());
+    // Only what was changed on the form: something that came from another
+    // device while it was open is kept (22 Dec).
+    const wanted = applyEdit(p, { ...f, groups }, dayOf());
+    const live = await getPerson(p.id);
+    const edited = live ? { ...mergeFields(p, wanted, live).merged, id: p.id, createdAt: p.createdAt, updatedAt: live.updatedAt } : wanted;
     await savePerson(edited);
     passEdit(p, edited).catch(() => {}); // The Eye and Ref follow a new name or handle
     s.close();

@@ -578,14 +578,6 @@ html.is-short{--nb-foot:max(11px, calc(var(--safe-b) - 13px - var(--short-by,0px
 .sync-how summary{font:500 15px/20px var(--ui);cursor:pointer}
 .sync-steps{font:400 15px/21px var(--ui);color:var(--dim);margin:10px 0 0;padding-left:20px}
 .sync-steps li+li{margin-top:6px}
-.clash-count{font:500 11px/14px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
-.clash-what{font:300 24px/30px var(--ui);margin:0 0 12px}
-.clash-note{font:400 17px/24px var(--ui);margin:0 0 16px}
-.clash-row{border-bottom:1px solid var(--line);grid-template-columns:1fr 1fr;gap:4px 12px;padding:10px 0;display:grid}
-.clash-row .field-label{grid-column:1/-1}
-.clash-side{min-width:0;font:400 17px/22px var(--ui);overflow-wrap:anywhere;flex-direction:column;display:flex}
-.clash-who{font:400 13px/18px var(--ui);color:var(--dim)}
-.clash .sheet-actions{margin-top:16px}
 .passed-ref{background:var(--card);border-radius:8px;align-items:center;gap:12px;margin-top:18px;padding:14px;display:flex;box-shadow:0 1px #e1e1dc,0 10px 24px #313d451a}
 .passed-ref-words{flex:1;min-width:0}
 .passed-ref-title{font:400 17px/22px var(--ui);display:block}
