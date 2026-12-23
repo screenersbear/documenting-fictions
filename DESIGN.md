@@ -314,6 +314,9 @@ button. Used for a shoot's page, a guide, a board.
   parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS, FROM YOUR REFERENCES) fold shut with a tap on their heading, kept per device.
   Mood boards ends with PAST SHOOTS (Starky, 23 Dec), the same fold, shut to start: boards whose shoots have all been captured.
   USE IT AGAIN on each opens a fresh copy; sending one to a new shoot brings it back up.
+- **The Eye's Shoots groups (Starky, 23 Dec):** every group (by status, shoot date or category) folds shut with a tap on its
+  heading, the same fold as Tags, all open to start, kept per device. By status, the Delivered group's heading reads DELIVERED BUT
+  MISSING REFLECTIONS; the status itself is still Delivered everywhere else.
 - **Ref's board editor (Starky, 7 Dec):** hold a photo and drag it onto another spot to swap them (the lifted copy has a
   lift shadow, the spot under the finger a mango ring); PAGES shows every page (a blank one as a paper tile) and a held
   page drags along the strip to move it; the board's tags (from New board's sections, then the last one used) lead the
