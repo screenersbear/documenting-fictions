@@ -1,29 +1,32 @@
-// Handing finished files over: a sheet with one button, a new tap, because
+// Handing finished files over: a sheet with its own button, a new tap, because
 // iOS won't open the share sheet after a long wait. On a phone it saves or
-// shares them; on a computer it downloads them, several as one ZIP. Used by a
-// board's Export and a tag's PDF.
+// shares them; on a computer it saves them there, several as one ZIP, or
+// shares them. Used by a board's Export and a tag's PDF.
 import { openSheet } from './sheet.js';
-import { slug, downloadBlob } from './util.js';
+import { slug, downloadBlob, isPhone } from './util.js';
+import { handOverWords } from '../data/hand-over-words.js';
 
-const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const shareable = (files) => { try { return !!navigator.canShare?.({ files }); } catch { return false; } };
 
 // files: File[]; title: the sheet's; name: what they're of (the share's
 // title, the ZIP's name); pages: how many pages a PDF has.
 export function handOver(files, { title, name, pages }) {
-  const mb = (files.reduce((t, f) => t + f.size, 0) / 1048576).toFixed(1);
-  const pdf = files[0].type === 'application/pdf';
-  const what = pdf ? count(pages, 'page', 'pages') : count(files.length, 'image', 'images');
-  const share = shareable(files);
-  const label = share ? (pdf ? 'Save or share' : `Save ${files.length === 1 ? 'it' : `all ${files.length}`} or share`) : files.length > 1 ? `Download ${files.length} as ZIP` : 'Download';
-  const sh = openSheet({ title, className: 'sheet-small', body: `<p class="sheet-message">${what}, ${mb} MB.</p><div class="sheet-actions one"><button type="button" class="btn primary" data-send>${label}</button></div>` });
-  sh.body.querySelector('[data-send]').addEventListener('click', async () => {
-    if (share) {
+  const { line, buttons } = handOverWords({
+    files: files.length,
+    bytes: files.reduce((t, f) => t + f.size, 0),
+    pages: files[0].type === 'application/pdf' ? pages : 0,
+    computer: !isPhone(),
+    share: shareable(files),
+  });
+  const main = buttons.length - 1;
+  const sh = openSheet({ title, className: 'sheet-small', body: `<p class="sheet-message">${line}</p><div class="sheet-actions${main ? '' : ' one'}">${buttons.map((b, i) => `<button type="button" class="btn ${i === main ? 'primary' : 'secondary'}" data-send="${b.act}">${b.label}</button>`).join('')}</div>` });
+  sh.body.querySelectorAll('[data-send]').forEach((b) => b.addEventListener('click', async () => {
+    if (b.dataset.send === 'share') {
       try { await navigator.share({ files, title: name }); } catch {}
     } else if (files.length === 1) downloadBlob(files[0], files[0].name);
     else downloadBlob(await zipFile(files), `${slug(name)}.zip`);
     sh.close();
-  });
+  }));
 }
 
 // Several files as one ZIP, with the zip writer the backups use.
