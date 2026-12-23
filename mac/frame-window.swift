@@ -2,8 +2,9 @@
 // traffic lights and no system shadow. Out of full screen the app draws its bar on top (frame-bar.swift) and a 1px
 // ink edge all the way round; in full screen the frame is gone and the page fills the screen. Narrower than
 // FrameRules.smallWidth it is the small form (the phone's layout), and the compact button goes there and back, each
-// form keeping its own size and place. Its edges drag (frame-edges.swift), and the full screen button's menu
-// (frame-menu.swift), Zoom and a double-click on the bar make it bigger without going full screen.
+// form keeping its own size and place. The Mac itself resizes it from every edge and
+// corner (.resizable); the full screen button's menu (frame-menu.swift), Zoom and a double-click on the bar make it
+// bigger without going full screen.
 import AppKit
 import WebKit
 
@@ -43,8 +44,7 @@ final class FrameWindow: NSWindow {
 final class FrameView: NSView {
   let bar: FrameBar
   let page: NSView
-  let edges = FrameEdges()
-  var fullScreen = false { didSet { bar.isHidden = fullScreen; edges.isHidden = fullScreen; needsLayout = true; needsDisplay = true } }
+  var fullScreen = false { didSet { bar.isHidden = fullScreen; needsLayout = true; needsDisplay = true } }
 
   init(bar: FrameBar, page: NSView) {
     self.bar = bar
@@ -52,7 +52,6 @@ final class FrameView: NSView {
     super.init(frame: page.frame)
     addSubview(page)
     addSubview(bar)
-    addSubview(edges)
   }
   required init?(coder: NSCoder) { fatalError("not used") }
 
@@ -60,7 +59,6 @@ final class FrameView: NSView {
 
   override func layout() {
     super.layout()
-    edges.frame = bounds
     if fullScreen { page.frame = bounds; return }
     let e = FrameRules.edge, h = FrameRules.barHeight
     bar.frame = NSRect(x: e, y: e, width: bounds.width - 2 * e, height: h)
@@ -80,7 +78,7 @@ final class FrameController: NSObject, NSWindowDelegate {
   let remember: Bool
   private(set) var small = false
   private var unzoomed: NSRect?
-  private var switching = false  // the app is moving or resizing it: nothing is saved halfway
+  private var switching = false  // the app is moving it: nothing is saved halfway
   /// The screen the window is on, without the menu bar and the Dock (the self-test, off screen, gives its own).
   lazy var area: () -> NSRect? = { [weak self] in self?.window.screen?.visibleFrame }
 
@@ -100,9 +98,6 @@ final class FrameController: NSObject, NSWindowDelegate {
     full.optionAction = { [weak self] in self?.zoom() }
     full.places = PlaceMenu(filled: { [weak self] in self?.filled ?? false }, put: { [weak self] in self?.put($0) },
                             fullScreen: { [weak self] in self?.window.toggleFullScreen(nil) })
-    view.edges.onDrag = { [weak self] in self?.drag(from: $0, sides: $1, by: $2) }
-    view.edges.onEnd = { [weak self] in self?.dragEnded() }
-    view.edges.onDoubleClick = { [weak self] in self?.stretch($0) }
     window.contentView = view
     window.delegate = self
     window.title = FrameRules.appName
@@ -115,6 +110,7 @@ final class FrameController: NSObject, NSWindowDelegate {
     window.tabbingMode = .disallowed
     window.hideSystemButtons()
     formChanged()
+    NotificationCenter.default.addObserver(self, selector: #selector(fit), name: NSApplication.didChangeScreenParametersNotification, object: nil)
   }
 
   var bar: FrameBar { view.bar }
@@ -167,6 +163,13 @@ final class FrameController: NSObject, NSWindowDelegate {
     }
   }
 
+  /// Onto its screen whole: when the app opens, and when a monitor comes or goes.
+  @objc func fit() {
+    guard let screen = area() ?? NSScreen.main?.visibleFrame, !window.styleMask.contains(.fullScreen) else { return }
+    let to = FrameRules.fitted(window.frame, screen: screen)
+    if to != window.frame { move(to: to) }
+  }
+
   // MARK: bigger without full screen
   var filled: Bool { window.frame == area() }
 
@@ -184,20 +187,6 @@ final class FrameController: NSObject, NSWindowDelegate {
     guard let screen = area(), !window.styleMask.contains(.fullScreen) else { return }
     unzoomed = nil
     move(to: FrameRules.rect(place, size: window.frame.size, screen: screen))
-  }
-
-  // The edges (frame-edges.swift).
-  private func drag(from start: NSRect, sides: Sides, by d: NSPoint) {
-    switching = true
-    window.setFrame(FrameRules.resized(start, sides: sides, dx: d.x, dy: d.y, screen: area()), display: true)
-  }
-  private func dragEnded() {
-    switching = false
-    save()
-  }
-  private func stretch(_ sides: Sides) {
-    guard let screen = area() else { return }
-    move(to: FrameRules.stretched(window.frame, sides: sides, screen: screen))
   }
 
   // MARK: the window's events

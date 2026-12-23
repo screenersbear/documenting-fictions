@@ -1,15 +1,9 @@
 // The rules of the app's own window (Starky's house rule, taste.md: "Its own window out of full screen"): how big the
-// bar is, when the window is its small form, where the compact button takes it, what dragging an edge does, where Fill
-// and the halves put it, what a double-click on the bar does and the words in the bar. No drawing here, so the self-test can check each rule on its own.
+// bar is, when the window is its small form, where the compact button takes it, where Fill and the halves put it, what
+// a double-click on the bar does and the words in the bar. No drawing here, so the self-test can check each rule alone.
 import AppKit
 
 enum DoubleClick: Equatable { case zoom, minimize, nothing }
-
-/// The sides of the window being dragged: one, or two at a corner.
-struct Sides: OptionSet, Hashable {
-  let rawValue: Int
-  static let left = Sides(rawValue: 1), right = Sides(rawValue: 2), top = Sides(rawValue: 4), bottom = Sides(rawValue: 8)
-}
 
 /// The places the full screen button's menu puts the window.
 enum Place: CaseIterable { case fill, center, leftHalf, rightHalf }
@@ -38,7 +32,13 @@ enum FrameRules {
       let size = toSmall ? smallSize : bigSize
       rect = NSRect(x: frame.minX, y: frame.maxY - size.height, width: size.width, height: size.height)
     }
-    guard let screen else { return rect }
+    return screen.map { fitted(rect, screen: $0) } ?? rect
+  }
+
+  /// A window kept whole on its screen: never bigger than it, moved in from outside its edges. For the compact button,
+  /// and when the app opens or a monitor comes or goes (a window saved on a big monitor hung off the laptop's screen).
+  static func fitted(_ frame: NSRect, screen: NSRect) -> NSRect {
+    var rect = frame
     rect.size.width = min(rect.width, screen.width)
     rect.size.height = min(rect.height, screen.height)
     rect.origin.x = max(screen.minX, min(rect.minX, screen.maxX - rect.width))
@@ -46,40 +46,8 @@ enum FrameRules {
     return rect
   }
 
-  /// The smallest the window goes, and how far in from the edge the pointer takes hold of a side, or of a corner.
+  /// The smallest the window goes.
   static let minSize = NSSize(width: 360, height: 560)
-  static let grip: CGFloat = 5
-  static let corner: CGFloat = 16
-
-  /// The sides under a point (from the top left corner) of a window this big; empty away from the edges.
-  static func sides(at p: NSPoint, in size: NSSize) -> Sides {
-    guard p.x >= 0, p.y >= 0, p.x <= size.width, p.y <= size.height,
-          min(p.x, p.y, size.width - p.x, size.height - p.y) < grip else { return [] }
-    var sides: Sides = []
-    if p.x < corner { sides.insert(.left) } else if p.x > size.width - corner { sides.insert(.right) }
-    if p.y < corner { sides.insert(.top) } else if p.y > size.height - corner { sides.insert(.bottom) }
-    return sides
-  }
-
-  /// The window after its sides are dragged this far (up is plus): the other sides stay put, never smaller than
-  /// minSize, and the top never goes under the menu bar.
-  static func resized(_ f: NSRect, sides: Sides, dx: CGFloat, dy: CGFloat, screen: NSRect?) -> NSRect {
-    var (left, right, bottom, top) = (f.minX, f.maxX, f.minY, f.maxY)
-    if sides.contains(.left) { left = min(left + dx, right - minSize.width) }
-    if sides.contains(.right) { right = max(right + dx, left + minSize.width) }
-    if sides.contains(.bottom) { bottom = min(bottom + dy, top - minSize.height) }
-    if sides.contains(.top) { top = max(min(top + dy, max(f.maxY, screen?.maxY ?? .infinity)), bottom + minSize.height) }
-    return NSRect(x: left, y: bottom, width: right - left, height: top - bottom)
-  }
-
-  /// A double-click on an edge: that side goes out to the edge of the screen, as on any Mac window.
-  static func stretched(_ f: NSRect, sides: Sides, screen: NSRect) -> NSRect {
-    let left = sides.contains(.left) ? min(f.minX, screen.minX) : f.minX
-    let right = sides.contains(.right) ? max(f.maxX, screen.maxX) : f.maxX
-    let bottom = sides.contains(.bottom) ? min(f.minY, screen.minY) : f.minY
-    let top = sides.contains(.top) ? max(f.maxY, screen.maxY) : f.maxY
-    return NSRect(x: left, y: bottom, width: right - left, height: top - bottom)
-  }
 
   /// Where a place is on this screen (the menu bar and Dock already left out).
   static func rect(_ place: Place, size: NSSize, screen: NSRect) -> NSRect {

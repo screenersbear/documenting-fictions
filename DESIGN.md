@@ -711,7 +711,7 @@ His house rule for every Mac app (taste.md, "Its own window out of full screen")
   (11px Figtree 700 capitals, `.16em`), a 20px hairline and the page's name in 500 `dim` (none on the shelf).
 - Drag the bar to move the window; a double-click does what the Mac's setting says (Zoom, unless changed).
 - **Bigger without full screen (22 Dec, Starky: "the regular mac expanding options not just full screen"):** every edge
-  and corner drags, with the Mac's resize pointers (a double-click on one takes that side to the edge of the screen).
+  and corner drags (the Mac's own resizing). The window opens whole on its screen, also after a bigger monitor is gone.
   Resting the pointer on the full screen button, or right-clicking it, opens the Mac's own kind of menu: Fill the
   Screen (Previous Size once filled), Center, Left Half, Right Half, Full Screen. Option-click on it is Zoom, and so is
   Window > Zoom: fill the screen, menu bar and Dock left clear, and back.
@@ -719,7 +719,7 @@ His house rule for every Mac app (taste.md, "Its own window out of full screen")
   goes there (420 × 860 the first time) and back, each form keeping its own size and place. The page name leaves the
   bar when small.
 - **Full screen has no frame.** Preview windows a page opens (a PDF) keep the Mac's plain window.
-- Code: `mac/frame-rules.swift`, `mac/frame-bar.swift`, `mac/frame-edges.swift`, `mac/frame-menu.swift`,
+- Code: `mac/frame-rules.swift`, `mac/frame-bar.swift`, `mac/frame-menu.swift`,
   `mac/frame-window.swift`; the self-test checks it.
 
 ## 10. Motion
