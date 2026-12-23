@@ -1,5 +1,6 @@
 // Rounds starts here. Routes: #/today, #/people, #/promises, #/person/<id>,
-// #/dream (the Dream list, from People since 18 Dec), #/messages (your
+// #/dream (the Dream list, from People since 18 Dec; #/dream-add, from the
+// shelf's pencil, opens it ready for a name), #/messages (your
 // messages, from Options since 21 Nov).
 // Inside the suite, #/ goes back to the shelf.
 // Set up once, before anything else: sheets above the keyboard, the iPhone's
@@ -33,7 +34,7 @@ const view = document.getElementById('view');
 const suite = window.DF_SUITE;
 const SECTION = { '/today': 0, '/people': 1, '/promises': 2 };
 // The section a route is in, or -1 for none. On its own, Rounds opens on Today.
-const sectionOf = (h) => (h in SECTION ? SECTION[h] : h.startsWith('/person/') || h === '/dream' ? 1 : h === '/' && !suite ? 0 : -1);
+const sectionOf = (h) => (h in SECTION ? SECTION[h] : h.startsWith('/person/') || h.startsWith('/dream') ? 1 : h === '/' && !suite ? 0 : -1);
 const routeNow = () => (location.hash || '#/').slice(1) || '/';
 let token = 0;
 
@@ -60,9 +61,11 @@ async function route() {
       await personScreen(view, id);
       await kept;
       if (mine === token) { showSection(1); markList(); }
-    } else if (h === '/dream') {
+    } else if (h === '/dream' || h === '/dream-add') {
+      const add = h === '/dream-add';
+      if (add) history.replaceState(null, '', '#/dream'); // once: a reload is just the list
       dropList();
-      await dreamScreen(view);
+      await dreamScreen(view, { add: add && mine === token });
       if (mine === token) showSection(1);
     } else if (h === '/messages') {
       dropList();

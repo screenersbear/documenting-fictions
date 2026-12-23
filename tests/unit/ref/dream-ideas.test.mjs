@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DREAM_KEY, IDEAS_KEY, NAME_MOST, readDream, ideaFromWords, dreamIds, withDream, withoutDream, dreamOf, forLine, dreamIdeas, keepDreamIdeas, dreamToAdd } from '../../../ref/data/dream-ideas.js';
+import { DREAM_KEY, IDEAS_KEY, NAME_MOST, readDream, ideaFromWords, dreamIds, withDream, withoutDream, dreamOf, forLine, dreamIdeas, keepDreamIdeas, dreamToAdd, ideaPeople, withPerson, withoutPerson, whoFor, dreamNamed, newPersonAsk, addToDreamCopy } from '../../../ref/data/dream-ideas.js';
 
 const store = (init = {}) => {
   const m = new Map(Object.entries(init));
@@ -122,5 +122,68 @@ describe('dreamToAdd', () => {
     expect(dreamToAdd([], [])).toEqual([]);
     expect(dreamToAdd(null, null)).toEqual([]);
     expect(dreamToAdd([null, { name: '' }], [])).toEqual([]);
+  });
+});
+
+describe('the other people an idea is for', () => {
+  const june = { id: 'p1', name: 'June Park' };
+  it('adds someone once and takes them off', () => {
+    const i = withPerson(withPerson({ name: 'A' }, june), { ...june, name: 'Again' });
+    expect(i).toEqual({ name: 'A', people: [june] });
+    expect(withPerson(i, { id: ' p2 ', name: ' Leo  Diaz ', photo: 'x' }).people).toEqual([june, { id: 'p2', name: 'Leo Diaz' }]);
+    expect(withoutPerson(withPerson(i, { id: 'p2', name: 'Leo' }), ' p1 ').people).toEqual([{ id: 'p2', name: 'Leo' }]);
+    expect(withoutPerson({}, 'p1').people).toEqual([]);
+  });
+  it('leaves out ones with no id or name, and reads none from odd ones', () => {
+    expect(ideaPeople({ people: [null, { id: '', name: 'X' }, { id: 'x', name: ' ' }, june] })).toEqual([june]);
+    for (const odd of [null, {}, { people: 'June' }]) expect(ideaPeople(odd)).toEqual([]);
+  });
+  it('lists dream people first, then the others', () => {
+    expect(whoFor({ dream: ['d1'], people: [june] }, [noor, acme])).toEqual([noor, june]);
+    expect(whoFor({}, [noor])).toEqual([]);
+    expect(forLine(whoFor({ people: [june] }, []))).toBe('For June Park');
+  });
+});
+
+describe('dreamNamed', () => {
+  it('finds a person by name, whatever the capitals', () => {
+    expect(dreamNamed([acme, noor], ' noor ali ')).toEqual(noor);
+  });
+  it('is null for a brand, no such name, no name or no list', () => {
+    expect(dreamNamed([acme, noor], 'Acme')).toBeNull();
+    expect(dreamNamed([noor], 'Noor')).toBeNull();
+    expect(dreamNamed([null, { name: '' }], '')).toBeNull();
+    expect(dreamNamed(null, 'Noor Ali')).toBeNull();
+  });
+});
+
+describe('newPersonAsk', () => {
+  const ids = () => { let n = 0; return () => `n${++n}`; };
+  it('asks Rounds for a page, and the Dream list when they are a dream person', () => {
+    expect(newPersonAsk({ name: ' Mia  Wong ', handle: ' mia ', dream: true }, ids())).toEqual({ do: 'add', from: 'ref', personId: 'n1', name: 'Mia Wong', handle: 'mia', dreamId: 'dr-n2' });
+  });
+  it('leaves the Dream list out otherwise', () => {
+    expect(newPersonAsk({ name: 'Mia' }, ids())).toEqual({ do: 'add', from: 'ref', personId: 'n1', name: 'Mia', handle: '' });
+  });
+  it('is null with no name', () => {
+    expect(newPersonAsk({ name: ' ', dream: true }, ids())).toBeNull();
+    expect(newPersonAsk(undefined, ids())).toBeNull();
+  });
+});
+
+describe('addToDreamCopy', () => {
+  it('puts them on top, once', () => {
+    const s = store({ [DREAM_KEY]: JSON.stringify([noor]) });
+    expect(addToDreamCopy(s, { dreamId: 'd9', name: 'Mia' })).toBe(true);
+    addToDreamCopy(s, { dreamId: 'd9', name: 'Mia Wong' });
+    expect(readDream(s)).toEqual([{ id: 'd9', name: 'Mia Wong', kind: 'person', why: '', idea: '' }, noor]);
+  });
+  it('starts a list when there is none', () => {
+    const s = store();
+    addToDreamCopy(s, { dreamId: 'd9', name: 'Mia' });
+    expect(JSON.parse(s.getItem(DREAM_KEY))).toEqual([{ id: 'd9', name: 'Mia', kind: 'person', why: '', idea: '' }]);
+  });
+  it('is false when storage refuses', () => {
+    expect(addToDreamCopy({ getItem: () => null, setItem: () => { throw new Error('full'); } }, { dreamId: 'd', name: 'M' })).toBe(false);
   });
 });

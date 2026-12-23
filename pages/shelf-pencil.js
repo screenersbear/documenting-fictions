@@ -2,8 +2,9 @@
 // under the shelf opens one sheet, and this is what it starts with: Your
 // year is ready (December, till opened), Where I want to be, a box to jot
 // something or find it, then the jumps (Start the shoot on a shoot day, Met
-// someone new, New idea, New layout) and your loose notes, each with a guess
-// at where it goes. Typing, the jumps give way to where it might go, Keep as
+// someone new, Add dream collaborator (23 Dec: Rounds' Dream list, ready for a
+// name), New idea, New layout) and your loose notes, each with a guess at
+// where it goes. Typing, the jumps give way to where it might go, Keep as
 // a loose note, and what's found in the four notebooks. The notebook's own
 // options come one scroll down (pages/shelf-options.js draws the sheet).
 // What it works from: data/pencil.js. (Loaded before app.js.)
@@ -33,6 +34,7 @@ window.ShelfParts.addPencil = function addPencil(ed) {
     return `<span class="opt-label">Ready to go</span><div class="pencil-rows">
       ${shoot ? row(`data-jump="shoot" data-id="${esc(shoot.id)}"`, 'the-eye', 'Start the shoot', [shoot.title || 'Your shoot', shoot.startTime ? `today ${shoot.startTime}` : 'today'].join(' · ')) : ''}
       ${row('data-jump="met"', 'rounds', 'Met someone new', 'Rounds · and a shoot, if you like')}
+      ${row('data-jump="dream"', 'rounds', 'Add dream collaborator', 'Rounds · your Dream list')}
       ${row('data-jump="idea"', 'ref', 'New idea', 'Ref')}
       ${row('data-jump="layout"', 'contact-sheet', 'New layout', 'Layouts')}</div>`;
   }
@@ -93,6 +95,7 @@ window.ShelfParts.addPencil = function addPencil(ed) {
       await hide();
       if (go === 'shoot') open('the-eye', { shoot: jump.dataset.id });
       else if (go === 'met') ed.openQuickAdd();
+      else if (go === 'dream') open('rounds', { at: 'dream-add' });
       else if (go === 'idea') open('ref', { idea: '1' });
       else open('contact-sheet', { at: 'new' });
       return true;

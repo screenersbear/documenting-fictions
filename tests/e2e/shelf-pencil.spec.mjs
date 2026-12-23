@@ -22,7 +22,7 @@ test('the pencil: in the front notebook’s colour; jot a loose note, let it go 
   await expect(p.locator('#optionsBtn svg')).toHaveCount(1);
   await openPencil(p);
   await expect(sheet(p).locator('[data-where]')).toHaveText('Where do you want to be? Say it in Ref');
-  await expect(sheet(p).locator('[data-jump] .pencil-title')).toHaveText(['Met someone new', 'New idea', 'New layout']);
+  await expect(sheet(p).locator('[data-jump] .pencil-title')).toHaveText(['Met someone new', 'Add dream collaborator', 'New idea', 'New layout']);
   // Jotted and kept with Enter.
   const box = sheet(p).locator('.jot-input');
   await box.fill('Try red gels on the stairwell');
@@ -70,6 +70,27 @@ test('Met someone new: a person for Rounds and a shoot waiting in The Eye, with 
   // Rounds takes it in as it opens.
   await p.goto('/rounds/');
   await expect(p.locator('#view')).toContainText('Noor Ali');
+  expect(r.problems).toEqual([]);
+  await r.ctx.close();
+});
+
+test('Add dream collaborator: Rounds opens on the Dream list, ready for a name', async ({ browser }, testInfo) => {
+  const r = await onShelf(browser, testInfo);
+  const p = r.page;
+  await openPencil(p);
+  await sheet(p).locator('[data-jump="dream"]').click();
+  await expect(p).toHaveURL(/\/rounds\/#\/dream$/);
+  const s = p.locator('.dream-sheet');
+  await expect(s).toBeVisible();
+  await p.waitForTimeout(500);
+  await s.locator('[name="name"]').fill('Greta Lee');
+  await s.locator('[data-save]').click();
+  await expect(p.locator('.dream-row')).toContainText('Greta Lee');
+  // Only once: a reload is just the list.
+  await p.reload();
+  await expect(p.locator('.dream-row')).toHaveCount(1);
+  await p.waitForTimeout(700);
+  await expect(s).toHaveCount(0);
   expect(r.problems).toEqual([]);
   await r.ctx.close();
 });

@@ -4,7 +4,9 @@
 // idea named on the shelf (its pencil) comes in from a few words. Rounds keeps
 // the list and leaves Ref a copy ('df-dream'); Ref leaves the shelf which
 // dream people have an idea ('df-dream-ideas'), so its bubble asks about the
-// rest. Only words and lists here (tests/unit/ref/dream-ideas.test.mjs).
+// rest. An idea can be for anyone else too (Starky, 23 Dec): someone in your
+// notebooks (idea.people), or someone new, who goes to Rounds as an ask.
+// Only words and lists here (tests/unit/ref/dream-ideas.test.mjs).
 export const DREAM_KEY = 'df-dream';
 export const IDEAS_KEY = 'df-dream-ideas';
 export const NAME_MOST = 60; // an idea's name from a few words
@@ -52,6 +54,38 @@ export function dreamOf(idea, dream) {
   const byId = new Map(list(dream).map((e) => [e.id, e]));
   return dreamIds(idea).map((id) => byId.get(id)).filter(Boolean);
 }
+
+// The people an idea is for who aren't Dream list tags: [{ id, name }], the
+// id theirs in the one list of people, the name as it was when picked.
+export function ideaPeople(idea) {
+  const seen = new Set();
+  return list(idea && idea.people).filter((p) => p && text(p.id) && text(p.name) && !seen.has(text(p.id)) && seen.add(text(p.id)))
+    .map((p) => ({ id: text(p.id), name: text(p.name) }));
+}
+export const withPerson = (idea, person) => ({ ...idea, people: ideaPeople({ people: [...ideaPeople(idea), person] }) });
+export const withoutPerson = (idea, id) => ({ ...idea, people: ideaPeople(idea).filter((p) => p.id !== text(id)) });
+// Everyone an idea is for: its dream people, then the others.
+export const whoFor = (idea, dream) => [...dreamOf(idea, dream), ...ideaPeople(idea)];
+
+// The person on the Dream list by that name, or null (picked from the people
+// or typed again, they're tagged as the dream person they are).
+export const dreamNamed = (dream, name) => (text(name) && list(dream).find((e) => e && e.kind !== 'brand' && same(e.name, name))) || null;
+
+// Someone new typed on an idea, as the ask Rounds takes when it next opens
+// (rounds/data/asks.js, 'add'): a page there, and with dream, the Dream list.
+export function newPersonAsk({ name, handle = '', dream = false } = {}, makeId) {
+  const n = text(name);
+  if (!n) return null;
+  return { do: 'add', from: 'ref', personId: makeId(), name: n, handle: text(handle), ...(dream ? { dreamId: `dr-${makeId()}` } : {}) };
+}
+// Until Rounds takes it, they're on Ref's copy of the list, so the idea says
+// their name straight away. True when it was kept.
+export function addToDreamCopy(store, { dreamId, name }) {
+  const now = readDream(store);
+  const entry = { id: dreamId, name, kind: 'person', why: '', idea: '' };
+  try { store.setItem(DREAM_KEY, JSON.stringify([entry, ...now.filter((e) => e.id !== dreamId)])); return true; } catch (e) { return false; }
+}
+
 // "For Noor and Acme", or '' for no one.
 export function forLine(entries) {
   const names = list(entries).map((e) => text(e && e.name)).filter(Boolean);
