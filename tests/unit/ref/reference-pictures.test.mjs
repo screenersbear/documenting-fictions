@@ -1,7 +1,7 @@
 // @vitest-environment node
 // ref/data/reference-pictures.js: the references' pictures, in their own database, and db.js finding them there.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb';
 
 let P, db;
 const bytes = (...n) => new Uint8Array(n);
@@ -23,7 +23,18 @@ describe('keepPictures / pictureIds', () => {
     await P.keepPictures([{ id: 'a', bytes: bytes(1, 2, 3).subarray(1) }]);
     expect([...new Uint8Array(await P.getPicture('a'))]).toEqual([2, 3]);
   });
-  it('fails, keeping nothing, on a bad one', async () => {
+  it('says the space ran out when the save is dropped without a reason, and nothing is kept', async () => {
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function drop() { this.transaction.abort(); });
+    await expect(P.keepPictures([{ id: 'a', bytes: bytes(1) }])).rejects.toThrow('Could not save. Your phone may be out of space.');
+    put.mockRestore();
+    expect(await P.pictureIds()).toEqual([]);
+  });
+  it("gives the save's own reason when it has one", async () => {
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function twice(row) { this.add(row); return this.add(row); });
+    await expect(P.keepPictures([{ id: 'a', bytes: bytes(1) }])).rejects.toMatchObject({ name: 'ConstraintError' });
+    put.mockRestore();
+  });
+  it('fails on a bad one', async () => {
     await expect(P.keepPictures([{ id: 'a', bytes: bytes(1) }, { id: 'b' }])).rejects.toThrow();
   });
 });
