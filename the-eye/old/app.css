@@ -157,7 +157,7 @@
 @supports not (inset:0){.front-finals > * + *{margin-left:4px}}
 @supports not (inset:0){.front-shot > * + *{margin-left:12px}}
 @supports not (inset:0){.front-see-all > * + *{margin-left:4px}}
-@supports not (inset:0){.front-reflect > * + *{margin-left:16px}}
+@supports not (inset:0){.front-reflect-top > * + *{margin-left:16px}}
 @supports not (inset:0){.front-card-btns > * + *{margin-left:8px}}
 @supports not (inset:0){.front-deadline-words > * + *{margin-left:4px}}
 @supports not (inset:0){.on-set-stat > * + *{margin-top:4px}}
@@ -1887,14 +1887,13 @@ button.front-card{cursor:pointer}
 .front-shot-star.starred{color:var(--text)}
 .front-shot-star.starred svg{fill:var(--band)}
 .front-see-all{height:44px;font:700 11px/14px var(--ui);letter-spacing:.12em;text-transform:uppercase;align-items:center;gap:4px;display:inline-flex}
-.front-reflect{gap:16px;display:flex}
+.front-reflect-top{gap:16px;display:flex}
 .front-reflect-mark{flex:none;width:52px;height:52px}
 .front-reflect-mark circle{fill:var(--text)}
 .front-reflect-mark path{fill:var(--band)}
 .front-reflect-words{flex:1;min-width:0}
-.front-card-btns{gap:8px;margin:10px 0 -10px -8px;display:flex}
-.text-act{height:44px;min-height:0;color:var(--text);font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;background:0 0;border:0;border-radius:0;margin:0;padding:0 8px}
-.text-act-quiet{color:var(--dim)}
+.front-card-btns{flex-wrap:wrap;gap:8px;margin-top:16px;display:flex}
+.front-card-btns .outline-btn{white-space:nowrap;flex:1 1 0;justify-content:center;min-width:max-content;margin:0;padding:0 8px}
 .front-deadline{border:0;border-top:1px solid var(--line);width:100%;height:auto;min-height:48px;color:var(--text);text-transform:none;letter-spacing:0;cursor:pointer;background:0 0;border-radius:0;justify-content:space-between;align-items:center;margin:16px 0 -8px;padding:0;display:flex}
 .front-card>.front-deadline:first-child{border-top:0;margin:-8px 0}
 .front-deadline-label{font:500 11px/14px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}

@@ -593,6 +593,9 @@ then "No one, it's just for me" as a text button at the end.
   REMINDER (its words in Options, Selects reminder; [name] and [shoot] fill in), COPY AND OPEN INSTAGRAM (COPY THE
   MESSAGE with no handle), Done. Done logs it on the shoot and, in the suite, as a moment with them in Rounds (Texted, or
   Messaged on Instagram, with what was said, counting as keeping in touch). There's no In the edit tile: the tiles went on 13 Nov.
+- **The Reflection card on a shot shoot (Live, 23 Dec):** the mark and its words, then two outline buttons side by side across
+  the card, WALK ME THROUGH IT (the helper's questions) and WRITE REFLECTION (straight to the Reflection page); one over the
+  other on a very narrow screen. No WHY and no LATER: it stays until something's written.
 - **Placing a sticker:** pick a photo, then the placing screen: the book big with the sticker on it (drag to move, pinch to
   size, twist to turn) and a sheet under it with SHAPE (Circle, Square, Card, Cut out) and EDGE (White border, Black outline)
   as segmented controls, the sticker changing as you pick; BACK and STICK IT ON. Shape and edge are chosen there, never after.
