@@ -73,6 +73,26 @@ describe('referenceChanges', () => {
   });
 });
 
+describe('referenceChanges, a tag deleted there', () => {
+  const here = (photos) => ({ folders: [tag('t'), tag('u')], photos });
+  const there = { folders: [tag('u')], photos: [] };
+  it("stays as this device's own while its own photos are in it", () => {
+    const c = referenceChanges(here([{ id: 'p', folderIds: ['t'] }]), there, same);
+    const { from, ...kept } = tag('t');
+    expect(c.put.folders).toEqual([kept]);
+    expect(c.gone.folders).toEqual([]);
+  });
+  it('goes when only references were in it, or nothing', () => {
+    expect(referenceChanges(here([]), there, same).gone.folders).toEqual(['t']);
+    const c = referenceChanges(here([ref('a', ['t'])]), { ...there, photos: [ref('a', [])] }, same);
+    expect([c.put.folders, c.gone.folders]).toEqual([[], ['t']]);
+  });
+  it('one still there is left alone, whoever is in it', () => {
+    const c = referenceChanges(here([{ id: 'p', folderIds: ['u'] }]), there, same);
+    expect([c.put.folders, c.gone.folders]).toEqual([[], ['t']]);
+  });
+});
+
 describe('noReferenceChanges', () => {
   it('true with nothing to put or take away', () => { expect(noReferenceChanges({ put: none, gone: none })).toBe(true); });
   it('false with something to put', () => { expect(noReferenceChanges({ put: { folders: [tag('t')], photos: [] }, gone: none })).toBe(false); });

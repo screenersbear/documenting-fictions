@@ -651,7 +651,7 @@ html.is-short{--nb-foot:max(11px, calc(var(--safe-b) - 13px - var(--short-by,0px
 .tag-row.special .tag-name{font-weight:500}
 .tag-count{font:400 15px/20px var(--ui);color:var(--dim);font-variant-numeric:tabular-nums}
 .chevron{fill:none;stroke:#9aa3a8;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round;flex:none;width:16px;height:16px}
-.tag-mine-head,.tag-refs-head,.tag-found-head{margin-top:20px}
+.tag-mine-head,.tag-found-head{margin-top:20px}
 .past-boards-head{margin-top:28px}
 .in-tag .bar{flex:none;justify-content:space-between;align-items:center;gap:4px;margin:4px 0 0;padding:0;display:flex}
 .bar .count{text-overflow:ellipsis;white-space:nowrap;min-width:0;font:400 15px/20px var(--ui);color:var(--dim);font-variant-numeric:tabular-nums;flex:1;margin:0;overflow:hidden}
