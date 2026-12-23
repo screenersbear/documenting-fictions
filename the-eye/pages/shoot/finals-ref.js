@@ -4,9 +4,13 @@
 // under them go with everything sent (components/finals-tags.js); + Tag
 // adds your own. SEND N TO REF passes the picked finals on: a 'finals-ref'
 // link in df-links with their pictures and the tags, which Ref brings in as
-// its own photos the next time it opens (ref/data/finals-in.js). NOT NOW
-// closes it; the shoot's More keeps Send finals to Ref (all its finals) for
-// later. Nothing is sent without picking.
+// its own photos the next time it opens (ref/data/finals-in.js). The sheet
+// stays open for the next batch, with its own tags (Starky, 23 Dec: "some of
+// them might go in different categories"): the ones sent are marked SENT, and
+// it closes when all have gone, or with DONE (NOT NOW before any went). The
+// shoot's More keeps Send finals to Ref (all its finals) for later; after a
+// send from there too, New profile picture? follows. Nothing is sent without
+// picking.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addFinalsToRef = function addFinalsToRef(ed) {
@@ -16,34 +20,40 @@ window.EyeParts.addFinalsToRef = function addFinalsToRef(ed) {
   const overlay = $('finalsRefOverlay');
   const TICK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>';
   const PLUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-  let open = null; // { shootId, title, images, picked: Set of indexes, tags, typing, then }
+  // { shootId, title, images, picked and sent: Sets of indexes, start: the tags
+  // each batch starts with, tags, typing, then }
+  let open = null;
 
   const here = () => !!(D() && D().inSuite() && window.DFConnect);
   const shootOf = id => ed.state.shoots.find(s => s.id === id);
 
   // The sheet, for these finals of the shoot ([{ src }]). then, if given,
-  // runs once it's closed (or at once when it doesn't open), with the tags
-  // the finals went with, or null when none were sent (New profile photo?).
+  // runs once it's closed (or at once when it doesn't open), with how many went.
   function offerFinalsToRef(shootId, images, then) {
     const after = typeof then === 'function' ? then : () => {};
-    if (!here() || !images || !images.length) { after(null); return; }
+    if (!here() || !images || !images.length) { after(0); return; }
     if (ed.shootPageOpenOn(shootId)) ed.saveShootNow(); // the people and kind as they are now
     const s = shootOf(shootId);
-    if (!s || ed.isVideoCategory(s.category)) { after(null); return; }
-    open = { shootId, title: s.title || ed.shootDisplayName(s), images, picked: new Set(), tags: ed.finalsTags(s), typing: false, then: after };
+    if (!s || ed.isVideoCategory(s.category)) { after(0); return; }
+    const start = ed.finalsTags(s);
+    open = { shootId, title: s.title || ed.shootDisplayName(s), images, picked: new Set(), sent: new Set(), start, tags: start, typing: false, then: after };
     $('finalsRefPair').innerHTML = window.DFConnect.pairHtml('the-eye', 'ref');
     draw();
     overlay.hidden = false;
   }
 
   function draw() {
-    const n = open.picked.size;
-    $('finalsRefLine').textContent = ed.finalsLine(n, open.images.length);
-    $('finalsRefGrid').innerHTML = open.images.map((img, i) => `<button type="button" class="finals-ref-pick" role="checkbox" aria-checked="${open.picked.has(i)}" aria-label="Final ${i + 1}" data-pick="${i}">
-      <img src="${img.src}" alt="" /><span class="finals-ref-tick">${open.picked.has(i) ? TICK : ''}</span></button>`).join('');
+    const { picked, sent, images } = open;
+    const n = picked.size;
+    $('finalsRefLine').textContent = ed.finalsLine(n, images.length, sent.size);
+    $('finalsRefGrid').innerHTML = images.map((img, i) => (sent.has(i)
+      ? `<button type="button" class="finals-ref-pick" disabled aria-label="Final ${i + 1}, sent to Ref"><img src="${img.src}" alt="" /><span class="finals-ref-sent">Sent</span></button>`
+      : `<button type="button" class="finals-ref-pick" role="checkbox" aria-checked="${picked.has(i)}" aria-label="Final ${i + 1}" data-pick="${i}">
+      <img src="${img.src}" alt="" /><span class="finals-ref-tick">${picked.has(i) ? TICK : ''}</span></button>`)).join('');
     drawTags();
     $('finalsRefSend').textContent = ed.sendFinalsWords(n);
     $('finalsRefSend').disabled = !n;
+    $('finalsRefLater').textContent = ed.finalsLaterWords(sent.size);
   }
   function drawTags() {
     $('finalsRefTags').innerHTML = open.tags.map((t, i) => `<button type="button" class="finals-ref-tag" aria-pressed="${t.on}" data-tag="${i}">${ed.escapeHtml(t.name)}</button>`).join('')
@@ -57,13 +67,15 @@ window.EyeParts.addFinalsToRef = function addFinalsToRef(ed) {
     drawTags();
   }
 
-  function shut(sentTags) {
+  function shut() {
     if (!open) return;
-    const { then } = open;
+    const { then, sent } = open;
     overlay.hidden = true;
     $('finalsRefGrid').innerHTML = '';
     open = null;
-    then(Array.isArray(sentTags) ? sentTags : null);
+    // Said once, on closing: a toast in between would sit over the tags.
+    if (sent.size) ed.showToast(`${sent.size} going to Ref. They come in when Ref opens.`);
+    then(sent.size);
   }
   // The picked finals as pictures for the link: the bytes The Eye keeps.
   async function picturesOf(list, title) {
@@ -73,17 +85,28 @@ window.EyeParts.addFinalsToRef = function addFinalsToRef(ed) {
     }));
   }
   async function send() {
-    const { shootId, title, images, picked, tags } = open;
-    const list = [...picked].sort((a, b) => a - b).map(i => images[i]);
-    shut(ed.tagsOn(tags));
+    const sheet = open;
+    const { shootId, title, images, sent } = sheet;
+    const batch = [...sheet.picked].sort((a, b) => a - b);
+    const list = batch.map(i => images[i]);
+    const tags = ed.tagsOn(sheet.tags);
+    // Marked sent straight away, so a second tap can't send them twice; the
+    // next batch starts with none picked and its own tags.
+    batch.forEach(i => sent.add(i));
+    sheet.picked = new Set();
+    sheet.tags = ed.nextBatchTags(sheet.start, sheet.tags);
+    draw();
     try {
       const photos = await picturesOf(list, title);
-      await D().saveLink({ fromApp: 'the-eye', fromId: shootId, toApp: 'ref', toId: '', type: 'finals-ref', title, count: photos.length, tags: ed.tagsOn(tags), importedAt: null }, { photos });
-      ed.showToast(`${photos.length} going to Ref. They come in when Ref opens.`);
+      await D().saveLink({ fromApp: 'the-eye', fromId: shootId, toApp: 'ref', toId: '', type: 'finals-ref', title, count: photos.length, tags, importedAt: null }, { photos });
     } catch (e) {
       console.error(e);
       ed.showToast("The finals couldn't be sent to Ref");
+      batch.forEach(i => sent.delete(i)); // there to try again
+      if (open === sheet) draw();
+      return;
     }
+    if (open === sheet && sent.size === images.length) shut(); // all gone
   }
 
   $('finalsRefGrid').addEventListener('click', (e) => {
@@ -119,6 +142,6 @@ window.EyeParts.addFinalsToRef = function addFinalsToRef(ed) {
   item.addEventListener('click', () => {
     $('shootMoreOverlay').hidden = true;
     const id = ed.currentShootId;
-    ed.idbGetImages(ed.finalImagesKey(id)).then(imgs => offerFinalsToRef(id, imgs)).catch(() => {});
+    ed.idbGetImages(ed.finalImagesKey(id)).then(imgs => offerFinalsToRef(id, imgs, n => { if (n) ed.offerProfilePhotos(id, imgs); })).catch(() => {});
   });
 };

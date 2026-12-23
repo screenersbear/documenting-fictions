@@ -53,7 +53,7 @@ window.EyeParts.addProjectsPhotoCrop = function addProjectsPhotoCrop(ed) {
   // swap plus the matching output canvas size.
   let cropMode = 'project';
   // Set when the crop is opened with somewhere of its own to put the photo
-  // (New profile photo?, pages/shoot/profile-photos.js): Save hands it over.
+  // (New profile picture?, pages/shoot/profile-photos.js): Save hands it over.
   let cropDone = null;
   const CROP_OUTPUT = {
     project: { width: 192, height: 240 },

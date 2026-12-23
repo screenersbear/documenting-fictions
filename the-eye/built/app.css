@@ -6103,6 +6103,8 @@ box-shadow: inset 0 0 0 1.5px var(--text); background: none; font: 400 17px/22px
 .finals-ref-pick[aria-checked="true"] { box-shadow: 0 0 0 3px #0A4FD6; }
 .finals-ref-tick { position: absolute; right: 6px; top: 6px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, .85); box-shadow: inset 0 0 0 1.5px #313D45; color: #fff; }
 .finals-ref-pick[aria-checked="true"] .finals-ref-tick { background: #0A4FD6; box-shadow: none; }
+.finals-ref-pick:disabled img { opacity: .4; }
+.finals-ref-sent { position: absolute; left: 6px; bottom: 6px; padding: 3px 7px; border-radius: 4px; background: #fff; font: 700 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: #313D45; }
 .finals-ref-label { margin: 16px 0 8px; font: 500 11px/14px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: #5C666D; }
 .finals-ref-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .finals-ref-tag { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: #EFEFEA; font: 400 14px/18px var(--ui); letter-spacing: 0; color: #313D45; white-space: nowrap; }
