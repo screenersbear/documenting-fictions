@@ -14,7 +14,7 @@ const bar = document.getElementById('navbar');
 const frame = document.getElementById('frame');
 const way = window.DF_SUITE && window.DFWayBack ? window.DFWayBack.html() : '';
 bar.classList.toggle('has-way', !!way);
-bar.innerHTML = `${way}<div class="sec-row">${SECTIONS.map((s, i) => `<a class="sec sec-${s.key}" href="${s.href}" data-sec="${i}">${s.icon}<span>${s.name}</span></a>`).join('')}</div>`;
+bar.innerHTML = `${way}<div class="sec-row">${SECTIONS.map((s, i) => `<a class="sec sec-${s.key}" href="${s.href}" data-sec="${i}">${s.icon}<span data-bold="${s.name}">${s.name}</span></a>`).join('')}</div>`;
 const links = [...bar.querySelectorAll('.sec')];
 bar.querySelector('.way-back')?.addEventListener('click', () => { location.hash = '#/'; });
 
