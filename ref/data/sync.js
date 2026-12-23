@@ -3,11 +3,14 @@
 // repository seconds after each save, and each of those photos' pictures goes
 // once as ref/photos/<id>.jpg; the other devices' changes and pictures come in
 // on their own (shared/data/sync-run.js and sync-photos.js). The library
-// itself stays on each device (Starky, 2026-12-03; data/sync-shape.js). With
+// itself stays on each device (Starky, 2026-12-03; data/sync-shape.js), all
+// but his reference library, which goes whole in ref/library.json (23 Dec;
+// data/reference-shape.js), its pictures beside the others. With
 // no sync key (Rounds' Options) nothing happens at all.
 import * as db from './db.js';
 import { remakeThumb } from './photos.js';
 import { SYNC_STORES, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, travellingPhotoIds } from './sync-shape.js';
+import { REFERENCE_STORES, isReference, referenceLists, referencesFresh, referenceChanges, noReferenceChanges, referencesDue } from './reference-shape.js';
 import { toast } from '../components/toast.js';
 
 const source = {
@@ -29,10 +32,44 @@ const source = {
   },
 };
 
+// His reference library, in a file of its own.
+const references = {
+  app: 'ref-library',
+  file: 'ref/library.json',
+  stores: REFERENCE_STORES,
+  read: async () => referenceLists(await db.listForSync(REFERENCE_STORES)),
+  fresh: () => false, // set once the records are read (below)
+  apply: async (data) => {
+    const { same, quietFor, SyncError } = window.DFSyncParts;
+    if (syncBusy(document) || !quietFor(1500)) throw new SyncError('Waiting for you to finish. It syncs again in a few seconds.', 'busy');
+    const changes = referenceChanges(await db.listForSync([...REFERENCE_STORES, 'boards', 'ideas']), data, same);
+    if (noReferenceChanges(changes)) return;
+    await db.applySynced(changes);
+    drawAgain();
+  },
+};
+let looked = 0; // when the references were last looked at
+let saved = false; // something was saved here since
+async function referenceTurn() {
+  if (!referencesDue(saved, looked, Date.now())) return;
+  saved = false;
+  const lists = await db.listForSync(['photos']);
+  references.fresh = () => referencesFresh(lists);
+  try {
+    await window.DFSync.syncNow(references);
+    looked = Date.now();
+  } catch (err) {
+    saved = true; // tried again next turn
+    if (err.kind !== 'busy') throw err;
+  }
+}
+
 const pics = {
   app: 'ref',
   folder: 'ref/photos',
-  listed: async () => [...travellingPhotoIds(await db.listBoards(), await db.listIdeas())],
+  // The photos on boards and ideas first, then the references.
+  listed: async () => [...new Set([...travellingPhotoIds(await db.listBoards(), await db.listIdeas()),
+    ...(await db.listPhotos()).filter(isReference).map((p) => String(p.id))])],
   here: () => db.fileIds(),
   read: (id) => db.getFullBytes(id),
   // A picture from another device: kept, then its small picture made here.
@@ -61,6 +98,7 @@ async function turn() {
     throw err;
   }
   if (r.off) return r;
+  await referenceTurn();
   const p = await window.DFSync.movePhotos(pics);
   owed = owed || p.got > 0;
   if (owed && !syncBusy(document) && window.DFSyncParts.quietFor(1500)) drawAgain();
@@ -84,5 +122,5 @@ export function startSync(onCame) {
   auto = window.DFSync.autoSync(turn, (r) => {
     if (r.error && r.error.kind === 'auth' && !told) { told = true; toast(`Sync: ${r.error.message}`, { ms: 6000 }); }
   });
-  db.onSaved(() => auto.soon());
+  db.onSaved(() => { saved = true; auto.soon(); });
 }

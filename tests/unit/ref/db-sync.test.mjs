@@ -98,3 +98,24 @@ describe('applySynced', () => {
     expect(told).toBe(0);
   });
 });
+
+describe('applySynced without boards (the reference library)', () => {
+  it('writes the folders and photos, and does not say the boards changed', async () => {
+    let n = 0;
+    db.onBoardsChange(() => { n += 1; });
+    await db.applySynced({ put: { folders: [{ id: 'f', name: 'F' }], photos: [{ id: 'p', folderIds: ['f'] }] }, gone: { folders: [], photos: [] } });
+    expect((await db.listFolders()).map((f) => f.id)).toEqual(['f']);
+    expect((await db.listPhotos()).map((p) => p.id)).toEqual(['p']);
+    expect(n).toBe(0);
+  });
+  it('takes away a photo with its pictures', async () => {
+    await db.addPhoto({ id: 'p', folderIds: [] }, new Uint8Array([5]).buffer, new Uint8Array([1]).buffer);
+    await db.applySynced({ put: { folders: [], photos: [] }, gone: { folders: [], photos: ['p'] } });
+    expect(await db.listPhotos()).toEqual([]);
+    expect(await db.fileIds()).toEqual([]);
+  });
+  it('nothing to write is fine', async () => {
+    await db.applySynced({ put: { folders: [], photos: [] }, gone: { folders: [], photos: [] } });
+    expect(await db.listFolders()).toEqual([]);
+  });
+});

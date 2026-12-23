@@ -234,5 +234,5 @@ export async function applySynced({ put, gone }) {
       }
     });
   } finally { quiet = false; }
-  if (put.boards.length || gone.boards.length) boardsChanged();
+  if (put.boards && (put.boards.length || gone.boards.length)) boardsChanged();
 }

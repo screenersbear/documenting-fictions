@@ -1,0 +1,70 @@
+// His reference library in Ref, as it travels between devices (data/sync.js).
+// The references (asked for 23 Dec 2026) come from his desktop app "ref, do
+// something" with their tags, and unlike the rest of Ref's library they sync
+// whole: every reference, its favorite, and the tags that came with it, in a
+// file of their own (ref/library.json), so a board's save never rewrites
+// thousands of records. A reference and a tag that came with them carry
+// from: 'references'. Tags he made in Ref himself stay on their device, as
+// before (data/sync-shape.js). Plain functions, unit tested.
+
+import { travellingPhotoIds } from './sync-shape.js';
+
+export const FROM = 'references';
+export const REFERENCE_STORES = ['folders', 'photos'];
+export const isReference = (rec) => !!rec && typeof rec === 'object' && rec.from === FROM;
+
+const list = (v) => (Array.isArray(v) ? v : []);
+const byId = (recs) => new Map(recs.map((r) => [String(r.id), r]));
+const idsOf = (p) => list(p && p.folderIds);
+
+// What travels: the references and the tags that came with them. A tag of his
+// own on a reference is left off, since that tag isn't on the other device.
+export function referenceLists(lists) {
+  const folders = list(lists && lists.folders).filter(isReference);
+  const known = byId(folders);
+  const photos = list(lists && lists.photos).filter(isReference).map((p) => {
+    const { thumb, ...rest } = p;
+    return { ...rest, folderIds: idsOf(p).filter((id) => known.has(String(id))) };
+  });
+  return { folders, photos };
+}
+
+// True while this device has no references: it takes the synced copy as it is.
+export const referencesFresh = (lists) => !list(lists && lists.photos).some(isReference);
+
+// What to write so this device holds `data`: { put, gone }, each { folders, photos }.
+// His own tags on a reference stay on it. A reference deleted on another
+// device goes here too, unless one of this device's boards or ideas uses it.
+// lists: { folders, photos, boards, ideas } here now. same(a, b): equal data.
+export function referenceChanges(lists, data, same) {
+  const here = referenceLists(lists);
+  const theirs = { folders: list(data && data.folders).filter(isReference), photos: list(data && data.photos).filter(isReference) };
+  const ownTags = new Set(list(lists.folders).filter((f) => !isReference(f)).map((f) => String(f.id)));
+  const photosHere = byId(list(lists.photos));
+  const used = travellingPhotoIds(lists.boards, lists.ideas);
+  const changed = (store) => {
+    const had = byId(here[store]);
+    return theirs[store].filter((r) => !had.has(String(r.id)) || !same(had.get(String(r.id)), r));
+  };
+  const left = (store) => {
+    const keep = byId(theirs[store]);
+    return here[store].map((r) => String(r.id)).filter((id) => !keep.has(id));
+  };
+  const photos = changed('photos').map((p) => {
+    const had = photosHere.get(String(p.id));
+    return { ...p, folderIds: [...idsOf(p), ...idsOf(had).filter((id) => ownTags.has(String(id)))] };
+  });
+  return {
+    put: { folders: changed('folders'), photos },
+    gone: { folders: left('folders'), photos: left('photos').filter((id) => !used.has(id)) },
+  };
+}
+
+// True when there's nothing to write.
+export const noReferenceChanges = (c) => REFERENCE_STORES.every((s) => !c.put[s].length && !c.gone[s].length);
+
+// Whether to look at the references this turn: after something was saved here,
+// or when the last look was a minute ago. There can be thousands, and a turn
+// runs every few seconds.
+export const LOOK_EVERY = 60 * 1000;
+export const referencesDue = (saved, lastLook, now) => !!saved || !lastLook || now - lastLook >= LOOK_EVERY;

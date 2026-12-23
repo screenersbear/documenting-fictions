@@ -1,0 +1,85 @@
+// ref/data/reference-shape.js: his reference library as it travels between devices.
+import { describe, it, expect } from 'vitest';
+import { FROM, REFERENCE_STORES, LOOK_EVERY, isReference, referenceLists, referencesFresh, referenceChanges, noReferenceChanges, referencesDue } from '../../../ref/data/reference-shape.js';
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const tag = (id, more = {}) => ({ id, name: id, from: FROM, ...more });
+const ref = (id, folderIds = [], more = {}) => ({ id, from: FROM, favorite: false, ...more, folderIds });
+const mine = (id, folderIds = []) => ({ id, folderIds });
+const none = { folders: [], photos: [] };
+
+describe('isReference', () => {
+  it('is what came with the references', () => { expect(isReference(ref('a'))).toBe(true); });
+  it('is not his own photo or tag', () => { expect(isReference(mine('a'))).toBe(false); expect(isReference({ from: 'eye' })).toBe(false); });
+  it('is false for bad input', () => { for (const v of [null, undefined, 'references', 3]) expect(isReference(v)).toBe(false); });
+});
+
+describe('referenceLists', () => {
+  it('gives the references and their tags, never the rest of the library', () => {
+    expect(REFERENCE_STORES).toEqual(['folders', 'photos']);
+    expect(referenceLists({ folders: [tag('t'), { id: 'own' }], photos: [ref('a', ['t']), mine('b', ['own'])] }))
+      .toEqual({ folders: [tag('t')], photos: [ref('a', ['t'])] });
+  });
+  it('leaves his own tags and an old thumb off a reference, without changing it', () => {
+    const a = ref('a', ['t', 'own'], { thumb: 'x' });
+    expect(referenceLists({ folders: [tag('t'), { id: 'own' }], photos: [a] }).photos).toEqual([ref('a', ['t'])]);
+    expect(a.folderIds).toEqual(['t', 'own']);
+  });
+  it('gives empty lists for nothing or bad input', () => {
+    for (const v of [null, undefined, {}, { folders: 'x', photos: 4 }]) expect(referenceLists(v)).toEqual(none);
+    expect(referenceLists({ photos: [{ id: 'a', from: FROM }] }).photos[0].folderIds).toEqual([]);
+  });
+});
+
+describe('referencesFresh', () => {
+  it('true with none here, whatever else is in the library', () => { expect(referencesFresh({ photos: [mine('a')] })).toBe(true); });
+  it('false once one is here', () => { expect(referencesFresh({ photos: [mine('a'), ref('b')] })).toBe(false); });
+  it('true for nothing or bad input', () => { for (const v of [null, {}, { photos: 'x' }]) expect(referencesFresh(v)).toBe(true); });
+});
+
+describe('referenceChanges', () => {
+  const here = { folders: [tag('t'), { id: 'own' }], photos: [ref('a', ['t', 'own']), mine('m', ['own'])], boards: [], ideas: [] };
+  it('brings in new references and tags', () => {
+    const c = referenceChanges({}, { folders: [tag('t')], photos: [ref('a', ['t'])] }, same);
+    expect(c).toEqual({ put: { folders: [tag('t')], photos: [ref('a', ['t'])] }, gone: none });
+  });
+  it('writes nothing when both agree, his own tag aside', () => {
+    const c = referenceChanges(here, { folders: [tag('t')], photos: [ref('a', ['t'])] }, same);
+    expect(noReferenceChanges(c)).toBe(true);
+  });
+  it('keeps his own tag on a reference changed elsewhere', () => {
+    const c = referenceChanges(here, { folders: [tag('t')], photos: [ref('a', [], { favorite: true })] }, same);
+    expect(c.put.photos).toEqual([ref('a', ['own'], { favorite: true })]);
+  });
+  it('takes a renamed tag', () => {
+    expect(referenceChanges(here, { folders: [tag('t', { name: 'new' })], photos: [ref('a', ['t'])] }, same).put.folders).toEqual([tag('t', { name: 'new' })]);
+  });
+  it('takes away what was deleted elsewhere, never his own photos or tags', () => {
+    expect(referenceChanges(here, none, same)).toEqual({ put: none, gone: { folders: ['t'], photos: ['a'] } });
+  });
+  it('keeps a deleted reference that a board or an idea here uses', () => {
+    const boards = [{ id: 'b', pages: [{ images: [{ id: 'a' }] }] }];
+    expect(referenceChanges({ ...here, boards }, none, same).gone.photos).toEqual([]);
+    expect(referenceChanges({ ...here, ideas: [{ id: 'i', photoIds: ['a'] }] }, none, same).gone.photos).toEqual([]);
+  });
+  it('ignores records that are not references, and bad data', () => {
+    expect(referenceChanges({}, { folders: [{ id: 'x' }], photos: [mine('y')] }, same)).toEqual({ put: none, gone: none });
+    expect(referenceChanges({}, null, same)).toEqual({ put: none, gone: none });
+  });
+  it('copes with thousands', () => {
+    const photos = Array.from({ length: 6000 }, (_, i) => ref(`p${i}`));
+    expect(referenceChanges({}, { photos }, same).put.photos).toHaveLength(6000);
+  });
+});
+
+describe('noReferenceChanges', () => {
+  it('true with nothing to put or take away', () => { expect(noReferenceChanges({ put: none, gone: none })).toBe(true); });
+  it('false with something to put', () => { expect(noReferenceChanges({ put: { folders: [tag('t')], photos: [] }, gone: none })).toBe(false); });
+  it('false with something gone', () => { expect(noReferenceChanges({ put: none, gone: { folders: [], photos: ['a'] } })).toBe(false); });
+});
+
+describe('referencesDue', () => {
+  it('at first, and after a save', () => { expect(referencesDue(false, 0, 5)).toBe(true); expect(referencesDue(true, 99, 100)).toBe(true); });
+  it('not again within the minute', () => { expect(referencesDue(false, 1000, 1000 + LOOK_EVERY - 1)).toBe(false); });
+  it('again once the minute is up', () => { expect(referencesDue(false, 1000, 1000 + LOOK_EVERY)).toBe(true); });
+});
