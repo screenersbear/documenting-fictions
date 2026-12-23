@@ -392,7 +392,8 @@ swipe on a picked photo that can't move sideways (a PDF's page) turns the page, 
 count opens NEW PAGE, the layouts first ("Like this page" first of all), then makes the page after this one. Each page has a
 round ink x on its top left corner (28px) that asks "Delete page 2?" first (Layouts' trash doesn't ask). + PHOTOS, a 56px
 ringed tile at the start of the tray (on ALL), brings photos in from the phone; they fill the page's empty spots, the rest
-wait in the tray. EXPORT asks IMAGES (a picture of each page: saved or shared on a phone, a ZIP on a computer) or PDF.
+wait in the tray. EXPORT asks IMAGES (a picture of each page) or PDF, then hands it over: on a phone, one button for the share
+sheet; on a computer (a mouse), SAVE TO COMPUTER (several images as one ZIP) with SHARE beside it (23 Dec, Starky).
 More layouts: grids with thin lines (0.05 inch), with no lines, and edge to edge with the words over the photos; they're
 in the Layout sheet and two new New board styles, THIN LINES and NO LINES, and a page is never given one on its own.
 Next-time notes show on New board's first step only: "They don't go on the board."
