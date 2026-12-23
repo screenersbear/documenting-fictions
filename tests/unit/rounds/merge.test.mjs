@@ -28,6 +28,10 @@ describe('comparing copies', () => {
     expect(dataKey(a)).not.toBe(dataKey({ people: [person('a')] }));
     expect(dataKey({})).toBe(dataKey(data()));
   });
+  it('dataKey: two records with the same id stay in the order they came', () => {
+    const [one, two] = [person('a', { note: '1' }), person('a', { note: '2' })];
+    expect(dataKey({ people: [one, two] })).toBe(canonical([[one, two], [], [], [], [], []]));
+  });
   it('content leaves out the id and times', () => {
     expect(content(person('a', { note: 'x' }))).toEqual({ name: 'a', group: 'new', note: 'x' });
     expect(sameContent(person('a', {}, t(1)), person('a', {}, t(5)))).toBe(true);
@@ -174,6 +178,10 @@ describe('planMerge: from the last agreed copy', () => {
     const r = plan({ people: [{ ...b, note: 'here', updatedAt: t(2) }] }, { people: [{ ...b, group: 'client', updatedAt: t(3) }] }, { people: [b] });
     expect(r.puts.people).toEqual([{ ...b, note: 'here', group: 'client', createdAt: t(0), updatedAt: NOW }]);
   });
+  it('a record with no day it was added here takes the one there', () => {
+    const { createdAt, ...mine } = { ...b, note: 'here', updatedAt: t(2) };
+    expect(plan({ people: [mine] }, { people: [{ ...b, group: 'client' }] }, { people: [b] }).puts.people[0].createdAt).toBe(t(0));
+  });
   it('a clash in the day of the last move takes the newer side', () => {
     const r = plan({ people: [{ ...b, lastMove: '2026-11-10', note: 'x', updatedAt: t(4) }] }, { people: [{ ...b, lastMove: '2026-11-12', updatedAt: t(3) }] }, { people: [b] });
     expect(r.puts.people[0]).toMatchObject({ lastMove: '2026-11-10', note: 'x', updatedAt: NOW });
@@ -234,6 +242,14 @@ describe('planMerge: deletions', () => {
     const r = plan({ tombstones: [tomb('x', 'moves', t(1)), tomb('y', 'moves', t(5))] },
       { tombstones: [tomb('x', 'moves', t(2)), tomb('y', 'moves', t(3)), tomb('z', 'moves', t(1)), { id: 'w', store: 'moves' }] });
     expect(r.puts.tombstones.map((x) => x.id)).toEqual(['x', 'z', 'w']);
+  });
+  it('a deletion with no time gives way to one that has one, and to a record changed at a known time', () => {
+    const undated = { id: 'm', store: 'moves' };
+    expect(plan({ tombstones: [undated] }, { tombstones: [tomb('m', 'moves', t(1))] }).puts.tombstones).toEqual([tomb('m', 'moves', t(1))]);
+    expect(plan({ tombstones: [undated] }, { moves: [person('m')] }).puts.moves).toEqual([person('m')]);
+    expect(plan({ tombstones: [tomb('m', 'moves', t(1))] }, { tombstones: [undated] }).changed).toBe(false);
+    const { updatedAt, ...noTime } = person('m');
+    expect(plan({ tombstones: [undated] }, { moves: [noTime] }).puts.moves).toEqual([]);
   });
   it('the same deletion on both: nothing to do', () => {
     expect(plan({ tombstones: [tomb('x', 'moves', t(1))] }, { tombstones: [tomb('x', 'moves', t(1))] }).changed).toBe(false);

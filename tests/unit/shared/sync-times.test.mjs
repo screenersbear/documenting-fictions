@@ -1,5 +1,5 @@
 // shared/data/sync-times.js: when each thing was changed, so the newest wins.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 
 await import('../../../shared/data/sync-merge.js');
 await import('../../../shared/data/sync-times.js');
@@ -114,5 +114,21 @@ describe('editedTimes', () => {
   it('no file yet, no edits, or odd lists: none', () => {
     expect(S.editedTimes(ST, data, {}, null, NOW)).toEqual({});
     expect(S.editedTimes(ST, { shoots: 'x' }, {}, null, NOW)).toEqual({});
+  });
+});
+
+describe('loading', () => {
+  const load = async () => { vi.resetModules(); await import('../../../shared/data/sync-times.js'); };
+  afterEach(() => { window.DFSyncParts = S; });
+  it('starts the shared set of parts when it is the first one there', async () => {
+    delete window.DFSyncParts;
+    await load();
+    expect(Object.keys(window.DFSyncParts)).toEqual(['timeOf', 'noteEdits', 'laterThere', 'fromFile', 'editedTimes']);
+  });
+  it('adds to the set when another part made it', async () => {
+    const parts = (window.DFSyncParts = { other: 1 });
+    await load();
+    expect(window.DFSyncParts).toBe(parts);
+    expect(parts).toMatchObject({ other: 1, timeOf: expect.any(Function) });
   });
 });

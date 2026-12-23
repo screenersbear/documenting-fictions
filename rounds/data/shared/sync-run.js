@@ -58,7 +58,7 @@
       const theirs = file && file.data;
       const takeWhole = !base && theirs && source.fresh && source.fresh();
       const mine = takeWhole ? theirs : await source.read();
-      if (!takeWhole) await note(mine, S.fromFile(file));
+      await note(mine, S.fromFile(file));
       const plan = S.planSync(stores, mine, theirs, base, { later: S.laterThere(edits, file), join: source.join });
       if (takeWhole) plan.changedHere = true;
       if (plan.changedHere) {
