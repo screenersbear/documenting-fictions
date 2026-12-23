@@ -38,6 +38,14 @@ const same = (a, b) => text(a).toLowerCase() === text(b).toLowerCase();
 // Their entry, for someone in Rounds: by their id, else by their name.
 export const entryFor = (list, person) => (person ? cleanList(list).find((e) => (e.personId && e.personId === person.id) || same(e.name, person.name)) || null : null);
 
+// Someone just added to Rounds, put on the list as a dream person. A name
+// already on it (dreamt of before you met) becomes them, its why and idea
+// kept; one that's someone else in Rounds is left alone. id: a new entry's.
+export function withPerson(list, person, id) {
+  const had = cleanList(list).find((e) => same(e.name, person.name) && (!e.personId || e.personId === person.id));
+  return putEntry(list, had ? { ...had, personId: person.id } : { id, name: person.name, personId: person.id });
+}
+
 // The idea you had for them, if they're on the list ('' for none).
 export function ideaFor(list, person) {
   const e = entryFor(list, person);
