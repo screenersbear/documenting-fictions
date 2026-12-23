@@ -44,8 +44,8 @@
 @supports not (inset:0){.people-sort-now > * + *{margin-left:6px}}
 @supports not (inset:0){.people-sorts > * + *{margin-left:4px}}
 @supports not (inset:0){.look-alike > * + *{margin-left:4px}}
-@supports not (inset:0){.today-count-row > * + *{margin-left:14px}}
-@supports not (inset:0){.today-reach > * + *{margin-left:6px}}
+@supports not (inset:0){.today-adds > * + *{margin-left:6px}}
+@supports not (inset:0){.today-reach > * + *{margin-left:5px}}
 @supports not (inset:0){.person-handle > * + *{margin-left:6px}}
 @supports not (inset:0){.person-next > * + *{margin-left:10px}}
 @supports not (inset:0){.person-next-main > * + *{margin-left:10px}}
@@ -241,6 +241,8 @@ html.is-short{--nb-foot:max(11px, calc(var(--safe-b) - 13px - var(--short-by,0px
 .sheet-message{font:400 17px/24px var(--ui);margin:0 0 8px}
 .sheet-actions{grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;display:grid}
 .sheet-actions.one{grid-template-columns:1fr}
+.sheet-actions.add-actions{grid-template-columns:2fr 3fr}
+.add-actions .btn{white-space:nowrap;padding:0 8px}
 .intro-dots{justify-content:center;gap:8px;margin-top:16px;display:flex}
 .btn{height:48px;font:700 13px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;border-radius:8px;justify-content:center;align-items:center;gap:8px;padding:0 20px;display:inline-flex}
 .btn.primary{background:var(--ink);color:var(--on-ink)}
@@ -435,7 +437,6 @@ html.is-short{--nb-foot:max(11px, calc(var(--safe-b) - 13px - var(--short-by,0px
 .pick-row-name{font:400 17px/22px var(--ui)}
 .pick-row-line{font:400 13px/18px var(--ui);color:var(--dim)}
 .reach-label{margin:22px 0 8px}
-.reach-new{margin-top:2px}
 .merge-cards{gap:10px;margin-top:2px;display:flex}
 .merge-card{background:var(--card);min-width:0;box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--text);border-radius:12px;flex-direction:column;flex:1;align-items:flex-start;padding:12px;display:flex}
 .merge-card.on{box-shadow:inset 0 0 0 2px var(--text)}
@@ -466,9 +467,11 @@ html.is-short{--nb-foot:max(11px, calc(var(--safe-b) - 13px - var(--short-by,0px
 .look-alike-x .x-icon{width:14px;height:14px}
 .look-alike+[data-people] .people-grid,[data-sort-row]+[data-people] .people-grid{margin-top:14px}
 .person-card-line{font:400 12px/16px var(--ui);color:var(--dim);text-overflow:ellipsis;white-space:nowrap;margin-top:2px;display:block;overflow:hidden}
-.today-count-row{align-items:center;gap:14px;display:flex}
-.today-reach{background:var(--ink);height:40px;color:var(--ink-mark);font:700 12px/16px var(--ui);letter-spacing:.12em;text-transform:uppercase;border-radius:20px;align-items:center;gap:6px;padding:0 16px 0 12px;display:inline-flex}
+.today-adds{gap:6px;margin-top:8px;display:flex}
+.today-head .today-arc{flex:0 80px;min-width:0}
+.today-reach{background:var(--ink);height:40px;color:var(--ink-mark);font:700 11px/16px var(--ui);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;border-radius:20px;align-items:center;gap:5px;padding:0 12px 0 10px;display:inline-flex}
 .today-reach svg{width:14px;height:14px}
+.today-new{box-shadow:inset 0 0 0 1.5px var(--text);color:var(--text);background:0 0}
 .person-top{flex-direction:column;align-items:flex-start;margin-top:10px;display:flex}
 .person-top .ph{width:96px;height:120px}
 .person-photo-btn{border-radius:4px;display:block}

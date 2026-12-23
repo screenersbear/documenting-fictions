@@ -1,6 +1,6 @@
 // Rounds, tightened (16 Nov, rounds/06-11 and NOTES.md "Tightening Rounds"):
-// + CONNECTION on Today finds anyone (or adds someone new) straight into the
-// one sheet; a done move tapped shows WHAT YOU SAID, with EDIT, COPY AGAIN
+// + CONNECTION on Today finds anyone you know straight into the one sheet;
+// + SOMEONE NEW beside it adds someone (23 Dec: rounds-add-someone.spec.mjs); a done move tapped shows WHAT YOU SAID, with EDIT, COPY AGAIN
 // and DELETE (with Undo), on Done today and from their page on the shelf;
 // People has a search, filter chips and a sort kept on this device (A to Z
 // first); two people who look alike get one quiet MERGE line, and the menu
@@ -48,7 +48,7 @@ const clipboard = (page) => page.evaluate(() => {
 });
 
 test.describe('Rounds: tightened', () => {
-  test('+ CONNECTION finds anyone by name or handle, or adds someone new, straight into the one sheet', async ({ browser }, testInfo) => {
+  test('+ CONNECTION finds anyone you know by name or handle, straight into the one sheet', async ({ browser }, testInfo) => {
     const { ctx, page, problems } = await openRounds(browser, testInfo);
     await seed(page, [
       { id: 'l', name: 'Lindsey T.', group: 'regular', instagram: 'lindsey.t', due: 20 },
@@ -60,11 +60,10 @@ test.describe('Rounds: tightened', () => {
     // Everyone, the last one in touch first, with their group and the last thing.
     await expect(s.locator('.pick-row-name')).toHaveText(['Ana Lee', 'Lindsey T.']);
     await expect(s.locator('.pick-row-line').first()).toHaveText(/^New · last: sent photos, /);
-    await expect(s.locator('[data-new-line]')).toHaveText('Add them, then write');
     const find = s.locator('[data-find]');
     await find.fill('lin');
     await expect(s.locator('.pick-row-name')).toHaveText(['Lindsey T.']);
-    await expect(s.locator('[data-new-line]')).toHaveText('Add "lin"');
+    await expect(s.locator('[data-none]')).toBeHidden();
     await find.fill('@lindsey.t');
     await expect(s.locator('.pick-row-name')).toHaveText(['Lindsey T.']);
     await s.locator('[data-pick]').click();
@@ -74,17 +73,13 @@ test.describe('Rounds: tightened', () => {
     await move.locator('[data-done]').click();
     await doneNoSheet(page);
     await expect(doneWhat(page)).toHaveText(['Checked in with Lindsey T.']);
-    // Someone new: their name carried over, then the one sheet for them.
+    // Someone not here yet: it says so (they have a button of their own).
     await page.click('#view [data-reach]');
     const again = await opened(page, 'New connection');
     await again.locator('[data-find]').fill('Rita Gomez');
     await expect(again.locator('.pick-row')).toHaveCount(0);
-    await again.locator('[data-new]').click();
-    const add = await opened(page, 'Add someone');
-    await expect(add.locator('input[name="name"]')).toHaveValue('Rita Gomez');
-    await add.locator('button[type="submit"]').click();
-    const rita = await opened(page, 'Rita Gomez');
-    await expect(rita.locator('[data-kind][aria-pressed="true"]')).toHaveText('Say hello');
+    await expect(again.locator('[data-none]')).toHaveText('No one matches "Rita Gomez".');
+    await expect(again.locator('[data-new]')).toHaveCount(0);
     expect(problems).toEqual([]);
     await ctx.close();
   });

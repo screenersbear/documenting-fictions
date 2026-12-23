@@ -101,18 +101,3 @@ describe('cardLine and pickLine', () => {
     expect(F.dueLine({ kind: 'checkin', due: '2026-11-17' }, WEEK, TODAY)).toBe('Due tomorrow');
   });
 });
-
-describe('newLine', () => {
-  it('says what SOMEONE NEW does with nothing typed', () => {
-    expect(F.newLine('')).toBe('Add them, then write');
-    expect(F.newLine()).toBe('Add them, then write');
-    expect(F.newLine(null)).toBe('Add them, then write');
-  });
-  it('carries the name typed, trimmed', () => {
-    expect(F.newLine('Rita Gomez')).toBe('Add "Rita Gomez"');
-    expect(F.newLine('  lin ')).toBe('Add "lin"');
-  });
-  it('spaces alone count as nothing typed', () => {
-    expect(F.newLine('   ')).toBe('Add them, then write');
-  });
-});
