@@ -1,6 +1,6 @@
 // ref/data/folds.js: Tags' parts folded shut for a while (Starky, 7 Dec), kept on this phone.
 import { describe, it, expect, beforeEach } from 'vitest';
-import { FOLDS_KEY, PARTS, readFolds, toggled, toggleFold } from '../../../ref/data/folds.js';
+import { FOLDS_KEY, PARTS, readFolds, toggled, toggleFold, PAST_KEY, pastOpen, togglePast } from '../../../ref/data/folds.js';
 
 beforeEach(() => localStorage.clear());
 
@@ -58,5 +58,42 @@ describe('toggleFold', () => {
   it('still says what changed when the phone won\'t keep it', () => {
     const store = { getItem: () => null, setItem: () => { throw new Error('full'); } };
     expect(toggleFold('found', store)).toEqual(['found']);
+  });
+});
+
+// Past shoots on Mood boards (Starky, 23 Dec) starts folded shut.
+describe('pastOpen', () => {
+  it('is shut to start, and for anything it didn\'t keep', () => {
+    expect(pastOpen()).toBe(false);
+    localStorage.setItem(PAST_KEY, 'yes');
+    expect(pastOpen()).toBe(false);
+  });
+  it('is kept under its own name', () => {
+    expect(PAST_KEY).toBe('ref-past-open');
+  });
+  it('is open once that was kept', () => {
+    localStorage.setItem(PAST_KEY, '1');
+    expect(pastOpen()).toBe(true);
+  });
+  it('is shut when the phone won\'t let it read', () => {
+    expect(pastOpen({ getItem: () => { throw new Error('no'); } })).toBe(false);
+  });
+});
+
+describe('togglePast', () => {
+  it('opens, then folds, and keeps each', () => {
+    expect(togglePast()).toBe(true);
+    expect(pastOpen()).toBe(true);
+    expect(togglePast()).toBe(false);
+    expect(pastOpen()).toBe(false);
+    expect(localStorage.getItem(PAST_KEY)).toBe('0');
+  });
+  it('leaves Tags\' folded parts alone', () => {
+    toggleFold('mine');
+    togglePast();
+    expect(readFolds()).toEqual(['mine']);
+  });
+  it('still opens when the phone won\'t keep it', () => {
+    expect(togglePast({ getItem: () => null, setItem: () => { throw new Error('full'); } })).toBe(true);
   });
 });

@@ -20,6 +20,7 @@ import { pickBoard } from '../components/board-picker.js';
 import { toast, hideToast } from '../components/toast.js';
 import { esc, canvasToBlob, shortDate } from '../components/util.js';
 import { boardClient } from './client-board.js';
+import { pastBoardIds } from './past-boards.js';
 
 const D = window.DFData;
 const LONG_EDGE = 1600;      // each page picture, on its longer side
@@ -122,6 +123,11 @@ export async function boardShoots() {
     if (s) (out[l.fromId] = out[l.fromId] || []).push(D.eyeShootName(s, mode));
   }
   return out;
+}
+// The ids of the boards whose shoots have all been captured (data/past-boards.js).
+export async function pastBoards() {
+  if (!D || !D.inSuite()) return new Set();
+  return pastBoardIds(eyeShoots().shoots, await D.linksWhere({ fromApp: 'ref', toApp: 'the-eye', type: 'moodboard' }));
 }
 
 // ---------- Send to shoot ----------
