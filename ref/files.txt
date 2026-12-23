@@ -97,6 +97,7 @@ built/app.css smaller
   styles/ideas.css
   styles/idea-dream.css
   styles/shared/way-back.css
+  styles/section-spacing.css
   styles/shared/desktop.css
   styles/desktop.css
   styles/desktop-board.css
