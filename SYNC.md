@@ -11,6 +11,7 @@ its own file or folder in it:
 | `the-eye/photos.json`, `the-eye/photos/<name>.jpg` | The Eye's photos: covers, talent, mood boards, finals, Reflections pictures (Starky, 2026-12-04) | `the-eye/data/photo-sync.js` |
 | `the-eye/inbox.json`, `the-eye/inbox/<file>` | Notes from Claude for The Eye's shoots (below); Claude writes, The Eye takes handled ones off | `the-eye/data/claude-inbox-sync.js` |
 | `ref/ref.json`, `ref/photos/<id>.jpg` | Ref: the mood boards and the photos on them | `ref/data/sync.js` |
+| `ref/library.json`, and the tag `ref-library-1` (`packs/NNNN.bin`) | Ref: the references brought in from Starky's reference folder, whole: photos, tags and favorites in the file, pictures in the packs (Starky, 2026-12-23) | `ref/data/reference-shape.js`, `reference-packs.js`, `reference-fetch.js` |
 | `layouts/layouts.json`, `layouts/photos/<id>.jpg` | Layouts: the drafts and the photos placed in them | `contact-sheet/data/sync.js` |
 | (later) `stkrs/scraps/` | STKRS | moved from `bandwagon-scraps` once the rest is proven |
 
@@ -96,6 +97,12 @@ The Eye, Ref and Layouts start sync only when `window.DFSync` is there (`if (!wi
 without those files they just don't sync. Rounds' sync does nothing without a key (its `syncNow` answers "off"), and
 a public build drops the `startAutoSync` line in `rounds/app.js` along with its files. Leaving sync out is a change
 to make when the public build is made, not now.
+
+**The references are the one exception (Starky, 2026-12-23).** Photos marked `from: 'references'` sync whole, on a board or
+not: "add it to the ref app here and have that sync to my phone as everything else does". Their pictures (960 px) come many to
+a pack, three packs a turn, from a tag instead of `main`, so the Mac's copy of the repository doesn't download them; they're
+kept in a database of their own (`ref-references`), out of the backup files, since they can always be fetched again. More
+references go in a new tag (`ref-library-2`), named in each photo's `pack`. Everything below is about every other photo.
 
 Starky's pick for Ref and Layouts (2026-12-03): **the boards and drafts with the photos in them, never the library.**
 A Ref photo travels only while it's on a board, without its folders or favorite; sync never takes a photo out of a

@@ -10,7 +10,7 @@
 // (one started from a yes in Rounds) carries the client along, so a new
 // shoot made from it in The Eye has them as its talent.
 import * as db from './db.js';
-import { photoById, thumbUrl } from './library.js';
+import { photoById, thumbUrl, readyThumb } from './library.js';
 import { pageToCanvas } from '../components/board-page.js';
 import { pageSize } from './page-size.js';
 import { openSheet } from '../components/sheet.js';
@@ -50,7 +50,7 @@ function drawCrop(ctx, img, x, y, w, h) {
 }
 // The cover: up to four of the board's photos together, else its first page.
 async function drawCover(board, firstPage) {
-  const imgs = (await Promise.all(photoIds(board).slice(0, 4).map((id) => loadImage(thumbUrl(photoById(id)))))).filter(Boolean);
+  const imgs = (await Promise.all(photoIds(board).slice(0, 4).map(async (id) => loadImage(await readyThumb(photoById(id)))))).filter(Boolean);
   const c = document.createElement('canvas');
   c.width = c.height = COVER;
   const ctx = c.getContext('2d');

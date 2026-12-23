@@ -87,9 +87,9 @@ export function folderScreen(view, id) {
   const paintUndo = () => { const b = view.querySelector('[data-undo]'); if (b) b.disabled = !canUndo(); };
 
   function draw() {
-    const oldScroll = view.querySelector('.scroll')?.scrollTop || 0;
-    const oldChips = view.querySelector('.chips')?.scrollLeft || 0;
-    const stay = view.querySelector('.screen')?.dataset.folder === id;
+    const stay = view.querySelector('.screen')?.dataset.folder === id; // drawn again, or just opened (from the top)
+    const oldScroll = (stay && view.querySelector('.scroll')?.scrollTop) || 0;
+    const oldChips = (stay && view.querySelector('.chips')?.scrollLeft) || 0;
     current = shown();
     const empty = !photosIn(id).length;
     view.innerHTML = `

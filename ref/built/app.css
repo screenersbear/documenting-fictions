@@ -677,7 +677,7 @@ font: 700 12px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase;
 .tag-count { font: 400 15px/20px var(--ui); color: var(--dim); font-variant-numeric: tabular-nums; }
 .chevron { flex: none; width: 16px; height: 16px; fill: none; stroke: #9AA3A8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tag-mine-head { margin-top: 20px; }
-.tag-found-head { margin-top: 20px; }
+.tag-refs-head, .tag-found-head { margin-top: 20px; }
 .past-boards-head { margin-top: 28px; }
 
 /* ---- styles/folder-grid.css ---- */
