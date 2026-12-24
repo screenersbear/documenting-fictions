@@ -52,10 +52,16 @@
 .tpl-pick.on .tpl-pick-name { font-weight: 500; }
 .tpl-pick-more { position: absolute; right: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--dim); cursor: pointer; }
 
-/* Photos: the template picked, on a card of its own, and a way past. */
+/* Title: one box to type in, as in Ref's new board guide. */
+.guide-input { display: block; width: 100%; height: 52px; margin: 0; padding: 0 14px; border: 0; border-radius: 8px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E1E1DC; font: 400 17px/22px var(--ui); color: var(--text); outline: none; -webkit-appearance: none; }
+.guide-input:focus { box-shadow: inset 0 0 0 2px var(--text); }
+.guide-input::placeholder { color: #9AA3A8; }
+
+/* Photos: the template picked, on a card of its own. */
 .photos-for { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .photos-for .tpl-pick-art { width: 180px; height: 110px; }
-.photos-later { margin-top: 16px; }
+/* The way past a step, in the page: Skip the title, Add photos later. */
+.guide-past { margin-top: 16px; }
 
 /* Back (outlined) and Next (the notebook's colour), at the foot. */
 .guide-foot .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }

@@ -771,9 +771,12 @@ body[data-route=edit]{background:var(--paper)}
 .tpl-pick-name{text-overflow:ellipsis;white-space:nowrap;max-width:100%;font:400 14px/18px var(--ui);overflow:hidden}
 .tpl-pick.on .tpl-pick-name{font-weight:500}
 .tpl-pick-more{width:44px;height:44px;color:var(--dim);cursor:pointer;background:0 0;border:0;justify-content:center;align-items:center;padding:0;display:flex;position:absolute;top:0;right:0}
+.guide-input{width:100%;height:52px;font:400 17px/22px var(--ui);color:var(--text);-webkit-appearance:none;background:#fff;border:0;border-radius:8px;outline:none;margin:0;padding:0 14px;display:block;box-shadow:inset 0 0 0 1px #e1e1dc}
+.guide-input:focus{box-shadow:inset 0 0 0 2px var(--text)}
+.guide-input::placeholder{color:#9aa3a8}
 .photos-for{flex-direction:column;align-items:center;gap:10px;display:flex}
 .photos-for .tpl-pick-art{width:180px;height:110px}
-.photos-later{margin-top:16px}
+.guide-past{margin-top:16px}
 .guide-foot .btn{white-space:nowrap;flex:1 1 0;min-width:0}
 .guide-foot .btn.primary{flex-grow:1.3}
 .editor{background:var(--paper)}

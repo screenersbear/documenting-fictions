@@ -16,15 +16,20 @@ async function open(browser, testInfo) {
 }
 
 // The New layout guide, up to its Photos step.
-async function toPhotosStep(page, template) {
+async function toTitleStep(page, template) {
   await page.locator('.list-head .list-act', { hasText: 'New layout' }).click();
   await expect(page.locator('.sheet-guide')).toBeVisible();
   await page.waitForTimeout(500); // a sheet ignores taps for its first 450ms
   await page.locator('.size-card[aria-label="Feed post 3:4"]').click();
   await page.locator('[data-next]').click();
   await page.locator('.tpl-pick-btn', { hasText: template }).click();
-  await expect(page.locator('[data-next]')).toHaveText('Next: Photos');
+  await expect(page.locator('[data-next]')).toHaveText('Next: Title');
   await page.locator('[data-next]').click();
+  await expect(page.locator('.sheet-guide .page-title')).toHaveText('Title');
+}
+async function toPhotosStep(page, template) {
+  await toTitleStep(page, template);
+  await page.locator('[data-skip-title]').click();
   await expect(page.locator('.sheet-guide .page-title')).toHaveText('Photos');
   await expect(page.locator('[data-next]')).toHaveText('Choose photos');
 }
@@ -123,6 +128,38 @@ test('Layouts: leaving while photos come in keeps every one of them', async ({ b
   await expect(page.locator('#toast')).toHaveText('8 photos added to the tray.');
   await page.goto(url);
   await expect(page.locator('.tray-item')).toHaveCount(8);
+  expect(problems).toEqual([]);
+  await close();
+});
+
+test('Layouts: a new layout can be given a title, and Back keeps what was typed', async ({ browser }, testInfo) => {
+  const { page, problems, close } = await open(browser, testInfo);
+  await toTitleStep(page, 'Blank');
+  const title = page.locator('[data-title]');
+  await title.fill('  Rooftop "golden" hour ');
+  await page.locator('[data-next]').click();
+  await expect(page.locator('.sheet-guide .page-title')).toHaveText('Photos');
+  await page.locator('.page-foot [data-back]').click();
+  await expect(title).toHaveValue('  Rooftop "golden" hour ');
+  await title.press('Enter');
+  await expect(page.locator('.sheet-guide .page-title')).toHaveText('Photos');
+  await page.locator('[data-later]').click();
+  await expect(page).toHaveURL(/#\/edit\//);
+  await expect(page.locator('.ed-name-btn span')).toHaveText('Rooftop "golden" hour');
+  expect(problems).toEqual([]);
+  await close();
+});
+
+test('Layouts: a skipped title names the layout for the day, whatever was typed before', async ({ browser }, testInfo) => {
+  const { page, problems, close } = await open(browser, testInfo);
+  await toTitleStep(page, 'Blank');
+  await page.locator('[data-title]').fill('Not this');
+  await page.locator('[data-skip-title]').click();
+  await page.locator('.page-foot [data-back]').click();
+  await expect(page.locator('[data-title]')).toHaveValue('');
+  await page.locator('[data-next]').click();
+  await page.locator('[data-later]').click();
+  await expect(page.locator('.ed-name-btn span')).toHaveText(/^Layout, \d{1,2} [A-Z][a-z]{2}$/);
   expect(problems).toEqual([]);
   await close();
 });
