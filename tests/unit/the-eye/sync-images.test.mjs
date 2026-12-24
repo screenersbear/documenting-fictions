@@ -12,7 +12,7 @@ const jpg = (b64) => `data:image/jpeg;base64,${b64}`;
 
 describe('addSyncImages', () => {
   it('adds its helpers', () => {
-    expect(Object.keys(ed)).toEqual(['syncableKey', 'hashText', 'splitDataUrl', 'dataUrlOf', 'itemsOf', 'rowImages', 'picIds', 'picPlaces', 'imageRecords', 'imageChanges']);
+    expect(Object.keys(ed)).toEqual(['syncableKey', 'hashText', 'splitDataUrl', 'dataUrlOf', 'itemsOf', 'rowImages', 'picIds', 'picPlaces', 'imageRecords', 'imageChanges', 'onePhotoKey', 'joinItems']);
   });
   it('keeps the parts already on window.EyeParts', async () => {
     window.EyeParts.other = 1;
@@ -147,5 +147,46 @@ describe('imageChanges', () => {
   it('a bad synced copy takes every row away; nothing here takes all of theirs', () => {
     expect(ed.imageChanges(index, 'x', same)).toEqual({ put: [], gone: ['a', 'b'] });
     expect(ed.imageChanges(null, [{ id: 'a', items: [] }], same).put).toHaveLength(1);
+  });
+});
+
+describe('onePhotoKey', () => {
+  it('a cover, a talent photo and a sticker hold one photo', () => {
+    for (const k of ['s1__cover', 's1__talent_t1', 's1__talent_', 'x__sticker']) expect(ed.onePhotoKey(k)).toBe(true);
+  });
+  it('mood boards, finals and Reflections rows hold many', () => {
+    for (const k of ['s1', 's1__final', 's1__cover2', 'cover', '', null]) expect(ed.onePhotoKey(k)).toBe(false);
+  });
+});
+
+// Finals added on two devices at once (22 Dec): both batches stay.
+describe('joinItems', () => {
+  const p = (h, caption = '') => ({ h, caption });
+  const names = list => list.map(x => x.h).join('');
+  it('keeps what each side added, the other device first', () => {
+    expect(names(ed.joinItems([p('a')], [p('a'), p('m')], [p('a'), p('t')], same))).toBe('atm');
+    expect(names(ed.joinItems(undefined, [p('m')], [p('t')], same))).toBe('tm');
+  });
+  it('what either side took away goes', () => {
+    expect(names(ed.joinItems([p('a'), p('b'), p('c')], [p('b'), p('c')], [p('a'), p('b')], same))).toBe('b');
+  });
+  it('a caption changed on one side is kept; on both, the other device\'s', () => {
+    const join = (m, t) => ed.joinItems([p('a', 'old')], [p('a', m)], [p('a', t)], same).map(x => x.caption).join();
+    expect(join('mine', 'old')).toBe('mine');
+    expect(join('old', 'theirs')).toBe('theirs');
+    expect(join('mine', 'theirs')).toBe('theirs');
+  });
+  it('the same photo twice in a row stays twice', () => {
+    expect(names(ed.joinItems([p('a'), p('a')], [p('a'), p('a'), p('m')], [p('a'), p('a')], same))).toBe('aam');
+    expect(names(ed.joinItems([p('a'), p('a')], [p('a')], [p('a'), p('a')], same))).toBe('a');
+    expect(names(ed.joinItems([p('a')], [p('a'), p('a'), p('a')], [p('a')], same))).toBe('aaa');
+  });
+  it('photos kept as links have no name, and are told apart by what they are', () => {
+    expect(ed.joinItems([], [{ src: 'x' }], [{ src: 'y' }, { src: 'x' }], same)).toEqual([{ src: 'y' }, { src: 'x' }]);
+    expect(ed.joinItems([], [{ src: 'x' }, null], [{ src: 'y' }, null], same)).toEqual([{ src: 'y' }, null, { src: 'x' }]);
+  });
+  it('nothing, or lists that are not lists', () => {
+    expect(ed.joinItems(null, null, null, same)).toEqual([]);
+    expect(names(ed.joinItems('x', [p('m')], 3, same))).toBe('m');
   });
 });

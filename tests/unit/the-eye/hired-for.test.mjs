@@ -7,7 +7,7 @@ await import('../../../the-eye/components/hired-for.js');
 
 function app() {
   const ed = {
-    bookedByDefault: k => ['headshot', 'commercial'].includes(k),
+    whoseByKind: k => (['headshot', 'commercial'].includes(k) ? 'commissioned' : 'personal'),
     CATEGORY_LABELS: { headshot: 'Headshot', surreal: 'Surreal', commercial: 'Commercial' },
     CATEGORY_PLURAL_LABELS: { headshot: 'Headshots', commercial: '' },
   };
@@ -96,5 +96,18 @@ describe('hiredForSentence', () => {
   it('skips shoots with no kind, and says nothing with nothing to say', () => {
     expect(ed.hiredForSentence(ed.hiredForData([{ category: '' }, { category: '', whose: 'commissioned' }], 'vl'))).toBe('');
     expect(ed.hiredForSentence(ed.hiredForData([{ category: '' }, { category: 'surreal' }], 'vl'))).toBe('Most of what you make for yourself is surreal.');
+  });
+});
+
+describe('with the app\'s own parts (Stats came up empty: it asked for a part that was gone)', () => {
+  it('works out whose shoot it is from its kind, by whose-shoot.js', async () => {
+    await import('../../../the-eye/components/whose-shoot.js');
+    const ed = { CATEGORY_LABELS: {}, CATEGORY_PLURAL_LABELS: {} };
+    window.EyeParts.addWhoseShoot(ed);
+    window.EyeParts.addHiredFor(ed);
+    expect(ed.shootWhose({ category: 'headshot' })).toBe('commissioned');
+    expect(ed.shootWhose({ category: 'editorial' })).toBe('collab');
+    expect(ed.shootWhose({ category: '' })).toBe('personal');
+    expect(ed.shootWhose({})).toBe('personal');
   });
 });

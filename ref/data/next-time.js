@@ -10,7 +10,7 @@
 import { dayWords } from './client-board.js';
 
 const UPCOMING = ['prospect', 'planning', 'waiting_to_shoot', 'rescheduled'];
-const SHOT = ['captured', 'waiting_for_selects', 'editing', 'rough_cut', 'client_review', 'revisions', 'delivered'];
+export const SHOT = ['captured', 'waiting_for_selects', 'editing', 'rough_cut', 'client_review', 'revisions', 'delivered'];
 const has = (v) => typeof v === 'string' && v.trim() !== '';
 const byDateDown = (a, b) => String(b.date || '').localeCompare(String(a.date || ''));
 

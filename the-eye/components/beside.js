@@ -4,7 +4,7 @@
 // over Shoots or the Archive, and the wide window's styles
 // (styles/desktop-beside.css) keep the list in view at its left. It also
 // marks the open shoot's row, says where the front page splits into its
-// second column (components/front-split.js), keeps the list's place as the
+// second column, and its third on a big monitor (components/front-split.js), keeps the list's place as the
 // window goes wide and narrow, and makes Escape do what Back does.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
@@ -24,7 +24,7 @@ window.EyeParts.addBeside = function addBeside(ed) {
     document.querySelectorAll('#app [data-shoot]').forEach((row) => row.classList.toggle('is-open', !!open && row.dataset.shoot === open));
   }
 
-  // The front page's two columns. Every part of it (the status card and its
+  // The front page's columns. Every part of it (the status card and its
   // why, each card, The details) is marked left or right of where the page
   // splits; the styles set them half the width, the right ones at the right,
   // and lift the first right one up beside the first left one (--front-left,
@@ -33,33 +33,48 @@ window.EyeParts.addBeside = function addBeside(ed) {
   const front = document.getElementById('shootFront');
   const HEAD = '.shoot-front-title, .shoot-front-when, .shoot-front-cards';
   const frontParts = () => [...front.children].flatMap(el => (el === cards ? [...cards.children] : el.matches(HEAD) ? [] : [el]));
+  // Two columns, or three on a big monitor (styles/desktop-big.css sets --front-cols).
+  const colsNow = () => (getComputedStyle(front).getPropertyValue('--front-cols').trim() === '3' ? 3 : 2);
+  let cols = 0;
   function markSplit() {
+    cols = colsNow();
     const parts = frontParts();
     const heads = parts.filter(el => el.matches('.front-title-row, .front-title'));
-    const first = heads[ed.frontSplit(heads.map(h => (h.querySelector('.front-title') || h).textContent))];
-    const at = first ? parts.indexOf(first) : parts.length;
+    const [second = parts.length, third = parts.length] = ed.frontColumns(heads.map(h => parts.indexOf(h)),
+      heads.map(h => (h.querySelector('.front-title') || h).textContent), cards.children.length, cols);
+    front.classList.toggle('in-three', cols === 3);
     parts.forEach((el, i) => {
-      el.classList.toggle('col-left', i < at);
-      el.classList.toggle('col-right', i >= at);
-      el.classList.toggle('col-two', i === at);
+      el.classList.toggle('col-left', i < second);
+      el.classList.toggle('col-mid', cols === 3 && i >= second && i < third);
+      el.classList.toggle('col-right', cols === 3 ? i >= third : i >= second);
     });
     measureSplit();
   }
-  let lift = 0;
+  const lifts = { '--front-left': 0, '--front-mid': 0 };
+  // How far a column's first part still is from the top of the left one: lifted by that much more.
+  function liftUp(el, name, top) {
+    const off = el.getBoundingClientRect().top - top;
+    if (Math.abs(off) <= 0.5) return;
+    lifts[name] += off;
+    front.style.setProperty(name, `${lifts[name].toFixed(1)}px`);
+  }
   function measureSplit() {
-    const parts = frontParts().filter(el => el.getClientRects().length);
-    const left = parts.filter(el => el.classList.contains('col-left'));
-    const two = parts.find(el => el.classList.contains('col-two'));
-    // Only while the styles have the page in two columns (the right parts moved over).
-    if (!left.length || !two || getComputedStyle(two).marginLeft === '0px') return;
-    const top = left[0].getBoundingClientRect().top;
-    const off = two.getBoundingClientRect().top - top; // how far the right column's top still is from the left's
-    if (Math.abs(off) > 0.5) {
-      lift += off;
-      front.style.setProperty('--front-left', `${lift.toFixed(1)}px`);
-    }
-    const tall = left[left.length - 1].getBoundingClientRect().bottom - front.getBoundingClientRect().top;
-    front.style.setProperty('--front-tall', `${Math.ceil(tall)}px`);
+    if (colsNow() !== cols) { markSplit(); return; } // the window crossed into or out of three columns
+    const all = frontParts();
+    const parts = all.filter(el => el.getClientRects().length);
+    const left = parts.find(el => el.classList.contains('col-left'));
+    // The first part showing in each column after the first (one that's put away can't be lifted).
+    const two = parts.find(el => el.classList.contains(cols === 3 ? 'col-mid' : 'col-right'));
+    const three = cols === 3 ? parts.find(el => el.classList.contains('col-right')) : undefined;
+    all.forEach((el) => { el.classList.toggle('col-two', el === two); el.classList.toggle('col-three', el === three); });
+    // Only while the styles have the page in columns (the other parts moved over).
+    if (!left || !(two || three) || getComputedStyle(two || three).marginLeft === '0px') return;
+    const top = left.getBoundingClientRect().top;
+    if (two) liftUp(two, '--front-left', top);
+    if (three) liftUp(three, '--front-mid', top);
+    // As tall as the tallest of the columns that others were lifted past.
+    const foot = Math.max(...parts.map(el => el.getBoundingClientRect().bottom));
+    front.style.setProperty('--front-tall', `${Math.ceil(foot - front.getBoundingClientRect().top)}px`);
   }
   if (window.ResizeObserver) new ResizeObserver(measureSplit).observe(front);
 
@@ -77,6 +92,7 @@ window.EyeParts.addBeside = function addBeside(ed) {
     const was = root.dataset.beside || '';
     if (on) root.dataset.beside = on; else delete root.dataset.beside;
     markRow();
+    if (on !== was) measureSplit(); // beside a list the page has room for fewer columns
     if (on && on !== was) placeColumn();
   }
   new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });

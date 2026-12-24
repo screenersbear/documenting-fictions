@@ -14,6 +14,10 @@
 //   ideas    shots to try, with their photos (data/ideas.js; 10 Dec)
 //   meta     small settings
 import { uuid, nowISO } from '../components/util.js';
+import { getPicture, getPictures } from './reference-pictures.js';
+import { REF_ID } from './reference-packs.js';
+import { joinedIds } from './same-tags.js';
+import { isReference } from './sync-shape.js';
 
 const DB_NAME = 'ref-notebook';
 const STORES = ['photos', 'thumbs', 'files', 'folders', 'boards', 'stickers', 'meta', 'ideas'];
@@ -58,22 +62,38 @@ const one = (store, id) => tx([store], 'readonly', (t, set) => { t.objectStore(s
 const stamp = (r) => ({ ...r, id: r.id || uuid(), createdAt: r.createdAt || nowISO(), updatedAt: nowISO() });
 
 export const listPhotos = () => all('photos');
+// The photos without his references (there are thousands, and sync reads this
+// every few seconds), and the ids of the references alone.
+export async function listOwnPhotos() {
+  const parts = await tx(['photos'], 'readonly', (t, set) => {
+    const out = [];
+    set(out);
+    [IDBKeyRange.upperBound(REF_ID, true), IDBKeyRange.lowerBound(`${REF_ID}\uffff`)].forEach((range, i) => { t.objectStore('photos').getAll(range).onsuccess = (e) => { out[i] = e.target.result; }; });
+  });
+  return parts.flat();
+}
+export const referenceIds = () => tx(['photos'], 'readonly', (t, set) => {
+  t.objectStore('photos').getAllKeys(IDBKeyRange.bound(REF_ID, `${REF_ID}\uffff`)).onsuccess = (e) => set(e.target.result);
+});
 export const listFolders = () => all('folders');
 export const listBoards = async () => (await all('boards')).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 export const getBoard = (id) => one('boards', id);
 // Always a fresh Blob in memory, whichever way the picture was stored.
 export async function getFile(id) {
-  const full = (await one('files', id))?.full;
+  const full = (await one('files', id))?.full || await getPicture(id); // a reference's is kept apart
   if (!full) return null;
   return new Blob([full instanceof Blob ? await full.arrayBuffer() : full], { type: 'image/jpeg' });
 }
-export const getThumb = async (id) => (await one('thumbs', id))?.bytes;
-export function getThumbs(ids) {
-  return tx(['thumbs'], 'readonly', (t, set) => {
+export const getThumb = async (id) => (await getThumbs([id])).get(id);
+export async function getThumbs(ids) {
+  const got = await tx(['thumbs'], 'readonly', (t, set) => {
     const out = new Map();
     set(out);
     ids.forEach((id) => { t.objectStore('thumbs').get(id).onsuccess = (e) => { if (e.target.result) out.set(id, e.target.result.bytes); }; });
   });
+  const rest = ids.filter((id) => !got.has(id));
+  if (rest.length) for (const [id, bytes] of await getPictures(rest)) got.set(id, bytes);
+  return got;
 }
 // Photos saved by the first version kept their thumb on the record.
 export function moveThumbOff(p, bytes) {
@@ -148,6 +168,19 @@ export async function deleteFolder(id) {
   await tx(['folders', 'photos'], 'readwrite', (t) => {
     t.objectStore('folders').delete(id);
     for (const p of photos) t.objectStore('photos').put(stamp({ ...p, folderIds: p.folderIds.filter((x) => x !== id) }));
+  });
+}
+// Tags that become another one (Map of id -> the other's, data/same-tags.js):
+// their photos go into it, and they go. Only a reference counts as changed,
+// since only its tags are on the other devices too.
+export async function joinTags(joins) {
+  const photos = (await all('photos')).filter((p) => p.folderIds.some((id) => joins.has(id)));
+  await tx(['folders', 'photos'], 'readwrite', (t) => {
+    for (const p of photos) {
+      const joined = { ...p, folderIds: joinedIds(p.folderIds, joins) };
+      t.objectStore('photos').put(isReference(p) ? stamp(joined) : joined);
+    }
+    for (const id of joins.keys()) t.objectStore('folders').delete(id);
   });
 }
 // Anything that hears of a board saved or deleted (the one list of people,
@@ -234,5 +267,5 @@ export async function applySynced({ put, gone }) {
       }
     });
   } finally { quiet = false; }
-  if (put.boards.length || gone.boards.length) boardsChanged();
+  if (put.boards && (put.boards.length || gone.boards.length)) boardsChanged();
 }

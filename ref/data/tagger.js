@@ -3,6 +3,7 @@
 // turn it off (Recognize what's in new photos): then it reads nothing.
 import * as db from './db.js';
 import { lib, refresh } from './library.js';
+import { isReference } from './sync-shape.js';
 
 const VERSION = 1;
 const ON = 'ref-notebook-tags';
@@ -20,8 +21,9 @@ let worker = null, running = false, nextId = 1;
 let runs = 0; // which run is the live one: turning off (and on again) leaves an older one to stop by itself
 const waiting = new Map();
 const skip = new Set();
+// References come with their own tags, and there are thousands, so they aren't read.
 // A photo whose labels were changed by hand (the viewer's WHAT IS IN IT) keeps them.
-const todo = () => lib.photos.filter((p) => p.tagsV !== VERSION && !p.tagsEdited && !skip.has(p.id));
+const todo = () => lib.photos.filter((p) => p.tagsV !== VERSION && !p.tagsEdited && !isReference(p) && !skip.has(p.id));
 function ask(type, bytes) {
   return new Promise((resolve, reject) => {
     const id = nextId++;

@@ -1,5 +1,6 @@
 // Rounds starts here. Routes: #/today, #/people, #/promises, #/person/<id>,
-// #/dream (the Dream list, from People since 18 Dec), #/messages (your
+// #/dream (the Dream list, from People since 18 Dec; #/dream-add, from the
+// shelf's pencil, opens it ready for a name), #/messages (your
 // messages, from Options since 21 Nov).
 // Inside the suite, #/ goes back to the shelf.
 // Set up once, before anything else: sheets above the keyboard, the iPhone's
@@ -8,9 +9,11 @@ import './components/keyboard-fit.js';
 import './components/screen-fit.js';
 import './components/no-zoom.js';
 import { closeAllSheets } from './components/sheet.js';
-import { hideToast, toast } from './components/toast.js';
+import { hideToast } from './components/toast.js';
 import { showSection, markSection } from './components/navbar.js';
 import { sawSection, keepList, markList, dropList } from './components/list-pane.js';
+import { allCardsShow } from './pages/today-stacked.js';
+import { todayScreen } from './pages/today.js';
 import { esc } from './components/util.js';
 import { drawSection } from './pages/sections.js';
 import { personScreen } from './pages/person.js';
@@ -24,7 +27,6 @@ import { takeFromLayouts } from './data/from-layouts.js';
 import { takeAsks } from './data/asks.js';
 import { takePeopleEdits, tellPeople, tellPeopleFromNowOn } from './data/people-out.js';
 import { startAutoSync } from './data/auto-sync.js';
-import { openConflicts } from './pages/conflicts.js';
 import { refreshDreamCopy } from './data/dream-store.js';
 import { tidyPeople } from './data/tidy-store.js';
 
@@ -32,7 +34,7 @@ const view = document.getElementById('view');
 const suite = window.DF_SUITE;
 const SECTION = { '/today': 0, '/people': 1, '/promises': 2 };
 // The section a route is in, or -1 for none. On its own, Rounds opens on Today.
-const sectionOf = (h) => (h in SECTION ? SECTION[h] : h.startsWith('/person/') || h === '/dream' ? 1 : h === '/' && !suite ? 0 : -1);
+const sectionOf = (h) => (h in SECTION ? SECTION[h] : h.startsWith('/person/') || h.startsWith('/dream') ? 1 : h === '/' && !suite ? 0 : -1);
 const routeNow = () => (location.hash || '#/').slice(1) || '/';
 let token = 0;
 
@@ -59,9 +61,11 @@ async function route() {
       await personScreen(view, id);
       await kept;
       if (mine === token) { showSection(1); markList(); }
-    } else if (h === '/dream') {
+    } else if (h === '/dream' || h === '/dream-add') {
+      const add = h === '/dream-add';
+      if (add) history.replaceState(null, '', '#/dream'); // once: a reload is just the list
       dropList();
-      await dreamScreen(view);
+      await dreamScreen(view, { add: add && mine === token });
       if (mine === token) showSection(1);
     } else if (h === '/messages') {
       dropList();
@@ -92,15 +96,10 @@ function redrawSoon() {
 }
 
 // After each sync (data/auto-sync.js): changes from the repository show once
-// no sheet is open (the Dream list's copy for Ref too); a new clash asks
-// which to keep (or says where to find it, if something else is open). What
-// went wrong is shown in Options, Sync.
+// no sheet is open (the Dream list's copy for Ref too). What went wrong is
+// shown in Options, Sync.
 function onSynced(r) {
   if (r.error) return;
-  if (r.newConflicts) {
-    if (!document.querySelector('.sheet-overlay')) { openConflicts(redrawSoon); return; }
-    toast('Something was changed on two devices at once. Options, Sync has it.', { ms: 6000 });
-  }
   if (r.changedHere) { refreshDreamCopy(); redrawSoon(); }
 }
 
@@ -141,5 +140,13 @@ document.addEventListener('visibilitychange', () => {
 // cards if they're wanted); on its own, an offer of the cards.
 if (suite) { if (suite.firstVisit) setTimeout(() => { if (!document.querySelector('.sheet-overlay')) welcome('Rounds', openIntro); }, 900); }
 else if (!introSeen()) setTimeout(() => { if (!document.querySelector('.sheet-overlay')) offerTour(openIntro); }, 1200);
+
+// Today shows every card on a big monitor and one at a time under it: drawn again as the window crosses over.
+let allCards = allCardsShow();
+window.addEventListener('resize', () => {
+  if (allCardsShow() === allCards) return;
+  allCards = !allCards;
+  if (routeNow() === '/today') todayScreen(view, { again: true }).then(() => view.querySelector('.screen')?.classList.add('still'));
+});
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});

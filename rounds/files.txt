@@ -69,9 +69,11 @@ built/app.css smaller
   styles/passed-ref.css
   styles/dream.css
   styles/post-slip.css
+  styles/shared/way-back.css
   styles/shared/desktop.css
   styles/desktop.css
   styles/desktop-beside.css
+  styles/desktop-big.css
 
 # The scripts: app.js and every ES module it imports (and those import), joined
 # by following the imports, so they aren't listed one by one.

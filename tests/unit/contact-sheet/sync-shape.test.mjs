@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   SYNC_STORES, isBinary, placedIds, draftToSynced, photoToSynced, draftFromSynced, photoFromSynced,
-  syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, holdMissing, withHeld, movingCounts, movingWords,
+  syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, touchesLayout, holdMissing, withHeld, movingCounts, movingWords,
 } from '../../../contact-sheet/data/sync-shape.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -123,9 +123,12 @@ describe('nothingToWrite', () => {
 
 describe('syncBusy', () => {
   const doc = (sel, active) => ({ querySelector: (q) => (sel && q.includes(sel) ? {} : null), activeElement: active });
-  it('waits while a layout or a sheet is open', () => {
-    expect(syncBusy(doc('[data-route="edit"]'))).toBe(true);
+  it('waits while a sheet is open', () => {
     expect(syncBusy(doc('.sheet-overlay'))).toBe(true);
+  });
+  // Starky, 22 Dec: opening the app is enough, with no layout to shut first.
+  it('a layout open on screen no longer holds everything back', () => {
+    expect(syncBusy(doc('[data-route="edit"]'))).toBe(false);
   });
   it('waits while a box has the cursor', () => {
     for (const tagName of ['INPUT', 'TEXTAREA', 'SELECT']) expect(syncBusy(doc(null, { tagName }))).toBe(true);
@@ -136,6 +139,23 @@ describe('syncBusy', () => {
     expect(syncBusy(doc(null, null))).toBe(false);
     expect(syncBusy(doc(null, { tagName: 'INPUTS' }))).toBe(false);
   });
+});
+
+describe('touchesLayout', () => {
+  const changes = (put = {}, gone = []) => ({ put: { projects: [], photos: [], ...put }, gone: { projects: gone, photos: [] } });
+  it('its draft changed, or went', () => {
+    expect(touchesLayout(changes({ projects: [{ id: 'x' }, { id: 'a' }] }), 'a')).toBe(true);
+    expect(touchesLayout(changes({}, ['x', 'a']), 'a')).toBe(true);
+  });
+  it('a photo of its changed', () => {
+    expect(touchesLayout(changes({ photos: [{ id: 'p', projectId: 'a' }] }), 'a')).toBe(true);
+    expect(touchesLayout(changes({ photos: [{ id: 'a', projectId: 'b' }] }), 'a')).toBe(false);
+  });
+  it('other layouts, or nothing at all, leave it alone', () => {
+    expect(touchesLayout(changes({ projects: [{ id: 'b' }] }, ['c']), 'a')).toBe(false);
+    expect(touchesLayout(changes(), 'a')).toBe(false);
+  });
+  it('matches ids as text', () => { expect(touchesLayout(changes({ projects: [{ id: 1 }] }), '1')).toBe(true); });
 });
 
 // The bug of 2026-12-10: a layout made on the Mac reached the phone before 7 of

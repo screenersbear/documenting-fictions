@@ -3,8 +3,9 @@
 // flipping, and nothing is marked done. WRITE TO (or a tap on the card), or
 // DONE on the card for something done outside the app, opens the one sheet
 // (pages/one-sheet.js); LATER moves it to tomorrow. + CONNECTION
-// beside the count starts one with someone new or someone you know
-// (pages/reach-out.js, 20 Nov: was REACH OUT, too quiet to see). No overdue
+// under the count starts one with someone you know (pages/reach-out.js, 20
+// Nov: was REACH OUT, too quiet to see), and + SOMEONE NEW beside it adds
+// someone (pages/add-person.js, 23 Dec). No overdue
 // counts, no streaks: when the day's done (rounds/13), the arc stays full,
 // the count says ALL 3 DONE, then a calm "That's today." and who's next.
 // DONE TODAY (pages/done-today.js, rounds/12) lists what's done under the
@@ -24,7 +25,7 @@ import { dayOf, dueWords } from '../data/dates.js';
 import { nextUpWords } from '../data/next-up.js';
 import { cardHtml, behindHtml, writeLabel, arcHtml } from './today-card.js';
 import { wireCard, cardAway, cardIn, settleBack } from './card-swipe.js';
-import { stackedHtml, wireStacked } from './today-stacked.js';
+import { stackedHtml, wireStacked, allCardsShow } from './today-stacked.js';
 import { writeTo } from './move-done.js';
 import { fresh, frontAt, flipTo, inFront, flipWords } from '../data/flip.js';
 import { openReachOut } from './reach-out.js';
@@ -34,8 +35,8 @@ import { postSlipsHtml, wirePostSlips } from './post-slip.js';
 import { todayPromisesHtml, wireTodayPromises } from './today-promises.js';
 import { eventAsksHtml, wireEventAsks } from './event-ask.js';
 
-// The count, + CONNECTION beside it (rounds/06; a filled pill since 20 Nov), and the arc.
-const head = (count, arc) => `<div class="today-head"><span class="today-count-row">${count ? `<span class="today-count">${count}</span>` : ''}<button type="button" class="today-reach" data-reach>${PLUS}Connection</button></span>${arc}</div>`;
+// The count over + CONNECTION (rounds/06; a filled pill since 20 Nov) and + SOMEONE NEW (23 Dec), the arc at their right.
+const head = (count, arc) => `<div class="today-head"><div>${count ? `<span class="today-count">${count}</span>` : ''}<div class="today-adds"><button type="button" class="today-reach" data-reach>${PLUS}Connection</button><button type="button" class="today-reach today-new" data-add>${PLUS}Someone new</button></div></div>${arc}</div>`;
 
 // The card in front while flipping (data/flip.js); a new visit to Today
 // starts at the first again.
@@ -73,7 +74,8 @@ function calmHtml(people, pick, today, week) {
 }
 
 // stacked: every card, one under the other (a wide window, beside a person's page: pages/today-stacked.js).
-export async function todayScreen(view, { beside = false, again = false, stacked = false } = {}) {
+// On a big monitor Today is always that way, the cards side by side (Starky, 22 Dec).
+export async function todayScreen(view, { beside = false, again = false, stacked = allCardsShow() } = {}) {
   const today = dayOf();
   if (!again) flip = fresh(today);
   const [{ people, pick, week }, { done: doneToday }] = await Promise.all([loadToday(), loadDone()]);
@@ -91,7 +93,10 @@ export async function todayScreen(view, { beside = false, again = false, stacked
   fillPhotos(view, people);
   if (beside) return;
   const redraw = () => todayScreen(view, { again: true, stacked }).then(() => view.querySelector('.screen')?.classList.add('still'));
-  view.querySelector('[data-add]')?.addEventListener('click', () => openAddPerson(() => todayScreen(view, { stacked })));
+  view.querySelector('[data-add]')?.addEventListener('click', () => openAddPerson(async (p, connect) => {
+    await todayScreen(view, { stacked });
+    if (connect) writeTo(p, redraw);
+  }));
   wireDoneToday(view, doneToday, redraw);
   wireTodayPromises(view, people, today, redraw);
   wireEventAsks(view, redraw);

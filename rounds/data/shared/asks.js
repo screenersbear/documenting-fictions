@@ -10,6 +10,8 @@
 //        { do: 'note', personId, day, how, note }    a note on its own
 //        { do: 'edit', personId, lineId, how, note } a row's how and note
 //        { do: 'drop', personId, lineId }            a note on its own taken out
+//        { do: 'add', personId, name, handle }       someone new (from: 'ref', an idea there;
+//                                                    dreamId: on the Dream list too, by that id)
 // Part of window.DFData.
 (function () {
   'use strict';

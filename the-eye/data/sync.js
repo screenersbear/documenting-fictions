@@ -17,16 +17,22 @@ window.EyeParts.addSync = function addSync(ed) {
     file: 'the-eye/the-eye.json',
     stores: ed.SYNC_STORES,
     read: () => { readLists = ed.syncLists(ed.state); return readLists; },
-    fresh: () => ed.syncFresh(ed.state),
+    // A new device takes the synced copy whole and read() isn't called, so
+    // what's here is noted now, or apply would wait for good (23 Dec).
+    fresh: () => { readLists = ed.syncLists(ed.state); return ed.syncFresh(ed.state); },
     // What came from the other side, taken in the way a pull to refresh does:
     // saved, read back (so every shoot is put in shape), photos carried over,
     // and every tab drawn again.
     apply(data) {
-      // A popup opened, a box got the cursor, something was saved while
-      // sync was out, or the pull changes the shoot whose page is open:
-      // nothing is taken in or sent, and the next turn tries again.
+      // A popup is open, a box has the cursor, something was saved while
+      // sync was out, or the pull changes the shoot whose page is open and
+      // that page has something unsaved on it: nothing is taken in, and the
+      // next turn tries again.
       const P = window.DFSyncParts;
-      if (ed.syncHoldOff(document, readLists, ed.syncLists(ed.state), P.same, data, ed.currentShootId)) {
+      const pageFree = ed.shootPageFree() && !ed.photosHoldOff(document);
+      const open = lists => lists.shoots.find(s => s.id === ed.currentShootId);
+      const openChanged = !ed.shootModalOverlay.hidden && !P.same(open(readLists), open(data));
+      if (ed.syncHoldOff(document, readLists, ed.syncLists(ed.state), P.same, data, ed.currentShootId, pageFree)) {
         throw new P.SyncError('Waiting for you to finish. It syncs again in a few seconds.', 'busy');
       }
       let saved = {};
@@ -35,33 +41,39 @@ window.EyeParts.addSync = function addSync(ed) {
       const previous = ed.state;
       ed.state = ed.loadState();
       ed.carryPhotosOver(previous, ed.state);
+      if (openChanged) ed.refreshOpenShoot(); // before anything can save the old page over it
       ed.renderAll();
       if (ed.tellShelf) ed.tellShelf();
       ed.hydratePhotos().then(filled => { if (filled) ed.renderAll(); }).catch(() => {});
     },
   };
 
-  // One turn, the words and then the photos: skipped while a popup is open
-  // or a box has the cursor. With only a shoot's page open the words still
-  // go (it reopens by itself, so waiting for it to close could wait for
-  // days); the photos wait for it to close, as a picture coming in for that
-  // shoot isn't on its page yet.
+  // One turn, the words and then the photos, whatever is open (Starky, 22
+  // Dec: opening the app is enough to load everything). What's changed here
+  // always goes out; only taking something in can wait, for a popup or a box
+  // being typed in (apply, above, and photo-sync.js's own).
   async function runOnce() {
-    const why = ed.syncWhy(document);
-    if (why === 'typing' || why === 'popup') return { off: true };
-    const r = await window.DFSync.syncNow(source);
-    // Notes from Claude, when they're turned on (data/claude-inbox-sync.js):
-    // read only, so a page open doesn't hold them back.
-    if (!r.off) await ed.claudeInboxTurn().catch(() => {});
-    if (!r.off && !why && window.DFSync.movePhotos) {
-      await ed.photoTurn();
-      return Object.assign({}, r, { more: !!ed.photosLeft });
+    let r = null;
+    let held = null;
+    try { r = await window.DFSync.syncNow(source); } catch (err) {
+      if (err.kind !== 'busy') throw err;
+      held = err; // the photos still move, so an open popup never holds them up
     }
-    return r;
+    if (r) ed.takeIdeaShoots(); // Ref's ideas, once what other devices made is here (data/idea-shoots-in.js)
+    if (r && r.off) return r;
+    // Notes from Claude, when they're turned on (data/claude-inbox-sync.js).
+    if (r) await ed.claudeInboxTurn().catch(() => {});
+    // Ref's boards on the shoots (shared/data/sync-links.js).
+    const links = r ? await window.DFSyncParts.linkTurn().catch(() => ({})) : {};
+    if (links.changed) await ed.refBoardsCame();
+    if (window.DFSync.movePhotos) await ed.photoTurn();
+    if (held && !ed.photosLeft) throw held;
+    return Object.assign({}, r, { more: !!ed.photosLeft || !!links.more });
   }
 
   function startSync() {
-    if (!window.DFSync || auto) return;
+    if (!window.DFSync) { ed.takeIdeaShoots(); return; }
+    if (auto) return;
     auto = window.DFSync.autoSync(runOnce, (r) => {
       if (r.error && r.error.kind === 'auth' && !told) { told = true; ed.showNoticeToast(`Sync: ${r.error.message}`, 6000); }
     });

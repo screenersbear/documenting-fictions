@@ -11,9 +11,9 @@ window.EyeParts.addSyncShape = function addSyncShape(ed) {
   const LISTS = ['shoots', 'projects', 'journalEntries', 'frameworks'];
   const SETTINGS = ['titleDisplayMode', 'presentation', 'defaultCountry', 'dismissedLocationKeys', 'dismissedTeamMemberKeys',
     'dismissedTalentKeys', 'dismissedLightingSetupKeys', 'photographer', 'selectsReminder', 'starterLists',
-    'promptsSetAside'];
+    'promptsSetAside', 'ideaShoots'];
   const SYNC_STORES = [...LISTS, 'settings'];
-  Object.assign(ed, { SYNC_STORES, syncLists, fromSyncLists, syncFresh, syncBusy, syncWhy, syncHoldOff });
+  Object.assign(ed, { SYNC_STORES, syncLists, fromSyncLists, syncFresh, syncBusy, syncWhy, syncHoldOff, photosHoldOff });
 
   // The same names the saved copy leaves out (load.js, stripPhotos).
   const noPhotos = (key, value) => (key === 'projectPhoto' || key === 'photo' ? undefined : value);
@@ -48,7 +48,7 @@ window.EyeParts.addSyncShape = function addSyncShape(ed) {
     return !['shoots', 'projects', 'journalEntries'].some(k => Array.isArray(s[k]) && s[k].length > 0);
   }
 
-  // Why sync should wait, or null: 'typing' (a box on screen has the
+  // Why a pull should wait, or null: 'typing' (a box on screen has the
   // cursor: what's being typed would be written over), 'popup' (a popup is
   // open) or 'shoot' (only a shoot's page is open). A box hidden with its
   // popup doesn't count: WebKit (the Mac app) leaves the cursor in a box
@@ -67,20 +67,42 @@ window.EyeParts.addSyncShape = function addSyncShape(ed) {
   }
   function syncBusy(doc) { return syncWhy(doc) !== null; }
 
-  // Just before a pull is taken in: wait for the next turn if a popup opened
-  // or a box got the cursor while sync was out, or if something was saved
-  // here since sync read the notebook. With a shoot's page open, wait only if
-  // the pull changes that shoot: the page saves its whole shoot over what's
-  // kept, so it would write the old copy back (7 Dec: the Mac's shot list
-  // wiped that way). Other shoots are taken in.
+  // Whether the box with the cursor is on the open shoot's page itself, with
+  // no other popup over it: drawing the tabs again behind it leaves it alone.
+  function typingOnPage(doc) {
+    const a = doc.activeElement;
+    return !!a && typeof a.closest === 'function' && !!a.closest('#shootModalOverlay')
+      && [...doc.querySelectorAll('.modal-overlay:not([hidden])')].every(el => el.id === 'shootModalOverlay');
+  }
+
+  // Just before a pull is taken in: wait for the next turn if a popup is open
+  // or a box has the cursor (one on the shoot's own page holds back only that
+  // shoot), or if something was saved here since sync read the notebook. A
+  // shoot's page saves its whole shoot over what's kept, so a pull that
+  // changes the open shoot must never land under it (7 Dec: the Mac's shot
+  // list wiped that way). It's taken in only when pageFree says nothing on
+  // the page is unsaved, and the page is then filled in again from it
+  // (22 Dec; it used to wait for the page to close).
   // read / now: the notebook's lists then and now; same compares them;
   // data: the lists to take in; shootId: the shoot whose page is open.
-  function syncHoldOff(doc, read, now, same, data, shootId) {
+  function syncHoldOff(doc, read, now, same, data, shootId, pageFree = false) {
     const why = syncWhy(doc);
-    if (why === 'typing' || why === 'popup') return true;
+    const typing = why === 'typing';
+    if (why === 'popup' || (typing && !typingOnPage(doc))) return true;
     if (!read || !same(read, now)) return true;
-    if (why !== 'shoot') return false;
+    if (!typing && why !== 'shoot') return false;
     const find = lists => (lists && Array.isArray(lists.shoots) && lists.shoots.find(s => s && s.id === shootId)) || null;
-    return !shootId || !same(find(read), find(data));
+    if (!shootId) return true;
+    if (same(find(read), find(data))) return false;
+    return typing || !pageFree || !find(data);
+  }
+
+  // Whether photos that came must wait: a popup is open (it may be adding or
+  // deleting some), a photo is open full screen (its Delete goes by its place
+  // in the row), or a box outside the shoot's page has the cursor.
+  function photosHoldOff(doc) {
+    const why = syncWhy(doc);
+    const viewer = doc.getElementById && doc.getElementById('imageViewerOverlay');
+    return why === 'popup' || (!!viewer && !viewer.hidden) || (why === 'typing' && !typingOnPage(doc));
   }
 };

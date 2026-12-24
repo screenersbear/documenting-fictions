@@ -148,7 +148,8 @@ test.describe('Ref: IMPORT', () => {
     await page.locator('.sheet .choice', { hasText: 'Images' }).click();
     const ready = page.locator('.sheet', { has: page.locator('h2', { hasText: 'Your images are ready' }) });
     await expect(ready).toBeVisible({ timeout: 20000 });
-    await expect(ready.locator('[data-send]')).toHaveText(/^(Save all 2 or share|Download 2 as ZIP)$/);
+    // A computer saves it there (23 Dec); a phone keeps its share sheet.
+    await expect(ready.locator('[data-send]').last()).toHaveText(testInfo.project.use.isMobile ? /^(Save all 2 or share|Download 2 as ZIP)$/ : 'Save to computer');
     await page.goto('/ref/#/boards');
     await expect(page.locator('.card-name')).toHaveText(['Window light']);
     expect(problems).toEqual([]);

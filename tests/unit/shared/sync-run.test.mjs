@@ -12,7 +12,7 @@ beforeEach(async () => {
   delete window.DFSyncParts;
   delete window.DFSync;
   vi.resetModules();
-  for (const f of ['sync-merge', 'sync-github', 'sync-key', 'sync-run']) await import(`../../../shared/data/${f}.js`);
+  for (const f of ['sync-merge', 'sync-times', 'sync-github', 'sync-key', 'sync-run']) await import(`../../../shared/data/${f}.js`);
   S = window.DFSyncParts;
   D = window.DFSync;
 });
@@ -182,7 +182,7 @@ describe('syncNow', () => {
     globalThis.indexedDB = new IDBFactory();
     vi.resetModules();
     delete window.DFSyncParts;
-    for (const f of ['sync-merge', 'sync-github', 'sync-key', 'sync-run']) await import(`../../../shared/data/${f}.js`);
+    for (const f of ['sync-merge', 'sync-times', 'sync-github', 'sync-key', 'sync-run']) await import(`../../../shared/data/${f}.js`);
     await window.DFSyncParts.setSyncKey('me/data', 'tok');
     const mac = notebook({ shoots: [], settings: [] });
     await window.DFSync.syncNow(mac.source, NOW);
@@ -193,9 +193,120 @@ describe('syncNow', () => {
     globalThis.indexedDB = phoneDb;
     vi.resetModules();
     delete window.DFSyncParts;
-    for (const f of ['sync-merge', 'sync-github', 'sync-key', 'sync-run']) await import(`../../../shared/data/${f}.js`);
+    for (const f of ['sync-merge', 'sync-times', 'sync-github', 'sync-key', 'sync-run']) await import(`../../../shared/data/${f}.js`);
     await window.DFSync.syncNow(phone.source, NOW);
     expect(phone.data.shoots.map((s) => s.id)).toEqual(['a', 'b']);
+  });
+});
+
+// Starky, 22 Dec: "changes overriden by the most recent ones if they overlap".
+describe('the same thing changed on two devices', () => {
+  const at = (h) => () => `2026-12-22T${String(h).padStart(2, '0')}:00:00.000Z`;
+  const words = (title) => ({ shoots: [{ id: 'a', title, notes: 'n' }], settings: [] });
+  // Agreed at 8, then changed on the other device at `h`, which says so.
+  async function agreed(h, title = 'theirs', edited = { shoots: { a: { title: at(h)() } } }) {
+    await withKey();
+    const r = repo();
+    const nb = notebook(words('A'));
+    await D.syncNow(nb.source, at(8));
+    r.there = () => { r.text = D.fileText('the-eye', words(title), 'Mac', at(h)(), edited); r.sha = 'mac'; };
+    return { r, nb };
+  }
+  const offline = async (nb, now) => {
+    const f = globalThis.fetch;
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('offline'); }));
+    await D.syncNow(nb.source, now).catch(() => {});
+    vi.stubGlobal('fetch', f);
+  };
+  it('an older change made here offline gives way to a newer one there, though this device syncs last', async () => {
+    const { r, nb } = await agreed(12);
+    nb.data = words('mine');
+    await offline(nb, at(10));
+    r.there();
+    await D.syncNow(nb.source, at(14));
+    expect(nb.data.shoots[0].title).toBe('theirs');
+    expect(JSON.parse(r.text).data.shoots[0].title).toBe('theirs');
+  });
+  it('a newer change made here offline wins, and goes out with the time it was made', async () => {
+    const { r, nb } = await agreed(9);
+    nb.data = words('mine');
+    await offline(nb, at(10));
+    r.there();
+    await D.syncNow(nb.source, at(14));
+    expect(nb.data.shoots[0].title).toBe('mine');
+    expect(JSON.parse(r.text)).toMatchObject({ data: words('mine'), edited: { shoots: { a: { title: at(10)() } } } });
+  });
+  it('a file with no times (an older copy of the app) goes by when it was written', async () => {
+    const { r, nb } = await agreed(12, 'theirs', {});
+    nb.data = words('mine');
+    await offline(nb, at(10));
+    r.there();
+    await D.syncNow(nb.source, at(14));
+    expect(nb.data.shoots[0].title).toBe('theirs');
+  });
+  it('once agreed, the edits are forgotten and the next change is dated afresh', async () => {
+    const { r, nb } = await agreed(9);
+    nb.data = words('mine');
+    await D.syncNow(nb.source, at(10));
+    expect(await S.getEdits('the-eye')).toEqual({});
+    nb.data = words('again');
+    await D.syncNow(nb.source, at(11));
+    expect(JSON.parse(r.text).edited.shoots.a.title).toBe(at(11)());
+  });
+  it('taken in but not written back (another device wrote first): theirs keep their own time', async () => {
+    const { r, nb } = await agreed(12);
+    nb.data = { ...words('A'), settings: [{ id: 'k', value: 1 }] };
+    r.there();
+    const real = globalThis.fetch;
+    vi.stubGlobal('fetch', vi.fn(async (url, o) => (o.method === 'PUT' ? { status: 409, ok: false, headers: { get: () => null }, json: async () => ({}), text: async () => '' } : real(url, o))));
+    await expect(D.syncNow(nb.source, at(14))).rejects.toMatchObject({ kind: 'busy' });
+    expect((await S.getEdits('the-eye')).shoots.a.title.at).toBe(at(12)());
+  });
+  it('something saved here while GitHub was answering is never written over', async () => {
+    const { r, nb } = await agreed(12);
+    r.there();
+    const read = nb.source.read;
+    let reads = 0;
+    // The third read is the look just before their change is taken in.
+    nb.source.read = () => { reads += 1; if (reads === 3) nb.data = { shoots: [{ id: 'a', title: 'A', notes: 'just now' }], settings: [] }; return read(); };
+    await D.syncNow(nb.source, at(14));
+    expect(nb.data.shoots[0]).toEqual({ id: 'a', title: 'theirs', notes: 'just now' });
+    expect(JSON.parse(r.text).data.shoots[0]).toEqual({ id: 'a', title: 'theirs', notes: 'just now' });
+  });
+  it("a notebook's own join puts a clash together", async () => {
+    const { r, nb } = await agreed(12);
+    nb.source.join = (store, id, k, b, m, t) => [store, id, k, b, m, t].join(' ');
+    nb.data = words('mine');
+    r.there();
+    await D.syncNow(nb.source, at(14));
+    expect(nb.data.shoots[0].title).toBe('shoots a title A mine theirs');
+  });
+});
+
+describe('quietFor', () => {
+  beforeEach(() => { vi.useFakeTimers(); window.dispatchEvent(new Event('blur')); vi.advanceTimersByTime(60000); });
+  const fire = (type) => window.dispatchEvent(new Event(type));
+  it('is true once nothing has been touched or typed for that long', () => {
+    expect(S.quietFor(1000)).toBe(true);
+    for (const type of ['keydown', 'input', 'touchmove', 'pointerup']) {
+      fire(type);
+      expect(S.quietFor(1000)).toBe(false);
+      vi.advanceTimersByTime(999);
+      expect(S.quietFor(1000)).toBe(false);
+      vi.advanceTimersByTime(1);
+      expect(S.quietFor(1000)).toBe(true);
+    }
+  });
+  it('never while a finger or the mouse is held down', () => {
+    for (const end of ['pointerup', 'pointercancel', 'dragend', 'blur']) {
+      fire('pointerdown');
+      fire('touchmove'); // moving isn't letting go
+      vi.advanceTimersByTime(60000);
+      expect(S.quietFor(1000)).toBe(false);
+      fire(end);
+      vi.advanceTimersByTime(1000);
+      expect(S.quietFor(1000)).toBe(true);
+    }
   });
 });
 

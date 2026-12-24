@@ -2,9 +2,9 @@
 // back to the front, when the connection returns, every 10 s while it's open
 // (a look at a file that hasn't changed costs nothing, data/github.js;
 // Starky, 2026-12-10, "speed up everything"; it was 4 s and 2 minutes),
-// and right away when leaving it with a change unsent. One at a time, never two at once; answering a clash waits its turn too.
+// and right away when leaving it with a change unsent. One at a time, never two at once.
 import { onSyncedChange } from './db.js';
-import { syncNow, answer } from './sync.js';
+import { syncNow } from './sync.js';
 
 const SOON = 1500;
 const EVERY = 10000;
@@ -15,7 +15,7 @@ let lastRun = 0;
 let chain = Promise.resolve();
 let onResult = () => {};
 
-// Runs after whatever is under way (a sync, an answer). cfg: see syncNow.
+// Runs after whatever is under way . cfg: see syncNow.
 function inTurn(fn) {
   const p = chain.then(fn);
   chain = p.catch(() => {});
@@ -32,15 +32,7 @@ export function request(delay = 0) {
   }, delay);
 }
 
-// A clash answered: saved, then synced at once so the other devices take it.
-export function resolve(c, side) {
-  return inTurn(() => answer(c, side)).then((r) => {
-    request(0);
-    return r;
-  });
-}
-
-// handler({ changedHere, conflicts, newConflicts } or { error }) after each sync.
+// handler({ changedHere } or { error }) after each sync.
 let stops = [];
 function listen(target, type, fn) {
   target.addEventListener(type, fn);

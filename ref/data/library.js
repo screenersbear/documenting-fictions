@@ -2,6 +2,8 @@
 // folder is sorted and filtered.
 import * as db from './db.js';
 import { remakeThumb } from './photos.js';
+import { isReference } from './sync-shape.js';
+import { sameTags } from './same-tags.js';
 import { isFound, labelOf, withLabel, foundFolder } from './found-tags.js';
 
 // boardOnly: photos brought in for one board only (Starky, 7 Dec: "just use
@@ -23,16 +25,27 @@ async function moveOldThumbs(photos) {
   }
 }
 
+// The photos and tags, an own tag joined with a shared one of its name first.
+async function readAll() {
+  const read = () => Promise.all([db.listPhotos(), db.listFolders()]);
+  const now = await read();
+  const joins = sameTags(now[1]);
+  if (!joins.size) return now;
+  try { await db.joinTags(joins); } catch (err) { console.error(err); return now; } // both show; tried again next time
+  for (const [from, to] of joins) if (sortOf(to) === 'newest') setSort(to, sortOf(from));
+  return read();
+}
+
 const thumbs = new Map(); // id -> url of a picture held in memory, made once
 export async function refresh() {
-  const [photos, folders] = await Promise.all([db.listPhotos(), db.listFolders()]);
+  const [photos, folders] = await readAll();
   await moveOldThumbs(photos);
   const apart = (p) => !!(p.boardOnly || p.ideaOnly);
   const own = photos.filter((p) => !apart(p));
   lib.photos = own.length === photos.length ? photos : own;
   lib.boardOnly = photos.filter(apart);
   lib.folders = folders.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  const missing = photos.filter((p) => !thumbs.has(p.id)).map((p) => p.id);
+  const missing = photos.filter((p) => !thumbs.has(p.id) && !isReference(p)).map((p) => p.id);
   if (missing.length) {
     const got = await db.getThumbs(missing);
     for (const [id, bytes] of got) thumbs.set(id, URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })));
@@ -44,7 +57,37 @@ export async function refresh() {
 export const photoById = (id) => lib.photos.find((p) => p.id === id) || lib.boardOnly.find((p) => p.id === id);
 // The photos brought in for this board only.
 export const boardOnlyOf = (boardId) => lib.boardOnly.filter((p) => p.boardOnly === boardId);
-export const thumbUrl = (p) => (p && thumbs.get(p.id)) || '';
+// A reference's is a stand-in that names it, swapped for the picture on screen.
+export const thumbUrl = (p) => (p && (thumbs.get(p.id) || (isReference(p) ? waitingUrl(p.id) : ''))) || '';
+
+// The references' small pictures: thousands, so they're read only for the ones
+// on screen (components/lazy-thumbs.js), which are drawn blank until then.
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#';
+export const waitingUrl = (id) => `${BLANK}${encodeURIComponent(id)}`;
+export const waitingId = (src) => (typeof src === 'string' && src.startsWith(BLANK) ? decodeURIComponent(src.slice(BLANK.length)) : '');
+const lazy = new Map(); // id -> url, oldest first
+// One that's already held, or ''.
+export const heldThumb = (id) => lazy.get(id) || '';
+// Map of id -> url for these, read now if they aren't held.
+export async function loadThumbs(ids) {
+  const missing = [...new Set(ids)].filter((id) => !lazy.has(id));
+  if (missing.length) {
+    for (const [id, bytes] of await db.getThumbs(missing)) if (!lazy.has(id)) lazy.set(id, URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })));
+  }
+  return new Map(ids.filter((id) => lazy.has(id)).map((id) => [id, lazy.get(id)]));
+}
+// Lets go of the oldest beyond `most`, but never one in use (a Set of urls).
+export function dropThumbs(most, inUse) {
+  for (const [id, url] of lazy) {
+    if (lazy.size <= most) return;
+    if (!inUse.has(url)) { URL.revokeObjectURL(url); lazy.delete(id); }
+  }
+}
+// A photo's small picture, really there: for drawing on a canvas.
+export async function readyThumb(p) {
+  const url = thumbUrl(p);
+  return waitingId(url) ? (await loadThumbs([p.id])).get(p.id) || '' : url;
+}
 
 const fulls = new Map(); // id -> url, newest last; only the last few stay open
 export async function fullUrl(id) {

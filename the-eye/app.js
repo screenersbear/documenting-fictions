@@ -33,6 +33,7 @@
   window.EyeParts.addBoardCompare(ed);
   window.EyeParts.addHiredFor(ed);
   window.EyeParts.addBoardShoot(ed);
+  window.EyeParts.addIdeaShoots(ed);
   window.EyeParts.addStarterDrafts(ed);
   window.EyeParts.addStarterLists(ed);
   window.EyeParts.addIdeaFit(ed);
@@ -77,6 +78,7 @@
   window.EyeParts.addPhotoStore(ed);
   window.EyeParts.addRoundsPhotos(ed);
   window.EyeParts.addRefIdeas(ed);
+  window.EyeParts.addIdeaShootsIn(ed);
   window.EyeParts.addAppMenuStorageUsage(ed);
   window.EyeParts.addProjects(ed);
   window.EyeParts.addMultiDayMirroring(ed);
@@ -149,6 +151,7 @@
   window.EyeParts.addIdeaReflectQuestions(ed);
   window.EyeParts.addReflectionHelperHelper(ed);
   window.EyeParts.addShootOpen(ed);
+  window.EyeParts.addShootRefresh(ed);
   window.EyeParts.addShootMoodboard(ed);
   window.EyeParts.addBoardGroups(ed);
   window.EyeParts.addBoardPictures(ed);

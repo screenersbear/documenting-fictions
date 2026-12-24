@@ -134,6 +134,7 @@ window.EyeParts.addShootSave = function addShootSave(ed) {
   // with no argument can never trip it by accident. Returns the saved shoot,
   // or undefined when a blank draft was skipped.
   function autosaveShoot(force) {
+    ed.shootUnsaved = false;
     const data = gatherShootFormData();
     const idx = ed.state.shoots.findIndex(x => x.id === ed.currentShootId);
     let shoot;
@@ -156,6 +157,7 @@ window.EyeParts.addShootSave = function addShootSave(ed) {
   }
 
   function scheduleShootAutosave() {
+    ed.shootUnsaved = true; // sync leaves the page alone until it's saved (data/sync.js)
     clearTimeout(ed.shootSaveTimer);
     // Only a backstop for text still being typed — leaving the field and
     // backgrounding the app both save immediately (see below), so this doesn't

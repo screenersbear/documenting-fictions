@@ -1,4 +1,5 @@
-// Tags: Incoming, Favorites and All photos, then your own tags, then what
+// Tags: Incoming, Favorites and All photos, then your tags (the ones
+// that came with your references among them: Starky, 23 Dec), then what
 // Ref found in the photos (Starky, 21 Nov), each with its newest photo and
 // how many it holds, on one page that scrolls. Add photos brings some in
 // from the phone without opening a tag first. Each part folds shut with a

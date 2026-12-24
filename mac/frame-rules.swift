@@ -1,9 +1,12 @@
 // The rules of the app's own window (Starky's house rule, taste.md: "Its own window out of full screen"): how big the
-// bar is, when the window is its small form, where the compact button takes it, what a double-click on the bar does
-// and the words in the bar. No drawing here, so the self-test can check each rule on its own.
+// bar is, when the window is its small form, where the compact button takes it, where Fill and the halves put it, what
+// a double-click on the bar does and the words in the bar. No drawing here, so the self-test can check each rule alone.
 import AppKit
 
 enum DoubleClick: Equatable { case zoom, minimize, nothing }
+
+/// The places the full screen button's menu puts the window.
+enum Place: CaseIterable { case fill, center, leftHalf, rightHalf }
 
 enum FrameRules {
   /// The bar on top, its 1px ink rule included, and the ink edge all the way round.
@@ -29,12 +32,52 @@ enum FrameRules {
       let size = toSmall ? smallSize : bigSize
       rect = NSRect(x: frame.minX, y: frame.maxY - size.height, width: size.width, height: size.height)
     }
-    guard let screen else { return rect }
+    return screen.map { fitted(rect, screen: $0) } ?? rect
+  }
+
+  /// A window kept whole on its screen: never bigger than it, moved in from outside its edges. For the compact button,
+  /// and when the app opens or a monitor comes or goes (a window saved on a big monitor hung off the laptop's screen).
+  static func fitted(_ frame: NSRect, screen: NSRect) -> NSRect {
+    var rect = frame
     rect.size.width = min(rect.width, screen.width)
     rect.size.height = min(rect.height, screen.height)
     rect.origin.x = max(screen.minX, min(rect.minX, screen.maxX - rect.width))
     rect.origin.y = max(screen.minY, min(rect.minY, screen.maxY - rect.height))
     return rect
+  }
+
+  /// The smallest the window goes.
+  static let minSize = NSSize(width: 360, height: 560)
+
+  /// Where a place is on this screen (the menu bar and Dock already left out).
+  static func rect(_ place: Place, size: NSSize, screen: NSRect) -> NSRect {
+    let half = (screen.width / 2).rounded(.down)
+    switch place {
+    case .fill: return screen
+    case .leftHalf: return NSRect(x: screen.minX, y: screen.minY, width: half, height: screen.height)
+    case .rightHalf: return NSRect(x: screen.maxX - half, y: screen.minY, width: half, height: screen.height)
+    case .center:
+      let w = min(size.width, screen.width), h = min(size.height, screen.height)
+      return NSRect(x: (screen.midX - w / 2).rounded(), y: (screen.midY - h / 2).rounded(), width: w, height: h)
+    }
+  }
+
+  /// Zoom: fills the screen, or from there goes back to the size before (a centred big window when there is none,
+  /// say after opening the app already filling the screen).
+  static func zoomed(_ f: NSRect, back: NSRect?, screen: NSRect) -> NSRect {
+    guard f == screen else { return screen }
+    if let back, back != screen { return back }
+    return rect(.center, size: NSSize(width: min(bigSize.width, screen.width * 0.85), height: min(bigSize.height, screen.height * 0.85)),
+                screen: screen)
+  }
+
+  static func placeName(_ place: Place, filled: Bool) -> String {
+    switch place {
+    case .fill: return filled ? "Previous Size" : "Fill the Screen"
+    case .center: return "Center"
+    case .leftHalf: return "Left Half"
+    case .rightHalf: return "Right Half"
+    }
   }
 
   /// What a double-click on the bar does: the Mac's own setting (System Settings > Desktop & Dock), zoom when unset.

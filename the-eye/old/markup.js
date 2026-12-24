@@ -603,8 +603,8 @@
               <div id="shootWizardWhy"></div>
             </div>
             <div id="shootWizardBody"></div>
-            <!-- A new shoot's first chapter only (see renderShootWizardChrome). -->
-            <button type="button" class="manage-link" id="shootWizardDontShowBtn" hidden>Don't show the guide again</button>
+            <!-- A new shoot's first chapter only (see renderShootWizardChrome): leave the guide and fill in this shoot on its page. -->
+            <button type="button" class="manage-link" id="shootWizardMyselfBtn" hidden>I'll do it myself</button>
           </div>
           <div class="shoot-wizard-actions guide-bar guide-chrome">
             <button type="button" class="outline-btn" id="shootWizardExitBtn">Done for now</button>
@@ -683,7 +683,7 @@
 </div>
 <div id="profilePhotosOverlay" class="modal-overlay" hidden>
   <div class="modal rounded-modal finals-ref opt-sheet" role="dialog" aria-modal="true" aria-labelledby="profilePhotosTitle">
-    <div class="finals-ref-head"><h2 class="finals-ref-title" id="profilePhotosTitle">New profile photo?</h2>
+    <div class="finals-ref-head"><h2 class="finals-ref-title" id="profilePhotosTitle">New profile picture?</h2>
       <button type="button" class="finals-ref-close" id="profilePhotosClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
     <div class="finals-ref-tags profile-photos-people" id="profilePhotosPeople"></div>
     <p class="finals-ref-line" id="profilePhotosLine"></p>
@@ -1419,11 +1419,6 @@
         <button type="button" id="displayModeTalentBtn">Talent name</button>
         <button type="button" id="displayModeTitleBtn">Shoot title</button>
       </div>
-      <span class="opt-label opt-gap">New shoot guide</span>
-      <div class="opt-seg">
-        <button type="button" id="newShootGuideOnBtn">In the guide</button>
-        <button type="button" id="newShootGuideOffBtn">On the page</button>
-      </div>
       <span class="opt-label opt-gap">Daily report</span>
       <div class="opt-seg">
         <button type="button" id="dailyReportSoonBtn">Before a shoot</button>
@@ -1731,15 +1726,6 @@
     <button type="button" class="primary" id="multiDayNoticeOkBtn">got it!</button>
     <!-- Same small link as the new-shoot guide's "Don't show again". -->
     <button type="button" class="manage-link" id="multiDayNoticeHideBtn">Don't show again</button>
-  </div>
-</div>
-
-<!-- ============ NEW SHOOT GUIDE TURNED OFF ============ -->
-<div id="shootWizardOffOverlay" class="modal-overlay intro-overlay" hidden>
-  <div class="modal intro-modal">
-    <h2>Guide turned off</h2>
-    <p>New shoots will open straight to the shoot page. You can turn the guide back on anytime: tap the menu button on the Overview page, then under New shoot guide pick In the guide.</p>
-    <button type="button" class="primary" id="shootWizardOffOkBtn">got it!</button>
   </div>
 </div>
 

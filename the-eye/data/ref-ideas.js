@@ -8,7 +8,7 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addRefIdeas = function addRefIdeas(ed) {
-  Object.assign(ed, { refIdeas, refIdeaPictures });
+  Object.assign(ed, { refIdeas, refIdeaRecords, refIdeaPictures });
 
   function openRef() {
     return new Promise((done) => {
@@ -62,6 +62,17 @@ window.EyeParts.addRefIdeas = function addRefIdeas(ed) {
       const folders = new Map((Array.isArray(all) ? all : []).filter(f => f && f.id && typeof f.name === 'string').map(f => [f.id, f.name.trim()]));
       for (const idea of shown) idea.tags = await tagNames(db, idea.photoIds, folders);
       return shown;
+    } finally {
+      db.close();
+    }
+  }
+
+  // Every idea as Ref keeps it (data/idea-shoots-in.js); [] when there are none.
+  async function refIdeaRecords() {
+    const db = await openRef();
+    if (!db) return [];
+    try {
+      return db.objectStoreNames.contains('ideas') ? (await read(db, 'ideas', s => s.getAll())) || [] : [];
     } finally {
       db.close();
     }

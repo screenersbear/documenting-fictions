@@ -1,4 +1,4 @@
-// Sync between devices, part 2 of 5: the one file that talks to GitHub
+// Sync between devices, part 3 of 6: the one file that talks to GitHub
 // (Rounds' data/github.js, for every notebook). Reads and writes one file in
 // the private sync repository through GitHub's contents API, with the key
 // given once (cfg: { repo, token, device }). A file that hasn't changed since

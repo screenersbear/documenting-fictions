@@ -304,12 +304,20 @@ button. Used for a shoot's page, a guide, a board.
 - **The way back at its left (suite only, 29 Nov, 9.2):** the notebooks glyph, 28px like the marks, stroke 2, in `off`
   `#9AA3A8`, no label, centred on the row of marks and names, a 44px target; then a 1px `line` divider 36px tall,
   centred on the same row, 6px before the first section. The sections share the rest of the width.
+  In Ref every icon is the same distance from the next, the glyph included, the first and last 28px in from the edges
+  (23 Dec, Starky); the divider sits midway between the glyph and the first section.
 - **Hidden when an app has only one section.** Layouts has two since 6 Dec (Starky): LAYOUTS (three bars, its own mark) and
   INCOMING (a round dropping into a tray: the posts made from a shoot's finals in The Eye, each hand-off with LOOK THEM
   OVER). Its active mark is berry blade black and the notebook's colour.
+  Ref opens at INCOMING, its first section (Starky, 23 Dec).
   Ref has three since 7 Dec (Starky): MOOD BOARDS, INCOMING (the same tray mark: boards the other notebooks ask for, a
   yes from Rounds as a slip, ones tucked away under SET ASIDE until started; Mood boards lists only boards) and TAGS. Tags'
   parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS) fold shut with a tap on their heading, kept per device.
+  Mood boards ends with PAST SHOOTS (Starky, 23 Dec), the same fold, shut to start: boards whose shoots have all been captured.
+  USE IT AGAIN on each says what it does on a card, asks the copy's name and shoot, then opens it; sending one to a new shoot brings it back up.
+- **The Eye's Shoots groups (Starky, 23 Dec):** every group (by status, shoot date or category) folds shut with a tap on its
+  heading, the same fold as Tags, all open to start, kept per device. By status, the Delivered group's heading reads DELIVERED BUT
+  MISSING REFLECTIONS; the status itself is still Delivered everywhere else.
 - **Ref's board editor (Starky, 7 Dec):** hold a photo and drag it onto another spot to swap them (the lifted copy has a
   lift shadow, the spot under the finger a mango ring); PAGES shows every page (a blank one as a paper tile) and a held
   page drags along the strip to move it; the board's tags (from New board's sections, then the last one used) lead the
@@ -388,7 +396,8 @@ swipe on a picked photo that can't move sideways (a PDF's page) turns the page, 
 count opens NEW PAGE, the layouts first ("Like this page" first of all), then makes the page after this one. Each page has a
 round ink x on its top left corner (28px) that asks "Delete page 2?" first (Layouts' trash doesn't ask). + PHOTOS, a 56px
 ringed tile at the start of the tray (on ALL), brings photos in from the phone; they fill the page's empty spots, the rest
-wait in the tray. EXPORT asks IMAGES (a picture of each page: saved or shared on a phone, a ZIP on a computer) or PDF.
+wait in the tray. EXPORT asks IMAGES (a picture of each page) or PDF, then hands it over: on a phone, one button for the share
+sheet; on a computer (a mouse), SAVE TO COMPUTER (several images as one ZIP) with SHARE beside it (23 Dec, Starky).
 More layouts: grids with thin lines (0.05 inch), with no lines, and edge to edge with the words over the photos; they're
 in the Layout sheet and two new New board styles, THIN LINES and NO LINES, and a page is never given one on its own.
 Next-time notes show on New board's first step only: "They don't go on the board."
@@ -397,6 +406,8 @@ Next-time notes show on New board's first step only: "They don't go on the board
 opened. Under Your tags, "Found in your photos N": what Ref found in the photos, as tags of their own, most photos first.
 Deleting a tag asks what goes: JUST THE TAG (its photos stay; a found tag is taken off them and not found again) or THE TAG
 AND ITS N PHOTOS (red). Both can be undone.
+The tags that came with Starky's reference folder are among Your tags, A to Z, with no part of their own (Starky, 23 Dec), and
+one with the same name as a tag already there is one tag.
 
 **Ref asks for new photos as it opens (Live, 4 Dec, Starky):** each time Ref opens (not on a first visit, nor when another
 notebook sends it to a board), a sheet: ANYTHING NEW?, a 64px strip of the newest photos already in, how many, OPEN YOUR
@@ -492,9 +503,10 @@ then "No one, it's just for me" as a text button at the end.
   pill chips, preset from the card or their next move); WHAT DID YOU SAY? with USE YOUR <KIND> MESSAGE under it; HOW
   (picked for you once COPY AND OPEN has gone out); A NOTE FOR YOU (OPTIONAL), "Only you see this"; COPY AND OPEN (outline)
   and DONE (mango on ink). Another kind than the due one is a move of its own that still counts as keeping in touch; the
-  card stays. Today has + CONNECTION beside the count (since 20 Nov: a 40px pill, ink with mango; it was REACH OUT in
-  button type, too quiet to see): NEW CONNECTION, SOMEONE NEW first (big button, ink with mango, "Add them, then write" or
-  Add "<typed>"), then OR SOMEONE YOU KNOW over a search (rows: photo, name, "Client · last: sent photos, 2 Nov", the last
+  card stays. Today has two 40px pills under the count: + CONNECTION (filled, since 20 Nov; it was REACH OUT in
+  button type, too quiet to see) and + SOMEONE NEW (outline, 23 Dec; it was inside NEW CONNECTION). NEW CONNECTION is a
+  search over the people you know. ADD SOMEONE, wherever it opens, has a DREAM PERSON tick (onto the Dream list too) and
+  two buttons, ADD and ADD + CONNECTION (straight on to the one sheet for them). The search (rows: photo, name, "Client · last: sent photos, 2 Nov", the last
   in touch first). WHAT YOU SAID and a moment opened from DONE TODAY have their photo and name on top, a way to their
   page (20 Nov). A person's photo is cropped to 4:5 when chosen (from the menu, or a tap on it on their page), as The Eye
   crops a talent photo; the menu always has YES, LET'S SHOOT (marked once they said yes). Pulled down past the top, the
@@ -585,6 +597,9 @@ then "No one, it's just for me" as a text button at the end.
   REMINDER (its words in Options, Selects reminder; [name] and [shoot] fill in), COPY AND OPEN INSTAGRAM (COPY THE
   MESSAGE with no handle), Done. Done logs it on the shoot and, in the suite, as a moment with them in Rounds (Texted, or
   Messaged on Instagram, with what was said, counting as keeping in touch). There's no In the edit tile: the tiles went on 13 Nov.
+- **The Reflection card on a shot shoot (Live, 23 Dec):** the mark and its words, then two outline buttons side by side across
+  the card, WALK ME THROUGH IT (the helper's questions) and WRITE REFLECTION (straight to the Reflection page); one over the
+  other on a very narrow screen. No WHY and no LATER: it stays until something's written.
 - **Placing a sticker:** pick a photo, then the placing screen: the book big with the sticker on it (drag to move, pinch to
   size, twist to turn) and a sheet under it with SHAPE (Circle, Square, Card, Cut out) and EDGE (White border, Black outline)
   as segmented controls, the sticker changing as you pick; BACK and STICK IT ON. Shape and edge are chosen there, never after.
@@ -685,6 +700,23 @@ From 1100px wide, with a mouse or on an iPad on its side. Under that, everything
   `tests/e2e/wide-sample-parts.spec.mjs`, which walks the sample shoot on a wide window and compares every pane with
   the phone's screen part for part.
 
+**On a big monitor (Live, 22 Dec, Starky, with a shoot's page at 2,560px and most of the window empty: "I think it needs
+more work").** From 1680px wide, with a mouse. Every rule above still holds: each pane is one whole phone screen, its
+parts, words and buttons in the phone's order, and nothing new.
+
+- **The compact band runs edge to edge** on a shoot's page at every width (a computer's narrower windows too): it used to
+  stop with the column. The page itself fills the window, 48px at each side, from 1100px (it was held to 1120px).
+- **A shoot's front page is three columns,** 40px apart (`frontColumns` in `the-eye/components/front-split.js`): the first
+  two split where they did, and THE DETAILS with SHARE CALL SHEET are the third. When there was nothing but THE DETAILS to
+  split at, the status card stands alone at the left and the cards are the middle. The foot button stands under the
+  third. Beside its list, three from 1920px, two under that.
+- **Shoots:** a group is as wide as its shoots need, so small groups share a line, in the same order. The Overview's
+  Proofs pending and Upcoming deadlines are tiles like its Upcoming shoots (from 1100px).
+- **Rounds:** with no person open, Today shows every card side by side, each with its own DONE, LATER and WRITE TO, as it
+  does beside a person's page; YOU PROMISED and THEY PROMISED stand side by side.
+- **Ref:** a part's tags stand side by side, and the boards' covers are bigger. **Layouts:** the layouts stand side by side.
+- Code: each notebook's `styles/desktop-big.css`. Tests: `tests/e2e/wide-big.spec.mjs`.
+
 **The Mac app's own window (Live, 5 Dec, Starky: "a styled frame like the rest of my apps, not the classic mac frame").**
 His house rule for every Mac app (taste.md, "Its own window out of full screen"), in this suite's parts:
 - No Mac title bar, traffic lights or system shadow. A 1px `text` edge goes all the way round, square corners.
@@ -692,12 +724,18 @@ His house rule for every Mac app (taste.md, "Its own window out of full screen")
   glyph), in the house order: close, hide, compact (the arrow dropping into a small box), full screen. Hover fills the
   ring in `text` with the glyph in paper; each says what it does when the pointer rests on it. Then DOCUMENTING FICTIONS
   (11px Figtree 700 capitals, `.16em`), a 20px hairline and the page's name in 500 `dim` (none on the shelf).
-- Drag the bar to move the window; a double-click does what the Mac's setting says; every edge resizes.
+- Drag the bar to move the window; a double-click does what the Mac's setting says (Zoom, unless changed).
+- **Bigger without full screen (22 Dec, Starky: "the regular mac expanding options not just full screen"):** every edge
+  and corner drags (the Mac's own resizing). The window opens whole on its screen, also after a bigger monitor is gone.
+  Resting the pointer on the full screen button, or right-clicking it, opens the Mac's own kind of menu: Fill the
+  Screen (Previous Size once filled), Center, Left Half, Right Half, Full Screen. Option-click on it is Zoom, and so is
+  Window > Zoom: fill the screen, menu bar and Dock left clear, and back.
 - **The small form is the phone's layout:** narrower than 600px the window is its small form, and the compact button
   goes there (420 × 860 the first time) and back, each form keeping its own size and place. The page name leaves the
   bar when small.
 - **Full screen has no frame.** Preview windows a page opens (a PDF) keep the Mac's plain window.
-- Code: `mac/frame-rules.swift`, `mac/frame-bar.swift`, `mac/frame-window.swift`; the self-test checks it.
+- Code: `mac/frame-rules.swift`, `mac/frame-bar.swift`, `mac/frame-menu.swift`,
+  `mac/frame-window.swift`; the self-test checks it.
 
 ## 10. Motion
 

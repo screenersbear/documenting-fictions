@@ -5,6 +5,11 @@
 // line: data/who-lines.js), then anyone on Rounds' Dream list not in your
 // notebooks yet (18 Dec: pulled in as they're picked), and "No one, it's
 // just for me" at the end.
+// For an idea (Starky, 23 Dec; idea: { dream, people }, the ids it has
+// already): your Dream list comes first, brands too, someone new can be marked
+// a dream person, and there's no "No one". A dream line picked resolves
+// { dream: <its id> }, someone new { make: { name, handle, dream } }, for
+// components/idea-dream.js to save.
 // Resolves the person picked ({ id, name, instagram, tiktok, photo }),
 // 'nobody', or null when closed.
 import { openSheet } from './sheet.js';
@@ -34,11 +39,12 @@ async function photosOf(records, things) {
   return out;
 }
 
-export async function pickPerson({ picked = null } = {}) {
-  let records = await D().peopleAll();
+export async function pickPerson({ picked = null, idea = null } = {}) {
+  let records = (await D().peopleAll()).filter((r) => !idea || !idea.people.includes(r.id));
   const things = await D().thingsAll();
   const photos = await photosOf(records, things);
   const about = new Map(records.map((r) => [r.id, aboutPerson(r, D().thingsFor(r, things), D().roleOf(r, things))]));
+  const dreamHtml = '<div data-dream-list></div>';
   return new Promise((resolve) => {
     let answer = null;
     const row = (r) => {
@@ -55,13 +61,15 @@ export async function pickPerson({ picked = null } = {}) {
         <form class="form who-add" data-new hidden>
           <label class="field"><span class="field-label">Name</span><input type="text" name="name" maxlength="80" autocomplete="off" enterkeyhint="next" /></label>
           <label class="field"><span class="field-label">Instagram</span><input type="text" name="instagram" placeholder="handle" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" /></label>
+          ${idea ? '<label class="switch-row"><span>Dream person</span><input type="checkbox" class="switch" role="switch" name="dream" checked /></label>' : ''}
           <div class="sheet-actions one"><button type="submit" class="btn primary">Add them</button></div>
         </form>
         <label class="who-search">${SEARCH}<input type="search" data-find placeholder="Search people" aria-label="Search people" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" /></label>
+        ${idea ? dreamHtml : ''}
         <p class="who-recent" data-head>Recent</p>
         <div class="send-list" data-list></div>
-        <div data-dream-list></div>
-        <button type="button" class="who-nobody" data-nobody>No one, it's just for me</button>`,
+        ${idea ? '' : `${dreamHtml}
+        <button type="button" class="who-nobody" data-nobody>No one, it's just for me</button>`}`,
       onClose: () => {
         photos.forEach((u, id) => { if (u.startsWith('blob:') && (!answer || answer.id !== id)) URL.revokeObjectURL(u); });
         resolve(answer);
@@ -76,7 +84,8 @@ export async function pickPerson({ picked = null } = {}) {
       const shown = q ? peopleMatching(records, q) : recentFirst(records.map((r) => ({ record: r, ...about.get(r.id) }))).slice(0, RECENT_MOST).map((x) => x.record);
       head.hidden = !!q || !shown.length;
       list.innerHTML = shown.length ? shown.map(row).join('') : `<p class="send-lead">${q ? 'No one by that name.' : 'No one in your notebooks yet.'}</p>`;
-      const dream = dreamToAdd(readDream(localStorage), records).filter((e) => !q || e.name.toLowerCase().includes(q.toLowerCase()));
+      const all = readDream(localStorage);
+      const dream = (idea ? all.filter((e) => !idea.dream.includes(e.id)) : dreamToAdd(all, records)).filter((e) => !q || e.name.toLowerCase().includes(q.toLowerCase()));
       s.body.querySelector('[data-dream-list]').innerHTML = dream.length ? `<p class="who-recent">From your Dream list</p><div class="send-list">${dream.map((e) => `<button type="button" class="send-shoot who-pick" data-dream="${esc(e.id)}"><span class="send-thumb">${SOMEONE}</span><span class="send-words"><span class="send-name">${esc(e.name)}</span>${e.why ? `<span class="send-line">${esc(e.why)}</span>` : ''}</span></button>`).join('')}</div>` : '';
     };
     paint();
@@ -87,6 +96,7 @@ export async function pickPerson({ picked = null } = {}) {
       if (b) { pick(records.find((r) => r.id === b.dataset.person)); return; }
       if (e.target.closest('[data-nobody]')) { answer = 'nobody'; s.close(); return; }
       const fromDream = e.target.closest('[data-dream]');
+      if (fromDream && idea) { answer = { dream: fromDream.dataset.dream }; s.close(); return; }
       if (fromDream) { addFromDream(fromDream.dataset.dream).catch(console.error); return; }
       if (e.target.closest('[data-add]')) {
         s.body.querySelector('[data-add]').hidden = true;
@@ -108,6 +118,12 @@ export async function pickPerson({ picked = null } = {}) {
       e.preventDefault();
       const f = { name: e.target.elements.name.value.trim(), instagram: D().cleanHandle(e.target.elements.instagram.value) };
       if (!f.name && !f.instagram) { e.target.elements.name.focus(); return; }
+      if (idea) {
+        if (!f.name) { e.target.elements.name.focus(); return; } // Rounds keeps people by name
+        answer = { make: { name: f.name, handle: f.instagram, dream: e.target.elements.dream.checked } };
+        s.close();
+        return;
+      }
       records = await D().gatherPeople([f]);
       pick(D().findPerson(records, f));
     });

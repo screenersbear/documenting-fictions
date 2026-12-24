@@ -72,10 +72,38 @@ describe('tagsOn', () => {
   });
 });
 
+describe('nextBatchTags', () => {
+  const start = [{ name: 'My work', on: true }, { name: 'June Park', on: true }, { name: 'Rooftop', on: false }];
+  it("starts again with the shoot's own tags, however the last batch had them", () => {
+    const last = [{ name: 'My work', on: false }, { name: 'June Park', on: false }, { name: 'Rooftop', on: true }];
+    expect(ed.nextBatchTags(start, last)).toEqual(start);
+  });
+  it('keeps the ones typed for earlier batches at the end, off', () => {
+    const last = [...start, { name: 'Winter', on: true }, { name: 'Night', on: false }];
+    expect(ed.nextBatchTags(start, last)).toEqual([...start, { name: 'Winter', on: false }, { name: 'Night', on: false }]);
+    expect(last[3].on).toBe(true); // nothing changed in place
+  });
+  it('one there in another case is not added twice; no tags give none', () => {
+    expect(ed.nextBatchTags(start, [{ name: 'ROOFTOP', on: true }])).toEqual(start);
+    expect(ed.nextBatchTags([], [])).toEqual([]);
+    expect(ed.nextBatchTags([], [{ name: 'Winter', on: true }])).toEqual([{ name: 'Winter', on: false }]);
+  });
+});
+
 describe('the words', () => {
   it('says how many are picked of how many', () => {
     expect(ed.finalsLine(3, 12)).toBe('Tap the ones you want as references. 3 of 12 picked.');
     expect(ed.finalsLine(0, 1)).toBe('Tap the ones you want as references. 0 of 1 picked.');
+  });
+  it('once some have gone, says how many and counts the ones left', () => {
+    expect(ed.finalsLine(0, 12, 4)).toBe('4 sent. Tap the next ones and pick their tags. 0 of 8 picked.');
+    expect(ed.finalsLine(1, 2, 1)).toBe('1 sent. Tap the next ones and pick their tags. 1 of 1 picked.');
+    expect(ed.finalsLine(2, 3, 0)).toBe('Tap the ones you want as references. 2 of 3 picked.');
+  });
+  it('NOT NOW until a batch has gone, then DONE', () => {
+    expect(ed.finalsLaterWords(0)).toBe('Not now');
+    expect(ed.finalsLaterWords(1)).toBe('Done');
+    expect(ed.finalsLaterWords(40)).toBe('Done');
   });
   it('the button says how many go', () => {
     expect(ed.sendFinalsWords(3)).toBe('Send 3 to Ref');

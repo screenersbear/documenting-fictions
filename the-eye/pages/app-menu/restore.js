@@ -76,6 +76,7 @@ window.EyeParts.addAppMenuRestore = function addAppMenuRestore(ed) {
       dismissedTalentKeys: Array.isArray(saved.dismissedTalentKeys) ? saved.dismissedTalentKeys : [],
       dismissedLightingSetupKeys: Array.isArray(saved.dismissedLightingSetupKeys) ? saved.dismissedLightingSetupKeys : [],
       photographer: ed.normalizePhotographer(saved.photographer),
+      ideaShoots: Array.isArray(saved.ideaShoots) ? saved.ideaShoots : [],
     };
     ed.saveState();
     ed.applyAppColor(ed.state.presentation.color);

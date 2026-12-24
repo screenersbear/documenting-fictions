@@ -65,13 +65,18 @@ test("finals added in The Eye: pick, tag and send them to Ref, where they come i
   await sheet.locator('#finalsRefNew').press('Enter');
   await expect(sheet.locator('.finals-ref-tag[aria-pressed="true"]')).toHaveText(['My work', 'June Park', 'Golden hour', 'Winter']);
   await sheet.locator('#finalsRefSend').click();
-  await expect(sheet).toBeHidden();
-  await expect(page.locator('#toast')).toContainText('1 going to Ref. They come in when Ref opens.');
+  await expect(sheet.locator('#finalsRefLater')).toHaveText('Done');
+  await expect.poll(() => finalsLinks(page).then((ls) => ls.length)).toBe(1);
   const [l] = await finalsLinks(page);
   expect(l).toMatchObject({ fromApp: 'the-eye', fromId: 'p1', title: 'Rooftop portraits', count: 1, tags: ['My work', 'June Park', 'Golden hour', 'Winter'], importedAt: null });
   expect((await page.evaluate((id) => window.DFData.linkPictures(id), l.id)).photos).toHaveLength(1);
-  // Then New profile photo? for June Park, whose tag went with them (tests/e2e/eye-profile-photos).
+  await expect(page.locator('#toast')).toBeHidden(); // not over the tags while there's more to send
+  await sheet.locator('#finalsRefLater').click();
+  await expect(sheet).toBeHidden();
+  await expect(page.locator('#toast')).toContainText('1 going to Ref. They come in when Ref opens.');
+  // Then New profile picture? for June Park (tests/e2e/eye-profile-photos).
   await expect(page.locator('#profilePhotosOverlay')).toBeVisible();
+  await page.waitForTimeout(450); // the sheet takes no taps in its first moment
   await page.locator('#profilePhotosDone').click();
   await expect(page.locator('#profilePhotosOverlay')).toBeHidden();
 
@@ -116,12 +121,74 @@ test("NOT NOW sends nothing; outside the suite the sheet never shows", async ({ 
   await sheet.locator('#finalsRefLater').click();
   await expect(sheet).toBeHidden();
   expect(await finalsLinks(page)).toEqual([]);
-  await page.locator('#profilePhotosClose').click(); // New profile photo? follows (tests/e2e/eye-profile-photos)
+  await expect(page.locator('#profilePhotosOverlay')).toBeVisible();
+  await page.waitForTimeout(450); // the sheet takes no taps in its first moment
+  await page.locator('#profilePhotosClose').click(); // New profile picture? follows (tests/e2e/eye-profile-photos)
   // The Eye on its own (no shelf around it): no Ref to send to.
   await page.evaluate(() => { window.DF_SUITE = null; });
   await page.locator('#finalImagesFileInput').setInputFiles((await photos(page)).slice(1));
   await expect(page.locator('#finalImagesGrid .moodboard-thumb')).toHaveCount(2);
   await page.waitForTimeout(400);
   await expect(sheet).toBeHidden();
+  await ctx.close();
+});
+
+// Starky, 23 Dec: "allow you to do so in batches so that you dont only send a
+// few and then it closes out because some of them might go in different
+// categories".
+test('finals go to Ref in batches, each under its own tags, and the sheet closes when all have gone', async ({ browser }, testInfo) => {
+  const { ctx, page, problems } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
+  await ctx.addInitScript(seed);
+  await page.goto('/the-eye/?shoot=p1');
+  await page.locator('#shootFront [data-page="postShootHeading"]').first().click();
+  await page.locator('#finalImagesFileInput').setInputFiles([...await photos(page), ...await photos(page)]);
+  const sheet = page.locator('#finalsRefOverlay');
+  const on = sheet.locator('.finals-ref-tag[aria-pressed="true"]');
+  await sheet.locator('[data-pick="0"]').click();
+  await sheet.locator('[data-pick="2"]').click();
+  await sheet.locator('[data-add-tag]').click();
+  await sheet.locator('#finalsRefNew').fill('Winter');
+  await sheet.locator('#finalsRefNew').press('Enter');
+  await sheet.locator('#finalsRefSend').click();
+  // Still open: the two sent can't be picked again, and the tags start over.
+  await expect(sheet.locator('#finalsRefLine')).toHaveText('2 sent. Tap the next ones and pick their tags. 0 of 2 picked.');
+  await expect(sheet.locator('.finals-ref-sent')).toHaveCount(2);
+  await expect(sheet.locator('[data-pick]')).toHaveCount(2);
+  await expect(sheet.locator('#finalsRefSend')).toBeDisabled();
+  await expect(on).toHaveText(['My work', 'Headshot', 'June Park']);
+  await expect(sheet.locator('.finals-ref-tag', { hasText: 'Winter' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#profilePhotosOverlay')).toBeHidden();
+  // The second batch, under other tags. All have gone: on to the question.
+  await sheet.locator('[data-pick="1"]').click();
+  await sheet.locator('[data-pick="3"]').click();
+  await sheet.locator('.finals-ref-tag', { hasText: 'Headshot' }).click();
+  await sheet.locator('.finals-ref-tag', { hasText: 'Golden hour' }).click();
+  await sheet.locator('#finalsRefSend').click();
+  await expect(sheet).toBeHidden();
+  await expect(page.locator('#toast')).toContainText('4 going to Ref.');
+  await expect(page.locator('#profilePhotosOverlay')).toBeVisible();
+  const links = (await finalsLinks(page)).map((l) => [l.count, l.tags.join(', ')]).sort();
+  expect(links).toEqual([[2, 'My work, Headshot, June Park, Winter'], [2, 'My work, June Park, Golden hour']]);
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+test("a batch that couldn't be saved can be sent again", async ({ browser }, testInfo) => {
+  const { ctx, page } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
+  await ctx.addInitScript(seed);
+  await page.goto('/the-eye/?shoot=p1');
+  await page.locator('#shootFront [data-page="postShootHeading"]').first().click();
+  await page.locator('#finalImagesFileInput').setInputFiles((await photos(page)).slice(0, 1));
+  const sheet = page.locator('#finalsRefOverlay');
+  await sheet.locator('[data-pick="0"]').click();
+  await page.evaluate(() => { const d = window.DFData; const save = d.saveLink; d.saveLink = () => { d.saveLink = save; return Promise.reject(new Error('full')); }; });
+  await sheet.locator('#finalsRefSend').click();
+  await expect(page.locator('#toast')).toContainText("The finals couldn't be sent to Ref");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('#finalsRefLater')).toHaveText('Not now');
+  await sheet.locator('[data-pick="0"]').click();
+  await sheet.locator('#finalsRefSend').click();
+  await expect(sheet).toBeHidden();
+  expect(await finalsLinks(page)).toHaveLength(1);
   await ctx.close();
 });

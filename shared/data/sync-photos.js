@@ -1,4 +1,4 @@
-// Sync between devices, part 5 of 5: pictures. The words travel in one file
+// Sync between devices, part 6 of 6: pictures. The words travel in one file
 // per notebook (sync-run.js); each photo travels on its own, once, as
 // <folder>/<id>.jpg in the private sync repository. A photo never changes
 // after it's added, so each device sends each of its photos once and fetches

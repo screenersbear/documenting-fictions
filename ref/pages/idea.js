@@ -3,10 +3,10 @@
 // photos that inspire it, from the phone (into the library and tagged, or
 // just this idea), the shoots in The Eye it was tried on and the finals there
 // that show it, and START A BOARD, a mood board made of its photos. Who it's
-// for, from the Dream list: components/idea-dream.js.
+// for, someone you know, dream of or just met: components/idea-dream.js.
 import * as db from '../data/db.js';
 import { photoById, thumbUrl } from '../data/library.js';
-import { KINDS, cleanIdea, withPhotos, withoutPhoto, withBoard, triedOn, finalsKey, examplesOf } from '../data/ideas.js';
+import { KINDS, cleanIdea, withPhotos, withoutPhoto, withBoard, ownShoot, triedOn, finalsKey, examplesOf } from '../data/ideas.js';
 import { readEyePhotos, wholeList } from '../data/eye-faces.js';
 import { paginate } from '../data/templates.js';
 import { withNewFonts } from '../data/board-fonts.js';
@@ -34,6 +34,15 @@ export async function ideaScreen(view, id) {
   const { shoots, name } = eyeShoots();
   const tried = triedOn(idea.id, shoots, name);
   const boardNames = new Map((await db.listBoards()).map((b) => [b.id, b.name]));
+  // Its own shoot in The Eye, or that it's on its way there.
+  const shootLine = () => {
+    const d = window.DFData;
+    if (!d || !d.inSuite()) return '';
+    const s = ownShoot(idea, shoots);
+    if (s) return `<p class="idea-boards idea-shoot">Its shoot in The Eye: <a href="${esc(d.notebookUrl('the-eye', { shoot: s.id }))}">${esc(name(s))}</a></p>`;
+    const had = idea.shootId || (d.eyeState()?.ideaShoots || []).includes(idea.id);
+    return idea.putAway || had || tried.length ? '' : '<p class="idea-boards idea-shoot">It becomes an Idea shoot in The Eye the next time you open it.</p>';
+  };
   const save = async (fields) => { idea = cleanIdea(await db.saveIdea({ ...idea, ...fields })); return idea; };
 
   const draw = () => {
@@ -61,6 +70,7 @@ export async function ideaScreen(view, id) {
             <button type="button" class="big-btn big-btn-line" data-start-board ${photos.length ? '' : 'disabled'}><span class="big-btn-plus" aria-hidden="true">${ICONS.plus}</span><span class="big-btn-words"><b>Start a board</b><span>a mood board of these photos</span></span></button>
           </div>
           ${boards.length ? `<p class="idea-boards">Boards from it: ${boards.map((b) => `<a href="#/board/${encodeURIComponent(b)}">${esc(boardNames.get(b))}</a>`).join(', ')}</p>` : ''}
+          ${shootLine()}
           <div class="list-head"><h2>Tried <span>${tried.length}</span></h2></div>
           <div class="list-rule"></div>
           ${tried.length ? `<ul class="idea-tried">${tried.map((t) => `<li><span class="idea-tried-row"><span>${esc(t.name)}</span><span class="idea-when">${esc(t.at ? shortDate(t.at) : '')}</span></span>${t.how ? `<span class="idea-how">${esc(t.how)}</span>` : ''}</li>`).join('')}</ul>`

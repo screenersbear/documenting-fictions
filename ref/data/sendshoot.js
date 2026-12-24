@@ -10,7 +10,7 @@
 // (one started from a yes in Rounds) carries the client along, so a new
 // shoot made from it in The Eye has them as its talent.
 import * as db from './db.js';
-import { photoById, thumbUrl } from './library.js';
+import { photoById, thumbUrl, readyThumb } from './library.js';
 import { pageToCanvas } from '../components/board-page.js';
 import { pageSize } from './page-size.js';
 import { openSheet } from '../components/sheet.js';
@@ -20,6 +20,8 @@ import { pickBoard } from '../components/board-picker.js';
 import { toast, hideToast } from '../components/toast.js';
 import { esc, canvasToBlob, shortDate } from '../components/util.js';
 import { boardClient } from './client-board.js';
+import { pastBoardIds } from './past-boards.js';
+import { eyeShoots } from './eye-shoots.js';
 
 const D = window.DFData;
 const LONG_EDGE = 1600;      // each page picture, on its longer side
@@ -49,7 +51,7 @@ function drawCrop(ctx, img, x, y, w, h) {
 }
 // The cover: up to four of the board's photos together, else its first page.
 async function drawCover(board, firstPage) {
-  const imgs = (await Promise.all(photoIds(board).slice(0, 4).map((id) => loadImage(thumbUrl(photoById(id)))))).filter(Boolean);
+  const imgs = (await Promise.all(photoIds(board).slice(0, 4).map(async (id) => loadImage(await readyThumb(photoById(id)))))).filter(Boolean);
   const c = document.createElement('canvas');
   c.width = c.height = COVER;
   const ctx = c.getContext('2d');
@@ -84,12 +86,7 @@ export async function drawBoard(board, say) {
   };
 }
 
-// ---------- The Eye's shoots, read from where it keeps them ----------
-function eyeShoots() {
-  const st = D.eyeState();
-  if (!st || !Array.isArray(st.shoots)) return { shoots: [], mode: null };
-  return { shoots: st.shoots.filter((s) => s && s.id), mode: st.titleDisplayMode };
-}
+// ---------- The Eye's shoots (data/eye-shoots.js) ----------
 const dateOf = (ymd) => { const [y, m, d] = String(ymd).split('-').map(Number); return new Date(y, m - 1, d); };
 // As The Eye says it: Thu 26 Nov (and the year when it isn't this one).
 function shootDay(ymd) {
@@ -111,6 +108,8 @@ function upcomingShoots() {
       return { id: s.id, name, other: other !== name ? other : '', date: s.date || '', status: STATUS[s.status || 'prospect'], photo: s.projectPhoto || '' };
     });
 }
+// The same, as rows for a sheet; null when boards don't go to shoots here.
+export const shootRows = () => (D && D.inSuite() ? upcomingShoots().map((s) => ({ id: s.id, name: s.name, photo: s.photo, line: [shootDay(s.date), s.status].join(' · ') })) : null);
 // The shoots each board is on, by name: { boardId: ['Ana Rivera', ...] }. Shoots since deleted are left out.
 export async function boardShoots() {
   if (!D || !D.inSuite()) return {};
@@ -122,6 +121,11 @@ export async function boardShoots() {
     if (s) (out[l.fromId] = out[l.fromId] || []).push(D.eyeShootName(s, mode));
   }
   return out;
+}
+// The ids of the boards whose shoots have all been captured (data/past-boards.js).
+export async function pastBoards() {
+  if (!D || !D.inSuite()) return new Set();
+  return pastBoardIds(eyeShoots().shoots, await D.linksWhere({ fromApp: 'ref', toApp: 'the-eye', type: 'moodboard' }));
 }
 
 // ---------- Send to shoot ----------
@@ -159,7 +163,7 @@ export async function sendToShoot(board) {
 
 // The board drawn and put on a shoot (key: the shoot's id, or '+new' for
 // a shoot The Eye makes from it). The link saved, or null if it couldn't be.
-async function sendTo(board, key) {
+export async function sendTo(board, key) {
   let drawn;
   try {
     drawn = await drawBoard(board, (i) => toast(`Getting page ${i + 1} of ${board.pages.length} ready`, { ms: 60000 }));
@@ -235,6 +239,10 @@ export function keepUp(boardId) {
   running = running.then(() => catchUp(boardId)).catch((e) => console.error(e));
   return running;
 }
+async function photosAreHere(board) {
+  for (const id of photoIds(board)) if (!(await db.getFile(id))) return false;
+  return true;
+}
 async function catchUp(boardId) {
   const live = (await D.linksWhere({ fromApp: 'ref', toApp: 'the-eye', type: 'moodboard' }))
     .filter((l) => !l.frozenAt && !l.importedAt && !l.pending && (!boardId || l.fromId === boardId));
@@ -243,6 +251,7 @@ async function catchUp(boardId) {
     const board = await db.getBoard(l.fromId);
     if (!board || !board.pages.length) continue; // deleted in Ref: the shoot keeps the last pictures
     if (l.drawnOf ? l.drawnOf === boardKey(board) : l.drawnAt && board.updatedAt <= l.drawnAt) continue;
+    if (!(await photosAreHere(board))) continue; // still coming from the other device, which drew it with them
     if (!drawnFor.has(board.id)) drawnFor.set(board.id, await drawBoard(board));
     const drawn = drawnFor.get(board.id);
     const now = await D.getLink(l.id); // The Eye may have frozen or dropped it meanwhile

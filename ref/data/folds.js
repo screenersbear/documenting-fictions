@@ -28,3 +28,17 @@ export function toggleFold(key, store = globalThis.localStorage) {
   try { store.setItem(FOLDS_KEY, JSON.stringify(next)); } catch {}
   return next;
 }
+
+// Past shoots on Mood boards (data/past-boards.js) starts folded shut, so
+// what's kept is that it's open.
+export const PAST_KEY = 'ref-past-open';
+export function pastOpen(store = globalThis.localStorage) {
+  try { return store.getItem(PAST_KEY) === '1'; } catch { return false; }
+}
+
+// Opens or folds Past shoots and keeps it; true when it's open now.
+export function togglePast(store = globalThis.localStorage) {
+  const open = !pastOpen(store);
+  try { store.setItem(PAST_KEY, open ? '1' : '0'); } catch {}
+  return open;
+}

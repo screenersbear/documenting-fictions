@@ -11,14 +11,16 @@ its own file or folder in it:
 | `the-eye/photos.json`, `the-eye/photos/<name>.jpg` | The Eye's photos: covers, talent, mood boards, finals, Reflections pictures (Starky, 2026-12-04) | `the-eye/data/photo-sync.js` |
 | `the-eye/inbox.json`, `the-eye/inbox/<file>` | Notes from Claude for The Eye's shoots (below); Claude writes, The Eye takes handled ones off | `the-eye/data/claude-inbox-sync.js` |
 | `ref/ref.json`, `ref/photos/<id>.jpg` | Ref: the mood boards and the photos on them | `ref/data/sync.js` |
+| `ref/library.json`, and the tag `ref-library-1` (`packs/NNNN.bin`) | Ref: the references brought in from Starky's reference folder, whole: photos, tags and favorites in the file, pictures in the packs (Starky, 2026-12-23) | `ref/data/reference-shape.js`, `reference-packs.js`, `reference-fetch.js` |
 | `layouts/layouts.json`, `layouts/photos/<id>.jpg` | Layouts: the drafts and the photos placed in them | `contact-sheet/data/sync.js` |
+| `links/boards.json`, `links/photos/<name>.jpg` | Which Ref board is on which shoot in The Eye, and its pages as pictures (Starky, 2026-12-23) | `shared/data/sync-links.js`, run by Ref and The Eye |
 | (later) `stkrs/scraps/` | STKRS | moved from `bandwagon-scraps` once the rest is proven |
 
 ## The shared sync (`shared/data/sync-*.js`, `window.DFSync`)
 
 1. `sync-merge.js` puts two copies together, record by record against the copy both sides last agreed on. A change on
-   one side is taken; changes on both in different fields are both kept; the same field changed on both keeps this
-   device's (a device joining for the first time takes the synced copy's instead). Nothing changed on one side and
+   one side is taken; changes on both in different fields are both kept; the same field changed on both keeps
+   the most recent change (see below; a device joining for the first time takes the synced copy's instead). Nothing changed on one side and
    gone on the other goes; changed on one side and gone on the other stays.
 2. `sync-github.js` reads and writes one file through GitHub's contents API. A look at a file that hasn't changed is
    answered "not modified", which costs nothing against GitHub's limits.
@@ -40,6 +42,43 @@ its own file or folder in it:
    writing the file back and forth over the order alone (2026-12-12).
 7. Layouts shows on each layout's row how many of its photos are still moving: "8 photos on their way" (in its boxes,
    not on this device yet) or "3 still sending" (here, not in the repository yet). It's gone once they've all moved.
+
+### Always loading, and the most recent change wins (Starky, 2026-12-22)
+
+Starky: "just load whenever either one is open? changes overriden by the most recent ones if they overlap?"
+
+- **Nothing has to be closed first.** Every turn runs whatever is open on screen, and what's changed here always goes
+  out. Only taking something in can wait: for a popup or sheet, a box being typed in, or a hand on the very page it would
+  change (`quietFor` in `sync-run.js`). The Eye's open shoot is filled in again in its place
+  (`the-eye/pages/shoot/shoot-refresh.js`), its photos too; an open layout or board is drawn again on the slide or page it
+  was on. Before, The Eye's photos waited for the shoot's page to close, and Ref and Layouts stopped altogether.
+- **The most recent change wins** when two devices changed the same field. `sync-times.js` dates each change when it's made,
+  connection or not, and the synced file carries the times as `edited`. A file without them (an older copy of the app, or
+  one put in by hand) counts as changed at its `savedAt`. Changing something and deleting it on the other device keeps
+  the change; in Rounds, whichever was last. Rounds no longer asks ("Changed on two devices" is gone).
+- **Rows of photos are put together photo by photo** (finals, mood boards, Reflections pictures): added on two devices at
+  once, both batches stay. A cover or a talent's photo is one photo, so the newest takes its place.
+- **An open page never saves an old copy over a newer one**: something saved while GitHub was answering is put together
+  again, not written over, and Ref's board is only saved on leaving when it was changed.
+- Each notebook loads its own things while it's the one open; the shelf itself doesn't sync.
+
+### Boards on shoots (Starky, 2026-12-23)
+
+Until 23 Dec the boards and the shoots synced, but not which board was on which shoot: on the Mac a captured shoot's
+board said "Start a shoot for them" instead of moving to Past shoots, and a shoot's page didn't show a board sent on the
+phone. Now those links travel too (`sync-links.js`): one record a board and shoot, named for the two, so both devices
+putting the same board on the same shoot is still one. A link still waiting for The Eye to make its shoot stays on its
+device until it's made. Its pages travel as pictures named by what's in them, so a page that didn't change isn't sent again.
+Ref also looks at The Eye's synced file (`ref/data/eye-shoots.js`), so a shoot captured on the phone counts in Ref on
+the Mac before The Eye is opened there. It only looks; The Eye takes its own changes in.
+
+### Ideas in Ref are Idea shoots in The Eye (Starky, 2026-12-23)
+
+Each idea in Ref becomes one shoot with the Idea status the next time The Eye opens, after its first sync turn there (so a
+shoot another device already filled in is never written over). Its id is `idea-<idea id>` and it carries `refIdeaId`, so
+two devices make one shoot between them; the setting `ideaShoots` lists the ideas that have had theirs, so a deleted shoot
+stays deleted. After that each is edited on its own. The other way happened once: Idea shoots made before 24 December came
+into Ref as `shoot-<shoot id>`, with `shootId` naming the shoot, which stayed in The Eye.
 
 ### How fast, and GitHub's limits (Starky, 2026-12-10: "I want to speed up everything")
 
@@ -78,15 +117,22 @@ without those files they just don't sync. Rounds' sync does nothing without a ke
 a public build drops the `startAutoSync` line in `rounds/app.js` along with its files. Leaving sync out is a change
 to make when the public build is made, not now.
 
+**The references are the one exception (Starky, 2026-12-23).** Photos marked `from: 'references'` sync whole, on a board or
+not: "add it to the ref app here and have that sync to my phone as everything else does". Their pictures (960 px) come many to
+a pack, three packs a turn, from a tag instead of `main`, so the Mac's copy of the repository doesn't download them; they're
+kept in a database of their own (`ref-references`), out of the backup files, since they can always be fetched again. More
+references go in a new tag (`ref-library-2`), named in each photo's `pack`. A device's own tag
+with the same name as one of theirs joins it (`ref/data/same-tags.js`); its own photos in it still stay on that device.
+Everything below is about every other photo.
+
 Starky's pick for Ref and Layouts (2026-12-03): **the boards and drafts with the photos in them, never the library.**
 A Ref photo travels only while it's on a board, without its folders or favorite; sync never takes a photo out of a
 library. A Layouts photo travels only while it's in a frame, at its editing size (1600 px), and the rest of each tray
 stays on its device; full-size exports are best made where the photos were added. Videos don't travel.
 
 A notebook hands over `{ app, file, stores, read(), apply(data), fresh() }`. The Eye's are in
-`the-eye/components/sync-shape.js` (its shoots, projects, Reflections entries, frameworks and single settings) and `the-eye/data/sync.js` (takes changes in the way a pull to refresh does, and waits while a popup is open or
-a box on screen has the cursor; with only a shoot's page open its words still go and come, except a pull that
-changes that shoot, and its photos wait for the page to close). Its photos go after the words in a file of their own, so an older copy of The Eye can't write
+`the-eye/components/sync-shape.js` (its shoots, projects, Reflections entries, frameworks and single settings) and `the-eye/data/sync.js` (takes changes in the way a pull to refresh does, once no popup is open and no box outside the shoot's page has the
+cursor; a change to the shoot whose page is open waits until nothing on it is unsaved, then the page shows it). Its photos go after the words in a file of their own, so an older copy of The Eye can't write
 over them: `the-eye/components/sync-images.js` turns each row of photos into small items named by what's in each
 picture, and `the-eye/data/photo-sync.js` writes a row from another device once all its pictures have come.
 

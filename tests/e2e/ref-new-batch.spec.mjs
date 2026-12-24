@@ -138,6 +138,13 @@ test("Don't ask turns it off, and Options turns it back on", async ({ browser },
   await ctx.close();
 });
 
+test('asks when Ref opens on its own, at Incoming (Starky, 23 Dec)', async ({ browser }, testInfo) => {
+  const { ctx, page } = await opened(browser, testInfo, '/ref/');
+  await expect(sheetCalled(page, 'Anything new?')).toBeVisible({ timeout: 5000 });
+  await expect(page).toHaveURL(/#\/incoming$/);
+  await ctx.close();
+});
+
 test('stays away on a first visit and when The Eye opens a board', async ({ browser }, testInfo) => {
   const first = await freshPage(browser, testInfo, '/ref/');
   await expect(first.page.locator('.sheet').first()).toBeVisible({ timeout: 5000 });

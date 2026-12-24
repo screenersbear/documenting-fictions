@@ -12,6 +12,8 @@
 .sheet-message { margin: 0 0 8px; font: 400 17px/24px var(--ui); }
 .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
 .sheet-actions.one { grid-template-columns: 1fr; }
+.sheet-actions.add-actions { grid-template-columns: 2fr 3fr; } /* ADD, and ADD + CONNECTION on one line */
+.add-actions .btn { padding: 0 8px; white-space: nowrap; }
 .intro-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 8px;
   font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; }

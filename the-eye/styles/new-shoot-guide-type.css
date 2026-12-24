@@ -10,6 +10,9 @@
 #shootForm #shootWizardBody :is(.status-swatch-label, .talents-section > .team-question, .aspect-ratio-field-label) {
   font-family: var(--head); font-size: 20px; line-height: 28px; text-transform: uppercase; letter-spacing: .06em; color: var(--text); text-shadow: none;
 }
+/* Its names keep their one weight (notebook-pages.css makes the page's own names bold). */
+#shootForm #shootWizardBody label:not(.checkbox-row, .tag-check):not(#df-x),
+#shootForm #shootWizardBody :is(.status-swatch-label, .aspect-ratio-field-label):not(#df-x) { font-weight: 400 !important; }
 /* Side by side, a name that wraps (START TIME on a small phone) mustn't push
    its box below its neighbour's: the pairs line up at the bottom. */
 #shootForm #shootWizardBody .time-range-row { align-items: flex-end; }

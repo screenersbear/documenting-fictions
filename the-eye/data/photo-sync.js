@@ -56,11 +56,22 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
       for (const k of keys) if (!kept || d.all || !has(index, k)) todo.add(k);
       checkedKeys = true;
     }
+    const waiting = (await P().getMeta(WAITING, {})) || {};
+    let joined = false;
     for (const k of todo) {
       const items = ed.itemsOf(await ed.idbGetImages(k));
+      // Changed here while the other device's copy of the row still waits for
+      // its pictures: put together, or writing that copy would drop what was
+      // just added here (22 Dec).
+      if (has(waiting, k) && !P().same(items, index[k] || [])) {
+        waiting[k] = ed.onePhotoKey(k) ? items : ed.joinItems(index[k], items, waiting[k], P().same);
+        if (!waiting[k].length) delete waiting[k];
+        joined = true;
+      }
       if (items.length) index[k] = items;
       else delete index[k];
     }
+    if (joined) await P().setMeta(WAITING, waiting);
     await P().setMeta(INDEX, index);
     const after = loadDirty();
     for (const k of todo) delete after.keys[k];
@@ -68,9 +79,20 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
     saveDirty(after);
   }
 
+  // Whether a row was written here since this turn read it: the next turn
+  // reads it again before anything is written over it.
+  const changedSince = (key) => { const d = loadDirty(); return d.all || has(d.keys, key); };
+
   // Rows waiting for pictures, written as soon as their pictures are all
-  // here. The keys written (to draw again).
+  // here (and nothing open on screen is in the way: then they wait, held).
+  // The keys written (to draw again).
+  let held = true; // some may have been left waiting when the app last closed
   async function writeWaiting(waiting, pics) {
+    held = ed.photosHoldOff(document);
+    if (held) {
+      await P().setMeta(WAITING, waiting);
+      return [];
+    }
     const places = ed.picPlaces(index);
     const rows = new Map();
     const b64 = {};
@@ -86,6 +108,7 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
     for (const [key, items] of Object.entries(waiting)) {
       const images = ed.rowImages(items, h => b64[h]);
       if (!images) continue;
+      if (changedSince(key) || ed.photosHoldOff(document)) { held = true; continue; }
       await ed.idbSetImages(key, images);
       index[key] = items;
       delete waiting[key];
@@ -107,9 +130,15 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
     stores: ['images'],
     read: async () => ({ images: ed.imageRecords(index, await P().getMeta(WAITING, {})) }),
     fresh: () => !Object.keys(index).length,
+    // A row changed on both devices: photo by photo (a cover or a talent's
+    // photo is one photo, so the newest takes its place).
+    join: (store, key, field, b, mine, theirs) => (field === 'items' && !ed.onePhotoKey(key) ? ed.joinItems(b, mine, theirs, P().same) : undefined),
     apply: async (data) => {
       const waiting = (await P().getMeta(WAITING, {})) || {};
       const c = ed.imageChanges({ ...index, ...waiting }, data.images, P().same);
+      if ([...c.gone, ...c.put.map(r => r.id)].some(changedSince) || (c.gone.length && ed.photosHoldOff(document))) {
+        throw new (P().SyncError)('Waiting for you to finish. It syncs again in a few seconds.', 'busy');
+      }
       for (const key of c.gone) {
         delete waiting[key];
         if (has(index, key)) { await ed.idbDeleteImages(key); delete index[key]; changed.push(key); }
@@ -147,6 +176,7 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
       (s.talents || []).forEach(t => { if (t.id && gone.has(ed.talentPhotoKey(s.id, t.id))) t.photo = ''; });
     });
     ed.renderAll();
+    ed.refreshOpenPhotos(keys).catch(() => {});
     ed.hydratePhotos().then(filled => { if (filled) ed.renderAll(); }).catch(() => {});
   }
 
@@ -160,7 +190,7 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
     if (r.off) return false;
     const moved = await window.DFSync.movePhotos(pics);
     ed.photosLeft = !!moved.more; // pictures still to move: data/sync.js runs again at once
-    if (moved.got) changed.push(...(await writeWaiting((await P().getMeta(WAITING, {})) || {}, (await P().getMeta(PICS, {})) || {})));
+    if (moved.got || held) changed.push(...(await writeWaiting((await P().getMeta(WAITING, {})) || {}, (await P().getMeta(PICS, {})) || {})));
     if (changed.length) drawChanged(changed);
     return changed.length > 0;
   }

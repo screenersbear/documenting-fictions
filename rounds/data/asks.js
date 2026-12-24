@@ -7,19 +7,23 @@
 // shelf's ADD A NOTE, a row's how and note changed, and a note on its own
 // deleted (a reminder was a note then too). The shelf's Met someone new
 // (18 Dec): someone new, with what they do and, if one was taken, their photo
-// (the link's picture). Each ask is taken once.
+// (the link's picture). Someone new from an idea in Ref (23 Dec): the same,
+// and, marked a dream person, on the Dream list too. Each ask is taken once.
 import { listPeople, savePerson, listMoves, logMove, dropMove, savePhoto } from './db.js';
 import { markDone, newPerson } from './person.js';
 import { cleanHandle } from './contact.js';
 import { withHowNote, noteLine, NOTE_HOWS_KEPT, HOWS, NOTE_KIND } from './done-notes.js';
 import { momentLine, afterMoment } from './moments.js';
 import { dayOf, isDay, shortDay } from './dates.js';
+import { putEntry } from './dream.js';
+import { getDream, saveDream } from './dream-store.js';
 import { uuid } from '../components/util.js';
 
 // Someone met, from the shelf's quick add: new in Rounds (in New), or, when
 // Rounds has them by that name already, what was missing filled in. What
 // they do goes in their note; the day met where they're from. { person,
-// photo: true when it's someone new, whose photo comes with the ask }.
+// photo: true when it's someone new, whose photo comes with the ask }. From
+// Ref they may not have been met, and a dream person has no move to make yet.
 function metSomeone(a, people, today) {
   const name = typeof a.name === 'string' ? a.name.trim() : '';
   if (!name || !a.personId || people.some((p) => p.id === a.personId)) return null;
@@ -31,12 +35,23 @@ function metSomeone(a, people, today) {
     return filled.instagram === same.instagram && filled.note === same.note ? null : { person: filled, photo: false };
   }
   const met = isDay(a.met) ? a.met : today;
-  return { person: newPerson({ id: a.personId, name, instagram: handle, note: roles, where: `Met ${shortDay(met)}`, group: 'new', source: 'shelf' }, today), photo: true };
+  const fromRef = a.from === 'ref';
+  return { person: newPerson({ id: a.personId, name, instagram: handle, note: roles, where: fromRef ? 'From an idea in Ref' : `Met ${shortDay(met)}`, group: 'new', source: fromRef ? 'ref' : 'shelf', ...(a.dreamId ? { next: null } : {}) }, today), photo: true };
+}
+
+// Their line on the Dream list, when the ask marks them a dream person: tied
+// to them in Rounds (the one already there by that name, if any), or null.
+function dreamLine(a, people) {
+  const name = typeof a.name === 'string' ? a.name.trim() : '';
+  if (!name || !a.personId || typeof a.dreamId !== 'string' || !a.dreamId) return null;
+  const same = people.find((p) => !p.letGo && p.name.trim().toLowerCase() === name.toLowerCase());
+  return { id: a.dreamId, name, kind: 'person', why: '', idea: '', personId: same ? same.id : a.personId };
 }
 
 // One ask, worked out: { person (changed, or null), put (a line to save, or
 // null), drop (a line id to take out, or ''), photo (true: the ask's picture
-// is their photo) }. Nothing to do: all empty.
+// is their photo), dream (a line for the Dream list, only when there's one) }.
+// Nothing to do: all empty.
 export function askResult(ask, people, lines, today, makeId, now) {
   const none = { person: null, put: null, drop: '' };
   const a = ask && typeof ask === 'object' ? ask : {};
@@ -58,7 +73,8 @@ export function askResult(ask, people, lines, today, makeId, now) {
   }
   if (a.do === 'add') {
     const met = metSomeone(a, people, today);
-    return met ? { ...none, person: met.person, photo: met.photo } : none;
+    const dream = dreamLine(a, people);
+    return { ...none, ...(met ? { person: met.person, photo: met.photo } : {}), ...(dream ? { dream } : {}) };
   }
   if (a.do === 'edit' && line) return { ...none, put: withHowNote(line, { how: a.how, note: a.note, said: line.said }, line.kind === NOTE_KIND ? NOTE_HOWS_KEPT : HOWS) };
   if (a.do === 'drop' && line && line.kind === NOTE_KIND) return { ...none, drop: line.id };
@@ -86,7 +102,8 @@ export async function takeAsks() {
     }
     if (r.put) { await logMove(r.put); lines = [...lines.filter((l) => l.id !== r.put.id), r.put]; }
     if (r.drop) { await dropMove(r.drop); lines = lines.filter((l) => l.id !== r.drop); }
-    if (r.person || r.put || r.drop) did++;
+    if (r.dream) await saveDream(putEntry(await getDream(), r.dream));
+    if (r.person || r.put || r.drop || r.dream) did++;
     await D.saveLink({ ...link, takenAt: new Date().toISOString() });
   }
   return did;

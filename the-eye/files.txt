@@ -35,10 +35,12 @@ built/shared-data.js smaller
   data/shared/backups.js
   data/shared/brain-notes.js
   data/shared/sync-merge.js
+  data/shared/sync-times.js
   data/shared/sync-github.js
   data/shared/sync-key.js
   data/shared/sync-run.js
   data/shared/sync-photos.js
+  data/shared/sync-links.js
   components/shared/backup-sheet.js
   components/shared/restore-sheet.js
   components/shared/way-back.js
@@ -144,10 +146,12 @@ built/app.css smaller
   styles/board-compare.css
   styles/journal-waiting.css
   styles/starter-lists.css
+  styles/shared/way-back.css
   styles/shared/desktop.css
   styles/date-fields.css
   styles/desktop.css
   styles/desktop-beside.css
+  styles/desktop-big.css
   styles/mother-strip.css
 
 # The screens and popups, in the order they sit in the page. Each piece starts
@@ -191,7 +195,6 @@ built/markup.js
   pages/concept-helper/helper.html
   pages/reflection-helper/helper.html
   pages/shoot/multi-day-notice.html
-  pages/new-shoot/guide-off.html
   pages/pdf/export-previous.html
   pages/stats/details.html
   pages/projects/project-detail.html
@@ -261,6 +264,7 @@ built/app.js smaller
   components/board-compare.js
   components/hired-for.js
   components/board-shoot.js
+  components/idea-shoots.js
   components/starter-drafts.js
   components/starter-lists.js
   components/idea-fit.js
@@ -285,6 +289,7 @@ built/app.js smaller
   data/photo-store.js
   data/rounds-photos.js
   data/ref-ideas.js
+  data/idea-shoots-in.js
   pages/app-menu/storage-usage.js
   components/projects.js
   components/multi-day-mirroring.js
@@ -357,6 +362,7 @@ built/app.js smaller
   pages/reflection-helper/idea-questions.js
   pages/reflection-helper/helper.js
   pages/shoot/shoot-open.js
+  pages/shoot/shoot-refresh.js
   pages/shoot/moodboard.js
   components/board-groups.js
   components/board-pictures.js

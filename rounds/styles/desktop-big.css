@@ -1,0 +1,13 @@
+/* Rounds on a big monitor (Starky, 2026-12-22: "I think it needs more
+   work"; DESIGN.md 9.11). At least 1680px wide with a mouse: Today's cards
+   stand side by side, each with its own DONE, LATER and WRITE TO
+   (pages/today-stacked.js), and Promises puts YOU PROMISED beside THEY
+   PROMISED. Same parts, words and buttons. The list kept beside a person's
+   page (styles/desktop-beside.css) stays one column. */
+@media (min-width: 1680px) and (hover: hover) and (pointer: fine) {
+  :root { --all-cards: 1; }
+  html:not([data-beside]) #view .scroll > :is(.stack-col, .prom-cols) { max-width: none; }
+  html:not([data-beside]) #view .today-head { justify-content: flex-start; gap: 24px; } /* the arc by its count, not adrift over the cards */
+  html:not([data-beside]) #view .stack-col { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; align-items: start; }
+  html:not([data-beside]) #view .prom-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); column-gap: 48px; align-items: start; }
+}

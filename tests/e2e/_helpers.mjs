@@ -40,7 +40,7 @@ export function watch(page, origin) {
     }
   });
   page.on('requestfailed', (r) => {
-    const cut = r.url().endsWith('/sw.js') && r.failure()?.errorText === 'cancelled';
+    const cut = r.url().endsWith('/sw.js') && ['cancelled', 'Load request cancelled'].includes(r.failure()?.errorText); // WebKit words it both ways
     if (r.url().startsWith(origin) && !ignored(r.url()) && !cut) {
       problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`);
     }

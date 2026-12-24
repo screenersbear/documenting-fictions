@@ -31,7 +31,7 @@ export async function promisesScreen(view, { beside = false } = {}) {
   view.innerHTML = `<div class="screen"><div class="scroll">
     ${bandHtml({ title: 'Promises', place: 'Rounds' })}
     ${addHtml()}
-    ${mine.length || theirs.length ? `${listHtml('You promised', mine, today)}${listHtml('They promised', theirs, today)}`
+    ${mine.length || theirs.length ? `<div class="prom-cols">${listHtml('You promised', mine, today)}${listHtml('They promised', theirs, today)}</div>`
       : '<p class="note prom-none">When you promise someone something, or they promise you, add it here. Rounds keeps it in front of you until it happens.</p>'}
   </div></div>`;
   fillPhotos(view, [...mine, ...theirs].map((x) => x.person));

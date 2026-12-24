@@ -18,7 +18,7 @@ window.EyeParts.addHiredFor = function addHiredFor(ed) {
     if (WHOSE.includes(s.whose)) return s.whose;
     const said = list(s.talents).filter(t => t && typeof t.bookedMe === 'boolean');
     if (said.length) return said.some(t => t.bookedMe) ? 'commissioned' : 'personal';
-    return ed.bookedByDefault(s.category) ? 'commissioned' : 'personal';
+    return ed.whoseByKind(s.category || '');
   }
 
   const sorted = counts => Object.entries(counts).map(([key, value]) => ({ key, value }))

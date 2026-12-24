@@ -5,7 +5,8 @@
 // the photos, data/found-tags.js) is taken off its photos and not found again.
 // Both can be undone.
 import * as db from '../data/db.js';
-import { refresh, photosIn, isSpecial } from '../data/library.js';
+import { lib, refresh, photosIn, isSpecial, folderById } from '../data/library.js';
+import { tagNamed } from '../data/same-tags.js';
 import { tagPdf } from './tag-pdf.js';
 import { withoutLabel } from '../data/found-tags.js';
 import { choiceSheet, promptSheet } from '../components/dialogs.js';
@@ -24,7 +25,11 @@ export async function tagOptions(folder, renamed) {
   if (key === 'pdf') tagPdf(folder);
   else if (key === 'rename') {
     const name = await promptSheet({ title: 'Rename tag', value: folder.name });
-    if (name) { await db.saveFolder({ ...folder, name }); await refresh(); renamed(name); }
+    if (!name) return;
+    await db.saveFolder({ ...folder, name });
+    await refresh();
+    if (folderById(folder.id)) renamed(name);
+    else location.hash = `#/folder/${encodeURIComponent(tagNamed(lib.folders, name).id)}`; // joined with the shared tag of that name
   } else if (key === 'delete') await deleteTag(folder);
 }
 

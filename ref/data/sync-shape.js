@@ -9,6 +9,11 @@
 
 import { ideaPhotoIds } from './ideas.js';
 
+// His reference library (23 Dec 2026) travels whole, on its own
+// (data/reference-shape.js): its photos and tags carry from: 'references'.
+export const FROM = 'references';
+export const isReference = (rec) => !!rec && typeof rec === 'object' && rec.from === FROM;
+
 export const SYNC_STORES = ['boards', 'photos', 'ideas'];
 const OWN = ['folderIds', 'favorite', 'thumb']; // a photo's library fields, kept by each device
 
@@ -45,12 +50,13 @@ export function fromSynced(rec, had) {
   return out;
 }
 
-// What travels from here: { boards, photos, ideas } with only the photos on boards or ideas.
+// What travels from here: { boards, photos, ideas } with only the photos on boards or ideas
+// (references travel their own way).
 export function syncLists(lists) {
   const boards = Array.isArray(lists.boards) ? lists.boards : [];
   const ideas = Array.isArray(lists.ideas) ? lists.ideas : [];
   const on = travellingPhotoIds(boards, ideas);
-  const photos = (Array.isArray(lists.photos) ? lists.photos : []).filter((p) => on.has(String(p.id))).map(toSynced);
+  const photos = (Array.isArray(lists.photos) ? lists.photos : []).filter((p) => on.has(String(p.id)) && !isReference(p)).map(toSynced);
   return { boards, photos, ideas };
 }
 
@@ -81,7 +87,8 @@ export function syncChanges(lists, data, same) {
 // True when there's nothing to write.
 export const nothingToWrite = (c) => SYNC_STORES.every((s) => !c.put[s].length && !c.gone[s].length);
 
-// True while sync should wait: a sheet or a photo is open, or a box has the cursor.
+// True while what comes in should wait: a sheet or a photo is open, or a box
+// has the cursor. (What's changed here goes out all the same.)
 export function syncBusy(doc) {
   if (doc.querySelector('.sheet-overlay, .viewer')) return true;
   const el = doc.activeElement;
