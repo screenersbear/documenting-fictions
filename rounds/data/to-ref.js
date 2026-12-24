@@ -5,7 +5,7 @@
 // on (the shelf's Options, HOW THEY CONNECT). Rounds only writes the link.
 import { getPhoto } from './db.js';
 import { eyePhoto } from './eye.js';
-import { clientFor } from './shoot-yes.js';
+import { clientFor, yesKey } from './shoot-yes.js';
 import { getDream } from './dream-store.js';
 import { ideaFor } from './dream.js';
 
@@ -14,11 +14,16 @@ const C = () => window.DFConnect;
 // Inside the suite only: on its own, Rounds has no Ref (rounds/STANDALONE.md).
 const ready = () => !!(window.DF_SUITE && D() && C() && D().saveLink);
 
-// Their link to Ref (null when there's none).
+// Their link to Ref for the yes they have now (null when there's none): one
+// whose board Ref hasn't started, or the one made for this yes (link.said:
+// yesKey). A board from a yes that came true is that shoot's, so the
+// next yes gets a link of its own (24 Dec). Links from before don't say:
+// they're the first yes's.
 export async function refLinkFor(person) {
   if (!ready()) return null;
-  const [l] = await D().linksWhere({ fromApp: 'rounds', fromId: person.id, type: 'new-client' });
-  return l || null;
+  const all = await D().linksWhere({ fromApp: 'rounds', fromId: person.id, type: 'new-client' });
+  const first = !((person.pitch && person.pitch.earlier) || []).length;
+  return all.find((l) => !l.toId) || all.find((l) => (l.said ? l.said === yesKey(person) : first)) || null;
 }
 
 // Their photo as bytes, the way df-links keeps pictures (null for none).
@@ -38,7 +43,7 @@ export async function passToRef(person) {
   const photo = await photoOf(person).catch(() => null);
   const idea = ideaFor(await getDream(), person);
   const { pitched, ...rest } = had || {};
-  const link = { ...rest, fromApp: 'rounds', fromId: person.id, toApp: 'ref', toId: (had && had.toId) || '', type: 'new-client', ...clientFor(person, idea) };
+  const link = { ...rest, fromApp: 'rounds', fromId: person.id, toApp: 'ref', toId: (had && had.toId) || '', type: 'new-client', said: yesKey(person), ...clientFor(person, idea) };
   return D().saveLink(link, photo ? { cover: photo } : undefined);
 }
 

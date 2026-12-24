@@ -17,18 +17,17 @@ window.EyeParts.addShootTalents = function addShootTalents(ed) {
   // each one shows once), so planning starts from what was learned before.
   function renderPastLessons() {
     const box = document.getElementById('pastLessons');
-    const norm = n => (n || '').trim().replace(/\s+/g, ' ').toLowerCase();
-    const names = new Map();
-    ed.currentTalents.forEach(t => { if (ed.hasText(t.name)) names.set(norm(t.name), t.name.trim()); });
+    const now = ed.currentTalents.filter(t => ed.hasText(t.name));
+    const on = (s, t) => (s.talents || []).some(o => ed.sameTalent(o, t));
     const seen = new Set();
-    const shown = !names.size ? [] : ed.state.shoots
-      .filter(s => s.id !== ed.editingShootId && ed.hasText(s.lessonsLearned) && (s.talents || []).some(t => names.has(norm(t.name))))
+    const shown = !now.length ? [] : ed.state.shoots
+      .filter(s => s.id !== ed.editingShootId && ed.hasText(s.lessonsLearned) && now.some(t => on(s, t)))
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
       .filter(s => { const k = s.lessonsLearned.trim(); if (seen.has(k)) return false; seen.add(k); return true; })
       .slice(0, 3);
     box.hidden = !shown.length;
     if (!shown.length) { box.innerHTML = ''; return; }
-    const who = [...new Set(shown.flatMap(s => (s.talents || []).map(t => norm(t.name)).filter(n => names.has(n))))].map(n => names.get(n));
+    const who = [...new Set(shown.flatMap(s => now.filter(t => on(s, t)).map(t => t.name.trim())))];
     box.innerHTML = `<p class="team-question">Last time with ${ed.escapeHtml(ed.joinWithAnd(who))}</p>` + shown.map(s => `
       <div class="past-lesson">
         <span class="past-lesson-head">${ed.escapeHtml(ed.hasText(s.title) ? s.title.trim() : ed.shootDisplayName(s))}${s.date ? ` · ${ed.escapeHtml(ed.prettyDate(s.date))}` : ''}</span>

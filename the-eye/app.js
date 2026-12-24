@@ -13,6 +13,7 @@
   ed.watchDateKeys(document); // a date typed with the keys saves (components/date-keys.js)
   window.EyeParts.addShelfItems(ed);
   window.EyeParts.addPeopleOut(ed);
+  window.EyeParts.addSameTalent(ed);
   window.EyeParts.addTalentSince(ed);
   window.EyeParts.addPastBoards(ed);
   window.EyeParts.addSayThanks(ed);

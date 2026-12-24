@@ -2,7 +2,7 @@
 // and how long until it. Three groups since 18 Dec (Starky: the growth
 // notebook, the people you make work with, not who pays):
 //   Collaborators (key 'regular': people you shoot with again and again):
-//     no formal thank-yous, a check-in to plan the next one every six weeks.
+//     a thank-you after their first shoot only (24 Dec), then a check-in to plan the next one every six weeks.
 //   New (just met, or shot once): thanks after a shoot or hello for someone
 //     just met, then a check-in every six weeks.
 //   Met at an event (key 'guest'): one friendly move (send their photos).
@@ -82,35 +82,37 @@ export function firstMove(group, today) {
   return move('hello', today); // New, and people met at an event (their photos)
 }
 
+const firstShoot = (person) => (person.shoots || []).length === 1;
 // After a shoot together (from The Eye): thanks while it's fresh (two weeks),
 // due the day after the shoot (a text the day after; one picked up late is
-// overdue, not moved), except for Collaborators, whose next check-in comes
-// six weeks after. An older shoot leaves the next move as it was, or brings
+// overdue, not moved). Collaborators get it after their first shoot together
+// only (Starky, 24 Dec); from then on their next check-in comes six weeks after. An older shoot leaves the next move as it was, or brings
 // a check-in.
 export function afterShoot(person, shotOn, today) {
   const checkin = move('checkin', later(today, addDays(shotOn, GAP.checkin)));
-  if (inGroup(person, 'regular')) return checkin;
+  if (inGroup(person, 'regular') && !firstShoot(person)) return checkin;
   if (daysBetween(shotOn, today) <= GAP.fresh) return move('thanks', addDays(shotOn, 1));
   return person.next || checkin;
 }
 
 // What comes after the next move is done (null: nothing more to do). Your
 // photos are up, Follow up on the photos and A year since stood in for the
-// move they had next: that one comes back. Someone met at an event has the
+// move they had next: that one comes back (and a thank-you still owed when
+// they said yes to the next shoot). Someone met at an event has the
 // one move; everyone else a check-in later.
 export function afterDone(person, today) {
   const done = person.next;
-  if (done && (done.kind === 'photos' || done.kind === 'delivered' || done.year) && done.then) return tidyMove(person, done.then, today);
+  if (done && (['photos', 'delivered', 'yes'].includes(done.kind) || done.year) && done.then) return tidyMove(person, done.then, today);
   if (!done || groupsOf(person)[0] === 'guest') return null;
   return move('checkin', addDays(today, GAP.checkin));
 }
 
 // Their next move once their groups change: kept if it's one of their
-// groups' own (or A year since, which any group keeps), otherwise the
+// groups' own (or A year since, or the thank-you after a first shoot, which any group keeps), otherwise the
 // leading group's first.
 export function regroup(person, groups, today) {
   const list = cleanGroups(groups);
-  if (person.next && (person.next.year || list.some((g) => OWN[g].includes(person.next.kind)))) return person.next;
+  if (person.next && (person.next.year || (person.next.kind === 'thanks' && firstShoot(person)) || list.some((g) => OWN[g].includes(person.next.kind)))) return person.next;
   return firstMove(leadGroup(list), today);
 }
 

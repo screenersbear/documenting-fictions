@@ -8,6 +8,7 @@ import * as db from '../data/db.js';
 import { clientSlip, clientBoard, offersOf } from '../data/client-board.js';
 import { esc } from '../components/util.js';
 import { withNewFonts } from '../data/board-fonts.js';
+import { attachWaiting } from '../data/board-for.js';
 
 const D = () => window.DFData;
 const C = () => window.DFConnect;
@@ -56,6 +57,7 @@ export async function startClientBoard(linkId, shape) {
   const board = had || (await db.saveBoard(withNewFonts(clientBoard(link, shape))));
   if (!had || !link.openedAt) await D().saveLink({ ...link, toId: board.id, openedAt: link.openedAt || D().nowIso() });
   location.hash = `#/board/${encodeURIComponent(board.id)}`;
+  if (!had) attachWaiting().catch(console.error); // on their shoot now, if one's planned
   return board;
 }
 

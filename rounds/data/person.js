@@ -54,8 +54,8 @@ export function fromImport(rows, today, perDay, makeId) {
 // shoot and the move it stood in for) so it can be put back. A draft Claude
 // left for it (before 18 Dec) is used up.
 export function markDone(person, today) {
-  const { kind, due, step, shoot, year, then, waits } = person.next;
-  const log = { personId: person.id, kind, day: today, due, step, ...(shoot ? { shoot } : {}), ...(year ? { year } : {}), ...(then ? { then } : {}), ...(waits ? { waits } : {}) };
+  const { kind, due, step, shoot, shootId, year, then, waits } = person.next;
+  const log = { personId: person.id, kind, day: today, due, step, ...(shoot ? { shoot } : {}), ...(shootId ? { shootId } : {}), ...(year ? { year } : {}), ...(then ? { then } : {}), ...(waits ? { waits } : {}) };
   const { draft, ...rest } = person;
   return { person: { ...rest, lastMove: later(person.lastMove || '', today), next: afterDone(person, today) }, log };
 }
@@ -70,7 +70,7 @@ export const draftWaiting = (p) => !!(p.draft && p.next && p.draft.kind === p.ne
 export function undoDone(person, line, lines = []) {
   const step = Number.isInteger(line.step) ? line.step : 0;
   const lastMove = lines.filter((l) => l.personId === person.id && l.id !== line.id).map((l) => l.day).sort().pop() || '';
-  const next = { ...move(line.kind, line.due || line.day, step), ...(line.shoot ? { shoot: line.shoot } : {}), ...(line.year ? { year: line.year } : {}), ...(line.then ? { then: line.then } : {}), ...(line.waits ? { waits: line.waits } : {}) };
+  const next = { ...move(line.kind, line.due || line.day, step), ...(line.shoot ? { shoot: line.shoot } : {}), ...(line.shootId ? { shootId: line.shootId } : {}), ...(line.year ? { year: line.year } : {}), ...(line.then ? { then: line.then } : {}), ...(line.waits ? { waits: line.waits } : {}) };
   return { ...person, lastMove, next };
 }
 

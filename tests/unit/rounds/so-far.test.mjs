@@ -91,3 +91,10 @@ describe('doneSoFar', () => {
     expect(doneSoFar(p, [], null)).toEqual([]);
   });
 });
+
+describe('two yeses', () => {
+  it('are both in SO FAR, the newest first', () => {
+    const p = { id: 'd', name: 'Dana Ortiz', pitch: { answer: 'yes', on: '2026-12-24', earlier: [{ answer: 'yes', on: '2026-11-14' }] } };
+    expect(doneSoFar(p).map((r) => [r.day, r.what, r.kind])).toEqual([['2026-12-24', 'Dana said yes', 'answer'], ['2026-11-14', 'Dana said yes', 'answer']]);
+  });
+});

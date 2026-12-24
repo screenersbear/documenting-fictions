@@ -39,6 +39,7 @@ export function mergePeople(keep, other) {
     letGo: !!(keep.letGo && other.letGo),
     next: nextOf(keep, other),
   });
+  if (keep.came || other.came) out.came = { ...other.came, ...keep.came };
   const promises = bothPromises(keep.promises, other.promises);
   if (promises.length) out.promises = promises;
   return out;
