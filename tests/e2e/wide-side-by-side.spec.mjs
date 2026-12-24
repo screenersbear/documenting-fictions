@@ -449,6 +449,7 @@ test('Layouts on a wide window: a layout has its tray at the left and the tools 
   await page.locator('[data-next]').click();
   await expect(page.locator('.tpl-pick-name').first()).toHaveText('Blank');
   await page.locator('[data-next]').click();
+  await page.locator('[data-skip-title]').click(); // Title: none
   await page.locator('[data-later]').click(); // Photos: none yet
   await expect(page).toHaveURL(/#\/edit\//);
   await expect(page.locator('.strip-frames .fr')).toHaveCount(1);
