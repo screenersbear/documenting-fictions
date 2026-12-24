@@ -6,18 +6,20 @@
 // on them (client.waiting) and goes on once a shoot with them is made, the
 // next time Ref opens: only Ref can draw a board's pages. No empty shoots are
 // made for it. Who's on a shoot: The Eye's talent and team, found in the one
-// list of people (shared/data/people.js).
+// list of people (shared/data/people.js). A board from a yes in Rounds goes the
+// same way (24 Dec): whoever it's for is found by their name and handle, since
+// a person's id there is each device's own.
 import * as db from './db.js';
 import { drawBoard, boardKey } from './sendshoot.js';
 import { boardClient } from './client-board.js';
-import { nextShootFor } from './next-time.js';
+import { nextShootFor, clientId, waits, shotSince } from './next-time.js';
 import { eyeShoots } from './eye-shoots.js';
 
 const D = () => window.DFData;
 
 // on(shoot): the ids of the people on it, from the list as it is now.
-export async function peopleOn() {
-  const records = await D().peopleAll();
+export async function peopleOn(list = null) {
+  const records = list || await D().peopleAll();
   return (s) => D().shootPeople(s).map((f) => D().findPerson(records, f)).filter(Boolean).map((r) => r.id);
 }
 
@@ -62,11 +64,15 @@ export async function placeBoard(board, shoot) {
 // Ref starts, after the notebook is on screen.
 export async function attachWaiting() {
   if (!D() || !D().inSuite() || !window.DFConnect.connectOn('moodboards')) return;
-  const waiting = (await db.listBoards()).filter((b) => b.client && b.client.personId && b.client.waiting && b.pages.length);
-  if (!waiting.length) return;
-  const on = await peopleOn();
-  for (const b of waiting) {
-    const shoot = shootFor(b.client.personId, on);
+  const boards = (await db.listBoards()).filter((b) => b.client && (b.client.waiting || (b.client.from && b.client.waiting === undefined)));
+  if (!boards.length) return;
+  const records = await D().peopleAll();
+  const on = await peopleOn(records);
+  const links = await D().linksWhere({ fromApp: 'ref', toApp: 'the-eye', type: 'moodboard' });
+  for (const b of boards) {
+    const id = clientId(b.client, records, D().findPerson);
+    if (!id || !waits(b, { linked: links.some((l) => l.fromId === b.id), shot: shotSince(eyeShoots().shoots, on, id, b.createdAt) })) continue;
+    const shoot = shootFor(id, on);
     if (!shoot) continue;
     await attachTo(b, shoot);
     await markWaiting(b.id, false);

@@ -71,11 +71,11 @@ window.EyeParts.addShootPastTalents = function addShootPastTalents(ed) {
     // person's other shoots, and any earlier Remove press no longer applies.
     ed.talentModalDraft.photoRemoved = false;
     ed.talentModalDraft.photoSwapped = true;
-    // Picking someone links this draft to their identity (by name, same
-    // matching getAllPastTalents uses) — saveTalentModalBtn uses this to
+    // Picking someone links this draft to their identity (their name
+    // and handles: components/same-talent.js) — saveTalentModalBtn uses this to
     // propagate any edits back to every other shoot's copy of the same
     // person instead of leaving them out of sync.
-    ed.talentModalDraft._matchName = t.name || '';
+    ed.talentModalDraft._was = { name: t.name || '', socialHandles: (t.socialHandles || []).map(sh => ({ ...sh })) };
     ed.fillTalentModalForm();
     // No photo here: theirs from Rounds, if they have one there.
     ed.talentPhotoFromRounds();

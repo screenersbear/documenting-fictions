@@ -2,7 +2,8 @@
 // Rounds (a 'new-client' link in df-links: their name, Instagram handle and
 // the idea you had for them, from the Dream list) shows in Ref as one slip. START THE BOARD makes
 // the board from it: named for them, their handle kept on it (board.client),
-// with blank pages as New board's Start blank makes them. When it's sent to
+// with blank pages as New board's Start blank makes them. It goes on their next
+// shoot like any board for someone (waiting, data/board-for.js). When it's sent to
 // a new shoot, The Eye's shoot has them as its talent (data/sendshoot.js
 // passes board.client on). Plain functions, no storage.
 import { styleTemplate } from './templates.js';
@@ -45,7 +46,7 @@ export function clientSlip(link) {
 export function clientBoard(link, shape) {
   const name = nameOf(link) || 'A yes to shoot';
   const pages = Array.from({ length: BLANK_PAGES }, (_, n) => withTextDefaults({ template: styleTemplate(shape, CLIENT_STYLE, n), images: [] }));
-  return { name, shape, style: CLIENT_STYLE, pages, client: { name, handle: link.handle || '', from: link.id } };
+  return { name, shape, style: CLIENT_STYLE, pages, client: { name, handle: link.handle || '', from: link.id, waiting: true } };
 }
 
 // The client a board passes on to a new shoot (null for a board of your own),

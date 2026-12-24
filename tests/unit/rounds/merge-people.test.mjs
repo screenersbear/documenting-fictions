@@ -70,3 +70,12 @@ describe('movedLines and loggedWords', () => {
     expect(M.loggedWords(lines, 'x')).toBe('0 things logged');
   });
 });
+
+describe('what came to either of them', () => {
+  it('came to the one kept, so none of it comes again', () => {
+    const out = M.mergePeople({ ...lindsey, came: { 'delivered:s1': 'a' } }, { ...lindsay, came: { 'delivered:s1': 'b', 'year:s2': 'c' } });
+    expect(out.came).toEqual({ 'delivered:s1': 'a', 'year:s2': 'c' });
+    expect(M.mergePeople(lindsey, { ...lindsay, came: { 'year:s2': 'c' } }).came).toEqual({ 'year:s2': 'c' });
+    expect(M.mergePeople(lindsey, lindsay)).not.toHaveProperty('came');
+  });
+});

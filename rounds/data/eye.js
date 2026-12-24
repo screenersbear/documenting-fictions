@@ -9,9 +9,10 @@
 // with one of its finals. Once it's delivered, its talent get Follow up on
 // the photos (data/after-delivery.js).
 import { bringIn, eyeId } from './eye-people.js';
+import { latePeople, knownFrom } from './late-people.js';
 import { takeYears } from './year-since.js';
 import { takeDeliveries } from './after-delivery.js';
-import { listPeople, savePeople, getSetting, setSetting } from './db.js';
+import { listPeople, savePeople, listMoves, goneIds, getSetting, setSetting } from './db.js';
 import { dayOf } from './dates.js';
 
 const EYE_STATE = 'dailies_state_v1';
@@ -28,15 +29,30 @@ export function eyeShoots() {
   } catch { return []; }
 }
 
-// People from shoots captured since last time (data/eye-people.js).
+// Who was on each shoot seen before, for those from before Rounds kept it:
+// from the names noted for the shoot's record in The Eye.
+async function knownOn(shoots, seen) {
+  const known = { ...(await getSetting('eyeOn', {})) };
+  const missing = shoots.filter((s) => s && seen.includes(s.id) && !known[s.id]);
+  if (!missing.length) return known;
+  const D = window.DFData;
+  const notes = D && D.linksWhere ? await D.linksWhere({ fromApp: 'the-eye', type: 'people' }).catch(() => []) : [];
+  for (const s of missing) known[s.id] = knownFrom(s, notes.find((l) => l.fromId === s.id)?.names);
+  return known;
+}
+
+// People from shoots captured since last time (data/eye-people.js), and
+// anyone added since to a shoot seen before (data/late-people.js).
 export async function bringInFromEye() {
   const shoots = eyeShoots();
   if (!shoots.length) return 0;
-  const [people, seen] = await Promise.all([listPeople(), getSetting('eyeSeen', [])]);
-  const { changed, seen: now, brought } = bringIn(people, shoots, seen, dayOf(), eyeId);
+  const [people, seen, gone] = await Promise.all([listPeople(), getSetting('eyeSeen', []), goneIds()]);
+  const { late, known } = latePeople(shoots, seen, await knownOn(shoots, seen));
+  const { changed, seen: now, brought } = bringIn(people, shoots, seen, dayOf(), eyeId, { late, gone });
   const on = !window.DFConnect || window.DFConnect.connectOn('people');
   if (on && changed.length) await savePeople(changed);
   if (now.length !== seen.length) await setSetting('eyeSeen', now);
+  if (Object.keys(known).length) await setSetting('eyeOn', known);
   if (on) await notePeople(brought).catch(() => {});
   return on ? changed.length : 0;
 }
@@ -46,8 +62,8 @@ export async function bringInFromEye() {
 export async function yearsFromEye() {
   const shoots = eyeShoots();
   if (!shoots.length) return 0;
-  const [people, seen] = await Promise.all([listPeople(), getSetting('yearSeen', [])]);
-  const { changed, seen: now } = takeYears(people, shoots, dayOf(), seen);
+  const [people, seen, lines] = await Promise.all([listPeople(), getSetting('yearSeen', []), listMoves()]);
+  const { changed, seen: now } = takeYears(people, shoots, dayOf(), seen, lines);
   const on = !window.DFConnect || window.DFConnect.connectOn('people');
   if (on && changed.length) await savePeople(changed);
   if (now.length !== seen.length) await setSetting('yearSeen', now);
@@ -59,8 +75,8 @@ export async function yearsFromEye() {
 export async function deliveriesFromEye() {
   const shoots = eyeShoots();
   if (!shoots.length) return 0;
-  const [people, seen] = await Promise.all([listPeople(), getSetting('deliveredSeen', [])]);
-  const { changed, seen: now } = takeDeliveries(people, shoots, dayOf(), seen);
+  const [people, seen, lines] = await Promise.all([listPeople(), getSetting('deliveredSeen', []), listMoves()]);
+  const { changed, seen: now } = takeDeliveries(people, shoots, dayOf(), seen, lines);
   const on = !window.DFConnect || window.DFConnect.connectOn('people');
   if (on && changed.length) await savePeople(changed);
   if (now.length !== seen.length) await setSetting('deliveredSeen', now);

@@ -94,7 +94,7 @@ window.EyeParts.addShootTalentPopup = function addShootTalentPopup(ed) {
     // from "returning talent" on a past visit) still counts as their
     // identity — an edit here should propagate to their other shoots too,
     // not just to picks made in this exact session. See saveTalentModalBtn.
-    ed.talentModalDraft._matchName = ed.talentModalDraft.name || '';
+    ed.talentModalDraft._was = { name: ed.talentModalDraft.name, socialHandles: ed.talentModalDraft.socialHandles.map(sh => ({ ...sh })) };
     ed.refreshPastTalentsSelect();
     suggest.hide();
     find.hide();
@@ -156,16 +156,18 @@ window.EyeParts.addShootTalentPopup = function addShootTalentPopup(ed) {
     // was itself picked that way once) is the same person everywhere they
     // appear — a handle added, a photo added, or a name fixed here should
     // update every other shoot's copy too, rather than leaving those behind
-    // as stale duplicates of who they used to be. Matched by name, same as
-    // getAllPastTalents groups them; matches on THIS shoot are left alone
+    // as stale duplicates of who they used to be. Matched by who
+    // they were before this edit (someone else with the same name, by their
+    // handle, is left alone: components/same-talent.js); matches on THIS shoot are left alone
     // since the block above already wrote the one being edited.
-    const matchName = (draft._matchName || '').trim().toLowerCase();
-    delete draft._matchName;
-    if (matchName) {
+    const was = draft._was;
+    delete draft._was;
+    if (was && ed.hasText(was.name)) {
+      const copies = ed.copiesOf(ed.state.shoots.filter(s => s.id !== ed.currentShootId).flatMap(s => s.talents || []), was);
       ed.state.shoots.forEach(s => {
         if (s.id === ed.currentShootId) return;
         (s.talents || []).forEach(t => {
-          if ((t.name || '').trim().toLowerCase() !== matchName) return;
+          if (!copies.includes(t)) return;
           const oldTalentPhoto = t.photo || '';
           t.name = draft.name;
           t.socialHandles = draft.socialHandles.map(sh => ({ ...sh }));

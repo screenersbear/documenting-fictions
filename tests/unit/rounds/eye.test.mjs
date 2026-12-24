@@ -114,6 +114,47 @@ describe('bringInFromEye', () => {
   });
 });
 
+describe('someone added to a shoot after it came in (24 Dec)', () => {
+  const lee = { id: 't2', name: 'Late Lee' };
+  const withLee = () => shoot('s1', { talents: [...shoot('s1').talents, lee] });
+  const names = async () => (await db.listPeople()).map((p) => p.name).sort();
+  it('comes in too, once, and is noted on the shoot', async () => {
+    eyeHas([shoot('s1')]);
+    await E.bringInFromEye();
+    eyeHas([withLee()]);
+    expect(await E.bringInFromEye()).toBe(1);
+    expect(await names()).toEqual(['Ana Ruiz', 'Late Lee']);
+    expect((await peopleLinks())[0].names).toEqual(['Ana Ruiz', 'Late Lee']);
+    expect(await E.bringInFromEye()).toBe(0);
+  });
+  it('comes in on a shoot seen before Rounds kept who was on it, going by the names noted then', async () => {
+    await db.setSetting('eyeSeen', ['s1', 's2']);
+    await D.saveLink({ fromApp: 'the-eye', fromId: 's1', toApp: 'rounds', toId: '', type: 'people', title: '', names: ['Ana Ruiz'] });
+    eyeHas([withLee(), shoot('s2', { talents: [{ id: 'x', name: 'Old Oz' }] })]);
+    expect(await E.bringInFromEye()).toBe(1);
+    expect(await names()).toEqual(['Late Lee']); // s2 had no note: everyone on it was brought in before
+  });
+  it('does not come back once deleted from Rounds, here or by sync', async () => {
+    eyeHas([withLee()]);
+    await E.bringInFromEye();
+    const p = (await db.listPeople()).find((x) => x.name === 'Late Lee');
+    await db.dropPerson(p.id);
+    expect(await db.goneIds()).toEqual([p.id]);
+    await db.setSetting('eyeSeen', []); // as another device, which hasn't seen the shoot
+    await E.bringInFromEye();
+    expect(await names()).toEqual(['Ana Ruiz']);
+  });
+  it('works without the hand-offs loaded, or with them blocked', async () => {
+    await db.setSetting('eyeSeen', ['s1']);
+    eyeHas([withLee()]);
+    vi.spyOn(D, 'linksWhere').mockRejectedValue(new Error('blocked'));
+    expect(await E.bringInFromEye()).toBe(0);
+    await db.setSetting('eyeOn', {});
+    delete window.DFData;
+    expect(await E.bringInFromEye()).toBe(0);
+  });
+});
+
 describe('yearsFromEye', () => {
   const delivered = shoot('s1', { date: '2025-11-10', status: 'delivered' });
   const ana = { id: 'ana', name: 'Ana Ruiz', group: 'client', added: '2025-11-01', letGo: false, shoots: ['s1'], next: { kind: 'checkin', due: '2026-12-20', step: 0 } };
@@ -156,6 +197,16 @@ describe('deliveriesFromEye (Starky, 7 Dec)', () => {
     const [p] = await db.listPeople();
     expect(p.next).toEqual({ kind: 'delivered', due: '2026-11-17', step: 0, shootId: 's1', shoot: 'Shoot s1' });
     expect(await db.getSetting('deliveredSeen', null)).toEqual(['s1']);
+    expect(await E.deliveriesFromEye()).toBe(0);
+  });
+  it('does not come again when another device did it, though this one never saw the delivery (24 Dec)', async () => {
+    eyeHas([delivered]);
+    await db.savePerson({ ...ana, came: { 'delivered:s1': '2026-11-15' }, next: { kind: 'checkin', due: '2026-12-28', step: 0 } });
+    expect(await E.deliveriesFromEye()).toBe(0);
+    await db.savePerson({ ...ana, id: 'bo', name: 'Ana Ruiz' }); // done before the person said so: the log does
+    await db.dropPerson('ana');
+    await db.logMove({ id: 'm1', personId: 'bo', kind: 'delivered', day: '2026-11-16', shoot: 'Shoot s1' });
+    await db.setSetting('deliveredSeen', []);
     expect(await E.deliveriesFromEye()).toBe(0);
   });
   it("passes the delivery by with The shoot's people switched off", async () => {

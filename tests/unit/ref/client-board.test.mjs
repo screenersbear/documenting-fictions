@@ -47,7 +47,7 @@ describe('clientSlip', () => {
 describe('clientBoard', () => {
   it('is named for them, keeps their handle, and has blank pages in the mosaic look', () => {
     const b = clientBoard(yes, 'letter-portrait');
-    expect(b).toMatchObject({ name: 'Dana Ortiz', shape: 'letter-portrait', style: CLIENT_STYLE, client: { name: 'Dana Ortiz', handle: 'danaortiz.studio', from: 'l1' } });
+    expect(b).toMatchObject({ name: 'Dana Ortiz', shape: 'letter-portrait', style: CLIENT_STYLE, client: { name: 'Dana Ortiz', handle: 'danaortiz.studio', from: 'l1', waiting: true } });
     expect(b.pages).toHaveLength(BLANK_PAGES);
     expect(b.pages.map((p) => p.template)).toEqual([0, 1, 2].map((n) => styleTemplate('letter-portrait', 'mosaic', n)));
     expect(b.pages.every((p) => p.images.length === 0)).toBe(true);
@@ -64,7 +64,7 @@ describe('clientBoard', () => {
   it('gets by without a name or handle', () => {
     const b = clientBoard({ id: 'l2' }, 'letter-portrait');
     expect(b.name).toBe('A yes to shoot');
-    expect(b.client).toEqual({ name: 'A yes to shoot', handle: '', from: 'l2' });
+    expect(b.client).toEqual({ name: 'A yes to shoot', handle: '', from: 'l2', waiting: true });
   });
 });
 

@@ -6,6 +6,7 @@
 import { drawBoard, boardKey } from '../data/sendshoot.js';
 import { boardClient } from '../data/client-board.js';
 import { peopleOn, shootFor } from '../data/board-for.js';
+import { clientId } from '../data/next-time.js';
 import { canStartShoot, shootWaitingFor, startShootLink, startedWords } from '../data/start-shoot.js';
 import { toast, hideToast } from '../components/toast.js';
 
@@ -20,13 +21,16 @@ export async function startShootBoards(boards, onShoots) {
   if (!on()) return { can, waiting };
   const links = await D().linksWhere({ fromApp: 'ref', toApp: 'the-eye', type: 'moodboard' });
   let people = null;
+  let records = null;
   for (const b of boards) {
     if (shootWaitingFor(links, b.id)) { waiting.add(b.id); continue; }
     const c = b.client || {};
     let coming = false;
-    if (c.personId && c.name) {
-      people = people || await peopleOn();
-      coming = !!shootFor(c.personId, people);
+    if (c.name) {
+      records = records || await D().peopleAll();
+      people = people || await peopleOn(records);
+      const id = clientId(c, records, D().findPerson);
+      coming = !!id && !!shootFor(id, people);
     }
     if (canStartShoot(b, { onShoots: onShoots[b.id], coming })) can.add(b.id);
   }

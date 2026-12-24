@@ -88,9 +88,8 @@ window.EyeParts.addNewShootLastTimeNotes = function addNewShootLastTimeNotes(ed)
   // never instead of it. "Select a…" or "Manage…" just clears the note.
   document.getElementById('pastTalentsSelect').addEventListener('change', (e) => {
     const t = /^\d+$/.test(e.target.value) ? ed.pastTalentSamples[Number(e.target.value)] : null;
-    const key = t && ed.hasText(t.name) ? t.name.trim().toLowerCase() : '';
-    showLastTimeNote(e.target.closest('label'), key
-      ? lastShootWithLessons(s => (s.talents || []).some(other => (other.name || '').trim().toLowerCase() === key))
+    showLastTimeNote(e.target.closest('label'), t && ed.hasText(t.name)
+      ? lastShootWithLessons(s => (s.talents || []).some(other => ed.sameTalent(other, t)))
       : null);
   });
 

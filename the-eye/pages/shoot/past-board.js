@@ -11,7 +11,6 @@ window.EyeParts.addShootPastBoard = function addShootPastBoard(ed) {
   const overlay = document.getElementById('pastBoardOverlay');
   const list = document.getElementById('pastBoardList');
   const ask = document.getElementById('pastBoardAsk');
-  const norm = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
   const firstName = n => String(n || '').trim().split(/\s+/)[0];
   let found = []; // [{ shoot, count, cover }], newest first
   let urls = []; // Ref's pages showing, to let go of
@@ -39,8 +38,7 @@ window.EyeParts.addShootPastBoard = function addShootPastBoard(ed) {
       found = got;
       btn.hidden = !got.length;
       if (!got.length) return;
-      const names = new Set((got[0].shoot.talents || []).map(t => norm(t && t.name)));
-      const t = ed.currentTalents.find(x => names.has(norm(x && x.name)));
+      const t = ed.currentTalents.find(x => (got[0].shoot.talents || []).some(o => ed.sameTalent(o, x)));
       who.textContent = t ? `from last time with ${firstName(t.name)}` : 'from last time';
     }).catch(() => { if (n === asked) btn.hidden = true; });
   }

@@ -17,15 +17,17 @@ window.EyeParts.addShootKnownPeople = function addShootKnownPeople(ed) {
   const bare = v => lower(v).replace(/^@+/, '');
   const handlesOf = list => (list || []).filter(h => h && ed.hasText(h.handle)).map(h => ({ platform: h.platform || 'instagram', handle: h.handle.trim() }));
 
-  // From The Eye's shoots: one per name, with what they last were (talent
+  // From The Eye's shoots: one per person (two with
+  // one name are told apart by their handles), with what they last were (talent
   // or team), how many shoots, and their handles and photo from the latest.
   function fromShoots() {
-    const byName = new Map();
+    const found = [];
     const hidden = new Set([...(ed.state.dismissedTalentKeys || []), ...(ed.state.dismissedTeamMemberKeys || [])]);
     const seen = (name, role, s, handles, photo) => {
       const key = lower(name);
       if (!key || hidden.has(key)) return;
-      const p = byName.get(key) || { name: name.trim(), role, shoots: new Set(), last: '', socialHandles: [], photo: '' };
+      let p = found.find(x => ed.sameNamed(x, { name, socialHandles: handles }));
+      if (!p) { p = { name: name.trim(), role, shoots: new Set(), last: '', socialHandles: [], photo: '' }; found.push(p); }
       p.shoots.add(s.id);
       const date = s.date || '';
       if (date >= p.last) {
@@ -37,13 +39,12 @@ window.EyeParts.addShootKnownPeople = function addShootKnownPeople(ed) {
       }
       if (!p.socialHandles.length) p.socialHandles = handles;
       if (!p.photo && photo) p.photo = photo;
-      byName.set(key, p);
     };
     ed.state.shoots.forEach(s => {
       (s.talents || []).forEach(t => t && ed.hasText(t.name) && seen(t.name, 'talent', s, handlesOf(t.socialHandles), t.photo || ''));
       (s.teamMembers || []).forEach(m => m && ed.hasText(m.name) && seen(m.name, 'team', s, handlesOf([{ platform: m.socialPlatform, handle: m.socialHandle }]), ''));
     });
-    return [...byName.values()].map(p => ({ ...p, shoots: p.shoots.size }));
+    return found.map(p => ({ ...p, shoots: p.shoots.size }));
   }
 
   // Everyone, newest first: The Eye's people, then the one list's others
@@ -52,20 +53,23 @@ window.EyeParts.addShootKnownPeople = function addShootKnownPeople(ed) {
     const list = fromShoots();
     const D = window.DFData;
     const all = D && D.peopleAll ? await D.peopleAll().catch(() => []) : [];
-    const has = (q) => list.some(p => lower(p.name) === lower(q.name)
-      || (q.instagram && p.socialHandles.some(h => h.platform === 'instagram' && bare(h.handle) === bare(q.instagram))));
+    const asTalent = (q) => ({ name: q.name, socialHandles: [{ platform: 'instagram', handle: q.instagram }, { platform: 'tiktok', handle: q.tiktok }] });
+    const has = (q) => list.some(p => ed.sameTalent(p, asTalent(q)));
     all.filter(q => q && ed.hasText(q.name) && !has(q)).forEach(q => list.push({
       name: q.name.trim(), role: '', shoots: 0, last: String(q.updatedAt || q.createdAt || '').slice(0, 10), photo: '',
       socialHandles: handlesOf([{ platform: 'instagram', handle: q.instagram }, { platform: 'tiktok', handle: q.tiktok }]),
     }));
     ed.knownList = list.sort((a, b) => b.last.localeCompare(a.last) || a.name.localeCompare(b.name));
+    list.forEach(p => { p.twin = list.some(o => o !== p && lower(o.name) === lower(p.name)); }); // says which, by their handle
     typing.forEach(again => again());
     return ed.knownList;
   }
 
-  // "team, 3 shoots"; nothing for someone with no shoots here.
+  // "team, 3 shoots"; nothing for someone with no shoots here. Someone who
+  // shares a name has their handle first: "@alex.two, talent, 1 shoot".
   function knownLabel(p) {
-    return p.shoots ? `${p.role}, ${p.shoots} shoot${p.shoots === 1 ? '' : 's'}` : '';
+    const h = p.twin && bestHandle(p);
+    return [h && `@${bare(h.handle)}`, p.shoots && `${p.role}, ${p.shoots} shoot${p.shoots === 1 ? '' : 's'}`].filter(Boolean).join(', ');
   }
 
   // Up to five whose first or last name, whole name or a handle starts with

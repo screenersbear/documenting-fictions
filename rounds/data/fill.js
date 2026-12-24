@@ -6,6 +6,35 @@
 import { whenWords } from './dates.js';
 
 export const FILLS = ['name', 'where', 'offer', 'brand', 'when', 'city', 'shoot'];
+// Where you met someone, as a place a message can name ("Great meeting you at
+// [where]!"). What Rounds writes itself isn't always one: "Met at Loft party"
+// is Loft party and "Talent on Rooftop portraits" (from The Eye) the shoot,
+// but "Met 24 Dec" and "From an idea in Ref" are no place at all (''). Two
+// people made one have both, with the first place taken (24 Dec).
+const FROM_IDEA = /^from an idea in ref$/i;
+const NO_PLACE = /^met (\d{1,2} [a-z]{3}\b|in |on |by |with |from |through |via |when |while )/i;
+export function placeOf(person) {
+  if (!person) return '';
+  const whole = String(person.where || '').trim();
+  const parts = whole.split(/\. (?=Met |From an idea in Ref)/);
+  const place = (s) => {
+    if (FROM_IDEA.test(s) || NO_PLACE.test(s)) return '';
+    const at = /^met at (.+)$/i.exec(s);
+    if (at) return at[1];
+    const on = person.source === 'eye' && /^[^.]+? on (.+)$/.exec(s);
+    return on ? (on[1] === 'a shoot' ? '' : on[1]) : s;
+  };
+  return parts.map((s) => place(s.trim())).find(Boolean) || '';
+}
+// Someone added from an idea in Ref, whom you may never have met.
+export const notMet = (person) => FROM_IDEA.test(String((person && person.where) || '').trim());
+// A message for someone with no place to name: "at [where]" is left out. Someone
+// whose place was never written keeps the blank, to be written in by hand.
+export function withoutPlace(text, person) {
+  const t = String(text ?? '');
+  return person && person.where && !placeOf(person) ? t.replace(/ (?:at|in|from|on) \[where\]/gi, '') : t;
+}
+
 export const firstName = (name) => String(name ?? '').trim().split(/\s+/)[0];
 
 // What each blank stands for. me: the user's own words (their offer and city).
@@ -14,7 +43,7 @@ export function fillValues(person, me, today) {
   const whole = String(person.name ?? '').trim();
   return {
     name: firstName(whole),
-    where: person.where || '',
+    where: placeOf(person),
     offer: me.offer || '',
     brand: whole,
     when: person.lastMove ? whenWords(person.lastMove, today) : '',

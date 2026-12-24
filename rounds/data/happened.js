@@ -4,6 +4,7 @@
 // most five, each { day, words }. Rounds tells the one list of people
 // (people-out.js); The Eye picks those since its last shoot with them.
 import { firstName } from './fill.js';
+import { answersOf } from './shoot-yes.js';
 
 // [who] is their first name (or "they"), [whom] the same (or "them").
 const DONE = {
@@ -22,7 +23,6 @@ export function happened(person, lines = []) {
   const fill = (s) => s.replace('[who]', first || 'they').replace('[whom]', first || 'them');
   const done = lines.filter((l) => l.personId === person.id && DONE[l.kind] && l.day)
     .map((l) => ({ day: l.day, at: l.at || 0, words: fill(doneOf(l)) }));
-  const pitch = person.pitch || {};
-  const answer = ANSWERED[pitch.answer] && pitch.on ? [{ day: pitch.on, at: Infinity, words: fill(ANSWERED[pitch.answer]) }] : [];
+  const answer = answersOf(person).filter((a) => ANSWERED[a.answer]).map((a) => ({ day: a.on, at: Number.MAX_VALUE, words: fill(ANSWERED[a.answer]) }));
   return [...done, ...answer].sort((a, b) => b.day.localeCompare(a.day) || b.at - a.at).slice(0, MOST).map(({ day, words }) => ({ day, words }));
 }

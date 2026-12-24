@@ -105,6 +105,8 @@ export const getPerson = (id) => one('people', id);
 export const savePeople = (list) => putStamped('people', list);
 export const savePerson = (p) => putStamped('people', [p]);
 export const dropPerson = (id) => dropStamped('people', id);
+// The people deleted here or on another device (their ids).
+export const goneIds = async () => (await all('tombstones')).filter((t) => t.store === 'people').map((t) => t.id);
 
 export const logMove = (m) => putStamped('moves', [m]);
 export const logMoves = (list) => putStamped('moves', list);

@@ -13,7 +13,8 @@ window.EyeParts.addRoundsMatch = function addRoundsMatch(ed) {
   const handleKey = v => (typeof v === 'string' ? v.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@+/, '').toLowerCase() : '');
 
   // The Rounds people who could be this talent, best first: those with the
-  // same Instagram handle, then those with the same name. Never anyone with
+  // same Instagram handle, then those with the same name (not one whose own
+  // handle is another: a different person). Never anyone with
   // no id. talent: { name, socialHandles: [{ platform, handle }] }.
   function roundsMatches(people, talent) {
     const list = (Array.isArray(people) ? people : []).filter(p => p && typeof p.id === 'string' && p.id);
@@ -22,7 +23,7 @@ window.EyeParts.addRoundsMatch = function addRoundsMatch(ed) {
     const handles = (Array.isArray(talent.socialHandles) ? talent.socialHandles : [])
       .filter(h => h && (h.platform || 'instagram') === 'instagram').map(h => handleKey(h.handle)).filter(Boolean);
     const byHandle = handles.length ? list.filter(p => handles.includes(handleKey(p.instagram))) : [];
-    const byName = name ? list.filter(p => nameKey(p.name) === name && !byHandle.includes(p)) : [];
+    const byName = name ? list.filter(p => nameKey(p.name) === name && !byHandle.includes(p) && !(handles.length && handleKey(p.instagram))) : [];
     return [...byHandle, ...byName];
   }
 };
