@@ -17,9 +17,9 @@ test('Layouts: Options only in the band; NEW LAYOUT beside the list starts a new
   expect(Math.round((await add.boundingBox()).height)).toBe(44);
   await add.click();
   await expect(page.locator('.sheet-guide')).toBeVisible();
-  // It starts on Size: Size and Template are its only steps (21 Nov, no Name step).
+  // It starts on Size, with nothing to type yet: the title comes third and can be skipped (24 Dec).
   await expect(page.locator('.sheet-guide .page-title')).toHaveText('Size');
-  await expect(page.locator('.sheet-guide .guide-mark-name')).toHaveText(['Size', 'Template', 'Photos']);
+  await expect(page.locator('.sheet-guide .guide-mark-name')).toHaveText(['Size', 'Template', 'Title', 'Photos']);
   await expect(page.locator('.sheet-guide [data-next]')).toHaveText('Next: Template');
   await expect(page.locator('.sheet-guide input')).toHaveCount(0);
   await ctx.close();

@@ -31,6 +31,7 @@ test('Layouts: a layout left open sends its changes, and shows the ones made on 
   await page.locator('.size-card[aria-label="Feed post 3:4"]').click();
   await page.locator('[data-next]').click();
   await page.locator('[data-next]').click();
+  await page.locator('[data-skip-title]').click(); // Title: none
   await page.locator('[data-later]').click(); // Photos: none yet
   await expect(page).toHaveURL(/#\/edit\//);
   await withKey(page, problems);

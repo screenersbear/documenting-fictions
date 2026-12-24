@@ -27,7 +27,7 @@
     "contact-sheet/components/frame.js",
     "contact-sheet/data/zip.js",
     "contact-sheet/data/pdf.js",
-    "contact-sheet/data/backup.js", "contact-sheet/data/people-out.js", "contact-sheet/data/brain-lines.js", "contact-sheet/data/sync-shape.js", "contact-sheet/data/open-layout.js", "contact-sheet/data/photo-words.js",
+    "contact-sheet/data/backup.js", "contact-sheet/data/people-out.js", "contact-sheet/data/brain-lines.js", "contact-sheet/data/sync-shape.js", "contact-sheet/data/open-layout.js", "contact-sheet/data/photo-words.js", "contact-sheet/data/layout-name.js",
     "contact-sheet/data/incoming.js", "contact-sheet/components/sections.js", "contact-sheet/components/stay-in-layout.js",
     "rounds/data/dates.js",
     "rounds/data/kinds.js",
