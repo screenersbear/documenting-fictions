@@ -309,6 +309,7 @@ button. Used for a shoot's page, a guide, a board.
 - **Hidden when an app has only one section.** Layouts has two since 6 Dec (Starky): LAYOUTS (three bars, its own mark) and
   INCOMING (a round dropping into a tray: the posts made from a shoot's finals in The Eye, each hand-off with LOOK THEM
   OVER). Its active mark is berry blade black and the notebook's colour.
+  Ref opens at INCOMING, its first section (Starky, 23 Dec).
   Ref has three since 7 Dec (Starky): MOOD BOARDS, INCOMING (the same tray mark: boards the other notebooks ask for, a
   yes from Rounds as a slip, ones tucked away under SET ASIDE until started; Mood boards lists only boards) and TAGS. Tags'
   parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS, FROM YOUR REFERENCES) fold shut with a tap on their heading, kept per device.
