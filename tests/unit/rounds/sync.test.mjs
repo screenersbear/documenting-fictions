@@ -199,6 +199,38 @@ describe('deleted on one device, changed on the other', () => {
   });
 });
 
+describe('turned off, or changed, while a sync is out (24 Dec)', () => {
+  const during = (fn) => { const real = globalThis.fetch; vi.stubGlobal('fetch', async (...a) => { await fn(); return real(...a); }); };
+  it('turned off: the sync that ends afterwards leaves it off', async () => {
+    await turnOn();
+    during(() => sync.turnOff());
+    expect(await sync.syncNow()).toEqual({ off: true });
+    expect([await device.getMeta('sync'), await device.getMeta('syncBase')]).toEqual([null, null]);
+  });
+  it('turned off: a sync that fails afterwards leaves it off too', async () => {
+    await turnOn();
+    during(async () => { await sync.turnOff(); throw new Error('no connection'); });
+    await expect(sync.syncNow()).rejects.toThrow();
+    expect(await sync.syncConfig()).toBe(null);
+  });
+  it('a backup restored meanwhile: what was agreed before it is not kept', async () => {
+    await turnOn();
+    during(() => device.setMeta('sync', { ...cfg, joined: false, afresh: 'mark' }));
+    expect(await sync.syncNow()).toEqual({ off: true });
+    expect(await device.getMeta('sync')).toEqual({ ...cfg, joined: false, afresh: 'mark' });
+    expect(await device.getMeta('syncBase')).toBe(null);
+  });
+  it('another key or repository meanwhile stays', async () => {
+    for (const change of [{ token: 'new' }, { repo: 'me/new' }]) {
+      await device.setMeta('sync', cfg);
+      during(() => device.setMeta('sync', { ...cfg, ...change }));
+      expect(await sync.syncNow()).toEqual({ off: true });
+      expect(await device.getMeta('sync')).toEqual({ ...cfg, ...change });
+      vi.stubGlobal('fetch', gh.fetch);
+    }
+  });
+});
+
 describe('inbox.json', () => {
   // Claude's leads and drafted pitches left on 18 Dec (the growth notebook).
   it('is left alone: never read into Rounds, never written, never made', async () => {

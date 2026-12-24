@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 
-const FILES = ['basics', 'files', 'the-eye', 'json-backup', 'zip-format', 'zip-backup', 'zip-restore', 'links', 'connect', 'why-notes', 'people', 'people-things', 'asks', 'df-data',
+const FILES = ['basics', 'files', 'the-eye', 'json-backup', 'zip-format', 'zip-backup', 'sync-afresh', 'zip-restore', 'links', 'connect', 'why-notes', 'people', 'people-things', 'asks', 'df-data',
   'sync-merge', 'sync-times', 'sync-github', 'sync-key', 'sync-run', 'sync-photos', 'sync-links'];
 let repo; // { path: { bytes, sha } }
 let writes;

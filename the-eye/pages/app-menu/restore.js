@@ -79,6 +79,11 @@ window.EyeParts.addAppMenuRestore = function addAppMenuRestore(ed) {
       ideaShoots: Array.isArray(saved.ideaShoots) ? saved.ideaShoots : [],
     };
     ed.saveState();
+    ed.notebookLost = false;
+    // The shoots are in after everything else, so sync joins from here
+    // (shared/data/sync-afresh.js), or it would take what the backup doesn't
+    // have as deleted on every device.
+    window.DFData.startAfresh(ed.BACKUP_DBS).catch(console.error);
     ed.applyAppColor(ed.state.presentation.color);
     ed.refreshStickers();
     ed.renderAll();

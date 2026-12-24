@@ -15,8 +15,8 @@ let lastRun = 0;
 let chain = Promise.resolve();
 let onResult = () => {};
 
-// Runs after whatever is under way . cfg: see syncNow.
-function inTurn(fn) {
+// Runs after whatever is under way. cfg: see syncNow.
+export function inTurn(fn) {
   const p = chain.then(fn);
   chain = p.catch(() => {});
   return p;

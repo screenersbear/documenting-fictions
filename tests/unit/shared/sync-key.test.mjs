@@ -58,6 +58,33 @@ describe('repoOf', () => {
   });
 });
 
+describe('sameRepo', () => {
+  const agreed = async (repo) => {
+    await S.setBase('ref', { boards: {} });
+    await S.setEdits('ref', { a: 1 });
+    await S.setMeta('sent-ref', ['p']);
+    if (repo) await S.setStatus('ref', { at: 'T', ok: true, error: null, repo });
+  };
+  const kept = async () => [await S.getBase('ref'), await S.getEdits('ref'), await S.getMeta('sent-ref')];
+  it('the same repository, or none known yet: everything stays', async () => {
+    await agreed('me/data');
+    await S.sameRepo('ref', 'me/data');
+    expect(await kept()).toEqual([{ boards: {} }, { a: 1 }, ['p']]);
+  });
+  it('a first sync has nothing to compare with', async () => {
+    await agreed();
+    await S.sameRepo('ref', 'me/data');
+    expect(await kept()).toEqual([{ boards: {} }, { a: 1 }, ['p']]);
+  });
+  it('another one: what was agreed and sent is forgotten, for that notebook only', async () => {
+    await agreed('me/data');
+    await S.setBase('links', { links: {} });
+    await S.sameRepo('ref', 'me/new');
+    expect(await kept()).toEqual([null, {}, []]);
+    expect(await S.getBase('links')).toEqual({ links: {} });
+  });
+});
+
 describe('getMeta / setMeta', () => {
   it('keeps a value and gives it back', async () => {
     await S.setMeta('x', { a: 1 });

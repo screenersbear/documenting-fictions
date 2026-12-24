@@ -100,6 +100,7 @@ window.EyeParts.addArchivePdfShoots = async function addArchivePdfShoots(ed, pdf
         ['Brief for the second shooter: ', s.secondShooterBrief, 'secondShooterBrief'],
         ['Concept: ', s.premise, 'premise'],
         ['Elevator pitch: ', s.elevatorPitch, 'elevatorPitch'],
+        ["How you'll know you got it: ", s.gotIt, 'gotIt'],
         [`${ed.storyBoxLabel(s.category, 'character')}: `, s.character, 'character'],
         [`${ed.storyBoxLabel(s.category, 'worldNotes')}: `, s.worldNotes, 'worldNotes'],
         ['Shoot goals: ', s.shootGoals, 'shootGoals'],
@@ -218,7 +219,18 @@ window.EyeParts.addArchivePdfShoots = async function addArchivePdfShoots(ed, pdf
       const images = await ed.gatherArchiveImages(s);
       if (images.cover) await pdf.drawImageGrid('Cover photo:', [{ src: images.cover }]);
       if (images.talentPhotos.length) await pdf.drawImageGrid('Talent photos:', images.talentPhotos);
+      for (const board of images.refBoards) {
+        if (board.pages.length) { await pdf.drawImageGrid(`${ed.moodboardTerm(s.category)}, ${board.name}:`, board.pages); continue; }
+        pdf.doc.setFontSize(11);
+        pdf.drawLabeledLine(`${ed.moodboardTerm(s.category)}, ${board.name}: `, "its pages aren't on this device.", 14);
+        pdf.y += 6;
+      }
       if (images.moodboard.length) await pdf.drawImageGrid(`${ed.moodboardTerm(s.category)}:`, images.moodboard);
       if (images.finalImages.length) await pdf.drawImageGrid('Final images:', images.finalImages);
+      const compareNote = ed.compareNoteOf(s);
+      if (compareNote) {
+        pdf.doc.setFontSize(11);
+        pdf.drawLabeledLine('Finals and the mood board: ', compareNote, 14);
+      }
     }
 };

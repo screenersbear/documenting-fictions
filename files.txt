@@ -77,6 +77,7 @@ built/app.js smaller
   shared/data/json-backup.js
   shared/data/zip-format.js
   shared/data/zip-backup.js
+  shared/data/sync-afresh.js
   shared/data/zip-restore.js
   shared/data/links.js
   shared/data/connect.js
