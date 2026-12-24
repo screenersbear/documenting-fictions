@@ -208,8 +208,11 @@ test.describe('The Eye on a wide window', () => {
     await page.locator('#shootList .shoot-row', { hasText: 'Noor Haddad' }).click();
     await expect(page.locator('#shootFrontTitle')).toHaveText('Noor Haddad');
     expect((await box(page, '#shootModalOverlay')).x).toBe(504);
+    // The cards are drawn again as the shoot opens, and a card has no place
+    // on the page while it's swapped: measured once it does.
+    let finals = null;
+    await expect.poll(async () => { finals = await box(page, '#shootFrontCards .col-two'); return finals; }).not.toBeNull();
     const status = await box(page, '#shootStatusTag');
-    const finals = await box(page, '#shootFrontCards .col-two');
     expect(finals.x).toBe(status.x);
     expect(finals.y).toBeGreaterThan(status.bottom);
     const overflow = await page.evaluate(() => { const m = document.querySelector('#shootModalOverlay > .modal'); return m.scrollWidth - m.clientWidth; });
