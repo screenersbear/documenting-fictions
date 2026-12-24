@@ -20,6 +20,21 @@ export function placedIds(project) {
   return ids;
 }
 
+// The placed ones that are videos. A video stays on the device it was added
+// on, so its still never travels either: it's named in the draft (stays), so
+// the other devices don't wait for it or fetch it over and over (24 Dec).
+// photos: this device's photo records.
+export function stayingIds(project, photos) {
+  const videos = new Set((Array.isArray(photos) ? photos : []).filter((ph) => ph && ph.kind === 'video').map((ph) => String(ph.id)));
+  const said = Array.isArray(project && project.stays) ? project.stays.map(String) : [];
+  return placedIds(project).filter((id) => videos.has(id) || said.includes(id));
+}
+// The placed ones whose picture travels.
+export function travellingIds(project, photos) {
+  const stay = stayingIds(project, photos);
+  return placedIds(project).filter((id) => !stay.includes(id));
+}
+
 // Every key but these and the pictures.
 function without(rec, keys) {
   const out = {};
@@ -50,7 +65,12 @@ export function syncLists(lists) {
   const projects = Array.isArray(lists.projects) ? lists.projects : [];
   const placed = new Set(projects.flatMap(placedIds));
   const photos = (Array.isArray(lists.photos) ? lists.photos : []).filter((ph) => placed.has(String(ph.id)) && ph.kind !== 'video');
-  return { projects: projects.map(draftToSynced), photos: photos.map(photoToSynced) };
+  const draft = (p) => {
+    const { stays, ...rest } = draftToSynced(p);
+    const ids = stayingIds(p, lists.photos);
+    return ids.length ? { ...rest, stays: ids } : rest;
+  };
+  return { projects: projects.map(draft), photos: photos.map(photoToSynced) };
 }
 
 // True while Layouts has no drafts yet: a new device joining takes the synced copy as it is.
@@ -130,13 +150,13 @@ export function withHeld(project, held) {
 // How many of each layout's photos are still moving (Starky, 12 Dec), by
 // layout id, leaving out layouts with none: coming, placed in a box but not
 // on this device yet; sending, here but not in the sync repository yet.
-export function movingCounts(projects, hereIds, sentIds) {
+export function movingCounts(projects, hereIds, sentIds, photos = []) {
   const here = new Set((hereIds || []).map(String));
   const sent = new Set((sentIds || []).map(String));
   const out = {};
   for (const p of projects || []) {
     if (!p) continue;
-    const ids = placedIds(p);
+    const ids = travellingIds(p, photos);
     const coming = ids.filter((id) => !here.has(id)).length;
     const sending = ids.filter((id) => here.has(id) && !sent.has(id)).length;
     if (coming || sending) out[p.id] = { coming, sending };

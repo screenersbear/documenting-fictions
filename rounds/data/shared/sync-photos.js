@@ -24,6 +24,7 @@
   // waited ten minutes before looking again).
   const FIRST_WAIT = 10 * 1000;
   const LONGEST_WAIT = 5 * 60 * 1000;
+  const MOST_MISSES = 20; // waits LONGEST_WAIT
 
   // The photos to move. listed: the photo ids in the notebook's records;
   // here: the ids whose picture this device has; sent: the ids this device
@@ -71,7 +72,9 @@
   // Fetches ids AT_ONCE at a time, and keeps them one after another, in
   // order, since keeping reads and writes the notebook's own lists. One
   // GitHub has nothing for yet is noted in `mine` with the time.
-  // { got: [ids kept], error }: an error stops it after that group.
+  // { got: [ids kept], error }: an error stops it after that group. One the
+  // notebook had no use for (keep gives false) isn't counted as got, or every
+  // turn would fetch it again and draw the page again: it waits the longest.
   async function fetchAll(cfg, pics, ids, mine, now) {
     const got = [];
     let error = null;
@@ -81,7 +84,8 @@
       for (const a of answers) {
         if (a.err) error = error || a.err;
         else if (!a.bytes) mine[a.id] = { at: now(), misses: ((mine[a.id] && mine[a.id].misses) || 0) + 1 };
-        else { await pics.keep(a.id, a.bytes); got.push(a.id); delete mine[a.id]; }
+        else if ((await pics.keep(a.id, a.bytes)) === false) mine[a.id] = { at: now(), misses: MOST_MISSES };
+        else { got.push(a.id); delete mine[a.id]; }
       }
     }
     return { got, error };

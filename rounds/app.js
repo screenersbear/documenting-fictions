@@ -26,7 +26,8 @@ import { bringInFromEye, deliveriesFromEye, yearsFromEye } from './data/eye.js';
 import { takeFromLayouts } from './data/from-layouts.js';
 import { takeAsks } from './data/asks.js';
 import { takePeopleEdits, tellPeople, tellPeopleFromNowOn } from './data/people-out.js';
-import { startAutoSync } from './data/auto-sync.js';
+import { startAutoSync, request } from './data/auto-sync.js';
+import { syncConfig } from './data/sync.js';
 import { refreshDreamCopy } from './data/dream-store.js';
 import { tidyPeople } from './data/tidy-store.js';
 
@@ -99,6 +100,8 @@ function redrawSoon() {
 // no sheet is open (the Dream list's copy for Ref too). What went wrong is
 // shown in Options, Sync.
 function onSynced(r) {
+  // (A key or repository that's wrong won't mend by waiting: they come in.)
+  if (bringDue && (!r.error || ['auth', 'repo', 'file'].includes(r.error.kind))) { bringDue = false; bringNow(); }
   if (r.error) return;
   if (r.changedHere) { refreshDreamCopy(); redrawSoon(); }
 }
@@ -126,15 +129,21 @@ else if ((location.hash || '#/') === '#/') history.replaceState(null, '', suite 
 const bringIn = suite
   ? async () => (await takePeopleEdits().catch(() => 0)) + (await bringInFromEye()) + (await deliveriesFromEye()) + (await yearsFromEye()) + (await takeFromLayouts()) + (await takeAsks().catch(() => 0))
   : async () => 0;
+// With sync on, they come in only once a sync has gone through: another device
+// may have brought in the same people already, and thanked them, and planning
+// it all again here would undo that everywhere (24 Dec). Offline, they wait.
+let bringDue = false;
+const bringNow = () => bringIn().then((n) => { if (n && !document.querySelector('.sheet-overlay')) route(); }).catch(console.error);
+const bringWhenSynced = async () => { bringDue = !!(await syncConfig().catch(() => null)); return bringDue; };
 // Rounds tells the one list of people its people, now and after each change.
 tellPeopleFromNowOn();
 tellPeople(3000);
 markSection(sectionOf(routeNow())); // while what the other notebooks have for Rounds comes in
 refreshDreamCopy();
-tidyPeople().catch(console.error).then(bringIn).catch(console.error).finally(() => { route(); startAutoSync(onSynced); });
+tidyPeople().catch(console.error).then(async () => { if (!(await bringWhenSynced())) await bringIn(); }).catch(console.error).finally(() => { route(); startAutoSync(onSynced); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || document.querySelector('.sheet-overlay')) return;
-  bringIn().then((n) => { if (n && !document.querySelector('.sheet-overlay')) route(); }).catch(console.error);
+  bringWhenSynced().then((wait) => { if (wait) request(0); else bringNow(); });
 });
 // The first launch: inside the suite, how to get back to the shelf (and the
 // cards if they're wanted); on its own, an offer of the cards.

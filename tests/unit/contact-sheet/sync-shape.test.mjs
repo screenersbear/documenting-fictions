@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   SYNC_STORES, isBinary, placedIds, draftToSynced, photoToSynced, draftFromSynced, photoFromSynced,
-  syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, touchesLayout, holdMissing, withHeld, movingCounts, movingWords,
+  syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, touchesLayout, stayingIds, travellingIds, holdMissing, withHeld, movingCounts, movingWords,
 } from '../../../contact-sheet/data/sync-shape.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -37,6 +37,39 @@ describe('placedIds', () => {
   });
 });
 
+// A video in a layout stays on its own device; the others fetched its still
+// from GitHub every turn, for good, and dropped it each time (24 Dec).
+describe('stayingIds and travellingIds', () => {
+  const lay = draft('L', ['a', 'v', 'w']);
+  it('a video placed here stays, and so does one another device named', () => {
+    const photos = [photo('a', 'L'), photo('v', 'L', { kind: 'video' }), photo('z', 'L', { kind: 'video' })];
+    expect(stayingIds({ ...lay, stays: ['w', 'gone'] }, photos)).toEqual(['v', 'w']);
+    expect(travellingIds({ ...lay, stays: ['w', 'gone'] }, photos)).toEqual(['a']);
+  });
+  it('without videos every photo travels', () => {
+    expect(stayingIds(lay, [photo('a', 'L')])).toEqual([]);
+    expect(travellingIds(lay, [])).toEqual(['a', 'v', 'w']);
+  });
+  it('takes nothing, bad input and ids as numbers', () => {
+    expect(stayingIds(null, null)).toEqual([]);
+    expect(travellingIds(undefined, undefined)).toEqual([]);
+    expect(stayingIds({ frames: [{ photoId: 3 }], stays: 'x' }, [null, { id: 3, kind: 'video' }])).toEqual(['3']);
+    expect(stayingIds({ frames: [{ photoId: 3 }], stays: [3] }, [])).toEqual(['3']);
+  });
+  it('the synced draft names them, and stops naming one taken out', () => {
+    const photos = [photo('a', 'L'), photo('v', 'L', { kind: 'video' })];
+    const sent = syncLists({ projects: [draft('L', ['a', 'v'])], photos });
+    expect(sent.projects[0].stays).toEqual(['v']);
+    expect(sent.photos.map((p) => p.id)).toEqual(['a']);
+    expect('stays' in syncLists({ projects: [draft('L', ['a'], { stays: ['v'] })], photos }).projects[0]).toBe(false);
+  });
+  it('on the other device it is not counted as on its way', () => {
+    const there = draftFromSynced(syncLists({ projects: [draft('L', ['a', 'v'])], photos: [photo('v', 'L', { kind: 'video' })] }).projects[0], null);
+    expect(movingCounts([there], ['a'], ['a'])).toEqual({});
+    expect(syncLists({ projects: [there], photos: [] }).projects[0].stays).toEqual(['v']);
+  });
+});
+
 describe('to and from the synced copy', () => {
   it('a draft travels without its tray, small picture or any picture', () => {
     expect(draftToSynced(draft('d', ['p'], { cover: blob }))).toEqual({ id: 'd', name: 'd', frames: [{ photoId: 'p' }] });
@@ -66,7 +99,7 @@ describe('to and from the synced copy', () => {
 describe('syncLists', () => {
   it('the drafts, and only photos placed in them, never videos', () => {
     const out = syncLists({ projects: [draft('d', ['p1', 'v'])], photos: [photo('p1', 'd'), photo('p2', 'd'), photo('v', 'd', { kind: 'video' })] });
-    expect(out.projects).toEqual([{ id: 'd', name: 'd', frames: [{ photoId: 'p1' }, { photoId: 'v' }] }]);
+    expect(out.projects).toEqual([{ id: 'd', name: 'd', frames: [{ photoId: 'p1' }, { photoId: 'v' }], stays: ['v'] }]);
     expect(out.photos.map((p) => p.id)).toEqual(['p1']);
   });
   it('empty or bad lists give empty ones', () => {
