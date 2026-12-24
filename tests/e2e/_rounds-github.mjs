@@ -36,7 +36,7 @@ export async function fakeGitHub(ctx, files = {}, shared = null) {
     const body = JSON.parse(req.postData());
     if ((body.sha || null) !== (f ? f.sha : null)) return reply(route, 409, { message: 'sha mismatch' });
     gh.n++;
-    gh.files[m[1]] = { text: Buffer.from(body.content, 'base64').toString('utf8'), sha: `${m[1]}-${gh.n}` };
+    gh.files[m[1]] = { text: Buffer.from(body.content, 'base64').toString('utf8'), raw: Buffer.from(body.content, 'base64'), sha: `${m[1]}-${gh.n}` };
     return reply(route, 201, { content: { sha: gh.files[m[1]].sha } });
   });
   gh.json = (name) => (gh.files[name] ? JSON.parse(gh.files[name].text) : null);

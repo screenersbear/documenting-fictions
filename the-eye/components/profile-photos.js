@@ -1,6 +1,7 @@
-// New profile photo? (Starky, 2 Dec: "when you add final images, ask after
+// New profile picture? (Starky, 2 Dec: "when you add final images, ask after
 // tagging them, just once, if they want to update that person's profile
-// picture with one of the new shots"). Who to ask about, the photo going on
+// picture with one of the new shots"; 23 Dec: one or several talent, all of
+// them). Who to ask about, the photo going on
 // every copy of that person, and the sheet's words. Shoots in, shoots out
 // (no page, no saved data), so it's unit tested
 // (tests/unit/the-eye/profile-photos.test.mjs); the sheet is
@@ -13,15 +14,14 @@ window.EyeParts.addProfilePhotos = function addProfilePhotos(ed) {
   const key = v => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, 40).toLowerCase() : '');
 
   // The shoot's people to ask about: [{ id, name, photo }], each name once.
-  // tagsOn is what the finals were tagged with when they went to Ref; a
-  // person whose tag was taken off isn't asked about. null: everyone.
-  function peopleToAsk(talents, tagsOn) {
-    const on = Array.isArray(tagsOn) ? new Set(tagsOn.map(key)) : null;
+  // Everyone, whatever the finals were tagged with: a batch may have left
+  // someone's tag off, and not every final goes to Ref.
+  function peopleToAsk(talents) {
     const seen = new Set();
     const out = [];
     (Array.isArray(talents) ? talents : []).forEach((t) => {
       const k = t && t.id ? key(t.name) : '';
-      if (!k || seen.has(k) || (on && !on.has(k))) return;
+      if (!k || seen.has(k)) return;
       seen.add(k);
       out.push({ id: t.id, name: t.name.trim(), photo: t.photo || '' });
     });
@@ -50,8 +50,8 @@ window.EyeParts.addProfilePhotos = function addProfilePhotos(ed) {
     return { shoots: out, keys };
   }
 
-  // "Tap a new final to use as June Park's photo."
-  const profileLine = name => `Tap a new final to use as ${name}'s photo.`;
+  // The question, in Starky's words, about the person picked.
+  const profileLine = name => `Would you like to make one of the images the new profile picture for ${name}?`;
   // The foot's button: NOT NOW until a photo has gone on, then DONE.
   const profileDoneWords = n => (n ? 'Done' : 'Not now');
   Object.assign(ed, { peopleToAsk, withPersonPhoto, profileLine, profileDoneWords }); // after the consts above

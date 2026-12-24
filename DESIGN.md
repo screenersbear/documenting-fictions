@@ -304,16 +304,17 @@ button. Used for a shoot's page, a guide, a board.
 - **The way back at its left (suite only, 29 Nov, 9.2):** the notebooks glyph, 28px like the marks, stroke 2, in `off`
   `#9AA3A8`, no label, centred on the row of marks and names, a 44px target; then a 1px `line` divider 36px tall,
   centred on the same row, 6px before the first section. The sections share the rest of the width.
-  In Ref the space between the names is the same all along the bar, divider to edge (23 Dec, Starky), as its names differ
-  most in length; room for each name in bold is kept, so no mark moves when a section is picked.
+  In Ref every icon is the same distance from the next, the glyph included, the first and last 28px in from the edges
+  (23 Dec, Starky); the divider sits midway between the glyph and the first section.
 - **Hidden when an app has only one section.** Layouts has two since 6 Dec (Starky): LAYOUTS (three bars, its own mark) and
   INCOMING (a round dropping into a tray: the posts made from a shoot's finals in The Eye, each hand-off with LOOK THEM
   OVER). Its active mark is berry blade black and the notebook's colour.
+  Ref opens at INCOMING, its first section (Starky, 23 Dec).
   Ref has three since 7 Dec (Starky): MOOD BOARDS, INCOMING (the same tray mark: boards the other notebooks ask for, a
   yes from Rounds as a slip, ones tucked away under SET ASIDE until started; Mood boards lists only boards) and TAGS. Tags'
   parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS) fold shut with a tap on their heading, kept per device.
   Mood boards ends with PAST SHOOTS (Starky, 23 Dec), the same fold, shut to start: boards whose shoots have all been captured.
-  USE IT AGAIN on each opens a fresh copy; sending one to a new shoot brings it back up.
+  USE IT AGAIN on each says what it does on a card, asks the copy's name and shoot, then opens it; sending one to a new shoot brings it back up.
 - **The Eye's Shoots groups (Starky, 23 Dec):** every group (by status, shoot date or category) folds shut with a tap on its
   heading, the same fold as Tags, all open to start, kept per device. By status, the Delivered group's heading reads DELIVERED BUT
   MISSING REFLECTIONS; the status itself is still Delivered everywhere else.
@@ -598,6 +599,9 @@ then "No one, it's just for me" as a text button at the end.
   REMINDER (its words in Options, Selects reminder; [name] and [shoot] fill in), COPY AND OPEN INSTAGRAM (COPY THE
   MESSAGE with no handle), Done. Done logs it on the shoot and, in the suite, as a moment with them in Rounds (Texted, or
   Messaged on Instagram, with what was said, counting as keeping in touch). There's no In the edit tile: the tiles went on 13 Nov.
+- **The Reflection card on a shot shoot (Live, 23 Dec):** the mark and its words, then two outline buttons side by side across
+  the card, WALK ME THROUGH IT (the helper's questions) and WRITE REFLECTION (straight to the Reflection page); one over the
+  other on a very narrow screen. No WHY and no LATER: it stays until something's written.
 - **Placing a sticker:** pick a photo, then the placing screen: the book big with the sticker on it (drag to move, pinch to
   size, twist to turn) and a sheet under it with SHAPE (Circle, Square, Card, Cut out) and EDGE (White border, Black outline)
   as segmented controls, the sticker changing as you pick; BACK and STICK IT ON. Shape and edge are chosen there, never after.

@@ -1,5 +1,5 @@
-// New profile photo? (Starky, 2 Dec): once per batch of final images, after
-// they're tagged, a sheet asks about the shoot's people whose tag stayed on.
+// New profile picture? (Starky, 2 Dec and 23 Dec): each time final images are
+// added, after they're tagged, a sheet asks about everyone on the shoot.
 // Tapping a new final opens the usual crop; its Save puts the photo on that
 // person on every shoot they're on, and the sheet moves to the next person.
 // (Who's asked and which copies change is unit tested:
@@ -56,17 +56,18 @@ test('after the finals are tagged: pick a new final for each person, crop it, an
   await expect(ref).toBeVisible();
   await expect(sheet).toBeHidden();
   await ref.locator('#finalsRefLater').click();
-  // Then, once: everyone on the shoot (nothing was sent, so no tag was taken off).
+  // Then, once: everyone on the shoot .
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator('#profilePhotosTitle')).toHaveText('New profile photo?');
+  await expect(sheet.locator('#profilePhotosTitle')).toHaveText('New profile picture?');
   await expect(sheet.locator('[data-person]')).toHaveText(['June Park', 'Leo Grant']);
   await expect(sheet.locator('[data-person="0"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(sheet.locator('#profilePhotosLine')).toHaveText("Tap a new final to use as June Park's photo.");
+  await expect(sheet.locator('#profilePhotosLine')).toHaveText("Would you like to make one of the images the new profile picture for June Park?");
   await expect(sheet.locator('[data-final]')).toHaveCount(2);
   await expect(sheet.locator('#profilePhotosDone')).toHaveText('Not now');
+  await page.waitForTimeout(450); // the sheet takes no taps in its first moment
   // Leo first: tapping a person picks them.
   await sheet.locator('[data-person="1"]').click();
-  await expect(sheet.locator('#profilePhotosLine')).toHaveText("Tap a new final to use as Leo Grant's photo.");
+  await expect(sheet.locator('#profilePhotosLine')).toHaveText("Would you like to make one of the images the new profile picture for Leo Grant?");
   // A final opens the usual crop; closing it changes nothing.
   await sheet.locator('[data-final="1"]').click();
   await expect(page.locator('#projectPhotoCropOverlay')).toBeVisible();
@@ -94,7 +95,7 @@ test('after the finals are tagged: pick a new final for each person, crop it, an
   await ctx.close();
 });
 
-test('a person whose tag was taken off is not asked about; with no one left, no sheet', async ({ browser }, testInfo) => {
+test('everyone on the shoot is asked about, even with their tag off, and from More too once some are sent', async ({ browser }, testInfo) => {
   const { ctx, page } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
   await ctx.addInitScript(seed);
   await page.goto('/the-eye/?shoot=p1');
@@ -106,17 +107,40 @@ test('a person whose tag was taken off is not asked about; with no one left, no 
   await ref.locator('.finals-ref-tag', { hasText: 'Leo Grant' }).click();
   await ref.locator('#finalsRefSend').click();
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator('[data-person]')).toHaveText(['June Park']);
+  await expect(sheet.locator('[data-person]')).toHaveText(['June Park', 'Leo Grant']);
+  await page.waitForTimeout(450); // the sheet takes no taps in its first moment
   await sheet.locator('#profilePhotosDone').click();
   await expect(sheet).toBeHidden();
-  // Both people's tags off: nobody to ask.
-  await page.locator('#finalImagesFileInput').setInputFiles(await photos(page, ['#7FA79A']));
-  await ref.locator('[data-pick="0"]').click();
-  await ref.locator('.finals-ref-tag', { hasText: 'June Park' }).click();
-  await ref.locator('.finals-ref-tag', { hasText: 'Leo Grant' }).click();
-  await ref.locator('#finalsRefSend').click();
+  // From the shoot's More: nothing sent, nothing asked; sent, it asks.
+  const more = async () => { await page.locator('#shootBandMore').click(); await page.locator('#shootMoreFinalsRefBtn').click(); };
+  await more();
+  await ref.locator('#finalsRefLater').click();
   await expect(ref).toBeHidden();
-  await page.waitForTimeout(400);
+  await expect(sheet).toBeHidden();
+  await more();
+  await ref.locator('[data-pick="0"]').click();
+  await ref.locator('#finalsRefSend').click();
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-person]')).toHaveText(['June Park', 'Leo Grant']);
+  await ctx.close();
+});
+
+// Send to Ref and Not now are in the same place on the two sheets, so the
+// second tap of a double tap closed the question before it was seen
+// (Starky asked for it again on 7 and 23 Dec).
+test('a double tap on Send to Ref leaves the question up', async ({ browser }, testInfo) => {
+  const { ctx, page } = await freshPage(browser, testInfo, '/the-eye/', { returning: true });
+  await ctx.addInitScript(seed);
+  await page.goto('/the-eye/?shoot=p1');
+  await page.locator('#shootFront [data-page="postShootHeading"]').first().click();
+  await page.locator('#finalImagesFileInput').setInputFiles(await photos(page, ['#C98A57']));
+  await page.locator('#finalsRefOverlay [data-pick="0"]').click();
+  const box = await page.locator('#finalsRefSend').boundingBox();
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2, { delay: 60 });
+  await page.waitForTimeout(600);
+  const sheet = page.locator('#profilePhotosOverlay');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('#profilePhotosDone').click();
   await expect(sheet).toBeHidden();
   await ctx.close();
 });
@@ -152,6 +176,7 @@ test('each batch of finals makes the first of them the shoot\'s cover', async ({
     await expect(ref).toBeVisible();
     await ref.locator('#finalsRefLater').click();
     await expect(sheet).toBeVisible();
+    await page.waitForTimeout(450); // the sheet takes no taps in its first moment
     await sheet.locator('#profilePhotosDone').click();
   };
   await page.locator('#finalImagesFileInput').setInputFiles(await photos(page, ['#D01010', '#10D010']));

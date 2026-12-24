@@ -1,6 +1,6 @@
 // ref/data/ideas.js: Ideas (Starky, 10 Dec), shots he wants to try, as words and lists.
 import { describe, it, expect } from 'vitest';
-import { KINDS, kindName, newIdea, cleanIdea, ideaLists, ideaPhotoIds, withPhotos, withoutPhoto, withBoard, triedOn, splitTried, finalsKey, examplesOf } from '../../../ref/data/ideas.js';
+import { KINDS, kindName, newIdea, cleanIdea, ideaLists, ideaPhotoIds, withPhotos, withoutPhoto, withBoard, ownShoot, triedOn, splitTried, finalsKey, examplesOf } from '../../../ref/data/ideas.js';
 
 describe('KINDS and kindName', () => {
   it('are Technique, Prop and Concept, in that order', () => {
@@ -174,5 +174,28 @@ describe('splitTried (Starky, 18 Dec)', () => {
   });
   it('is empty with no ideas', () => {
     expect(splitTried(null, [{ triedIdeas: [{ id: 'a' }] }])).toEqual({ toTry: [], tried: [] });
+  });
+});
+
+describe("an idea's own shoot (Starky, 23 Dec)", () => {
+  const own = { id: 'idea-a', refIdeaId: 'a', status: 'editing', capturedAt: '2026-12-30' };
+  it('is the one made from it, or the one it was made from', () => {
+    expect(ownShoot({ id: 'a' }, [null, { id: 's' }, own])).toBe(own);
+    expect(ownShoot({ id: 'shoot-s', shootId: 's' }, [{ id: 's' }])).toEqual({ id: 's' });
+  });
+  it('is none when it has none', () => {
+    expect(ownShoot({ id: 'b' }, [{ id: 's' }, {}, own])).toBeNull();
+    expect(ownShoot({ id: 'b' }, undefined)).toBeNull();
+  });
+  it('counts as tried once it has been shot, and not before', () => {
+    expect(triedOn('a', [own], () => 'Angel')).toEqual([{ shootId: 'idea-a', name: 'Angel', at: '2026-12-30', how: '' }]);
+    expect(splitTried([{ id: 'a' }, { id: 'b' }], [own])).toEqual({ toTry: [{ id: 'b' }], tried: [{ id: 'a' }] });
+    for (const status of ['prospect', 'planning', 'waiting_to_shoot', 'rescheduled', 'canceled', '', undefined]) {
+      expect(triedOn('a', [{ ...own, status }], () => '')).toEqual([]);
+      expect(splitTried([{ id: 'a' }], [{ ...own, status }]).tried).toEqual([]);
+    }
+  });
+  it('is said once when it is also marked tried there, with how it went', () => {
+    expect(triedOn('a', [{ ...own, triedIdeas: [{ id: 'a', at: '2026-12-29', how: 'Great' }] }], () => 'Angel')).toEqual([{ shootId: 'idea-a', name: 'Angel', at: '2026-12-29', how: 'Great' }]);
   });
 });

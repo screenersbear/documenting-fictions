@@ -13,6 +13,7 @@ import { SYNC_STORES, syncLists, syncFresh, syncChanges, nothingToWrite, syncBus
 import { REFERENCE_STORES, referenceLists, referencesFresh, referenceChanges, noReferenceChanges, referencesDue, referenceMark } from './reference-shape.js';
 import { isReferenceId } from './reference-packs.js';
 import { fetchReferences } from './reference-fetch.js';
+import { lookAtEye } from './eye-shoots.js';
 import { toast } from '../components/toast.js';
 
 // The boards, the ideas and the notebook's own photos.
@@ -110,16 +111,21 @@ async function turn() {
     owed = owed || moved.got > 0;
     throw err;
   }
+  firstTurn();
   if (r.off) return r;
   await referenceTurn();
+  // Which board is on which shoot, and how those shoots are doing.
+  const links = await window.DFSyncParts.linkTurn().catch(() => ({}));
+  const eye = await lookAtEye().catch(() => false);
+  owed = owed || !!links.changed || eye;
   const p = await window.DFSync.movePhotos(pics);
   owed = owed || p.got > 0;
   if (owed && !syncBusy(document) && window.DFSyncParts.quietFor(1500)) drawAgain();
   const refs = await fetchReferences(); // these show as they come (components/lazy-thumbs.js)
-  return { ...r, more: p.more || refs.more };
+  return { ...r, more: p.more || refs.more || !!links.more };
 }
 
-let owed = false; // pictures came in that the page doesn't show yet
+let owed = false; // something came in that the page doesn't show yet
 let onScreen = () => {};
 function drawAgain() {
   owed = false;
@@ -127,11 +133,17 @@ function drawAgain() {
 }
 
 let auto = null;
+let first = null;
+function firstTurn() { const run = first; first = null; if (run) run(); }
 let told = false; // a key GitHub turned down is said once, not every turn
 
 // Starts sync; onCame() draws the screen again when anything came in.
-export function startSync(onCame) {
-  if (!window.DFSync || !window.DFSync.movePhotos || auto) return;
+// onFirst() runs once, when the first turn has the other devices' changes
+// in (or at once with no sync here).
+export function startSync(onCame, onFirst = () => {}) {
+  if (auto) return;
+  first = onFirst;
+  if (!window.DFSync || !window.DFSync.movePhotos) { firstTurn(); return; }
   onScreen = onCame;
   auto = window.DFSync.autoSync(turn, (r) => {
     if (r.error && r.error.kind === 'auth' && !told) { told = true; toast(`Sync: ${r.error.message}`, { ms: 6000 }); }

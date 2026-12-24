@@ -1,4 +1,4 @@
-// the-eye/components/profile-photos.js: who New profile photo? asks about,
+// the-eye/components/profile-photos.js: who New profile picture? asks about,
 // the photo going on every copy of that person, and the sheet's words.
 import { describe, it, expect, beforeEach } from 'vitest';
 
@@ -14,29 +14,29 @@ const june = { id: 't1', name: 'June Park', photo: 'old' };
 const leo = { id: 't2', name: 'Leo Grant' };
 
 describe('peopleToAsk', () => {
-  it('everyone on the shoot when there are no tags', () => {
-    expect(ed.peopleToAsk([june, leo], null)).toEqual([
+  it('everyone on the shoot', () => {
+    expect(ed.peopleToAsk([june, leo])).toEqual([
       { id: 't1', name: 'June Park', photo: 'old' }, { id: 't2', name: 'Leo Grant', photo: '' },
     ]);
   });
-  it('only the people whose tag stayed on, however it was typed', () => {
-    expect(ed.peopleToAsk([june, leo], ['My work', ' june   PARK '])).toEqual([{ id: 't1', name: 'June Park', photo: 'old' }]);
+  it('everyone, whatever the finals were tagged with (Starky, 23 Dec: all of them)', () => {
+    expect(ed.peopleToAsk([june, leo], ['My work', 'June Park']).map(p => p.id)).toEqual(['t1', 't2']);
+    expect(ed.peopleToAsk([june, leo], []).map(p => p.id)).toEqual(['t1', 't2']);
   });
-  it('no one when every person tag was taken off', () => {
-    expect(ed.peopleToAsk([june, leo], ['My work'])).toEqual([]);
-    expect(ed.peopleToAsk([june], [])).toEqual([]);
+  it('a name is tidied but shown as typed', () => {
+    expect(ed.peopleToAsk([{ id: 't9', name: ' Ana  Ruiz ' }])).toEqual([{ id: 't9', name: 'Ana  Ruiz', photo: '' }]);
   });
   it('one person on the shoot', () => {
-    expect(ed.peopleToAsk([leo], undefined)).toEqual([{ id: 't2', name: 'Leo Grant', photo: '' }]);
+    expect(ed.peopleToAsk([leo])).toEqual([{ id: 't2', name: 'Leo Grant', photo: '' }]);
   });
   it('each name once; no name, no id or nothing at all is skipped', () => {
-    expect(ed.peopleToAsk([june, { id: 't3', name: 'june park ' }, { id: 't4', name: '  ' }, { name: 'No Id' }, null, { id: 't5' }], null))
+    expect(ed.peopleToAsk([june, { id: 't3', name: 'june park ' }, { id: 't4', name: '  ' }, { name: 'No Id' }, null, { id: 't5' }]))
       .toEqual([{ id: 't1', name: 'June Park', photo: 'old' }]);
   });
   it('bad input gives no one', () => {
-    expect(ed.peopleToAsk(undefined, null)).toEqual([]);
-    expect(ed.peopleToAsk('June', null)).toEqual([]);
-    expect(ed.peopleToAsk([], ['June Park'])).toEqual([]);
+    expect(ed.peopleToAsk(undefined)).toEqual([]);
+    expect(ed.peopleToAsk('June')).toEqual([]);
+    expect(ed.peopleToAsk([])).toEqual([]);
   });
 });
 
@@ -89,8 +89,8 @@ describe('withPersonPhoto', () => {
 
 describe('words', () => {
   it('the line names the person', () => {
-    expect(ed.profileLine('June Park')).toBe("Tap a new final to use as June Park's photo.");
-    expect(ed.profileLine('')).toBe("Tap a new final to use as 's photo.");
+    expect(ed.profileLine('June Park')).toBe("Would you like to make one of the images the new profile picture for June Park?");
+    expect(ed.profileLine('')).toBe("Would you like to make one of the images the new profile picture for ?");
   });
   it('NOT NOW until a photo has gone on, then DONE', () => {
     expect(ed.profileDoneWords(0)).toBe('Not now');

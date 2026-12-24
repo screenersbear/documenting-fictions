@@ -11,9 +11,9 @@ import * as db from './db.js';
 import { drawBoard, boardKey } from './sendshoot.js';
 import { boardClient } from './client-board.js';
 import { nextShootFor } from './next-time.js';
+import { eyeShoots } from './eye-shoots.js';
 
 const D = () => window.DFData;
-const eyeShoots = () => (((D().eyeState() || {}).shoots) || []).filter((s) => s && s.id);
 
 // on(shoot): the ids of the people on it, from the list as it is now.
 export async function peopleOn() {
@@ -22,7 +22,7 @@ export async function peopleOn() {
 }
 
 // The shoot the board would go on now (null for none).
-export const shootFor = (personId, on) => nextShootFor(eyeShoots(), on, personId, D().todayStr());
+export const shootFor = (personId, on) => nextShootFor(eyeShoots().shoots, on, personId, D().todayStr());
 
 // Puts the board on that shoot (once: a shoot that has it already keeps it).
 export async function attachTo(board, shoot) {

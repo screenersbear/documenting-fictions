@@ -56,12 +56,13 @@ describe('hrefFor', () => {
   });
   it('opens Where I want to be for the shelf\'s where', () => {
     expect(hrefFor('where')).toBe('#/where');
-    expect(hrefFor('Where')).toBe('#/boards');
+    expect(hrefFor('Where')).toBe('#/incoming');
   });
-  it('opens Mood boards for no key or one it doesn\'t know', () => {
-    expect(hrefFor()).toBe('#/boards');
-    expect(hrefFor('')).toBe('#/boards');
-    expect(hrefFor('overview')).toBe('#/boards');
+  it('opens Incoming for no key or one it doesn\'t know (Starky, 23 Dec)', () => {
+    expect(hrefFor()).toBe('#/incoming');
+    expect(hrefFor('')).toBe('#/incoming');
+    expect(hrefFor(null)).toBe('#/incoming');
+    expect(hrefFor('overview')).toBe('#/incoming');
   });
 });
 

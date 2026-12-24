@@ -1,12 +1,15 @@
-/* The section bar on a phone: the same space between every name, and from the
-   divider and the screen's edge to the first and last (Starky, 23 Dec). Each
-   section is as wide as its own name; a share of the bar each left the long
-   MOOD BOARDS close to its neighbours and TAGS far from them. Comes after
-   shared/way-back.css and before shared/desktop.css, whose rail wins. */
+/* The section bar on a phone: every icon the same distance from the next, the
+   shelf's glyph included, and the first as far from the screen's left edge as
+   the last is from its right (Starky, 23 Dec). The middles of the glyph and of
+   the last icon are 28px in; the other three share what's between. The last
+   section's box stops at the screen's edge, so its icon is nudged back to its
+   place. Comes after shared/way-back.css and before shared/desktop.css, whose
+   rail wins. */
 .nav-bar.has-way { padding-right: 0; }
-.way-back-rule { margin-right: 0; }
-.nav-bar > .sec-row, .nav-bar.has-way > .sec-row { justify-content: space-evenly; gap: 0; }
-.nav-bar .sec, .nav-bar.has-way .sec { flex: 0 0 auto; }
-/* Room for the name in bold is always kept, so nothing moves when it's picked. */
-.sec span { text-align: center; }
-.sec span::after { content: attr(data-bold); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+.way-back { flex-basis: 56px; width: 56px; }
+.way-back-rule { margin: 8px auto 0; }
+.nav-bar.has-way > .sec-row { flex: 0 0 calc(87.5% - 21px); justify-content: flex-start; }
+.nav-bar.has-way .sec { flex: 0 0 calc((100% - 28px) / 3.5); box-sizing: border-box; }
+.has-way .sec:last-child { flex: 1 1 0; padding-left: calc((100% - 28px) / 7 - 28px); }
+/* On phones under 375px the names are a little smaller, so they never touch. */
+@media (max-width: 374px) { .sec { font-size: 9px; letter-spacing: .02em; } }
