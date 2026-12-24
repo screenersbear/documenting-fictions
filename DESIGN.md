@@ -304,8 +304,8 @@ button. Used for a shoot's page, a guide, a board.
 - **The way back at its left (suite only, 29 Nov, 9.2):** the notebooks glyph, 28px like the marks, stroke 2, in `off`
   `#9AA3A8`, no label, centred on the row of marks and names, a 44px target; then a 1px `line` divider 36px tall,
   centred on the same row, 6px before the first section. The sections share the rest of the width.
-  In Ref the space between the names is the same all along the bar, divider to edge (23 Dec, Starky), as its names differ
-  most in length; room for each name in bold is kept, so no mark moves when a section is picked.
+  In Ref every icon is the same distance from the next, the glyph included, the first and last 28px in from the edges
+  (23 Dec, Starky); the divider sits midway between the glyph and the first section.
 - **Hidden when an app has only one section.** Layouts has two since 6 Dec (Starky): LAYOUTS (three bars, its own mark) and
   INCOMING (a round dropping into a tray: the posts made from a shoot's finals in The Eye, each hand-off with LOOK THEM
   OVER). Its active mark is berry blade black and the notebook's colour.
