@@ -164,7 +164,9 @@
     let did = 0;
     const counts = {};
     try {
+      await parts.startAfresh(want); // so sync never takes what the backup doesn't have as deleted
       for (const n of want) counts[n] = await unzipDb(b, n, () => onProgress(++did / total));
+      await parts.startAfresh(want);
     } catch (err) {
       console.error(err);
       throw new Error("The backup didn't all go in. Restore it again to finish it.");

@@ -117,6 +117,22 @@ describe('takeOtherWindow', () => {
   });
 });
 
+describe('a saved copy that cannot be read (24 Dec)', () => {
+  it('is never taken for an empty notebook: this window keeps its shoots, and saves them', () => {
+    const one = windowOf();
+    const { loadState } = one;
+    one.loadState = (raw = localStorage.getItem(KEY)) => {
+      one.loadFailed = false;
+      try { return loadState(raw); } catch (e) { one.loadFailed = true; return loadState('{}'); }
+    };
+    localStorage.setItem(KEY, '{"shoots":[{"id":');
+    expect([one.takeOtherWindow(), one.showOtherWindow()]).toEqual([false, true]);
+    expect(one.renderAll).not.toHaveBeenCalled();
+    one.save();
+    expect(kept().shoots.map((s) => s.id)).toEqual(['a', 'b']);
+  });
+});
+
 describe('showOtherWindow', () => {
   const changed = (id = 'a') => {
     const two = windowOf();

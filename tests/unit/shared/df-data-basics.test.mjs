@@ -294,7 +294,7 @@ describe('the loaded script', () => {
       'backupManifest', 'boardFile', 'backupSteps', 'deleteOne', 'dropLinks', 'exportDb', 'eyePitch', 'eyePitchOf', 'eyeShootName', 'eyeState',
       'getLink', 'getOne', 'hasText', 'importDb', 'inSuite', 'isZipFile', 'linkPictures', 'linksWhere',
       'notebookUrl', 'nowIso', 'open', 'pickFile', 'pickFiles', 'pictureUrl', 'putMany', 'readBoardFile',
-      'restoreZip', 'rows', 'saveFile', 'saveLink', 'sizeText', 'todayStr', 'uid', 'zipBackup',
+      'restoreZip', 'startAfresh', 'rows', 'saveFile', 'saveLink', 'sizeText', 'todayStr', 'uid', 'zipBackup',
       // The one list of people (people.js, people-things.js).
       'cleanHandle', 'personKeys', 'findPerson', 'maybePairs', 'peopleAll', 'getPerson', 'gatherPeople', 'answerSame',
       'editPerson', 'personFor', 'personUrl', 'PEOPLE_APPS', 'pictureOf', 'shootPeople', 'publishThings', 'thingsAll', 'thingsFor', 'roleOf', 'forgetPerson',

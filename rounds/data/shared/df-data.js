@@ -5,7 +5,7 @@
   const parts = window.DFDataParts;
   const {
     open, rows, getOne, putMany, deleteOne, hasText, nowIso, todayStr, uid, eyeState, eyeShootName, eyePitch, eyePitchOf,
-    exportDb, importDb, sizeText, zipBackup, backupSteps, isZipFile, restoreZip, backupManifest, linksWhere,
+    exportDb, importDb, sizeText, zipBackup, backupSteps, isZipFile, restoreZip, backupManifest, startAfresh, linksWhere,
     getLink, saveLink, linkPictures, dropLinks, pictureUrl, boardFile, readBoardFile, saveFile,
     pickFiles, pickFile, inSuite, notebookUrl, cleanHandle, personKeys, findPerson, maybePairs,
     peopleAll, getPerson, gatherPeople, answerSame, editPerson, personFor, personUrl,
@@ -17,7 +17,7 @@
     open, rows, getOne, putMany, deleteOne, hasText, todayStr, uid, nowIso,
     eyeState, eyeShootName, eyePitch, eyePitchOf,
     exportDb, importDb, saveFile, pickFile, pickFiles,
-    zipBackup, backupSteps, isZipFile, restoreZip, backupManifest, sizeText,
+    zipBackup, backupSteps, isZipFile, restoreZip, backupManifest, startAfresh, sizeText,
     inSuite, notebookUrl,
     linksWhere, getLink, saveLink, linkPictures, dropLinks, pictureUrl, boardFile, readBoardFile,
     cleanHandle, personKeys, findPerson, maybePairs, peopleAll, getPerson, gatherPeople, answerSame,

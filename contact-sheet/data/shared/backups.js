@@ -77,6 +77,7 @@
     const st = await r.local(EYE_STATE);
     if (st == null) return;
     localStorage.setItem(EYE_STATE, st); // throws if it doesn't fit, and the restore says so
+    await D.startAfresh([EYE_DB]); // the shoots go in after their photos (sync-afresh.js)
     const p = JSON.parse(st).presentation;
     if (p && p.color) ls.set('df-app-color', p.color);
   }

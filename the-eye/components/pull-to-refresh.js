@@ -84,7 +84,8 @@ window.EyeParts.addPullToRefresh = function addPullToRefresh(ed) {
       const minDelay = new Promise(resolve => setTimeout(resolve, MIN_VISIBLE_MS));
       const previousState = ed.state;
       ed.takeOtherWindow(); // saved in another window meanwhile
-      ed.state = ed.loadState();
+      const saved = ed.loadState();
+      if (!ed.loadFailed) ed.state = saved; // one that can't be read never goes over what's on screen
       // loadState() rebuilds every shoot from the saved blob, which has no
       // photos in it (they live in IndexedDB) — without this every thumbnail
       // went blank on a refresh and stayed that way until the app was
