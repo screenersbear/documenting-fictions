@@ -97,9 +97,15 @@ export function wordsBox(page, selector) {
   }, selector);
 }
 
-// Where something sits: its box, rounded.
+// Where something sits: its box, rounded. A page that opens draws its cards
+// more than once, and one caught in the middle of being swapped has no box:
+// it's measured again, for up to 5 seconds. Something that never shows is null.
 export async function box(page, selector) {
-  const b = await page.locator(selector).first().boundingBox();
+  let b = await page.locator(selector).first().boundingBox();
+  for (const until = Date.now() + 5000; !b && Date.now() < until;) {
+    await page.waitForTimeout(50);
+    b = await page.locator(selector).first().boundingBox();
+  }
   return b && { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.x + b.width), bottom: Math.round(b.y + b.height) };
 }
 
