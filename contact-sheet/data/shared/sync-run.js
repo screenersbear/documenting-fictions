@@ -12,6 +12,8 @@
 // keeps its own time (sync-times.js), and the newest one wins a clash.
 // Something saved here while GitHub was answering is never written over: the
 // two copies are put together again from what's here now (22 Dec).
+// (lost(), when it has one, is true while its own copy couldn't be read, and
+// found() is called once a sync has brought it back: 24 Dec.)
 // It runs when the notebook opens, 1.5 s after anything is saved, every 5 s
 // while it's in front (a look at a file that hasn't changed costs nothing
 // against GitHub's limits), coming back to the front, when the connection
@@ -44,7 +46,16 @@
 
   async function syncWith(cfg, source, now) {
     const { app, stores } = source;
-    const base = await S.getBase(app);
+    // A restore while this turn is out (sync-afresh.js) changes the mark:
+    // then nothing read before it is written or kept.
+    const mark = await S.getMeta(`afresh-${app}`);
+    const steady = async () => {
+      if ((await S.getMeta(`afresh-${app}`)) !== mark) throw new S.SyncError('A backup was just restored here. It syncs again in a few seconds.', 'busy');
+    };
+    // The notebook couldn't be read, or isn't there any more, though it was
+    // synced before (the source's lost()): nothing here was deleted, so the
+    // device joins again and takes the synced copy back.
+    let base = source.lost && source.lost() ? null : await S.getBase(app);
     let edits = await S.getEdits(app);
     const note = async (data, from) => {
       const next = S.noteEdits(stores, data, base, edits, now(), from);
@@ -56,8 +67,12 @@
       const remote = await S.readFile(cfg, source.file);
       const file = remote.text == null ? null : readFileText(remote.text, app);
       const theirs = file && file.data;
+      // No file though this device synced before: it was taken out, or the
+      // repository is new. Nothing was deleted there: everything here goes.
+      if (!theirs && base) { base = null; await S.setMeta(`sent-${app}`, []); }
       const takeWhole = !base && theirs && source.fresh && source.fresh();
       const mine = takeWhole ? theirs : await source.read();
+      await steady();
       await note(mine, S.fromFile(file));
       const plan = S.planSync(stores, mine, theirs, base, { later: S.laterThere(edits, file), join: source.join });
       if (takeWhole) plan.changedHere = true;
@@ -66,11 +81,14 @@
         await source.apply(plan.data);
         await note(plan.data, S.fromFile(file));
       }
+      await steady();
       const at = now();
       const done = !plan.changedThere || (await S.writeFile(cfg, source.file, fileText(app, plan.data, cfg.device, at, S.editedTimes(stores, plan.data, edits, file, at)), remote.sha));
       if (done) {
+        await steady();
         await S.setBase(app, plan.base);
         await S.setEdits(app, {});
+        if (source.found) source.found();
         return { changedHere: plan.changedHere, sent: plan.changedThere, clashes: plan.clashes };
       }
     }
@@ -83,6 +101,7 @@
     const cfg = await S.syncKey();
     if (!cfg) return { off: true };
     try {
+      await S.sameRepo(source.app, cfg.repo);
       const r = await syncWith(cfg, source, now);
       await S.setStatus(source.app, { at: now(), ok: true, error: null, repo: cfg.repo });
       return r;

@@ -41,6 +41,13 @@ async function syncData(cfg) {
   throw new SyncError('Another device kept syncing at the same moment. Rounds tries again shortly.', 'busy');
 }
 
+// Whether sync is still on as it was when a turn began. afresh: a restore's
+// mark (shared/data/sync-afresh.js).
+async function stillOn(cfg) {
+  const now = await syncConfig();
+  return !!now && now.repo === cfg.repo && now.token === cfg.token && now.afresh === cfg.afresh;
+}
+
 // One sync. Pass cfg to try a new repository or key before keeping it.
 // Returns { changedHere } (the other side's changes came in).
 export async function syncNow(newCfg = null) {
@@ -51,9 +58,11 @@ export async function syncNow(newCfg = null) {
     data = await syncData(cfg);
   } catch (err) {
     const e = err instanceof SyncError ? err : new SyncError(err && err.message ? err.message : 'Sync stopped partway. Rounds tries again shortly.', 'server');
-    if (!newCfg) await setMeta('sync', { ...cfg, lastError: e.message, lastErrorKind: e.kind, lastErrorAt: nowISO() });
+    if (!newCfg && await stillOn(cfg)) await setMeta('sync', { ...cfg, lastError: e.message, lastErrorKind: e.kind, lastErrorAt: nowISO() });
     throw e;
   }
+  // Turned off, given another key, or a backup restored meanwhile: this turn keeps nothing.
+  if (!newCfg && !(await stillOn(cfg))) return { off: true };
   await setMeta('syncBase', data.base);
   await setMeta('sync', { ...cfg, joined: true, lastSyncAt: nowISO(), lastError: null, lastErrorKind: null });
   return { changedHere: data.changedHere };

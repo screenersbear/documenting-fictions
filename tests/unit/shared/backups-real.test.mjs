@@ -24,6 +24,67 @@ async function seed() {
   localStorage.setItem('rounds-book', 'leaf');
 }
 
+// 24 Dec: an older backup restored used to delete everything newer on every device.
+describe('sync, after a restore', () => {
+  const META = (rows) => ({ meta: { keyPath: 'key', rows } });
+  const device = async () => {
+    const agreed = (app) => [{ key: `base-${app}`, value: { all: 1 } }, { key: `edits-${app}`, value: { some: 1 } }];
+    (await makeDb('df-sync', META([...['ref', 'ref-library', 'the-eye', 'the-eye-photos', 'links', 'contact-sheet'].flatMap(agreed), { key: 'key', value: { repo: 'me/data' } }]))).close();
+    (await makeDb('rounds-device', META([{ key: 'sync', value: { repo: 'me/data', token: 't', joined: true } }, { key: 'syncBase', value: { people: {} } }]))).close();
+  };
+  const meta = async (name) => Object.fromEntries((await all(name, 'meta')).map(([k, row]) => [k, row.value]));
+  it('one notebook: only its own agreed copy goes; its key stays', async () => {
+    (await makeDb('ref-notebook', { boards: { keyPath: 'id', rows: [{ id: 'b1' }] } })).close();
+    const made = await B.makeBackup(() => {}, 'ref');
+    await device();
+    await B.restore(made.parts, { only: 'ref' });
+    const m = await meta('df-sync');
+    expect([m['base-ref'], m['edits-ref'], m['base-ref-library']]).toEqual([null, null, null]);
+    expect(m['afresh-ref']).toBeTruthy();
+    expect([m['base-the-eye'], m['base-contact-sheet'], m.key]).toEqual([{ all: 1 }, { all: 1 }, { repo: 'me/data' }]);
+    expect((await meta('rounds-device')).sync.joined).toBe(true);
+  });
+  it('all four: every notebook joins again, Rounds too', async () => {
+    (await makeDb('ref-notebook', { boards: { keyPath: 'id', rows: [{ id: 'b1' }] } })).close();
+    (await makeDb('rounds', { people: { keyPath: 'id', rows: [{ id: 'p1' }] } })).close();
+    (await makeDb('starky-moodboards', { images: { rows: [['s1__cover', ['x']]] } })).close();
+    localStorage.setItem('dailies_state_v1', '{"shoots":[]}');
+    const made = await B.makeBackup();
+    await device();
+    await B.restore(made.parts);
+    const m = await meta('df-sync');
+    expect(['ref', 'the-eye', 'the-eye-photos'].map((a) => m[`base-${a}`])).toEqual([null, null, null]);
+    const r = await meta('rounds-device');
+    expect(r).toMatchObject({ sync: { repo: 'me/data', token: 't', joined: false }, syncBase: null });
+    expect(r.sync.afresh).toBeTruthy();
+  });
+  it('Rounds with sync off, or another shape of database: left as it is', async () => {
+    (await makeDb('rounds-device', META([{ key: 'sync', value: null }]))).close();
+    (await makeDb('df-sync', { other: { rows: [['k', 1]] } })).close();
+    await D.startAfresh(['rounds', 'ref-notebook', 'df-people']);
+    expect(await meta('rounds-device')).toEqual({ sync: null });
+    expect(await all('df-sync', 'other')).toEqual([['k', 1]]);
+  });
+  it('a device that never synced gets no database of its own for it', async () => {
+    await D.startAfresh(['rounds', 'ref-notebook']);
+    expect(await dbList()).toEqual([]);
+  });
+  it('a browser that cannot list its databases is fine too', async () => {
+    indexedDB.databases = undefined;
+    await D.startAfresh(['ref-notebook']);
+    expect((await meta('df-sync'))['base-ref']).toBeNull();
+  });
+  it('a .json of one notebook, by its own Restore', async () => {
+    (await makeDb('contact-sheet', { drafts: { keyPath: 'id', rows: [{ id: 'd1' }] } })).close();
+    await device();
+    const text = JSON.stringify({ app: 'contact-sheet', database: 'contact-sheet', stores: { drafts: { rows: [['d2', { id: 'd2' }]] } } });
+    await D.importDb(new File([text], 'b.json'), 'contact-sheet', { replace: false });
+    expect((await meta('df-sync'))['base-contact-sheet']).toEqual({ all: 1 });
+    await D.importDb(new File([text], 'b.json'), 'contact-sheet', { replace: true });
+    expect((await meta('df-sync'))['base-contact-sheet']).toBeNull();
+  });
+});
+
 describe('a backup of all four, on a new device', () => {
   it('brings every notebook back, and never Rounds\' device key', async () => {
     await seed();

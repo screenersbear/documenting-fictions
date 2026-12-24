@@ -65,6 +65,7 @@ export async function loadDFData() {
   await import('../../../shared/data/json-backup.js');
   await import('../../../shared/data/zip-format.js');
   await import('../../../shared/data/zip-backup.js');
+  await import('../../../shared/data/sync-afresh.js');
   await import('../../../shared/data/zip-restore.js');
   await import('../../../shared/data/links.js');
   await import('../../../shared/data/connect.js');

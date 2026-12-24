@@ -66,6 +66,7 @@
         unpacked[n] = [];
         for (const [k, v] of data.stores[n].rows) unpacked[n].push([await unpack(k), await unpack(v)]);
       }
+      if (replace) await parts.startAfresh([dbName]); // sync-afresh.js
       const tx = db.transaction(names, 'readwrite');
       const done = finish(tx);
       try {
@@ -78,6 +79,7 @@
         tx.abort(); // a row a store can't take at all: nothing goes in, not even the clear
       }
       await done;
+      if (replace) await parts.startAfresh([dbName]);
       return { extra: data.extra || {}, counts: Object.fromEntries(names.map((n) => [n, unpacked[n].length])) };
     } finally {
       db.close();

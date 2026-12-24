@@ -2,9 +2,12 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addLoad = function addLoad(ed) {
-  Object.assign(ed, { loadState, stripPhotos });
+  Object.assign(ed, { loadState, openState, stripPhotos });
   // raw: the saved notebook's text, when it isn't the one kept now (data/other-window.js).
+  // ed.loadFailed says whether the text couldn't be read (an empty notebook
+  // is handed back then, and nobody may take it for his).
   function loadState(raw = localStorage.getItem(ed.STORAGE_KEY)) {
+    ed.loadFailed = false;
     try {
       if (!raw) return ed.defaultState();
       const parsed = JSON.parse(raw);
@@ -48,8 +51,26 @@ window.EyeParts.addLoad = function addLoad(ed) {
       };
     } catch (e) {
       console.error('Failed to load state, starting fresh', e);
+      ed.loadFailed = true;
       return ed.defaultState();
     }
+  }
+
+  // The notebook as The Eye opens. One that can't be read is kept as it is,
+  // under a name of its own, before the first save goes over it, and the
+  // notice says so. ed.notebookLost: there's none, or it can't be read; if it
+  // synced before, sync brings it back instead of taking every shoot as
+  // deleted (data/sync.js; 24 Dec).
+  const UNREAD_KEY = `${ed.STORAGE_KEY}_unread`;
+  function openState() {
+    const raw = localStorage.getItem(ed.STORAGE_KEY);
+    const state = loadState(raw);
+    ed.notebookLost = !raw || ed.loadFailed;
+    if (ed.loadFailed) {
+      try { localStorage.removeItem(ed.STORAGE_KEY); localStorage.setItem(UNREAD_KEY, raw); } catch (e) { console.error(e); }
+      setTimeout(() => ed.showNoticeToast("The Eye couldn't read what was saved here, so it opened empty. That copy is kept. Sync or a backup brings your shoots back.", 12000), 0);
+    }
+    return state;
   }
 
   // Photos stay on the in-memory objects so rendering can read them

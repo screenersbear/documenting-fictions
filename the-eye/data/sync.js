@@ -27,6 +27,9 @@ window.EyeParts.addSync = function addSync(ed) {
     // A new device takes the synced copy whole and read() isn't called, so
     // what's here is noted now, or apply would wait for good (23 Dec).
     fresh: () => { readLists = ed.syncLists(ed.state); return ed.syncFresh(ed.state); },
+    // Nothing saved here could be read when The Eye opened (data/load.js).
+    lost: () => ed.notebookLost,
+    found: () => { ed.notebookLost = false; },
     // What came from the other side, taken in the way a pull to refresh does:
     // saved, read back (so every shoot is put in shape), photos carried over,
     // and every tab drawn again.
@@ -46,7 +49,9 @@ window.EyeParts.addSync = function addSync(ed) {
       try { saved = JSON.parse(localStorage.getItem(ed.STORAGE_KEY)) || {}; } catch (e) { /* starts from nothing */ }
       localStorage.setItem(ed.STORAGE_KEY, JSON.stringify(ed.fromSyncLists(saved, data)));
       const previous = ed.state;
-      ed.state = ed.loadState();
+      const next = ed.loadState();
+      if (ed.loadFailed) throw new P.SyncError("What came in couldn't be read, so nothing was changed.", 'file');
+      ed.state = next;
       ed.noteKept(localStorage.getItem(ed.STORAGE_KEY), JSON.stringify(ed.state, ed.stripPhotos));
       ed.carryPhotosOver(previous, ed.state);
       if (openChanged) ed.refreshOpenShoot(); // before anything can save the old page over it

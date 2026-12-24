@@ -33,6 +33,7 @@ export function fakeDFData() {
     restoreZip: vi.fn(async () => ({ extra: {}, local: async () => null })),
     isZipFile: vi.fn(async (f) => /\.zip$/.test(f.name)),
     backupManifest: vi.fn(async () => ({ kind: 'suite', app: 'documenting-fictions' })),
+    startAfresh: vi.fn(async () => {}),
     open: vi.fn(open),
     todayStr: vi.fn(() => '2026-11-12'),
   };

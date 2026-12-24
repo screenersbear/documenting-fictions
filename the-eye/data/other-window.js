@@ -42,6 +42,7 @@ window.EyeParts.addOtherWindow = function addOtherWindow(ed) {
     const S = window.DFSyncParts;
     const text = saved();
     const theirs = ed.loadState(text);
+    if (ed.loadFailed) return false; // nothing to take in: this window's copy is the good one
     const base = S.baseOf(ed.syncLists(JSON.parse(held)));
     const plan = S.planSync(ed.SYNC_STORES, ed.syncLists(ed.state), ed.syncLists(theirs), base);
     const next = ed.loadState(JSON.stringify(ed.fromSyncLists(JSON.parse(text), plan.data)));
@@ -60,6 +61,7 @@ window.EyeParts.addOtherWindow = function addOtherWindow(ed) {
     const S = window.DFSyncParts;
     const here = ed.syncLists(ed.state);
     const there = ed.syncLists(ed.loadState(saved()));
+    if (ed.loadFailed) return true;
     const free = ed.shootPageFree() && !ed.photosHoldOff(document);
     if (ed.syncHoldOff(document, here, here, S.same, there, ed.currentShootId, free)) return false;
     const openShoot = lists => lists.shoots.find(s => s.id === ed.currentShootId);

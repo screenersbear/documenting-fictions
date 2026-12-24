@@ -61,6 +61,7 @@
   // wait. A notebook never opened on this device gets its database made from
   // what the backup says it looked like.
   async function putBack(n, data, have) {
+    await D.startAfresh([n.db]); // before and after: sync-afresh.js
     const unpacked = {};
     for (const [name, s] of Object.entries(data.stores)) {
       unpacked[name] = [];
@@ -94,6 +95,7 @@
     } finally {
       db.close();
     }
+    await D.startAfresh([n.db]);
     if (n.book && data.extra && data.extra.book) ls.set(n.book, data.extra.book);
   }
 
@@ -103,6 +105,7 @@
   const eyeOk = (part) => !!(part && part.state && Array.isArray(part.state.shoots));
   async function putBackEye(part) {
     if (!eyeOk(part)) throw new Error("The Eye's part of that file isn't right.");
+    await D.startAfresh([EYE_DB]);
     const db = await D.open(EYE_DB, 1, (made) => { if (!made.objectStoreNames.contains('images')) made.createObjectStore('images'); });
     try {
       const tx = db.transaction('images', 'readwrite');
@@ -112,6 +115,7 @@
       db.close();
     }
     localStorage.setItem(EYE_STATE, JSON.stringify(part.state)); // throws if it doesn't fit, and the restore says so
+    await D.startAfresh([EYE_DB]);
     if (part.state.presentation && part.state.presentation.color) ls.set('df-app-color', part.state.presentation.color);
   }
 
