@@ -3,6 +3,7 @@
 import * as db from './db.js';
 import { remakeThumb } from './photos.js';
 import { isReference } from './sync-shape.js';
+import { sameTags } from './same-tags.js';
 import { isFound, labelOf, withLabel, foundFolder } from './found-tags.js';
 
 // boardOnly: photos brought in for one board only (Starky, 7 Dec: "just use
@@ -24,16 +25,26 @@ async function moveOldThumbs(photos) {
   }
 }
 
+// The photos and tags, an own tag joined with a shared one of its name first.
+async function readAll() {
+  const read = () => Promise.all([db.listPhotos(), db.listFolders()]);
+  const now = await read();
+  const joins = sameTags(now[1]);
+  if (!joins.size) return now;
+  try { await db.joinTags(joins); } catch (err) { console.error(err); return now; } // both show; tried again next time
+  for (const [from, to] of joins) if (sortOf(to) === 'newest') setSort(to, sortOf(from));
+  return read();
+}
+
 const thumbs = new Map(); // id -> url of a picture held in memory, made once
 export async function refresh() {
-  const [photos, folders] = await Promise.all([db.listPhotos(), db.listFolders()]);
+  const [photos, folders] = await readAll();
   await moveOldThumbs(photos);
   const apart = (p) => !!(p.boardOnly || p.ideaOnly);
   const own = photos.filter((p) => !apart(p));
   lib.photos = own.length === photos.length ? photos : own;
   lib.boardOnly = photos.filter(apart);
-  // Your own tags first, then the ones that came with the references.
-  lib.folders = folders.sort((a, b) => (isReference(a) - isReference(b)) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  lib.folders = folders.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   const missing = photos.filter((p) => !thumbs.has(p.id) && !isReference(p)).map((p) => p.id);
   if (missing.length) {
     const got = await db.getThumbs(missing);

@@ -90,6 +90,12 @@ window.EyeParts.addShootsShootLog = function addShootsShootLog(ed) {
     renderShoots();
   });
 
+  const FOLD_CHEV = '<svg class="fold-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
+  // What a status is called over its shoots here, where it isn't the status's
+  // own name. A delivered shoot leaves for the Archive once it's reflected on,
+  // so the ones still listed say what they wait for (Starky, 23 Dec).
+  const STATUS_HEADINGS = { delivered: 'Delivered but missing reflections' };
+
   // The category chips: All, each category you show (Edit picks them) that
   // has a shoot in the list (and the one picked), then Edit.
   function renderCategoryFilterChips(containerId, toggleId, activeFilter, usedCats) {
@@ -105,7 +111,8 @@ window.EyeParts.addShootsShootLog = function addShootsShootLog(ed) {
 
   // Shared renderer for one nested group (status / date bucket / category)
   // on the Shoots page — the same title (with how many rows it has) and
-  // rows regardless of which sort mode built the group. Takes
+  // rows regardless of which sort mode built the group. The title folds its
+  // rows away with a tap (Starky, 23 Dec), kept on this device. Takes
   // collapseProjects() items, so a project shows as one box (see
   // renderListItem).
   function renderShootGroup(list, groupKey, label, items) {
@@ -114,11 +121,21 @@ window.EyeParts.addShootsShootLog = function addShootsShootLog(ed) {
 
     const heading = document.createElement('h2');
     heading.className = 'status-group-heading';
-    heading.innerHTML = `${ed.escapeHtml(label)} <span>${items.length}</span>`;
+    const foldKey = `shoots:${groupKey}`;
+    const folded = ed.isSectionCollapsed(foldKey);
+    heading.innerHTML = `<button type="button" class="group-fold" aria-expanded="${!folded}">${ed.escapeHtml(label)} <span>${items.length}</span>${FOLD_CHEV}</button>`;
 
     const rowsWrap = document.createElement('div');
     rowsWrap.className = 'shoot-status-rows';
+    rowsWrap.hidden = folded;
     items.forEach(item => ed.renderListItem(rowsWrap, item, { more: true }));
+    const foldBtn = heading.querySelector('.group-fold');
+    foldBtn.addEventListener('click', () => {
+      rowsWrap.hidden = !rowsWrap.hidden;
+      foldBtn.setAttribute('aria-expanded', String(!rowsWrap.hidden));
+      ed.setSectionCollapsed(foldKey, rowsWrap.hidden);
+      ed.repaginate('shoots');
+    });
 
     groupEl.appendChild(heading);
     groupEl.appendChild(rowsWrap);
@@ -144,7 +161,7 @@ window.EyeParts.addShootsShootLog = function addShootsShootLog(ed) {
             : ed.dateTimeSortKey(repA).localeCompare(ed.dateTimeSortKey(repB));
         });
       if (!group.length) return;
-      renderShootGroup(list, statusKey, ed.STATUS_LABELS[statusKey], group);
+      renderShootGroup(list, statusKey, STATUS_HEADINGS[statusKey] || ed.STATUS_LABELS[statusKey], group);
     });
   }
 
