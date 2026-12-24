@@ -73,3 +73,17 @@ describe('copiesOf', () => {
     expect(ed.copiesOf([null], one)).toEqual([]);
   });
 });
+
+it('a handle is the same with spaces, two @s, no https, or a link with more after it', () => {
+  const same = (a, b) => ed.sameTalent(who('Alex Kim', a), who('Al K', b));
+  for (const typed of [' alex.one ', '@@alex.one', 'instagram.com/alex.one', 'www.instagram.com/alex.one', 'http://instagram.com/alex.one', 'https://www.instagram.com/alex.one/reels/?hl=en']) {
+    expect(same(typed, 'alex.one')).toBe(true);
+  }
+  expect(same('alex.one', 'alex.two')).toBe(false);
+  expect(same('my instagram.com/alex.one', 'alex.one')).toBe(false);
+});
+it('a handle with no platform said is an Instagram one, not a TikTok one', () => {
+  const bareOne = { name: 'Al K', socialHandles: [{ handle: 'alex.one' }] };
+  expect(ed.sameTalent(bareOne, who('Alex Kim', 'alex.one'))).toBe(true);
+  expect(ed.sameTalent(bareOne, who('Alex Kim', '', 'alex.one'))).toBe(false);
+});

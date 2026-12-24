@@ -138,3 +138,11 @@ describe('bringIn, people added late', () => {
     expect(q).toMatchObject({ group: 'regular', next: move('thanks', '2026-11-11') });
   });
 });
+
+it('bringIn plans what is next after a shoot of the same day, or one not seen before', () => {
+  const on = (id) => shoot(id, '2026-11-10', { talents: [{ name: 'Lee' }] });
+  const lee = (lastShot) => ({ ...newPerson({ id: 'l', name: 'Lee', next: move('hello', '2027-01-01') }, T), shoots: ['s2'], lastShot });
+  const late = { late: { s1: [{ name: 'Lee', role: 'Talent', instagram: '', tiktok: '', photoKey: '' }] } };
+  expect(bringIn([lee('2026-11-10')], [on('s1')], ['s1'], T, eyeId, late).changed[0].next.kind).not.toBe('hello');
+  expect(bringIn([lee('2026-11-13')], [on('s1')], [], T, eyeId).changed[0].next.kind).not.toBe('hello');
+});

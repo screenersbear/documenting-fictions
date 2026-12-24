@@ -122,3 +122,9 @@ describe('A year since that came already, on another device (24 Dec)', () => {
     expect(takeYears([june], due, T, [], lines).changed).toHaveLength(1);
   });
 });
+
+it('two shoots a year old are both kept on the person', () => {
+  const { changed } = takeYears([person('a', 'client', ['s1', 's2'])], [shoot('s1', '2025-11-14'), shoot('s2', '2025-11-15')], T);
+  expect(changed).toHaveLength(1);
+  expect(Object.keys(changed[0].came)).toEqual(['year:s1', 'year:s2']);
+});

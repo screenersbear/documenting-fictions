@@ -126,3 +126,23 @@ describe('a follow-up that came already', () => {
     expect(cameKey('delivered', '')).toBe('delivered:');
   });
 });
+
+describe('takeDeliveries, what counts as come already', () => {
+  const lineOn = (day, shoot = 'Shoot s1') => [{ personId: 'j', kind: 'delivered', day, shoot }];
+  it('a line on the very day of the delivery does, its title however it was spaced', () => {
+    expect(takeDeliveries([june], [shoot('s1')], T, [], lineOn('2026-12-06')).changed).toEqual([]);
+    expect(takeDeliveries([june], [shoot('s1', { title: ' Shoot s1 ' })], T, [], lineOn(T)).changed).toEqual([]);
+    expect(takeDeliveries([june], [shoot('s1')], T, [], lineOn('2026-12-05')).changed).toHaveLength(1);
+  });
+  it('this shoot\'s follow-up already next does; another kind of move on it, or another shoot\'s, does not', () => {
+    const next = (kind, shootId) => ({ ...june, next: { ...move(kind, T), shootId } });
+    expect(takeDeliveries([next('delivered', 's1')], [shoot('s1')], T).changed).toEqual([]);
+    expect(takeDeliveries([next('photos', 's1')], [shoot('s1')], T).changed).toHaveLength(1);
+    expect(takeDeliveries([next('delivered', 's0')], [shoot('s1')], T).changed).toHaveLength(1);
+  });
+  it('two shoots delivered are both kept on the person', () => {
+    const two = takeDeliveries([june], [shoot('s1'), shoot('s2')], T).changed;
+    expect(two).toHaveLength(1);
+    expect(Object.keys(two[0].came)).toEqual(['delivered:s1', 'delivered:s2']);
+  });
+});

@@ -162,3 +162,9 @@ describe('notMet', () => {
     expect(notMet(null)).toBe(false);
   });
 });
+
+it('placeOf keeps the whole of a place with "met at" or "on" inside it', () => {
+  expect(placeOf({ where: 'The bar we met at last May' })).toBe('The bar we met at last May');
+  expect(placeOf({ where: 'Talent on Night on the roof', source: 'eye' })).toBe('Night on the roof');
+  expect(placeOf({ where: '  Loft party ' })).toBe('Loft party');
+});
