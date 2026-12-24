@@ -8,6 +8,7 @@
 // (Rounds wasn't opened on the day), it still comes for a month; a shoot
 // older than that is passed by. Rounds only reads The Eye's shoots.
 import { move, inGroup } from './plan.js';
+import { hasCome, markCome } from './after-delivery.js';
 import { isDay, dayOf, dateOf, daysBetween } from './dates.js';
 
 export const LATE = 30; // days after the day it can still come
@@ -40,14 +41,16 @@ export function yearSince(person, shoot, today) {
 
 // The shoots due, taken: { changed (each person once, as they are after
 // every shoot), seen (seen, with the shoots taken) }. Only the shoot's
-// Collaborators; anyone let go is left alone.
-export function takeYears(people, shoots, today, seen = []) {
+// Collaborators; anyone let go is left alone, and so is anyone it came to already,
+// here or on another device (lines: the moves log).
+export function takeYears(people, shoots, today, seen = [], lines = []) {
+  const did = (p, s) => hasCome(p, 'year', s.id) || (p.next && p.next.year && p.next.year.shootId === s.id) || lines.some((l) => l.personId === p.id && l.year && l.year.shootId === s.id);
   const now = new Map(people.map((p) => [p.id, p]));
   const changed = new Map();
   const due = yearsDue(shoots, today, seen);
   for (const s of due) {
-    for (const p of [...now.values()].filter((x) => !x.letGo && YEAR_GROUPS.some((g) => inGroup(x, g)) && (x.shoots || []).includes(s.id))) {
-      const q = yearSince(p, s, today);
+    for (const p of [...now.values()].filter((x) => !x.letGo && YEAR_GROUPS.some((g) => inGroup(x, g)) && (x.shoots || []).includes(s.id) && !did(x, s))) {
+      const q = markCome(yearSince(p, s, today), 'year', s.id, today);
       now.set(p.id, q);
       changed.set(p.id, q);
     }

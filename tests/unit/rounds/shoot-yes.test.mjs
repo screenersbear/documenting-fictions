@@ -3,7 +3,7 @@
 // the mood board to plan next, Not now puts back what they had, and what a
 // yes passes to Ref.
 import { describe, it, expect } from 'vitest';
-import { saidYes, boardToPlan, offersYes, answerYes, answerNotNow, yesLine, clientFor } from '../../../rounds/data/shoot-yes.js';
+import { saidYes, boardToPlan, offersYes, answerYes, answerNotNow, yesLine, clientFor, cameTrue, answersOf, yesKey } from '../../../rounds/data/shoot-yes.js';
 import { newPerson } from '../../../rounds/data/person.js';
 import { move } from '../../../rounds/data/plan.js';
 
@@ -96,5 +96,76 @@ describe('clientFor', () => {
     expect(clientFor(dana, 'Red room')).toEqual({ name: 'Dana Ortiz', handle: 'danaortiz.studio', idea: 'Red room' });
     expect(clientFor({ ...dana, instagram: '' })).toEqual({ name: 'Dana Ortiz', handle: '', idea: '' });
     expect(clientFor({ name: 'Bo' }, null)).toEqual({ name: 'Bo', handle: '', idea: '' });
+  });
+});
+
+// A second yes did nothing: the first one never ended (24 Dec).
+describe('a yes whose shoot has happened', () => {
+  const yes = answerYes(dana, T);
+  const shot = { ...yes, lastShot: '2026-11-20', shoots: ['s1'], next: move('checkin', '2027-01-01') };
+  it('has come true once they are shot on its day or since', () => {
+    expect(cameTrue(shot)).toBe(true);
+    expect(cameTrue({ ...yes, lastShot: T })).toBe(true);
+    expect(saidYes(shot)).toBe(false);
+    expect(offersYes(shot)).toBe(true);
+  });
+  it('still stands before a shoot, or with only an older one', () => {
+    expect(cameTrue(yes)).toBe(false);
+    expect(cameTrue({ ...yes, lastShot: '2026-11-13' })).toBe(false);
+    expect(saidYes({ ...yes, lastShot: '2026-11-13' })).toBe(true);
+    expect(cameTrue(answerNotNow({ ...dana, lastShot: '2026-11-20' }, T))).toBe(false);
+    expect(cameTrue({ ...yes, pitch: { answer: 'yes' }, lastShot: T })).toBe(false); // no day kept
+    expect(cameTrue(null)).toBe(false);
+  });
+  it('a yes on the day of a shoot is for the next one', () => {
+    const again = answerYes({ ...dana, lastShot: T }, T);
+    expect(saidYes(again)).toBe(true);
+    expect(saidYes({ ...again, lastShot: '2026-11-15' })).toBe(false);
+  });
+  it('can be said again: the mood board to plan today, and the first yes kept', () => {
+    const again = answerYes(shot, '2026-12-24');
+    expect(again.next).toEqual(move('yes', '2026-12-24'));
+    expect(saidYes(again)).toBe(true);
+    expect(again.pitch).toEqual({ answer: 'yes', on: '2026-12-24', shot: '2026-11-20', earlier: [{ answer: 'yes', on: T }],
+      before: { group: 'regular', groups: ['regular'], groupPicked: true, next: shot.next } });
+    expect(answersOf(again)).toEqual([{ answer: 'yes', on: T }, { answer: 'yes', on: '2026-12-24' }]);
+  });
+  it('a third keeps both, in order', () => {
+    const second = { ...answerYes(shot, '2026-12-24'), lastShot: '2027-01-10' };
+    expect(answersOf(answerYes(second, '2027-02-01')).map((a) => a.on)).toEqual([T, '2026-12-24', '2027-02-01']);
+  });
+  it('Not now after it leaves them as they are now, not as before the first yes', () => {
+    expect(answerNotNow(shot, '2026-12-24')).toMatchObject({ group: 'regular', groups: ['regular'], next: shot.next, pitch: { answer: 'no', earlier: [{ answer: 'yes', on: T }] } });
+    const again = answerYes(shot, '2026-12-24');
+    expect(answerNotNow(again, '2026-12-25')).toMatchObject({ group: 'regular', next: shot.next });
+  });
+});
+
+describe('answerYes with a thank-you still to send', () => {
+  it('keeps it for after the mood board', () => {
+    const owed = move('thanks', '2026-11-12');
+    expect(answerYes({ ...dana, next: owed }, T).next).toEqual({ ...move('yes', T), then: owed });
+    expect(answerYes(dana, T).next).toEqual(move('yes', T));
+  });
+});
+
+describe('answersOf', () => {
+  it('is empty with no answer, or one with no day', () => {
+    expect(answersOf(dana)).toEqual([]);
+    expect(answersOf({ pitch: { answer: 'yes' } })).toEqual([]);
+    expect(answersOf(null)).toEqual([]);
+  });
+});
+
+describe('yesKey', () => {
+  it('is the day of a first yes, and says which one after that', () => {
+    expect(yesKey(answerYes(dana, T))).toBe(T);
+    expect(yesKey({ pitch: { answer: 'yes', on: T, earlier: [{ answer: 'yes', on: T }] } })).toBe(`${T} 2`);
+    expect(yesKey({ pitch: { answer: 'yes', on: T, earlier: [{}, {}] } })).toBe(`${T} 3`);
+  });
+  it("is '' with no yes", () => {
+    expect(yesKey(dana)).toBe('');
+    expect(yesKey({ pitch: { earlier: [{}] } })).toBe('');
+    expect(yesKey(null)).toBe('');
   });
 });

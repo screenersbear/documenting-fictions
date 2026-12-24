@@ -7,18 +7,17 @@
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addPastBoards = function addPastBoards(ed) {
   Object.assign(ed, { pastBoardShoots, pastBoardWords, pictureFileName, pictureFile });
-  const norm = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
   const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic' };
 
-  // The other shoots with any of these talents (by name) dated before this
+  // The other shoots with any of these talents (components/same-talent.js) dated before this
   // one (or before today, when it has no day yet), and any already shot with
   // no day on it, newest first. Shoots with no day come last.
   function pastBoardShoots(shootId, talents, date, today) {
-    const names = new Set((Array.isArray(talents) ? talents : []).map(t => norm(t && t.name)).filter(Boolean));
-    if (!names.size) return [];
+    const now = (Array.isArray(talents) ? talents : []).filter(Boolean);
+    if (!now.length) return [];
     const until = date || today || '';
     return (ed.state.shoots || [])
-      .filter(s => s && s.id !== shootId && (s.talents || []).some(t => names.has(norm(t && t.name))))
+      .filter(s => s && s.id !== shootId && (s.talents || []).some(t => now.some(n => ed.sameTalent(n, t))))
       .filter(s => (s.date ? !!until && s.date < until : ed.isPostCaptureStatus(s.status)))
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }

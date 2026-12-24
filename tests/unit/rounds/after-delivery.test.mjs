@@ -1,7 +1,7 @@
 // rounds/data/after-delivery.js: Follow up on the photos (Starky, 7 Dec), for
 // a delivered shoot's talent, three days after the delivery.
 import { describe, it, expect } from 'vitest';
-import { LATE, AFTER, deliveredDay, deliveriesDue, followUpPhotos, takeDeliveries } from '../../../rounds/data/after-delivery.js';
+import { LATE, AFTER, deliveredDay, deliveriesDue, followUpPhotos, takeDeliveries, hasCome, markCome, cameKey } from '../../../rounds/data/after-delivery.js';
 import { move, afterDone } from '../../../rounds/data/plan.js';
 
 const T = '2026-12-07';
@@ -89,5 +89,40 @@ describe('takeDeliveries', () => {
     expect(changed[0].next).toMatchObject({ kind: 'delivered', shootId: 's2', due: '2026-12-10' });
     expect(changed[0].next.then).toBeUndefined();
     expect(takeDeliveries([june], [], T)).toEqual({ changed: [], seen: [] });
+  });
+});
+
+// Done on the phone, it came back from the Mac (24 Dec): each device keeps its
+// own list of deliveries seen, so the person says it came too.
+describe('a follow-up that came already', () => {
+  it('is on the person, and does not come again on a device that never saw the delivery', () => {
+    const [p] = takeDeliveries([june], [shoot('s1')], T).changed;
+    expect(p.came).toEqual({ 'delivered:s1': T });
+    const done = { ...p, next: move('checkin', '2027-01-18') };
+    expect(takeDeliveries([done], [shoot('s1')], T)).toEqual({ changed: [], seen: ['s1'] });
+    expect(takeDeliveries([done], [shoot('s2')], T).changed[0].came).toEqual({ 'delivered:s1': T, 'delivered:s2': T });
+  });
+  it('is read from the log for one done before people said so', () => {
+    const line = (o) => ({ id: 'm', personId: 'j', kind: 'delivered', day: '2026-12-08', shoot: shoot('s1').title, ...o });
+    const again = (l) => takeDeliveries([june], [shoot('s1')], T, [], [line(l)]).changed.length;
+    expect(again({})).toBe(0);
+    expect(again({ shootId: 's1', shoot: 'Renamed since' })).toBe(0);
+    expect(again({ shootId: 's9' })).toBe(1);
+    expect(again({ shoot: 'Another' })).toBe(1);
+    expect(again({ day: '2026-01-01' })).toBe(1); // an older shoot of the same name
+    expect(again({ personId: 'x' })).toBe(1);
+    expect(again({ kind: 'thanks' })).toBe(1);
+  });
+  it('hasCome and markCome keep each kind and shoot apart', () => {
+    const p = markCome({ id: 'j' }, 'delivered', 's1', T);
+    expect(hasCome(p, 'delivered', 's1')).toBe(true);
+    expect(hasCome(p, 'year', 's1')).toBe(false);
+    expect(hasCome(p, 'delivered', 's2')).toBe(false);
+    expect(hasCome({}, 'delivered', 's1')).toBe(false);
+  });
+  it('cameKey is the kind and the shoot', () => {
+    expect(cameKey('year', 's1')).toBe('year:s1');
+    expect(cameKey('delivered', 's1')).not.toBe(cameKey('delivered', 's2'));
+    expect(cameKey('delivered', '')).toBe('delivered:');
   });
 });

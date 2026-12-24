@@ -1,6 +1,6 @@
 // rounds/data/fill.js: a starter message filled in for one person.
 import { describe, it, expect } from 'vitest';
-import { FILLS, firstName, fillValues, fill, unfill } from '../../../rounds/data/fill.js';
+import { FILLS, firstName, fillValues, fill, unfill, placeOf, withoutPlace, notMet } from '../../../rounds/data/fill.js';
 
 const T = '2026-11-14';
 
@@ -102,5 +102,63 @@ describe('unfill', () => {
     } finally {
       globalThis.RegExp = Real;
     }
+  });
+});
+
+// "Great meeting you at Met 24 Dec!" (24 Dec)
+describe('placeOf', () => {
+  const at = (where, o) => placeOf({ where, ...o });
+  it('is the place itself, however Rounds wrote it', () => {
+    expect(at('Met at Loft party')).toBe('Loft party');
+    expect(at('Talent on Rooftop portraits', { source: 'eye' })).toBe('Rooftop portraits');
+    expect(at('Make up artist on Night on the pier', { source: 'eye' })).toBe('Night on the pier');
+  });
+  it('is nothing for a day, an idea in Ref, a shoot with no name, or how you met', () => {
+    for (const w of ['Met 24 Dec', 'met 3 Nov', 'From an idea in Ref', 'Met through Sam', 'Met in May']) expect(at(w)).toBe('');
+    expect(at('Talent on a shoot', { source: 'eye' })).toBe('');
+  });
+  it('is what was typed by hand, as it is', () => {
+    for (const w of ['the rooftop shoot', 'Dinner on Main St', 'The Met', 'Met Gala', "St. Mary's fair", 'Metro station']) expect(at(` ${w} `)).toBe(w);
+  });
+  it('is the first place of two people made one', () => {
+    expect(at('Met 24 Dec. Met at Loft party')).toBe('Loft party');
+    expect(at('Met 24 Dec. From an idea in Ref')).toBe('');
+  });
+  it('is nothing for no one, or nowhere', () => {
+    expect(at('')).toBe('');
+    expect(at(undefined)).toBe('');
+    expect(placeOf(null)).toBe('');
+  });
+  it('fills in the message', () => {
+    expect(fill('Great meeting you at [where]!', fillValues({ name: 'Ana', where: 'Met at Loft party' }, {}, T))).toBe('Great meeting you at Loft party!');
+  });
+});
+
+describe('withoutPlace', () => {
+  const hello = 'Great meeting you at [where]! See you.';
+  it('leaves the place out when there is none to name', () => {
+    expect(withoutPlace(hello, { where: 'Met 24 Dec' })).toBe('Great meeting you! See you.');
+    expect(withoutPlace('Loved it from [WHERE], in [where].', { where: 'From an idea in Ref' })).toBe('Loved it,.');
+  });
+  it('keeps it when there is one, or when nothing was written: the blank is for you', () => {
+    expect(withoutPlace(hello, { where: 'Met at Loft party' })).toBe(hello);
+    expect(withoutPlace(hello, { where: '' })).toBe(hello);
+    expect(withoutPlace(hello, null)).toBe(hello);
+  });
+  it('is nothing for no message, and leaves one with no place as it is', () => {
+    expect(withoutPlace(null, { where: 'Met 24 Dec' })).toBe('');
+    expect(withoutPlace('Hi [name]!', { where: 'Met 24 Dec' })).toBe('Hi [name]!');
+  });
+});
+
+describe('notMet', () => {
+  it('is someone from an idea in Ref', () => {
+    expect(notMet({ where: 'From an idea in Ref' })).toBe(true);
+    expect(notMet({ where: ' from an idea in ref ' })).toBe(true);
+  });
+  it('is not anyone met somewhere since, or nowhere said', () => {
+    expect(notMet({ where: 'Met 24 Dec. From an idea in Ref' })).toBe(false);
+    expect(notMet({ where: '' })).toBe(false);
+    expect(notMet(null)).toBe(false);
   });
 });

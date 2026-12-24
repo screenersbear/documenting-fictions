@@ -47,10 +47,20 @@ export function followUpPhotos(person, shoot, day) {
   return { ...person, next: { ...move('delivered', addDays(day, AFTER)), shootId: shoot.id, ...(title ? { shoot: title } : {}), ...(then ? { then } : {}) } };
 }
 
+// Has this shoot's follow-up come to them already, here or on another device?
+// Each device keeps its own list of deliveries seen, so the person says too
+// (person.came, 24 Dec), and a line in the log for one done before that.
+export const cameKey = (kind, shootId) => `${kind}:${shootId}`;
+export const hasCome = (person, kind, shootId) => !!(person.came && person.came[cameKey(kind, shootId)]);
+export const markCome = (person, kind, shootId, day) => ({ ...person, came: { ...person.came, [cameKey(kind, shootId)]: day } });
+const doneIn = (lines, person, shoot, day) => lines.some((l) => l.personId === person.id && l.kind === 'delivered'
+  && (l.shootId ? l.shootId === shoot.id : l.day >= day && (l.shoot || '') === String(shoot.title ?? '').trim()));
+
 // The deliveries due, taken: { changed (each person once, as they are after
 // every shoot), seen (seen, with the shoots taken) }. Only the shoot's
-// talent; anyone let go is left alone.
-export function takeDeliveries(people, shoots, today, seen = []) {
+// talent; anyone let go is left alone, and so is anyone it came to already
+// (lines: the moves log).
+export function takeDeliveries(people, shoots, today, seen = [], lines = []) {
   const now = new Map(people.map((p) => [p.id, p]));
   const changed = new Map();
   const due = deliveriesDue(shoots, today, seen);
@@ -58,7 +68,8 @@ export function takeDeliveries(people, shoots, today, seen = []) {
     for (const sp of shootPeople(s).filter((x) => x.role === 'Talent')) {
       const p = findMatch([...now.values()], sp);
       if (!p || p.letGo || (p.next && p.next.kind === 'delivered' && p.next.shootId === s.id)) continue; // on the shoot twice
-      const q = followUpPhotos(p, s, day);
+      if (hasCome(p, 'delivered', s.id) || doneIn(lines, p, s, day)) continue;
+      const q = markCome(followUpPhotos(p, s, day), 'delivered', s.id, today);
       now.set(p.id, q);
       changed.set(p.id, q);
     }

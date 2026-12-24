@@ -205,3 +205,32 @@ describe('Rounds on its own', () => {
     expect((await D.linksWhere({ fromApp: 'rounds', type: 'new-client' })).map((x) => x.id)).toEqual([l.id]);
   });
 });
+
+// A second yes used the first one's link, whose board was long started (24 Dec).
+describe('a second yes', () => {
+  const first = person({ pitch: { answer: 'yes', on: '2026-11-14' } });
+  const second = person({ pitch: { answer: 'yes', on: '2026-12-24', earlier: [{ answer: 'yes', on: '2026-11-14' }] } });
+  const links = () => D.linksWhere({ type: 'new-client' });
+  const started = async (p) => D.saveLink({ ...(await R.passToRef(p)), toId: 'board1' });
+  it('makes a link of its own once the first has its board', async () => {
+    const old = await started(first);
+    expect((await R.refLinkFor(first)).id).toBe(old.id);
+    expect(await R.refLinkFor(second)).toBe(null);
+    const now = await R.passToRef(second);
+    expect(now.id).not.toBe(old.id);
+    expect(now).toMatchObject({ toId: '', said: '2026-12-24 2' });
+    expect(await links()).toHaveLength(2);
+    await D.saveLink({ ...now, toId: 'board2' });
+    expect((await R.refLinkFor(second)).toId).toBe('board2');
+  });
+  it('uses the first link again while Ref has not started it', async () => {
+    const old = await R.passToRef(first);
+    expect((await R.passToRef(second)).id).toBe(old.id);
+    expect(await links()).toHaveLength(1);
+  });
+  it('a link from before says no day: it is the first yes\'s', async () => {
+    await D.saveLink({ fromApp: 'rounds', fromId: 'ana', toApp: 'ref', toId: 'board1', type: 'new-client', name: 'Ana Ruiz' });
+    expect((await R.refLinkFor(first)).toId).toBe('board1');
+    expect(await R.refLinkFor(second)).toBe(null);
+  });
+});

@@ -13,7 +13,6 @@ window.EyeParts.addTalentSince = function addTalentSince(ed) {
   const CHEVRON = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
   const MOST = 2; // lines from Rounds
   const esc = v => ed.escapeHtml(v);
-  const norm = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
   const firstName = n => String(n).trim().split(/\s+/)[0]; // always a talent's name
   const handleOn = (t, platform) => ((t.socialHandles || []).find(h => h && h.platform === platform) || {}).handle || '';
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -22,7 +21,7 @@ window.EyeParts.addTalentSince = function addTalentSince(ed) {
   // 4th shoot), last (the newest one shot), lessons (the newest one shot
   // with Lessons for next time) }.
   function talentPast(t, s) {
-    const theirs = ed.state.shoots.filter(x => x.id !== s.id && (x.talents || []).some(o => norm(o.name) && norm(o.name) === norm(t.name)));
+    const theirs = ed.state.shoots.filter(x => x.id !== s.id && (x.talents || []).some(o => ed.sameTalent(o, t)));
     const shot = theirs.filter(x => ed.isPostCaptureStatus(x.status) && x.date).sort((a, b) => b.date.localeCompare(a.date));
     return { count: theirs.length + 1, last: shot[0] || null, lessons: shot.find(x => ed.hasText(x.lessonsLearned)) || null };
   }

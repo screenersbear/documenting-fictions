@@ -41,3 +41,11 @@ describe('roundsMatches', () => {
     expect(roundsMatches(people, { name: 'Sam Lee', socialHandles: [null, { platform: 'instagram', handle: 7 }] }).map(p => p.id)).toEqual(['p3']);
   });
 });
+
+describe('someone else with the same name (24 Dec)', () => {
+  it('is left out when both have a handle and they differ', () => {
+    const two = [{ id: 'a', name: 'Alex Kim', instagram: 'alex.one' }, { id: 'b', name: 'Alex Kim', instagram: '' }];
+    expect(roundsMatches(two, { name: 'Alex Kim', socialHandles: ig('alex.two') }).map(p => p.id)).toEqual(['b']);
+    expect(roundsMatches(two, { name: 'Alex Kim' }).map(p => p.id)).toEqual(['a', 'b']);
+  });
+});

@@ -102,3 +102,23 @@ describe('takeYears', () => {
     expect(takeYears([person('june', 'regular', ['a'])], undefined, T)).toEqual({ changed: [], seen: [] });
   });
 });
+
+describe('A year since that came already, on another device (24 Dec)', () => {
+  const due = [shoot('a', '2025-11-15')];
+  const june = person('june', 'regular', ['a']);
+  it('does not come again once done', () => {
+    const [p] = takeYears([june], due, T).changed;
+    expect(p.came).toEqual({ 'year:a': T });
+    expect(takeYears([{ ...p, next: move('checkin', '2027-01-01') }], due, T).changed).toEqual([]);
+  });
+  it('nor while it is still next, or done before people said so', () => {
+    const [p] = takeYears([june], due, T).changed;
+    expect(takeYears([{ ...p, came: undefined }], due, T).changed).toEqual([]);
+    const line = { personId: 'june', kind: 'checkin', year: { shootId: 'a' } };
+    expect(takeYears([june], due, T, [], [line]).changed).toEqual([]);
+  });
+  it('another shoot or another person still gets theirs', () => {
+    const lines = [{ personId: 'x', year: { shootId: 'a' } }, { personId: 'june', year: { shootId: 'b' } }, { personId: 'june', kind: 'checkin' }];
+    expect(takeYears([june], due, T, [], lines).changed).toHaveLength(1);
+  });
+});

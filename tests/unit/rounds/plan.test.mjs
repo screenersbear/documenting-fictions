@@ -199,3 +199,24 @@ describe('tidyMove and tidyPerson (the moves and groups that left on 18 Dec)', (
     expect(tidyPerson(who('regular', move('checkin', T)), T)).toMatchObject({ group: 'regular', groups: ['regular'] });
   });
 });
+
+// Someone who said yes was a Collaborator by their first shoot, and never
+// got a thank-you (Starky, 24 Dec: after a first shoot only).
+describe('the thank-you after a first shoot', () => {
+  it('comes for a Collaborator too, the day after', () => {
+    expect(afterShoot(who('regular', null, { shoots: ['s1'] }), T, T)).toEqual(move('thanks', '2026-11-15'));
+  });
+  it('not after their second, nor for a first shoot long gone', () => {
+    expect(afterShoot(who('regular', null, { shoots: ['s1', 's2'] }), T, T)).toEqual(move('checkin', '2026-12-26'));
+    expect(afterShoot(who('regular', null, { shoots: ['s1'] }), '2026-10-01', T)).toEqual(move('checkin', T));
+  });
+  it('stays when their groups change', () => {
+    const thanks = move('thanks', T);
+    expect(regroup(who('new', thanks, { shoots: ['s1'] }), 'regular', T)).toBe(thanks);
+    expect(regroup(who('new', thanks, { shoots: ['s1', 's2'] }), 'regular', T)).toEqual(move('checkin', T));
+  });
+  it('comes back after the mood board, when they said yes before it was sent', () => {
+    const thanks = move('thanks', '2026-11-12');
+    expect(afterDone(who('regular', { ...move('yes', T), then: thanks }, { shoots: ['s1'] }), T)).toBe(thanks);
+  });
+});

@@ -245,6 +245,7 @@ built/app.js smaller
   components/date-keys.js
   components/shelf-items.js
   components/people-out.js
+  components/same-talent.js
   components/talent-since.js
   components/past-boards.js
   components/say-thanks.js

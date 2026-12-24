@@ -6,7 +6,9 @@ let ed;
 beforeEach(async () => {
   delete window.EyeParts;
   await import('../../../the-eye/components/profile-photos.js?' + Math.random());
+  await import('../../../the-eye/components/same-talent.js?' + Math.random());
   ed = {};
+  window.EyeParts.addSameTalent(ed);
   window.EyeParts.addProfilePhotos(ed);
 });
 
@@ -96,5 +98,14 @@ describe('words', () => {
     expect(ed.profileDoneWords(0)).toBe('Not now');
     expect(ed.profileDoneWords(1)).toBe('Done');
     expect(ed.profileDoneWords(5)).toBe('Done');
+  });
+});
+
+describe('two people with one name (24 Dec)', () => {
+  const alex = (id, h) => ({ id, name: 'Alex Kim', socialHandles: [{ platform: 'instagram', handle: h }] });
+  it('are both asked about, and a photo goes only on the one it is of', () => {
+    expect(ed.peopleToAsk([alex('a', 'alex.one'), alex('b', 'alex.two')]).map(p => p.id)).toEqual(['a', 'b']);
+    const { keys } = ed.withPersonPhoto([{ id: 's1', talents: [alex('a', 'alex.one')] }, { id: 's2', talents: [alex('b', 'alex.two')] }], 's1', 'a', 'new');
+    expect(keys).toEqual([{ shootId: 's1', talentId: 'a' }]);
   });
 });
