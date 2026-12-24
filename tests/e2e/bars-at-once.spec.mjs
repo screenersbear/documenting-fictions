@@ -20,7 +20,8 @@ const SEEN = { 'df-suite-welcomed-ref': '1', 'df-suite-welcomed-the-eye': '1', '
 // Opens the notebook as an installed app and notes, every frame for 2.5 s
 // from the first one with the bar's marks in it (drawn by the notebook's own
 // script, as it starts), whether the bar could be seen.
-async function watchBar(browser, path, bar, { short }) {
+// `busy`: the phone is slow as it opens, so what should run soon runs 400 ms later.
+async function watchBar(browser, path, bar, { short, busy = false }) {
   const viewport = { width: 390, height: 664 };
   const ctx = await browser.newContext({ viewport, screen: { width: 390, height: viewport.height + (short ? 100 : 0) }, userAgent: IPHONE, serviceWorkers: 'block' });
   await ctx.route('**/built/app.css', async (route) => {
@@ -43,6 +44,10 @@ async function watchBar(browser, path, bar, { short }) {
     };
     requestAnimationFrame(frame);
   }, { bar, seen: SEEN });
+  if (busy) await ctx.addInitScript(() => {
+    const real = window.setTimeout;
+    window.setTimeout = (fn, ms = 0, ...rest) => real(fn, ms <= 120 ? 400 : ms, ...rest);
+  });
   const page = await ctx.newPage();
   await page.goto(path);
   await expect.poll(() => page.evaluate(() => window.__bar.length && window.__bar[window.__bar.length - 1].at >= 2400), { timeout: 10_000 }).toBe(true);
@@ -58,6 +63,12 @@ for (const [name, path, bar] of BARS) {
   });
   test(`installed on an iPhone that opens it short, ${name} bar shows within 1.5 s and stays`, async ({ browser }) => {
     const frames = await watchBar(browser, path, bar, { short: true });
+    expect(frames.filter((f) => !f.seen && f.at > 1600), 'frames with the bar unseen after 1.6 s').toEqual([]);
+  });
+  // The 1.5 s count from the first moment the bar is held back. Asked again as
+  // the page settles, they used to start over, so a slow phone hid it longer.
+  test(`installed on a busy iPhone that opens it short, ${name} bar still shows within 1.5 s`, async ({ browser }) => {
+    const frames = await watchBar(browser, path, bar, { short: true, busy: true });
     expect(frames.filter((f) => !f.seen && f.at > 1600), 'frames with the bar unseen after 1.6 s').toEqual([]);
   });
 }

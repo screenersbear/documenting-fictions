@@ -12,7 +12,7 @@
 // On every screen it reaches it also checks that pulling past an end moves
 // nothing (tests/e2e/_no-pull-gap.mjs; Starky, 29 Nov).
 import { test, expect } from '@playwright/test';
-import { cfg, freshPage, markClickables, clickIdx } from './_helpers.mjs';
+import { cfg, freshPage, markClickables, clickAgain } from './_helpers.mjs';
 import { pullGaps } from './_no-pull-gap.mjs';
 
 // Each page is clicked through twice: as a first visit (empty storage) and as a
@@ -34,8 +34,8 @@ for (const path of cfg.pages) for (const [visit, returning] of VISITS) {
     if (firstGaps.length) failures.push({ clicked: '(the first screen)', problems: firstGaps });
     const seen = new Set(level0.map((c) => c.fp));
 
-    // Each entry is a "click path": a list of indices to click in order from a fresh load.
-    let frontier = level0.map((c, i) => ({ path: [i], label: c.label }));
+    // Each entry is a "click path": a list of things to click in order from a fresh load.
+    let frontier = level0.map((c, i) => ({ path: [{ i, fp: c.fp }], label: c.label }));
 
     for (let depth = 1; depth <= cfg.clickDepth && frontier.length; depth++) {
       const next = [];
@@ -45,17 +45,14 @@ for (const path of cfg.pages) for (const [visit, returning] of VISITS) {
         await test.step(item.label, async () => {
           const { ctx, page, problems } = await freshPage(browser, testInfo, path, { returning });
           try {
-            // Replay the path: re-mark after every click since the screen changes.
-            for (let s = 0; s < item.path.length; s++) {
-              await markClickables(page);
-              await clickIdx(page, item.path[s]);
-            }
+            // Replay the path: listed again before every click since the screen changes.
+            for (const thing of item.path) await clickAgain(page, thing);
             if (depth < cfg.clickDepth) {
               const after = await markClickables(page);
               after.forEach((c, j) => {
                 if (!seen.has(c.fp)) {
                   seen.add(c.fp);
-                  next.push({ path: [...item.path, j], label: `${item.label} > ${c.label}` });
+                  next.push({ path: [...item.path, { i: j, fp: c.fp }], label: `${item.label} > ${c.label}` });
                 }
               });
             }

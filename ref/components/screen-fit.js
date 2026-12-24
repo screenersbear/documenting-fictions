@@ -70,11 +70,15 @@ let measured = false;
 // screen is put right (html.fitting), so they never show high and drop, and
 // never for more than 1.5 s. On a screen that's right they show from the
 // first moment (Starky, 29 Nov: they didn't show right away on opening).
+// Asked again while it's out of sight, the first 1.5 s stand (as on the shelf).
 let fitTimer = 0;
+let fitEnd = 0;
 function fitting(on) {
   clearTimeout(fitTimer);
   html.classList.toggle('fitting', on);
-  if (on) fitTimer = setTimeout(() => html.classList.remove('fitting'), 1500);
+  if (!on) { fitEnd = 0; return; }
+  fitEnd = fitEnd || performance.now() + 1500;
+  fitTimer = setTimeout(() => fitting(false), Math.max(0, fitEnd - performance.now()));
 }
 function markShort(gap) {
   html.classList.toggle('is-short', gap > 0);
