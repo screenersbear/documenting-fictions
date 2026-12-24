@@ -14,8 +14,10 @@ import { esc } from './util.js';
 const SMALL_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg>';
 const D = () => window.DFData;
 
-// box: where it's drawn; idea(): the idea now; save(fields): saves it.
-export function wireDream(box, idea, save) {
+// box: where it's drawn; idea(): the idea now; save(fields): saves it;
+// again(): draws the whole page, for when sync drew it anew while someone
+// was being picked, and this box is no longer the one on screen.
+export function wireDream(box, idea, save, again) {
   if (!box) return;
   const chip = (e, off) => `<span class="idea-dream-chip"><span>${esc(e.name)}</span><button type="button" ${off}="${esc(e.id)}" aria-label="Take ${esc(e.name)} off">${SMALL_X}</button></span>`;
   const draw = () => {
@@ -28,7 +30,7 @@ export function wireDream(box, idea, save) {
   const changed = async (next) => {
     await save({ dream: dreamIds(next), people: ideaPeople(next) });
     keepDreamIdeas(localStorage, await db.listIdeas());
-    draw();
+    if (box.isConnected) draw(); else again();
   };
   // Someone new: asked of Rounds, and on this idea straight away.
   async function make(who) {

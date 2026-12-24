@@ -94,3 +94,8 @@ export function syncBusy(doc) {
   const el = doc.activeElement;
   return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable === true);
 }
+// Runs once nothing's open over the page: now, or looked at again each second.
+export function whenFree(run, doc, wait = setTimeout) {
+  if (syncBusy(doc)) wait(() => whenFree(run, doc, wait), 1000);
+  else run();
+}
