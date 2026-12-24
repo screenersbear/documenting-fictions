@@ -11,5 +11,5 @@
 .nav-bar.has-way > .sec-row { flex: 0 0 calc(87.5% - 21px); justify-content: flex-start; }
 .nav-bar.has-way .sec { flex: 0 0 calc((100% - 28px) / 3.5); box-sizing: border-box; }
 .has-way .sec:last-child { flex: 1 1 0; padding-left: calc((100% - 28px) / 7 - 28px); }
-/* On the smallest phones the names are a little smaller, so they never touch. */
-@media (max-width: 350px) { .sec { font-size: 9px; letter-spacing: .02em; } }
+/* On phones under 375px the names are a little smaller, so they never touch. */
+@media (max-width: 374px) { .sec { font-size: 9px; letter-spacing: .02em; } }
