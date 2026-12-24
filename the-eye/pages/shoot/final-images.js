@@ -47,33 +47,47 @@ window.EyeParts.addShootFinalImages = function addShootFinalImages(ed) {
     // Belt-and-braces: the section is hidden for video, but a picker opened
     // just before a category flip could still land here.
     if (ed.isVideoCategory(document.getElementById('shootCategory').value)) return;
+    // The photos belong to the shoot they were picked on, even if making them
+    // smaller takes long enough for another one to be opened.
     const shootId = ed.currentShootId;
+    const stillOpen = () => ed.currentShootId === shootId && !ed.shootModalOverlay.hidden;
+    const saved = () => ed.state.shoots.find(s => s.id === shootId);
     let added = [];
     Promise.all(files.map(f => ed.resizeImageFile(f, 1280, 0.72)))
-      .then(newImages => { added = newImages; return ed.idbGetImages(ed.finalImagesKey(ed.currentShootId)).then(existing => {
+      .then(newImages => {
+        // A shoot closed before it was ever saved is gone: no photos are left behind for it.
+        if (!stillOpen() && !saved()) return null;
+        added = newImages;
+        return ed.idbGetImages(ed.finalImagesKey(shootId));
+      })
+      .then(existing => {
+        if (!existing) return null;
         // Every batch of finals gives the shoot a new cover: the first of
         // the new ones (Starky, 7 Dec: "whenever you add photos to a shoot,
         // one of those photos becomes the new project photo").
-        const combined = existing.concat(newImages.map(src => ({ src, caption: '' })));
-        return ed.idbSetImages(ed.finalImagesKey(ed.currentShootId), combined).then(() => {
-          if (newImages.length) {
-            return ed.resizeDataUrlThumb(newImages[0], 200, 0.6).then(thumb => {
-              ed.pendingProjectPhoto = thumb;
-              return ed.savePhotoToIdb(ed.projectPhotoKey(ed.currentShootId), thumb);
-            });
-          }
-        });
-      }); })
+        const combined = existing.concat(added.map(src => ({ src, caption: '' })));
+        return ed.idbSetImages(ed.finalImagesKey(shootId), combined)
+          .then(() => ed.resizeDataUrlThumb(added[0], 200, 0.6))
+          .then(thumb => {
+            if (stillOpen()) ed.pendingProjectPhoto = thumb;
+            else if (saved()) saved().projectPhoto = thumb;
+            return ed.savePhotoToIdb(ed.projectPhotoKey(shootId), thumb);
+          });
+      })
       .then(() => {
-        ed.shootHasImages = true;
-        ed.scheduleShootAutosave();
-        renderFinalImages();
-        return ed.passFinalsOn(ed.currentShootId).then(ed.renderPassedOn);
+        if (!added.length) return null;
+        if (stillOpen()) {
+          ed.shootHasImages = true;
+          ed.scheduleShootAutosave();
+          renderFinalImages();
+        } else ed.renderAll();
+        return ed.passFinalsOn(shootId).then(() => { if (stillOpen()) ed.renderPassedOn(); });
       })
       // Then, in the suite: send any of the new ones to Ref, in batches? (finals-ref.js);
       // once that's done, one of them as each person's new photo? (profile-photos.js);
       // then, were any an example of an idea tried here? (idea-examples.js)
       .then(() => {
+        if (!added.length) return;
         const imgs = added.map(src => ({ src }));
         // and last, compare them with the mood board? (board-compare.js)
         const examples = () => ed.offerIdeaExamples(shootId, added).catch(console.error)

@@ -38,12 +38,17 @@ window.EyeParts.addSave = function addSave(ed) {
   }
 
   function saveState() {
+    // Another window of The Eye saved since: its changes come in first, so
+    // this save never writes over them (data/other-window.js).
+    if (ed.takeOtherWindow()) setTimeout(() => ed.renderAll(), 0);
     // Every save first brings multi-day projects in line: a change to a lead
     // day is mirrored onto the days following it, and a following day that
     // was changed by hand stops following (see syncProjectMirrors).
     ed.syncProjectMirrors();
     try {
-      localStorage.setItem(ed.STORAGE_KEY, JSON.stringify(ed.state, ed.stripPhotos));
+      const text = JSON.stringify(ed.state, ed.stripPhotos);
+      localStorage.setItem(ed.STORAGE_KEY, text);
+      ed.noteKept(text);
     } catch (err) {
       // Out of room: the change is still on screen but won't survive a
       // relaunch, so say so. Anything else is a bug and still throws.

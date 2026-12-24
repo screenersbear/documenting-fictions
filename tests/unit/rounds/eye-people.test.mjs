@@ -1,6 +1,6 @@
 // rounds/data/eye-people.js: people from The Eye's shoots, once a shoot is captured.
 import { describe, it, expect } from 'vitest';
-import { AFTER_SHOOT, shootPeople, bringIn } from '../../../rounds/data/eye-people.js';
+import { AFTER_SHOOT, shootPeople, bringIn, eyeId } from '../../../rounds/data/eye-people.js';
 import { newPerson } from '../../../rounds/data/person.js';
 import { move } from '../../../rounds/data/plan.js';
 
@@ -82,5 +82,31 @@ describe('bringIn', () => {
   it('gives someone from an old shoot a check-in, not a thank you', () => {
     const { changed } = bringIn([], [shoot('s0', '2026-08-01', { talents: [{ name: 'Ana' }] })], [], T, ids());
     expect(changed[0].next).toEqual(move('checkin', T));
+  });
+});
+
+// Two devices opened after the same shoot each made the person, with the same
+// thank you to send twice (24 Dec).
+describe('eyeId', () => {
+  it('is the same for the same person on the same shoot, on any device', () => {
+    expect(eyeId('s1', 'ana')).toBe(eyeId('s1', 'ana'));
+    expect(eyeId('s1', 'ana')).toMatch(/^eye-[0-9a-f]{16}$/);
+  });
+  it('differs for another person, another shoot, or the same letters split differently', () => {
+    const all = [eyeId('s1', 'ana'), eyeId('s1', 'bo'), eyeId('s2', 'ana'), eyeId('s1a', 'na'), eyeId('', ''), eyeId('s1', 'zoë')];
+    expect(new Set(all).size).toBe(all.length);
+  });
+  it('does not repeat over thousands of people', () => {
+    const all = new Set();
+    for (let i = 0; i < 20000; i++) all.add(eyeId(`s${i % 200}`, `person ${i}`));
+    expect(all.size).toBe(20000);
+  });
+  it('makes two devices bring in one person, even one renamed since', () => {
+    const shoots = [shoot('s1', T, { talents: [{ name: 'Ana' }] })];
+    const mac = bringIn([], shoots, [], T, eyeId).changed[0];
+    const phone = bringIn([], shoots, [], T, eyeId).changed[0];
+    expect(phone.id).toBe(mac.id);
+    const again = bringIn([{ ...mac, name: 'Ana Maria Lopes', next: null }], shoots, [], T, eyeId);
+    expect(again.changed).toEqual([]); // that person has the shoot already: nothing planned again
   });
 });

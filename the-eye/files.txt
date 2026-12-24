@@ -278,6 +278,7 @@ built/app.js smaller
   data/default-state.js
   data/migrate.js
   data/load.js
+  data/other-window.js
   data/save.js
   data/photo-sync.js
   data/claude-inbox-sync.js
