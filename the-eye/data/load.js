@@ -44,6 +44,7 @@ window.EyeParts.addLoad = function addLoad(ed) {
         selectsReminder: typeof parsed.selectsReminder === 'string' ? parsed.selectsReminder : '',
         starterLists: ed.normalizeStarterLists(parsed.starterLists),
         promptsSetAside: Array.isArray(parsed.promptsSetAside) ? parsed.promptsSetAside.filter(k => typeof k === 'string') : [],
+        ideaShoots: Array.isArray(parsed.ideaShoots) ? parsed.ideaShoots.filter(k => typeof k === 'string') : [],
       };
     } catch (e) {
       console.error('Failed to load state, starting fresh', e);

@@ -16,6 +16,7 @@ import { clientOffers, startClientBoard } from './client-slip.js';
 import { esc } from '../components/util.js';
 import { colorLine, tell } from '../data/brain-lines.js';
 import { asksOnOpen, setAsksOnOpen } from '../components/new-batch.js';
+import { hrefFor } from '../data/sections.js';
 
 const BOOK_KEY = 'ref-notebook-book'; // also read in index.html, before the first paint
 const START_KEY = 'ref-notebook-start';
@@ -25,7 +26,7 @@ const SHAPES = [['letter-portrait', 'Tall'], ['wide-16x9', 'Wide']];
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const startsOpen = () => read(START_KEY) === 'open';
-export const startPage = () => (startsOpen() ? '#/boards' : '');
+export const startPage = () => (startsOpen() ? hrefFor() : '');
 export const defaultShape = () => (SHAPES.some(([k]) => k === read(SHAPE_KEY)) ? read(SHAPE_KEY) : 'letter-portrait');
 
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17 19 7"/></svg>';

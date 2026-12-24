@@ -2,7 +2,7 @@
 // once it has been used, so Mood boards keeps to the ones for what's coming.
 // Nothing is saved on the board: it's worked out from the shoots it's on
 // each time, so sending it to a new shoot brings it back up. Use it again
-// makes a fresh copy, and the one from the shoot stays as it was. Only
+// makes a fresh copy (components/reuse-sheet.js asks first), and the one from the shoot stays as it was. Only
 // lists and words (unit tested: tests/unit/ref/past-boards.test.mjs).
 import { SHOT } from './next-time.js';
 

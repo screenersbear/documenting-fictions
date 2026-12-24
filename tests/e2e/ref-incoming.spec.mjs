@@ -17,6 +17,18 @@ async function openRef(browser, testInfo, path) {
 const passYes = (page) => page.evaluate(async () => (await window.DFData.saveLink({ fromApp: 'rounds', fromId: 'p1', toApp: 'ref', toId: '', type: 'new-client', name: 'Dana Ortiz', handle: 'danaortiz.studio', pitched: '2026-11-03' })).id);
 
 test.describe('Ref: Incoming', () => {
+  test('Ref opens at Incoming, and the shelf\'s Mood boards tab still opens at Mood boards (Starky, 23 Dec)', async ({ browser }, testInfo) => {
+    const { ctx, page } = await openRef(browser, testInfo, '/ref/');
+    await expect(page).toHaveURL(/#\/incoming$/);
+    await expect(page.locator('.band-title')).toHaveText('Incoming');
+    await expect(page.locator('#navbar .sec-incoming')).toHaveAttribute('aria-current', 'page');
+    await page.goto('about:blank'); // a new address alone isn't Ref opening again
+    await page.goto('/ref/?at=boards');
+    await expect(page).toHaveURL(/#\/boards$/);
+    await expect(page.locator('#navbar .sec-boards')).toHaveAttribute('aria-current', 'page');
+    await ctx.close();
+  });
+
   test('the section bar has Incoming first, then Mood boards, Tags and Ideas; nothing in yet says so', async ({ browser }, testInfo) => {
     const { ctx, page } = await openRef(browser, testInfo, '/ref/#/boards');
     await expect(page.locator('#navbar .sec span')).toHaveText(['Incoming', 'Mood boards', 'Tags', 'Ideas']);

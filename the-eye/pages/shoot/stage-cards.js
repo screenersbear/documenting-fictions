@@ -1,5 +1,5 @@
 // The cards on a shoot's front page once it's shot: the reflection while
-// it's fresh (with Walk me through it and Later), the proofs and the
+// it's fresh (Walk me through it, or Write reflection), the proofs and the
 // deadline, what happened on set, and the final images. Each opens the
 // part of the page it's about. Before the shoot, front-cards.js has its own;
 // once it's delivered, report-cards.js.
@@ -13,19 +13,18 @@ window.EyeParts.addShootStageCards = function addShootStageCards(ed) {
   const IN_THE_EDIT = ['waiting_for_selects', 'editing', 'rough_cut', 'client_review', 'revisions'];
   const esc = v => ed.escapeHtml(v);
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  // Later puts the reflection card away for as long as the app's open. An
-  // archived shoot isn't fresh any more: its reflection is a row below.
-  const later = new Set();
   // A why note, with GUIDE ME on (shared/data/guide.js).
   const why = key => (window.DFGuide ? window.DFGuide.whyHtml(key) : '');
 
+  // Stays until something's written (Starky, 23 Dec: no Later, no Why). An
+  // archived shoot isn't fresh any more: its reflection is a row below.
   function reflectionCard(s) {
-    if (s.archived || ed.hasReflection(s) || later.has(s.id)) return '';
-    return `<div class="front-card front-reflect">${MARK}<div class="front-reflect-words">
+    if (s.archived || ed.hasReflection(s)) return '';
+    return `<div class="front-card front-reflect"><div class="front-reflect-top">${MARK}<div class="front-reflect-words">
       <span class="front-card-title">Reflection</span>
-      <p class="front-card-text front-card-big">While it's fresh: what went right, what could've gone better, and one lesson for next time.</p>${why('eye.after.reflection')}
-      <div class="front-card-btns"><button type="button" class="text-act" data-act="reflect">Walk me through it</button><button type="button" class="text-act text-act-quiet" data-act="later">Later</button></div>
-    </div></div>`;
+      <p class="front-card-text front-card-big">While it's fresh: what went right, what could've gone better, and one lesson for next time.</p>
+    </div></div>
+    <div class="front-card-btns"><button type="button" class="outline-btn" data-act="reflect">Walk me through it</button><button type="button" class="outline-btn" data-act="write">Write reflection</button></div></div>`;
   }
 
   // "Due Fri 20 Nov", "Overdue by 3 days" (crimson), or "Add a deadline".
@@ -113,7 +112,7 @@ window.EyeParts.addShootStageCards = function addShootStageCards(ed) {
   document.getElementById('shootFrontCards').addEventListener('click', (e) => {
     const act = e.target.closest('[data-act]');
     if (!act) return;
-    if (act.dataset.act === 'later') { later.add(ed.currentShootId); ed.drawShootFront(); return; }
+    if (act.dataset.act === 'write') { ed.showShootPage('postShootHeading'); return; }
     if (act.dataset.act === 'reflect') { ed.runNextStep({ key: 'reflect' }); return; }
     if (act.dataset.act === 'proofs') ed.runNextStep({ key: 'status', to: 'waiting_for_selects' });
   });

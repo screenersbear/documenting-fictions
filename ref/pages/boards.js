@@ -10,11 +10,13 @@
 // for them (pages/start-shoot.js, Starky 18 Dec): The Eye makes the shoot,
 // and Ref stays here. Boards whose shoots have all been captured wait at the
 // bottom under Past shoots, folded shut (Starky, 23 Dec: data/past-boards.js);
-// they open as any board does, and Use it again starts a new one from them.
+// they open as any board does, and Use it again starts a new one from them
+// (components/reuse-sheet.js says what it does, then asks its name and shoot).
 import * as db from '../data/db.js';
 import { lib, thumbUrl, photoById } from '../data/library.js';
 import { remember, undoLast } from '../components/undo.js';
-import { sendToShoot, boardShoots, pastBoards, keepUp } from '../data/sendshoot.js';
+import { sendToShoot, sendTo, shootRows, boardShoots, pastBoards, keepUp } from '../data/sendshoot.js';
+import { askReuse } from '../components/reuse-sheet.js';
 import { choiceSheet, confirmSheet, promptSheet } from '../components/dialogs.js';
 import { toast } from '../components/toast.js';
 import { ICONS } from '../components/icons.js';
@@ -24,7 +26,7 @@ import { watchTopEdge } from '../components/top-edge.js';
 import { importBoard } from './import.js';
 import { listName } from '../data/import-board.js';
 import { pastOpen, togglePast } from '../data/folds.js';
-import { boardCopy } from '../data/past-boards.js';
+import { boardCopy, copyName } from '../data/past-boards.js';
 import { startShootBoards, startShootFor } from './start-shoot.js';
 
 const FOLD_CHEV = '<svg class="fold-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
@@ -90,12 +92,17 @@ export async function boardsScreen(view) {
     view.querySelector('[data-past-body]').classList.toggle('is-folded', !open);
   });
   view.querySelectorAll('[data-again]').forEach((btn) => btn.addEventListener('click', async () => {
-    btn.disabled = true;
+    const b = boards.find((x) => x.id === btn.dataset.again);
+    const names = boards.map((x) => x.name);
+    const shoots = sending() ? shootRows() : null;
+    const ask = await askReuse({ boardName: b.name, name: copyName(b.name, names), shoots });
+    if (!ask) return;
     try {
-      const copy = await db.saveBoard(boardCopy(boards.find((x) => x.id === btn.dataset.again), boards.map((x) => x.name)));
+      const copy = await db.saveBoard({ ...boardCopy(b, names), name: ask.name });
+      const shoot = ask.shootId && (await sendTo(copy, ask.shootId)) && shoots.find((s) => s.id === ask.shootId);
       location.hash = `#/board/${copy.id}`;
-      toast('This is a copy. The original stays in Past shoots.');
-    } catch (e) { console.error(e); btn.disabled = false; toast("The board couldn't be copied"); }
+      if (shoot) toast(`On ${shoot.name} in The Eye`);
+    } catch (e) { console.error(e); toast("The board couldn't be copied"); }
   }));
   view.querySelectorAll('[data-more]').forEach((btn) => btn.addEventListener('click', async () => {
     const b = boards.find((x) => x.id === btn.dataset.more);

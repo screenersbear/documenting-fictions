@@ -60,6 +60,7 @@ window.EyeParts.addDefaultState = function addDefaultState(ed) {
       selectsReminder: '', // the selects reminder's words, '' for the starter (selects-wait.js)
       starterLists: {}, // changed or deleted starter lists, by kind (components/starter-lists.js)
       promptsSetAside: [], // prompts set aside to answer later, e.g. 'season:2026-09' (components/season-check.js)
+      ideaShoots: [], // Ref's ideas that have had their shoot made (components/idea-shoots.js)
     };
   }
 
