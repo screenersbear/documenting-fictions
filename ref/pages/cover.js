@@ -3,11 +3,12 @@
 import { openOptions } from './options.js';
 import { stopTurning } from './cover-spin.js';
 import { ICONS } from '../components/icons.js';
+import { hrefFor } from '../data/sections.js';
 
 const book = document.getElementById('book');
 const frame = document.getElementById('frame');
 
-document.getElementById('bookHit').addEventListener('click', () => { location.hash = '#/boards'; });
+document.getElementById('bookHit').addEventListener('click', () => { location.hash = hrefFor(); });
 const sun = document.getElementById('bookSun');
 sun.innerHTML = ICONS.sun;
 sun.addEventListener('click', openOptions);

@@ -35,6 +35,7 @@ describe('askOn and setAsk', () => {
 describe('shouldAsk', () => {
   it('asks on Mood boards, Tags and a tag page', () => {
     expect(shouldAsk(open)).toBe(true);
+    expect(shouldAsk({ ...open, hash: '#/incoming' })).toBe(true);
     expect(shouldAsk({ ...open, hash: '#/folders' })).toBe(true);
     expect(shouldAsk({ ...open, hash: '#/folder/incoming' })).toBe(true);
   });

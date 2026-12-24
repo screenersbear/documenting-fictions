@@ -24,7 +24,7 @@ export function setAsk(store, on) {
 export function shouldAsk({ on, firstVisit, handedOff, sheetOpen, hash }) {
   if (!on || firstVisit || handedOff || sheetOpen) return false;
   const h = (hash || '#/').replace(/^#/, '') || '/';
-  return h === '/boards' || h === '/folders' || h.startsWith('/folder/');
+  return h === '/incoming' || h === '/boards' || h === '/folders' || h.startsWith('/folder/');
 }
 
 // The newest few photos already in Ref, for the strip in the ask.
