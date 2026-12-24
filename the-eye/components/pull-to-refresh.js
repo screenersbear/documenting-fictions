@@ -83,6 +83,7 @@ window.EyeParts.addPullToRefresh = function addPullToRefresh(ed) {
       setTransform(14);
       const minDelay = new Promise(resolve => setTimeout(resolve, MIN_VISIBLE_MS));
       const previousState = ed.state;
+      ed.takeOtherWindow(); // saved in another window meanwhile
       ed.state = ed.loadState();
       // loadState() rebuilds every shoot from the saved blob, which has no
       // photos in it (they live in IndexedDB) — without this every thumbnail

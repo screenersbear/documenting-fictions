@@ -16,7 +16,14 @@ window.EyeParts.addSync = function addSync(ed) {
     app: 'the-eye',
     file: 'the-eye/the-eye.json',
     stores: ed.SYNC_STORES,
-    read: () => { readLists = ed.syncLists(ed.state); return readLists; },
+    // Another window saved since this one last looked: its changes are taken
+    // in first, or sync would read them as undone here. While this one can't
+    // be drawn again, the turn waits.
+    read: () => {
+      if (!ed.showOtherWindow()) throw new window.DFSyncParts.SyncError('Waiting for you to finish. It syncs again in a few seconds.', 'busy');
+      readLists = ed.syncLists(ed.state);
+      return readLists;
+    },
     // A new device takes the synced copy whole and read() isn't called, so
     // what's here is noted now, or apply would wait for good (23 Dec).
     fresh: () => { readLists = ed.syncLists(ed.state); return ed.syncFresh(ed.state); },
@@ -40,6 +47,7 @@ window.EyeParts.addSync = function addSync(ed) {
       localStorage.setItem(ed.STORAGE_KEY, JSON.stringify(ed.fromSyncLists(saved, data)));
       const previous = ed.state;
       ed.state = ed.loadState();
+      ed.noteKept(localStorage.getItem(ed.STORAGE_KEY), JSON.stringify(ed.state, ed.stripPhotos));
       ed.carryPhotosOver(previous, ed.state);
       if (openChanged) ed.refreshOpenShoot(); // before anything can save the old page over it
       ed.renderAll();
