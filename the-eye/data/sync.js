@@ -60,9 +60,12 @@ window.EyeParts.addSync = function addSync(ed) {
     if (r && r.off) return r;
     // Notes from Claude, when they're turned on (data/claude-inbox-sync.js).
     if (r) await ed.claudeInboxTurn().catch(() => {});
+    // Ref's boards on the shoots (shared/data/sync-links.js).
+    const links = r ? await window.DFSyncParts.linkTurn().catch(() => ({})) : {};
+    if (links.changed) await ed.refBoardsCame();
     if (window.DFSync.movePhotos) await ed.photoTurn();
     if (held && !ed.photosLeft) throw held;
-    return Object.assign({}, r, { more: !!ed.photosLeft });
+    return Object.assign({}, r, { more: !!ed.photosLeft || !!links.more });
   }
 
   function startSync() {

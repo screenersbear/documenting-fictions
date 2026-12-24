@@ -3,7 +3,7 @@
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootMoodboard = function addShootMoodboard(ed) {
-  Object.assign(ed, { renderMoodboard, loadRefBoardShoots, refBoardsFor, renderRefBoards, freezeShotBoardsSoon, dropRefBoardsFor, restoreRefBoards, openShootFromBoard });
+  Object.assign(ed, { renderMoodboard, loadRefBoardShoots, refBoardsCame, refBoardsFor, renderRefBoards, freezeShotBoardsSoon, dropRefBoardsFor, restoreRefBoards, openShootFromBoard });
   function renderMoodboard() {
     const grid = document.getElementById('moodboardGrid');
     grid.innerHTML = '';
@@ -67,6 +67,15 @@ window.EyeParts.addShootMoodboard = function addShootMoodboard(ed) {
     return refBoardLinks({}).then(links => {
       ed.refBoardShootIds = new Set(links.filter(l => l.toId && !l.pending).map(l => l.toId));
       return links;
+    });
+  }
+  // Boards came in from the other device (data/sync.js): shown, and any on a
+  // shoot that's been shot are frozen.
+  function refBoardsCame() {
+    return loadRefBoardShoots().then(() => {
+      ed.renderAll();
+      if (!ed.shootModalOverlay.hidden) renderRefBoards();
+      return freezeShotBoards();
     });
   }
   // A board with its pictures, ready to show: { link, cover, pages } as object URLs.

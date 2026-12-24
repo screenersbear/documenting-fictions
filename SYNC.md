@@ -13,6 +13,7 @@ its own file or folder in it:
 | `ref/ref.json`, `ref/photos/<id>.jpg` | Ref: the mood boards and the photos on them | `ref/data/sync.js` |
 | `ref/library.json`, and the tag `ref-library-1` (`packs/NNNN.bin`) | Ref: the references brought in from Starky's reference folder, whole: photos, tags and favorites in the file, pictures in the packs (Starky, 2026-12-23) | `ref/data/reference-shape.js`, `reference-packs.js`, `reference-fetch.js` |
 | `layouts/layouts.json`, `layouts/photos/<id>.jpg` | Layouts: the drafts and the photos placed in them | `contact-sheet/data/sync.js` |
+| `links/boards.json`, `links/photos/<name>.jpg` | Which Ref board is on which shoot in The Eye, and its pages as pictures (Starky, 2026-12-23) | `shared/data/sync-links.js`, run by Ref and The Eye |
 | (later) `stkrs/scraps/` | STKRS | moved from `bandwagon-scraps` once the rest is proven |
 
 ## The shared sync (`shared/data/sync-*.js`, `window.DFSync`)
@@ -60,6 +61,16 @@ Starky: "just load whenever either one is open? changes overriden by the most re
 - **An open page never saves an old copy over a newer one**: something saved while GitHub was answering is put together
   again, not written over, and Ref's board is only saved on leaving when it was changed.
 - Each notebook loads its own things while it's the one open; the shelf itself doesn't sync.
+
+### Boards on shoots (Starky, 2026-12-23)
+
+Until 23 Dec the boards and the shoots synced, but not which board was on which shoot: on the Mac a captured shoot's
+board said "Start a shoot for them" instead of moving to Past shoots, and a shoot's page didn't show a board sent on the
+phone. Now those links travel too (`sync-links.js`): one record a board and shoot, named for the two, so both devices
+putting the same board on the same shoot is still one. A link still waiting for The Eye to make its shoot stays on its
+device until it's made. Its pages travel as pictures named by what's in them, so a page that didn't change isn't sent again.
+Ref also looks at The Eye's synced file (`ref/data/eye-shoots.js`), so a shoot captured on the phone counts in Ref on
+the Mac before The Eye is opened there. It only looks; The Eye takes its own changes in.
 
 ### How fast, and GitHub's limits (Starky, 2026-12-10: "I want to speed up everything")
 
