@@ -66,6 +66,7 @@ test("finals added in The Eye: pick, tag and send them to Ref, where they come i
   await expect(sheet.locator('.finals-ref-tag[aria-pressed="true"]')).toHaveText(['My work', 'June Park', 'Golden hour', 'Winter']);
   await sheet.locator('#finalsRefSend').click();
   await expect(sheet.locator('#finalsRefLater')).toHaveText('Done');
+  await expect.poll(() => finalsLinks(page).then((ls) => ls.length)).toBe(1);
   const [l] = await finalsLinks(page);
   expect(l).toMatchObject({ fromApp: 'the-eye', fromId: 'p1', title: 'Rooftop portraits', count: 1, tags: ['My work', 'June Park', 'Golden hour', 'Winter'], importedAt: null });
   expect((await page.evaluate((id) => window.DFData.linkPictures(id), l.id)).photos).toHaveLength(1);
