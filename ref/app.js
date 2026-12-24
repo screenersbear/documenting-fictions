@@ -40,6 +40,7 @@ import { noteReturn, keepReturn } from './data/eye-return.js';
 import './components/pull-shut.js';
 import './components/lazy-thumbs.js';
 import { startSync } from './data/sync.js';
+import { whenFree } from './data/sync-shape.js';
 import { askOnOpen } from './components/new-batch.js';
 
 const view = document.getElementById('view');
@@ -146,7 +147,8 @@ route().then(() => {
   setTimeout(() => attachWaiting().catch(console.error), 4500);
   // The boards, the same on the phone and the Mac (data/sync.js): drawn again when the other side's come in.
   // Once that's settled, The Eye's own ideas, one time (data/eye-ideas-in.js).
-  startSync(() => { stayOnPage(); refresh().then(route).catch(console.error); }, () => takeEyeIdeas().then(async (n) => {
+  // Reading it all takes a moment: a sheet opened since stays open, and the page waits for it.
+  startSync(() => { refresh().then(() => whenFree(() => { stayOnPage(); route(); }, document)).catch(console.error); }, () => takeEyeIdeas().then(async (n) => {
     if (!n) return;
     await refresh();
     if (location.hash === '#/ideas' && !document.querySelector('.sheet-overlay')) route();
