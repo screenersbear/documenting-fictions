@@ -18,6 +18,7 @@ import { makePostsFromEye } from './data/from-eye.js';
 import { openPosts } from './pages/posts.js';
 import { tellPeople, tellPeopleFromNowOn } from './data/people-out.js';
 import { startSync } from './data/sync.js';
+import { stayInLayout } from './components/stay-in-layout.js';
 
 const view = document.getElementById('view');
 let destroyCurrent = null;
@@ -61,12 +62,14 @@ async function route() {
   if (!m) window.scrollTo(0, 0);
 }
 
-window.addEventListener('hashchange', route);
 // A hand-off from The Eye opens Incoming, where its posts are (6 Dec).
 // Set in Options: open on the home page instead of the shut notebook.
 // Opened at a layout from a person's page on the shelf (?layout=<id>).
 if (suite && suite.get('layout')) history.replaceState(null, '', `#/edit/${encodeURIComponent(suite.get('layout'))}`);
 else if (suite || startsOnFirstPage()) { if ((location.hash || '#/') === '#/') history.replaceState(null, '', suite && suite.at === 'incoming' ? '#/incoming' : '#/contents'); }
+// A swipe doesn't leave a layout; its Back button does (24 Dec).
+const stay = stayInLayout(window);
+window.addEventListener('hashchange', () => { if (stay.moved()) route(); });
 route();
 // Layouts tells the one list of people its layouts, now and after each change.
 tellPeopleFromNowOn();

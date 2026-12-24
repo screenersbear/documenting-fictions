@@ -78,7 +78,9 @@ export function addDragEnd(ed) {
       return;
     }
     if (e.type !== 'pointerup') return;
-    // A tap: on the grey it deselects, on a frame it selects that frame.
+    // A tap: on the grey it deselects, on a box it picks that box, and on the
+    // picked box it lets go of it (Starky, 24 Dec). Two quick taps open the
+    // photos to put in it.
     const hit = ed.toUnits(e.clientX, e.clientY);
     ed.touched = clamp(Math.floor(hit.x / SLIDE_W), ed.firstPage(), ed.lastPage());
     const id = was.type === 'pan' ? was.frameId : was.id;
@@ -91,8 +93,12 @@ export function addDragEnd(ed) {
     ed.lastTap = double ? { id: null, t: 0 } : { id, t: now };
     const f = ed.frameById(id);
     if (!f) return;
-    if (!was.wasSel) ed.select(id);
-    if (double || (was.wasSel && !f.photoId)) ed.openSwap(f.id);
+    if (was.wasSel && !double) {
+      ed.deselect();
+      return;
+    }
+    ed.select(id);
+    if (double) ed.openSwap(f.id);
   }
 
   ed.ws.addEventListener('contextmenu', (e) => e.preventDefault());
