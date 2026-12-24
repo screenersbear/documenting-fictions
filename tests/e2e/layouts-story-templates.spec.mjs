@@ -41,6 +41,7 @@ test('Layouts: a Story offers story versions of the post layouts and no panorama
   await page.locator('.tpl-pick-btn', { hasText: 'Grid of 4' }).click();
   await expect(page.locator('.tpl-pick.on .tpl-pick-name')).toHaveText('Grid of 4');
   await page.locator('[data-next]').click();
+  await page.locator('[data-later]').click(); // Photos: none yet
   await expect(page).toHaveURL(/#\/edit\//);
   await expect(page.locator('.strip-frames .fr')).toHaveCount(4);
   await expect(page.getByText('Instagram covers this')).toHaveCount(0);

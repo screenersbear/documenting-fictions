@@ -1,13 +1,14 @@
 // The toast: a short message at the bottom of the screen, with an optional
-// button (like Undo).
+// button (like Undo). steady: the words change in place, without sliding in
+// again (a count going up).
 import { esc } from './util.js';
 
 let toastTimer;
-export function toast(message, { action, ms = 3200 } = {}) {
+export function toast(message, { action, ms = 3200, steady = false } = {}) {
   const el = document.getElementById('toast');
   el.innerHTML = `<span>${esc(message)}</span>${action ? `<button type="button" class="toast-action">${esc(action.label)}</button>` : ''}`;
   el.hidden = false;
-  el.classList.remove('show');
+  if (!steady) el.classList.remove('show');
   void el.offsetWidth;
   el.classList.add('show');
   if (action) {

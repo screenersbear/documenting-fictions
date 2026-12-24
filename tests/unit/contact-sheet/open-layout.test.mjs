@@ -39,3 +39,18 @@ describe('slideToOpen', () => {
   });
   it('with no note, the first slide', () => { expect(m.slideToOpen('a')).toBe(0); });
 });
+
+describe('photosToBring', () => {
+  it('the photos chosen for a layout, handed over once', () => {
+    const files = [{ name: 'a.jpg' }, { name: 'b.jpg' }];
+    m.bringTo('a', files);
+    expect(m.photosToBring('a')).toBe(files);
+    expect(m.photosToBring('a')).toEqual([]);
+  });
+  it('another layout gets none, and they are dropped', () => {
+    m.bringTo('a', [{ name: 'a.jpg' }]);
+    expect(m.photosToBring('b')).toEqual([]);
+    expect(m.photosToBring('a')).toEqual([]);
+  });
+  it('with none chosen, none', () => { expect(m.photosToBring('a')).toEqual([]); });
+});

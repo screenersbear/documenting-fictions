@@ -167,14 +167,17 @@ async function importVideo(projectId, file) {
 }
 
 // One at a time, so a phone never holds more than one full-size photo.
-export async function importFiles(projectId, files, onProgress) {
+// onProgress(i, n) before each; onPhoto(photo) as each is in.
+export async function importFiles(projectId, files, onProgress, onPhoto) {
   const photos = [];
   const failed = [];
   const list = [...files].filter((f) => !f.type || f.type.startsWith('image/') || isVideoFile(f));
   for (let i = 0; i < list.length; i++) {
     if (onProgress) onProgress(i, list.length);
     try {
-      photos.push(await (isVideoFile(list[i]) ? importVideo : importFile)(projectId, list[i]));
+      const photo = await (isVideoFile(list[i]) ? importVideo : importFile)(projectId, list[i]);
+      photos.push(photo);
+      if (onPhoto) await onPhoto(photo);
     } catch {
       failed.push(list[i].name || 'photo');
     }

@@ -1,13 +1,15 @@
-// The new layout guide's two steps, drawn (round 2, 02-new-layout-size
+// The new layout guide's three steps, drawn (round 2, 02-new-layout-size
 // and 03-new-layout-template): Size (cards drawn at their true shape, in
-// three groups) and Template (cards with a two-slide spread, Blank first).
+// three groups), Template (cards with a two-slide spread, Blank first) and
+// Photos (the template picked, and what it has room for; Starky, 24 Dec).
 // The Name step went on 21 Nov: a layout is named for the day it's made.
 // new-layout.js runs them.
 import { RATIOS, SLIDE_W } from '../data/formats.js';
+import { roomWords } from '../data/photo-words.js';
 import { spreadSvg } from '../components/template-picture.js';
 import { esc } from '../components/util.js';
 
-export const MARKS = ['Size', 'Template'];
+export const MARKS = ['Size', 'Template', 'Photos'];
 
 // The sizes as the guide shows them: a short name and what's under it.
 export const SIZE_GROUPS = [
@@ -51,4 +53,17 @@ export function templateStep(W, list, blank) {
   return `${head('Template', ask)}
     <div class="tpl-picks" role="radiogroup" aria-label="Template">${card(blank, '')}${list.map((t) => card(t, t.id)).join('')}</div>
     <p class="guide-small">Save any layout as a template from its More menu.</p>`;
+}
+
+// t: the template picked (or the blank layout); boxes: whether to draw its
+// boxes, as on its card.
+export function photosStep(t, boxes) {
+  return `${head('Photos', 'Which photos go in this one?')}
+    <div class="tpl-pick on photos-for">
+      <span class="tpl-pick-art">${spreadSvg(t, boxes)}</span>
+      <span class="tpl-pick-name">${esc(t.name)}</span>
+      <span class="size-sub">${esc(roomWords(t))}</span>
+    </div>
+    <p class="guide-small">They fill the boxes in order. With more photos than boxes, you choose where the rest go.</p>
+    <button type="button" class="btn secondary photos-later" data-later>Add photos later</button>`;
 }

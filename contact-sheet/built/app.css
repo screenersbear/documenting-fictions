@@ -1147,11 +1147,13 @@ z-index: 200;
 box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 body[data-route="edit"] .toast { bottom: calc(136px + var(--sa-b)); }
+body:has(.sheet-guide) .toast { bottom: calc(max(var(--sa-b), 8px) + 84px); }
 .toast.show { animation: slideUp 0.2s ease; }
 .toast-action {
-border: 2px solid var(--accent);
+border: 1.5px solid #fff;
+border-radius: 8px;
 background: none;
-color: var(--accent);
+color: #fff;
 padding: 6px 10px;
 font-family: var(--font-title);
 font-size: 13px;
@@ -1933,6 +1935,9 @@ box-sizing: border-box; border: 0; border-bottom: 1px solid #E1E1DC; background:
 .tpl-pick-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 14px/18px var(--ui); }
 .tpl-pick.on .tpl-pick-name { font-weight: 500; }
 .tpl-pick-more { position: absolute; right: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--dim); cursor: pointer; }
+.photos-for { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.photos-for .tpl-pick-art { width: 180px; height: 110px; }
+.photos-later { margin-top: 16px; }
 .guide-foot .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 .guide-foot .btn.primary { flex-grow: 1.3; }
 

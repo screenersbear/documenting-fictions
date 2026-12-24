@@ -55,9 +55,7 @@ export async function mountEditor(view, id) {
   // A photo whose picture is still coming from another device shows empty
   // here but is saved in its frame (data/sync-shape.js).
   ed.held = holdMissing(p.frames, (pid) => !!photos[pid]);
-  p.frames.forEach((f) => {
-    if (!f.crop) f.crop = defaultCrop();
-  });
+  p.frames.forEach((f) => { if (!f.crop) f.crop = defaultCrop(); });
   const coming = Object.keys(ed.held).length;
   if (coming) toast(`${coming} photo${coming === 1 ? ' is' : 's are'} still coming from your other device.`, { ms: 6000 });
   // Photos taken out of the tray last time are gone for good now.
@@ -268,8 +266,9 @@ export async function mountEditor(view, id) {
   showLayoutPitch(ed, p); // the shoot's elevator pitch under the name (18 Dec)
 
   // For sync: a newer copy from another device takes this one's place.
-  const asOpen = { id, free: () => !ed.importing, slide: () => ed.visibleSlide(), letGo: () => { ed.gone = true; thumbSoon.cancel(); commitSoon.cancel(); } };
+  const asOpen = { id, free: () => !ed.importing, slide: () => ed.visibleSlide(), take: ed.takePhoto, letGo: () => { ed.gone = true; thumbSoon.cancel(); commitSoon.cancel(); } };
   layoutOpened(asOpen);
+  ed.bringFirst(); // the photos chosen in the New layout guide
 
   // Testing aid only: lets a test drive the editor without a camera roll.
   window.__editor = { p, photos, importInto: ed.importInto, render: ed.render, commit, undo, redo, get z() { return ed.z; }, get spread() { return ed.spread; }, get flipping() { return ed.flipping; }, setZoom: ed.setZoom, fitTo: ed.fitTo, select: ed.select, openSwap: ed.openSwap, flipTo: ed.flipTo, showSlide: ed.showSlide, addSlideNow: ed.addSlideNow };
