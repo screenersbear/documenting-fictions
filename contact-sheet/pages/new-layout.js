@@ -1,6 +1,7 @@
 // New layout (round 2, 02 and 03): a guide over the whole screen with the
-// short band (back, NEW LAYOUT, close), the step marks Size and Template,
-// and Back / Next at the foot. Make it saves the layout, named for the day
+// short band (back, NEW LAYOUT, close), the step marks Size, Template
+// and Photos, and Back / Next at the foot. The last step asks for the photos
+// it's for (Starky, 24 Dec): choosing them, or Add photos later, saves the layout, named for the day
 // ("Layout, 21 Nov"; renamed from its More menu), and opens it. The Name
 // step is gone (21 Nov, his yes). The steps themselves are drawn in
 // new-layout-steps.js.
@@ -13,9 +14,12 @@ import { openSheet } from '../components/sheet.js';
 import { shortBandHtml, CLOSE } from '../components/band.js';
 import { marksHtml } from '../components/guide-marks.js';
 import { shortDate } from '../components/util.js';
+import { pickPhotos } from '../components/pick-photos.js';
+import { hideToast } from '../components/toast.js';
+import { bringTo } from '../data/open-layout.js';
 import { seedStarters } from '../data/starters.js';
 import { templateMenu } from './template-menu.js';
-import { MARKS, sizeStep, templateStep } from './new-layout-steps.js';
+import { MARKS, sizeStep, templateStep, photosStep } from './new-layout-steps.js';
 
 const dateName = () => `Layout, ${shortDate(new Date().toISOString())}`;
 
@@ -26,7 +30,7 @@ export async function newLayout() {
     let made = false;
     const W = { step: 0, ratio: DEFAULT_RATIO, template: '' };
     let list = [];
-    const s = openSheet({ title: 'New layout', className: 'sheet-page sheet-guide', onClose: () => resolve(made) });
+    const s = openSheet({ title: 'New layout', className: 'sheet-page sheet-guide', onClose: () => { if (!made) hideToast(); resolve(made); } });
     s.body.innerHTML = `
       ${shortBandHtml({ name: 'New layout', backAttr: 'data-back', end: { label: 'Close', attr: 'data-close', svg: CLOSE } })}
       <div class="page-scroll" data-scroll></div>
@@ -46,18 +50,28 @@ export async function newLayout() {
       }
       if (!s.overlay.isConnected) return;
       const blank = { ...blankLayout(W.ratio), name: 'Blank' };
-      const body = W.step === 0 ? sizeStep(W) : templateStep(W, list, blank);
+      const picked = list.find((t) => t.id === W.template);
+      const body = W.step === 0 ? sizeStep(W) : W.step === 1 ? templateStep(W, list, blank) : photosStep(picked || blank, !!picked);
       const top = scroll.scrollTop;
       scroll.innerHTML = marksHtml(MARKS, W.step) + body;
       scroll.scrollTop = keepPlace ? top : 0;
-      next.textContent = W.step < 1 ? `Next: ${MARKS[W.step + 1]}` : 'Make it';
+      next.textContent = W.step < 2 ? `Next: ${MARKS[W.step + 1]}` : 'Choose photos';
     }
 
-    async function make() {
+    // The layout is made once they're chosen, and brings them in as it opens.
+    // Closing the picker without any leaves the guide where it was.
+    async function choose() {
+      const files = await pickPhotos();
+      if (files.length && !made && s.overlay.isConnected) make(files);
+    }
+
+    async function make(files = []) {
+      if (made) return;
       const t = list.find((x) => x.id === W.template);
       const layout = t ? layoutFromTemplate(t) : blankLayout(W.ratio);
       made = true;
       const p = await saveProject({ name: dateName(), photoIds: [], thumb: null, ...layout });
+      bringTo(p.id, files);
       s.close();
       location.hash = `#/edit/${p.id}`;
       tell(newLayoutLine({ ratio: p.ratio, template: !!t }));
@@ -65,7 +79,7 @@ export async function newLayout() {
 
     function go(dir) {
       if (dir < 0 && W.step === 0) return s.close();
-      if (dir > 0 && W.step === 1) return make();
+      if (dir > 0 && W.step === 2) return choose();
       W.step += dir;
       draw();
     }
@@ -73,6 +87,7 @@ export async function newLayout() {
     s.body.addEventListener('click', (e) => {
       if (e.target.closest('[data-back]')) return go(-1);
       if (e.target.closest('[data-next]')) return go(1);
+      if (e.target.closest('[data-later]')) return make();
       const size = e.target.closest('[data-ratio]');
       if (size) {
         W.ratio = size.dataset.ratio;

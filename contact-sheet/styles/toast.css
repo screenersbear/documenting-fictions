@@ -22,11 +22,15 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 body[data-route="edit"] .toast { bottom: calc(136px + var(--sa-b)); }
+/* Over the New layout guide: above its Back and Next. */
+body:has(.sheet-guide) .toast { bottom: calc(max(var(--sa-b), 8px) + 84px); }
 .toast.show { animation: slideUp 0.2s ease; }
+/* In white: --accent is the toast's own colour now, so UNDO couldn't be seen. */
 .toast-action {
-  border: 2px solid var(--accent);
+  border: 1.5px solid #fff;
+  border-radius: 8px;
   background: none;
-  color: var(--accent);
+  color: #fff;
   padding: 6px 10px;
   font-family: var(--font-title);
   font-size: 13px;

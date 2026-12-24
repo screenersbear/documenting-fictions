@@ -370,6 +370,8 @@ button. Used for a shoot's page, a guide, a board.
   for a shoot you've already done. The later stages are on the shoot page."
 - **A bottom bar, always:** an outline secondary (The Eye: DONE FOR NOW, which saves) and a filled next button naming the next
   step ("NEXT: TEAM"). Back in the band goes to the step before.
+- **New layout has three steps (24 Dec):** Size, Template, Photos. Photos ends in CHOOSE PHOTOS, with ADD PHOTOS LATER in the
+  page. While photos come in, a toast counts them ("Bringing in 3 of 8") and then says they're added.
 
 ### 9.7 Dark surfaces
 

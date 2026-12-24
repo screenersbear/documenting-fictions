@@ -52,6 +52,11 @@
 .tpl-pick.on .tpl-pick-name { font-weight: 500; }
 .tpl-pick-more { position: absolute; right: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--dim); cursor: pointer; }
 
+/* Photos: the template picked, on a card of its own, and a way past. */
+.photos-for { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.photos-for .tpl-pick-art { width: 180px; height: 110px; }
+.photos-later { margin-top: 16px; }
+
 /* Back (outlined) and Next (the notebook's colour), at the foot. */
 .guide-foot .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 .guide-foot .btn.primary { flex-grow: 1.3; }
