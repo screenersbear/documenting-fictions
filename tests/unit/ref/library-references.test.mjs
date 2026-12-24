@@ -2,7 +2,7 @@
 // for, a stand-in until then, and let go when there are many.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const h = vi.hoisted(() => ({ db: { listPhotos: vi.fn(), listFolders: vi.fn(), getThumbs: vi.fn(), moveThumbOff: vi.fn(), getFile: vi.fn() } }));
+const h = vi.hoisted(() => ({ db: { listPhotos: vi.fn(), listFolders: vi.fn(), getThumbs: vi.fn(), moveThumbOff: vi.fn(), getFile: vi.fn(), joinTags: vi.fn() } }));
 vi.mock('../../../ref/data/db.js', () => h.db);
 vi.mock('../../../ref/data/photos.js', () => ({ remakeThumb: vi.fn() }));
 
@@ -11,6 +11,8 @@ const [make, revoke] = [URL.createObjectURL, URL.revokeObjectURL];
 const ref = (id) => ({ id, name: id, from: 'references', folderIds: [], createdAt: '2026-01-01' });
 beforeEach(async () => {
   vi.resetModules();
+  localStorage.clear();
+  h.db.joinTags.mockReset();
   n = 0;
   URL.createObjectURL = vi.fn(() => `blob:${++n}`);
   URL.revokeObjectURL = vi.fn();
@@ -22,10 +24,35 @@ beforeEach(async () => {
 afterEach(() => { URL.createObjectURL = make; URL.revokeObjectURL = revoke; });
 
 describe('refresh with references', () => {
-  it('reads only the other photos, and puts his own tags first', async () => {
+  it('reads only the other photos, and lists every tag A to Z', async () => {
     await L.refresh();
     expect(h.db.getThumbs.mock.calls).toEqual([[['own']]]);
-    expect(L.lib.folders.map((f) => f.name)).toEqual(['Beach', 'Zoo', 'Alps']);
+    expect(L.lib.folders.map((f) => f.name)).toEqual(['Alps', 'Beach', 'Zoo']);
+    expect(h.db.joinTags).not.toHaveBeenCalled();
+  });
+  const both = [{ id: '1', name: 'Alps', from: 'references' }, { id: '2', name: 'alps' }];
+  it('joins an own tag with the shared one of its name, its sort going along', async () => {
+    h.db.listFolders.mockResolvedValueOnce(both).mockResolvedValue([both[0]]);
+    L.setSort('2', 'az');
+    await L.refresh();
+    expect([...h.db.joinTags.mock.calls[0][0]]).toEqual([['2', '1']]);
+    expect(L.lib.folders).toEqual([both[0]]);
+    expect(L.sortOf('1')).toBe('az');
+  });
+  it("keeps the shared tag's own sort when it has one", async () => {
+    h.db.listFolders.mockResolvedValueOnce(both).mockResolvedValue([both[0]]);
+    L.setSort('1', 'color'); L.setSort('2', 'az');
+    await L.refresh();
+    expect(L.sortOf('1')).toBe('color');
+  });
+  it('shows both when joining fails', async () => {
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    h.db.listFolders.mockResolvedValue(both);
+    h.db.joinTags.mockRejectedValueOnce(new Error('full'));
+    await L.refresh();
+    expect(L.lib.folders.length).toBe(2);
+    expect(said).toHaveBeenCalled();
+    said.mockRestore();
   });
 });
 

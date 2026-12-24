@@ -4,7 +4,7 @@
 // phone (localStorage), by the part's key. Unit tested:
 // tests/unit/ref/folds.test.mjs.
 export const FOLDS_KEY = 'ref-folded';
-export const PARTS = ['photos', 'mine', 'refs', 'found'];
+export const PARTS = ['photos', 'mine', 'found'];
 
 // The folded parts, as saved (only known keys, once each).
 export function readFolds(store = globalThis.localStorage) {

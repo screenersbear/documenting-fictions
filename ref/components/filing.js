@@ -5,6 +5,7 @@ import { openSheet } from './sheet.js';
 import { promptSheet } from './dialogs.js';
 import { toast } from './toast.js';
 import { remember } from './undo.js';
+import { tagNamed } from '../data/same-tags.js';
 import { esc } from './util.js';
 
 const PLUS = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
@@ -17,6 +18,8 @@ export const stripHtml = (photos) => (photos.length
 export async function newFolder() {
   const name = await promptSheet({ title: 'New tag', label: 'Tag name', confirmLabel: 'Make it' });
   if (!name) return null;
+  const had = tagNamed(lib.folders, name);
+  if (had) { toast(`${had.name} is already one of your tags`); return had; }
   const f = await db.saveFolder({ name });
   await refresh();
   return f;
