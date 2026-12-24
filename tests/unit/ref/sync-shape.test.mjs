@@ -1,7 +1,7 @@
 // ref/data/sync-shape.js: what of Ref travels between devices (the mood
 // boards and the photos on them, never the library itself).
-import { describe, it, expect } from 'vitest';
-import { SYNC_STORES, boardPhotoIds, travellingPhotoIds, toSynced, fromSynced, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy } from '../../../ref/data/sync-shape.js';
+import { vi, describe, it, expect } from 'vitest';
+import { SYNC_STORES, boardPhotoIds, travellingPhotoIds, toSynced, fromSynced, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, whenFree } from '../../../ref/data/sync-shape.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const board = (id, ...ids) => ({ id, name: id, pages: [{ images: ids.map((x) => (x == null ? null : { id: x })) }] });
@@ -157,5 +157,40 @@ describe('syncBusy', () => {
     expect(syncBusy(doc(null, { tagName: 'BUTTON', isContentEditable: false }))).toBe(false);
     expect(syncBusy(doc(null, null))).toBe(false);
     expect(syncBusy(doc(null, { tagName: 'XINPUT' }))).toBe(false);
+  });
+});
+
+describe('whenFree', () => {
+  const page = (state) => ({ querySelector: () => (state.open ? {} : null), activeElement: null });
+  it('runs at once with nothing open', () => {
+    let ran = 0;
+    const waits = [];
+    whenFree(() => { ran += 1; }, page({ open: false }), (fn, ms) => waits.push([fn, ms]));
+    expect([ran, waits.length]).toEqual([1, 0]);
+  });
+  it('waits a second at a time while a sheet is open, then runs once', () => {
+    let ran = 0;
+    const waits = [];
+    const state = { open: true };
+    whenFree(() => { ran += 1; }, page(state), (fn, ms) => waits.push([fn, ms]));
+    expect(ran).toBe(0);
+    expect(waits[0][1]).toBe(1000);
+    waits.shift()[0]();
+    expect([ran, waits.length]).toEqual([0, 1]);
+    state.open = false;
+    waits.shift()[0]();
+    expect([ran, waits.length]).toEqual([1, 0]);
+  });
+  it('waits on the clock by itself', () => {
+    vi.useFakeTimers();
+    let ran = 0;
+    const state = { open: true };
+    whenFree(() => { ran += 1; }, page(state));
+    state.open = false;
+    vi.advanceTimersByTime(999);
+    expect(ran).toBe(0);
+    vi.advanceTimersByTime(1);
+    expect(ran).toBe(1);
+    vi.useRealTimers();
   });
 });

@@ -42,7 +42,9 @@ async function photosOf(records, things) {
 export async function pickPerson({ picked = null, idea = null } = {}) {
   let records = (await D().peopleAll()).filter((r) => !idea || !idea.people.includes(r.id));
   const things = await D().thingsAll();
-  const photos = await photosOf(records, things);
+  // An idea's opens straight away and the photos come in after; a board keeps the photo of who's picked, so it waits.
+  const loading = photosOf(records, things);
+  const photos = idea ? new Map() : await loading;
   const about = new Map(records.map((r) => [r.id, aboutPerson(r, D().thingsFor(r, things), D().roleOf(r, things))]));
   const dreamHtml = '<div data-dream-list></div>';
   return new Promise((resolve) => {
@@ -90,6 +92,12 @@ export async function pickPerson({ picked = null, idea = null } = {}) {
     };
     paint();
     find.addEventListener('input', paint);
+    if (idea) loading.then((got) => {
+      const gone = !s.el.isConnected;
+      got.forEach((u, id) => { if (!gone) photos.set(id, u); else if (u.startsWith('blob:')) URL.revokeObjectURL(u); });
+      if (gone) return;
+      list.querySelectorAll('[data-person]').forEach((b) => { const u = photos.get(b.dataset.person); if (u) b.querySelector('.send-thumb').innerHTML = `<img src="${esc(u)}" alt="" />`; });
+    }).catch(console.error);
     const pick = (r) => { answer = { id: r.id, name: r.name, instagram: r.instagram || '', tiktok: r.tiktok || '', photo: photos.get(r.id) || '' }; s.close(); };
     s.body.addEventListener('click', (e) => {
       const b = e.target.closest('[data-person]');

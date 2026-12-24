@@ -43,7 +43,8 @@ export async function ideaScreen(view, id) {
     const had = idea.shootId || (d.eyeState()?.ideaShoots || []).includes(idea.id);
     return idea.putAway || had || tried.length ? '' : '<p class="idea-boards idea-shoot">It becomes an Idea shoot in The Eye the next time you open it.</p>';
   };
-  const save = async (fields) => { idea = cleanIdea(await db.saveIdea({ ...idea, ...fields })); return idea; };
+  // Onto the idea as it's kept now: sync may have changed it since it was drawn.
+  const save = async (fields) => { idea = cleanIdea(await db.saveIdea({ ...idea, ...await db.getIdea(id), ...fields })); return idea; };
 
   const draw = () => {
     const photos = idea.photoIds.map(photoById).filter(Boolean);
@@ -106,7 +107,7 @@ export async function ideaScreen(view, id) {
     note.addEventListener('input', keep);
     note.addEventListener('blur', () => { if (note.value !== idea.note) save({ note: note.value }).catch(console.error); });
     view.querySelector('[data-add-photos]').addEventListener('click', () => { addPhotos().catch(console.error); });
-    wireDream(view.querySelector('[data-dream-box]'), () => idea, save);
+    wireDream(view.querySelector('[data-dream-box]'), () => idea, save, () => { if (location.hash === `#/idea/${encodeURIComponent(id)}`) draw(); });
     view.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
       openViewer(photos.map((p) => p.id), Number(b.dataset.open), () => draw());
     }));

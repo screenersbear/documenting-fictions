@@ -67,3 +67,30 @@ test('an idea takes a dream person, someone you know and someone new, who lands 
   expect(r.problems).toEqual([]);
   await r.ctx.close();
 });
+
+// Starky, 24 Dec: "adding a person to an idea in ref is not working". Sync
+// drew the page again between the tap and the pick, so they were saved but
+// never showed.
+test('someone picked shows on the idea even when sync draws the page again meanwhile', async ({ browser }, testInfo) => {
+  const r = await onShelf(browser, testInfo);
+  const p = r.page;
+  await p.evaluate(() => window.DFData.gatherPeople([{ name: 'June Park' }, { name: 'Leo Diaz' }]));
+  await p.goto(`/ref/?idea=${encodeURIComponent('Mirror on the floor')}`);
+  await expect(p.locator('[data-dream-add]')).toBeVisible();
+  // The page drawn again as the sheet is on its way.
+  await p.evaluate(() => {
+    document.querySelector('[data-dream-box]').dataset.was = '1';
+    document.querySelector('[data-dream-add]').click();
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  await expect(p.locator('.who-sheet')).toBeVisible();
+  await expect(p.locator('[data-dream-box][data-was]')).toHaveCount(0);
+  await settle(p);
+  await p.locator('.who-sheet [data-person]', { hasText: 'June Park' }).click();
+  await expect(chips(p)).toHaveText(['June Park']);
+  // And the next one goes beside them.
+  await openWho(p);
+  await p.locator('.who-sheet [data-person]', { hasText: 'Leo Diaz' }).click();
+  await expect(chips(p)).toHaveText(['June Park', 'Leo Diaz']);
+  await r.ctx.close();
+});
