@@ -9,6 +9,7 @@ beforeEach(async () => {
   D = await loadDFData();
   delete window.EyeParts;
   await import('../../../the-eye/components/talent-since.js?' + Math.random());
+  await import('../../../the-eye/components/same-talent.js?' + Math.random());
 });
 afterEach(() => { vi.restoreAllMocks(); delete window.DF_SUITE; document.body.innerHTML = ''; });
 
@@ -22,6 +23,7 @@ function app(shoots = []) {
     isPostCaptureStatus: (st) => ['captured', 'delivered'].includes(st),
     dayWords: (d) => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${Number(m[2])} ${MONTHS[Number(m[1]) - 1]}` : ''; },
   };
+  window.EyeParts.addSameTalent(ed);
   window.EyeParts.addTalentSince(ed);
   return ed;
 }
@@ -149,5 +151,15 @@ describe('fillTalentSince', () => {
     delete window.DFData;
     await ed.fillTalentSince(b);
     expect(b.querySelector('.front-since').innerHTML).toBe('');
+  });
+});
+
+describe('two people with one name (24 Dec)', () => {
+  const alex = (h) => ({ name: 'Alex Kim', socialHandles: [{ platform: 'instagram', handle: h }] });
+  it("a new Alex is not returning, and has none of the other's lessons", () => {
+    const s = { id: 'now', talents: [alex('alex.two')] };
+    const ed = app([s, shoot('a', { lessonsLearned: 'Start easy.', talents: [alex('alex.one')] })]);
+    expect(ed.talentPast(s.talents[0], s)).toEqual({ count: 1, last: null, lessons: null });
+    expect(ed.talentPast(alex('@Alex.One'), s).lessons.id).toBe('a');
   });
 });

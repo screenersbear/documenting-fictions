@@ -2,7 +2,7 @@
 // messages, and the four sales moves that left on 18 Dec (still drawn in history).
 import { describe, it, expect } from 'vitest';
 import * as K from '../../../rounds/data/kinds.js';
-import { KINDS, KIND_KEYS, OLD_KINDS, MARKS, MESSAGE_ORDER, isKind, kindFromName, markSvg, moveName, moveLook, YEAR_NAME } from '../../../rounds/data/kinds.js';
+import { HELLO_NOT_MET, KINDS, KIND_KEYS, OLD_KINDS, MARKS, MESSAGE_ORDER, isKind, kindFromName, markSvg, moveName, moveLook, YEAR_NAME } from '../../../rounds/data/kinds.js';
 
 describe('the kinds', () => {
   it('come in the order Today takes them, thanks first and working together last', () => {
@@ -150,5 +150,11 @@ describe('messageWord', () => {
   it('an unknown kind: your own message', () => {
     expect(K.messageWord('mystery')).toBe('own');
     expect(K.messageWord(undefined)).toBe('own');
+  });
+});
+
+describe('HELLO_NOT_MET', () => {
+  it('says nothing of meeting them', () => {
+    expect(HELLO_NOT_MET).toBe("Hi [name]! I'd love to work together sometime.");
   });
 });

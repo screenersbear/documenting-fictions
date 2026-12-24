@@ -62,27 +62,48 @@ window.EyeParts.addPdfArchivePdf = function addPdfArchivePdf(ed) {
       pdf.y += 19;
     }
 
+    // Each picture with its words under it: its caption, or whose photo it is.
+    const wordLine = 11;
+    const pictureWords = img => [img.label, img.caption].filter(ed.hasText).map(w => w.trim()).join(': ');
     async function drawImageGrid(label, images) {
       if (!images.length) return;
       const cellH = colW * 1.3;
       const rows = [];
+      doc.setFont('courier', 'normal');
+      doc.setFontSize(9);
       for (let idx = 0; idx < images.length; idx += 2) {
         const items = [];
         for (let c = 0; c < 2 && idx + c < images.length; c++) {
           const img = images[idx + c];
           const dims = await ed.getImageDims(img.src);
-          items.push({ src: img.src, ...ed.fitContain(dims.w, dims.h, colW, cellH) });
+          const words = pictureWords(img);
+          items.push({ src: img.src, ...ed.fitContain(dims.w, dims.h, colW, cellH), words: words ? doc.splitTextToSize(words, colW) : [] });
         }
-        rows.push({ items, height: Math.max(...items.map(it => it.h)) });
+        rows.push({
+          items,
+          pictures: Math.max(...items.map(it => it.h)),
+          lines: Math.max(...items.map(it => it.words.length)),
+        });
       }
-      sectionHeading(label, rows[0].height);
+      // A long caption runs on to the next page: only its first lines are
+      // kept with the picture.
+      const kept = row => row.pictures + Math.min(row.lines, 6) * wordLine;
+      sectionHeading(label, kept(rows[0]));
       rows.forEach(row => {
-        ensureSpace(row.height);
+        ensureSpace(kept(row));
         row.items.forEach((it, c) => {
           const x = margin + c * (colW + colGap);
           doc.addImage(it.src, 'JPEG', x + (colW - it.w) / 2, pdf.y, it.w, it.h);
         });
-        pdf.y += row.height + colGap;
+        pdf.y += row.pictures;
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(9);
+        for (let i = 0; i < row.lines; i++) {
+          ensureSpace(wordLine);
+          row.items.forEach((it, c) => { if (it.words[i]) doc.text(it.words[i], margin + c * (colW + colGap), pdf.y + 9); });
+          pdf.y += wordLine;
+        }
+        pdf.y += colGap;
       });
       pdf.y += 4;
     }

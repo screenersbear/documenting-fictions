@@ -10,7 +10,7 @@ import { toast } from '../components/toast.js';
 import { esc } from '../components/util.js';
 import { CHEV } from '../components/icons.js';
 import { syncConfig, turnOff } from '../data/sync.js';
-import { queued, startAutoSync, stopAutoSync } from '../data/auto-sync.js';
+import { inTurn, queued, startAutoSync, stopAutoSync } from '../data/auto-sync.js';
 import { validRepo, repoOf } from '../data/github.js';
 import { deviceLabel } from '../data/sync-file.js';
 import { agoWords } from '../data/dates.js';
@@ -46,8 +46,9 @@ export async function openSync(onSynced, autoHandler) {
     if (!b) return;
     if (b.matches('[data-key]')) { s.close(); openSetup(c, onSynced, autoHandler); }
     else if (b.matches('[data-off]')) {
-      await turnOff();
+      b.disabled = true;
       stopAutoSync();
+      await inTurn(turnOff); // after any sync under way, which writes its settings as it ends
       s.close();
       toast('Sync is off. Everything stays on this phone.');
       onSynced();

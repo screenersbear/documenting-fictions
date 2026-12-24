@@ -12,6 +12,7 @@ import { firstName } from './fill.js';
 import { howWords, NOTE_KIND } from './done-notes.js';
 import { MOMENT_KIND, momentWhat } from './moments.js';
 import { isDay } from './dates.js';
+import { answersOf } from './shoot-yes.js';
 
 // What was done, by the move's kind. [who] is their first name.
 const WHAT = {
@@ -44,8 +45,7 @@ export function doneSoFar(person, lines = [], shoots = []) {
   const fill = (s) => s.replace('[who]', firstName(person.name) || 'them');
   const rows = lines.filter((l) => l.personId === person.id && l.day && (WHAT[l.kind] || l.kind === NOTE_KIND || l.kind === MOMENT_KIND))
     .map((l) => lineRow(l, fill, person.name));
-  const pitch = person.pitch || {};
-  if (ANSWERED[pitch.answer] && pitch.on) rows.push(row({ day: pitch.on, at: Infinity, kind: 'answer', look: 'pitch', what: fill(ANSWERED[pitch.answer]).replace(/^them/, 'They') }));
+  for (const a of answersOf(person).filter((x) => ANSWERED[x.answer])) rows.push(row({ day: a.on, at: Number.MAX_VALUE, kind: 'answer', look: 'pitch', what: fill(ANSWERED[a.answer]).replace(/^them/, 'They') }));
   const theirs = new Set(person.shoots || []);
   for (const s of shoots || []) {
     if (s && theirs.has(s.id) && isDay(s.date)) rows.push(row({ day: s.date, at: -1, kind: 'shoot', look: 'shoot', mark: 'the-eye', what: s.title || 'A shoot', note: SHOT }));

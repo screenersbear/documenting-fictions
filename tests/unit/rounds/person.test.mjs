@@ -206,3 +206,12 @@ describe('moveDue', () => {
     expect(moveDue(none, '2026-12-01')).toBe(none);
   });
 });
+
+describe('the shoot a follow-up was for', () => {
+  it('is kept in the log, and put back when it is undone', () => {
+    const next = { kind: 'delivered', due: '2026-11-13', step: 0, shootId: 's1', shoot: 'Rooftop' };
+    const { person, log } = markDone({ ...newPerson({ id: 'd', name: 'Dana' }, T), next }, T);
+    expect(log).toMatchObject({ kind: 'delivered', shootId: 's1', shoot: 'Rooftop' });
+    expect(undoDone(person, { id: 'x', ...log }).next).toEqual(next);
+  });
+});

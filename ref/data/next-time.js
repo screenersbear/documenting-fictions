@@ -22,6 +22,29 @@ export function nextShootFor(shoots, on, personId, today) {
   return dated[0] || theirs.find((s) => !s.date) || null;
 }
 
+// Who a board is for, among the people there now: their id, or '' when the
+// list doesn't have them.
+// find: the list's own way (findPerson).
+export function clientId(client, records, find) {
+  if (!client) return '';
+  if (client.personId && records.some((r) => r.id === client.personId)) return client.personId;
+  const r = find(records, { name: client.name, instagram: client.handle || '' });
+  return r ? r.id : '';
+}
+
+// Whether they've been shot on or after a time (a board's making).
+export const shotSince = (shoots, on, personId, at) => (shoots || []).some((s) => s && SHOT.includes(s.status) && String(s.date || '') >= String(at || '').slice(0, 10) && !!s.date && on(s).includes(personId));
+
+// Whether a board waits on a shoot. One from a yes made before 24 Dec never
+// said so: it waits too, unless it's been on a shoot, or they've been shot
+// since it was made (that shoot was the one it was for).
+export function waits(board, { linked, shot }) {
+  const c = board.client;
+  if (!c || !board.pages.length) return false;
+  if (c.waiting !== undefined) return !!c.waiting && !(c.from && linked);
+  return !!c.from && !linked && !shot;
+}
+
 // Their latest lessons, then (kind: the category of the shoot the board goes
 // on) the latest from another shoot of that kind: [{ shootId, title, day,
 // text }], at most two. title: the shoot as The Eye names it (nameOf).

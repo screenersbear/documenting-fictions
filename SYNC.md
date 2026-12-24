@@ -72,6 +72,33 @@ device until it's made. Its pages travel as pictures named by what's in them, so
 Ref also looks at The Eye's synced file (`ref/data/eye-shoots.js`), so a shoot captured on the phone counts in Ref on
 the Mac before The Eye is opened there. It only looks; The Eye takes its own changes in.
 
+### A restore, a new repository, or a notebook that can't be read (2026-12-24)
+
+The agreed copy is how sync knows a deletion from something it never had. When this device's data was replaced from
+outside, that copy no longer says anything true, and an older backup used to read as "everything newer was deleted",
+on every device. So each of these lets go of it, and the notebook joins again as a new device does: both sides are put
+together, nothing is deleted, and where both have something the synced copy stays.
+
+- **A backup restored** (zip or .json, one notebook or all): `sync-afresh.js`, called by every restore. It also leaves a
+  mark, so a turn that was already out when the restore happened writes and keeps nothing. With sync on, a restore
+  brings back what's missing; it doesn't take the other devices back in time.
+- **Another repository, or the notebook's file gone from it**: everything on this device goes up again, pictures too.
+- **The Eye's saved notebook unreadable**: it opens empty and says so, the unread copy stays on the device
+  (`dailies_state_v1_unread`), and the synced notebook comes back in its place.
+
+Rounds' Turn off waits for a sync that's out, and a sync that ends after the settings changed leaves them alone.
+
+### People from a shoot, on two devices (Starky, 2026-12-24)
+
+Rounds brings people in from The Eye's shoots on each device, so what's been done with a shoot has to travel with the
+person, not stay in a list on one device:
+
+- **Follow up on the photos and A year since** come once for a shoot. The person says so (`came`, by kind and shoot), so
+  one done on the phone doesn't come back from a Mac that hadn't seen the delivery yet. One done before 24 Dec is read
+  from the log of moves.
+- **Someone deleted from Rounds** isn't brought in again by another device: their deletion (`tombstones`) is looked at.
+- **Someone added to a shoot after it came in** comes in too. Who was on each shoot is each device's own note (`eyeOn`).
+
 ### Ideas in Ref are Idea shoots in The Eye (Starky, 2026-12-23)
 
 Each idea in Ref becomes one shoot with the Idea status the next time The Eye opens, after its first sync turn there (so a

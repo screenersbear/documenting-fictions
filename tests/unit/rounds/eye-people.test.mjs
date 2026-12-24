@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { AFTER_SHOOT, shootPeople, bringIn, eyeId } from '../../../rounds/data/eye-people.js';
 import { newPerson } from '../../../rounds/data/person.js';
 import { move } from '../../../rounds/data/plan.js';
+import { answerYes, saidYes } from '../../../rounds/data/shoot-yes.js';
 
 const T = '2026-11-14';
 const ids = () => { let n = 0; return () => `p${++n}`; };
@@ -109,4 +110,39 @@ describe('eyeId', () => {
     const again = bringIn([{ ...mac, name: 'Ana Maria Lopes', next: null }], shoots, [], T, eyeId);
     expect(again.changed).toEqual([]); // that person has the shoot already: nothing planned again
   });
+});
+
+describe('bringIn, people added late', () => {
+  const s1 = shoot('s1', '2026-11-10', { talents: [{ name: 'Ana' }, { name: 'Lee' }] });
+  const ana = { ...newPerson({ id: 'a', name: 'Ana', next: null }, T), shoots: ['s1'], lastShot: '2026-11-10' };
+  const late = { late: { s1: [{ name: 'Lee', role: 'Talent', instagram: '', tiktok: '', photoKey: '' }] } };
+  it('brings in only them, and notes everyone on the shoot', () => {
+    const { changed, seen, brought } = bringIn([ana], [s1], ['s1'], T, eyeId, late);
+    expect(changed.map((p) => [p.name, p.next])).toEqual([['Lee', move('thanks', '2026-11-11')]]);
+    expect(seen).toEqual(['s1']);
+    expect(brought).toEqual([{ shootId: 's1', title: 'Rooftop portraits', names: ['Ana', 'Lee'] }]);
+  });
+  it('keeps what is next for someone shot again since', () => {
+    const lee = { ...newPerson({ id: 'l', name: 'Lee', next: move('checkin', '2027-01-01') }, T), shoots: ['s2'], lastShot: '2026-11-13' };
+    const [q] = bringIn([lee], [s1], ['s1'], T, eyeId, late).changed;
+    expect(q).toMatchObject({ shoots: ['s2', 's1'], lastShot: '2026-11-13', next: lee.next });
+    expect(bringIn([{ ...lee, next: null }], [s1], ['s1'], T, eyeId, late).changed[0].next).toEqual(move('thanks', '2026-11-11'));
+  });
+  it('leaves out someone deleted from Rounds', () => {
+    expect(bringIn([ana], [s1], ['s1'], T, eyeId, { ...late, gone: [eyeId('s1', 'name:lee')] }).changed).toEqual([]);
+  });
+  it('a yes comes true with the shoot: a first shoot gets its thank-you', () => {
+    const yes = answerYes(newPerson({ id: 'a', name: 'Ana' }, T), '2026-11-08');
+    const [q] = bringIn([yes], [s1], [], T, eyeId).changed;
+    expect(saidYes(q)).toBe(false);
+    expect(q).toMatchObject({ group: 'regular', next: move('thanks', '2026-11-11') });
+  });
+});
+
+it('bringIn plans what is next after a shoot of the same day, or one not seen before', () => {
+  const on = (id) => shoot(id, '2026-11-10', { talents: [{ name: 'Lee' }] });
+  const lee = (lastShot) => ({ ...newPerson({ id: 'l', name: 'Lee', next: move('hello', '2027-01-01') }, T), shoots: ['s2'], lastShot });
+  const late = { late: { s1: [{ name: 'Lee', role: 'Talent', instagram: '', tiktok: '', photoKey: '' }] } };
+  expect(bringIn([lee('2026-11-10')], [on('s1')], ['s1'], T, eyeId, late).changed[0].next.kind).not.toBe('hello');
+  expect(bringIn([lee('2026-11-13')], [on('s1')], [], T, eyeId).changed[0].next.kind).not.toBe('hello');
 });

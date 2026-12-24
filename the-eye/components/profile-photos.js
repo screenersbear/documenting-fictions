@@ -13,24 +13,24 @@ window.EyeParts.addProfilePhotos = function addProfilePhotos(ed) {
   // person's tag and their name match however they were typed.
   const key = v => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, 40).toLowerCase() : '');
 
-  // The shoot's people to ask about: [{ id, name, photo }], each name once.
+  // The shoot's people to ask about: [{ id, name, photo }], each person once.
   // Everyone, whatever the finals were tagged with: a batch may have left
   // someone's tag off, and not every final goes to Ref.
   function peopleToAsk(talents) {
-    const seen = new Set();
+    const seen = [];
     const out = [];
     (Array.isArray(talents) ? talents : []).forEach((t) => {
       const k = t && t.id ? key(t.name) : '';
-      if (!k || seen.has(k)) return;
-      seen.add(k);
+      if (!k || seen.some(o => ed.sameNamed(o, t))) return;
+      seen.push(t);
       out.push({ id: t.id, name: t.name.trim(), photo: t.photo || '' });
     });
     return out;
   }
 
   // { shoots, keys }: the person (talentId on shootId) with the new photo on
-  // every shoot they're on, matched by name the way the talent popup's Save
-  // does; keys are the { shootId, talentId } changed, for their stored photo.
+  // every shoot they're on, matched the way the talent popup's Save does
+  // (components/same-talent.js); keys are the { shootId, talentId } changed, for their stored photo.
   // Nothing changes without the person or a photo.
   function withPersonPhoto(shoots, shootId, talentId, photo) {
     const list = Array.isArray(shoots) ? shoots : [];
@@ -39,10 +39,11 @@ window.EyeParts.addProfilePhotos = function addProfilePhotos(ed) {
     const k = person ? key(person.name) : '';
     if (!k || typeof photo !== 'string' || !photo) return { shoots: list, keys: [] };
     const keys = [];
+    const copies = ed.copiesOf(list.flatMap(s => (s && Array.isArray(s.talents) ? s.talents.filter(t => t && t.id) : [])), person);
     const out = list.map((s) => {
-      if (!s || !Array.isArray(s.talents) || !s.talents.some(t => t && t.id && key(t.name) === k)) return s;
+      if (!s || !Array.isArray(s.talents) || !s.talents.some(t => copies.includes(t))) return s;
       return { ...s, talents: s.talents.map((t) => {
-        if (!t || !t.id || key(t.name) !== k) return t;
+        if (!copies.includes(t)) return t;
         keys.push({ shootId: s.id, talentId: t.id });
         return { ...t, photo };
       }) };

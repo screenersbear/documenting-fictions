@@ -7,6 +7,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 beforeEach(async () => {
   delete window.EyeParts;
   await import('../../../the-eye/components/past-boards.js?' + Math.random());
+  await import('../../../the-eye/components/same-talent.js?' + Math.random());
   ed = app([]);
 });
 function app(shoots) {
@@ -16,6 +17,7 @@ function app(shoots) {
     dayWords: (d) => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${Number(m[2])} ${MONTHS[Number(m[1]) - 1]}` : ''; },
     shootDisplayName: (s) => (s.talents && s.talents[0] && s.talents[0].name) || 'Untitled shoot',
   };
+  window.EyeParts.addSameTalent(e);
   window.EyeParts.addPastBoards(e);
   return e;
 }
@@ -114,5 +116,13 @@ describe('pictureFile', () => {
     expect(ed.pictureFile(null, 'B', 0)).toBeNull();
     expect(ed.pictureFile('data:image/png;base64,***', 'B', 0)).toBeNull();
     expect(ed.pictureFile('data:,%E0%A4%A', 'B', 0)).toBeNull();
+  });
+});
+
+describe('two people with one name (24 Dec)', () => {
+  const alex = (h) => ({ name: 'Alex Kim', socialHandles: h ? [{ platform: 'instagram', handle: h }] : [] });
+  it('only their own shoots count, told apart by their handles', () => {
+    ed = app([shoot('one', { date: '2026-03-01', talents: [alex('alex.one')] }), shoot('two', { date: '2026-04-01', talents: [alex('alex.two')] }), shoot('none', { date: '2026-05-01', talents: [alex()] })]);
+    expect(ed.pastBoardShoots('now', [alex('alex.two')], '2026-12-10', '2026-12-07').map(s => s.id)).toEqual(['none', 'two']);
   });
 });

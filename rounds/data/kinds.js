@@ -30,6 +30,8 @@ export const KINDS = {
   // Collaborators on a story shoot he directs (not paid client work; Starky, 4 Dec): a personal move, any day.
   together: kind('Working together', '#14BFA0', '#A1062A', 'halves', "Hi [name]! I'm putting together a story shoot I'm directing and I'd love to make it with you. Could I send you the idea?"),
 };
+// The hello for someone from an idea in Ref, whom you haven't met (24 Dec).
+export const HELLO_NOT_MET = "Hi [name]! I'd love to work together sometime.";
 export const KIND_KEYS = Object.keys(KINDS);
 // A move logged as Other on the one sheet (Tightening Rounds, 16 Nov:
 // data/one-move.js). Rounds never plans one, so it isn't in KINDS, but it's

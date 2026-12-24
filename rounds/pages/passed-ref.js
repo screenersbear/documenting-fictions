@@ -21,6 +21,6 @@ export async function passedHtml(person) {
   const id = `rounds-ref-${link.id}`;
   const next = !!href && !!G && G.showNext({ id, key: 'clients', link });
   return `<div class="passed-ref"${next ? ` data-next="${esc(id)}" data-next-stays` : ''}>${C().pairHtml('rounds', 'ref')}
-    <span class="passed-ref-words">${next ? '<span class="df-next-label" data-next-only>Next step</span>' : ''}<span class="passed-ref-title">Passed to Ref</span><span class="passed-ref-line">${esc(`${firstName(person.name)}'s mood board is waiting there.`)}</span></span>
+    <span class="passed-ref-words">${next ? '<span class="df-next-label" data-next-only>Next step</span>' : ''}<span class="passed-ref-title">Passed to Ref</span><span class="passed-ref-line">${esc(link.toId ? `${firstName(person.name)}'s mood board is started there.` : `${firstName(person.name)}'s mood board is waiting there.`)}</span></span>
     ${href ? `<a class="passed-ref-open" href="${esc(href)}"${next ? ' data-next-open' : ''}>Open</a>` : ''}${next ? '<button type="button" class="df-slip-later passed-ref-later" data-next-later data-next-only>Not now</button>' : ''}</div>`;
 }

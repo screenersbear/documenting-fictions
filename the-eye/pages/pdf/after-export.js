@@ -68,7 +68,7 @@ window.EyeParts.addPdfAfterExport = function addPdfAfterExport(ed) {
     ed.renderAll();
     exportDeleteConfirmModal.classList.remove('danger-state');
     exportDeleteConfirmTitle.textContent = 'Shoots deleted.';
-    exportDeleteConfirmText.textContent = 'Your archive PDF still has everything. Good luck out there!';
+    exportDeleteConfirmText.textContent = 'Your archive PDF still has their words and pictures. Good luck out there!';
     exportDeleteConfirmActions.hidden = true;
     exportDeleteConfirmOkBtn.hidden = false;
     exportPendingDeleteShoots = [];

@@ -90,6 +90,16 @@
   // How the last sync went, per notebook: { at, ok, error }.
   const getStatus = (app) => getMeta(`status-${app}`, { at: null, ok: null, error: null });
   const setStatus = (app, s) => setMeta(`status-${app}`, s);
+  // Another repository than the last sync went to: what was agreed on, and
+  // which pictures were sent, was about the old one, so all of it goes to the
+  // new one (24 Dec: a new, empty one used to empty the notebooks here).
+  async function sameRepo(app, repo) {
+    const last = (await getStatus(app)).repo;
+    if (!last || last === repo) return;
+    await setBase(app, null);
+    await setEdits(app, {});
+    await setMeta(`sent-${app}`, []);
+  }
 
-  Object.assign(S, { getMeta, setMeta, deviceLabel, repoOf, roundsKey, syncKey, setSyncKey, getBase, setBase, getEdits, setEdits, getStatus, setStatus });
+  Object.assign(S, { sameRepo, getMeta, setMeta, deviceLabel, repoOf, roundsKey, syncKey, setSyncKey, getBase, setBase, getEdits, setEdits, getStatus, setStatus });
 })();

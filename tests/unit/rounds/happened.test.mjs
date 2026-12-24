@@ -58,3 +58,10 @@ describe('happened', () => {
     expect(happened(noName, [line('intros', '2026-11-01')]).map((h) => h.words)).toEqual(['they said yes', 'you asked them for intros']);
   });
 });
+
+describe('two yeses', () => {
+  it('both read, the newest first', () => {
+    const p = { id: 'd', name: 'Dana Ortiz', pitch: { answer: 'yes', on: '2026-12-24', earlier: [{ answer: 'yes', on: '2026-11-14' }] } };
+    expect(happened(p, [])).toEqual([{ day: '2026-12-24', words: 'Dana said yes' }, { day: '2026-11-14', words: 'Dana said yes' }]);
+  });
+});

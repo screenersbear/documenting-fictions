@@ -124,6 +124,66 @@ describe('syncNow', () => {
     expect(nb.data.shoots.map((s) => s.id)).toEqual(['b', 'a']);
     expect(JSON.parse(r.text).data.shoots.map((s) => s.id)).toEqual(['b', 'a']);
   });
+  it('a new, empty repository, or a file taken out of it: nothing here is deleted, and everything goes', async () => {
+    await withKey();
+    repo();
+    const nb = notebook({ shoots: [{ id: 'a' }, { id: 'b' }], settings: [] });
+    await D.syncNow(nb.source, NOW);
+    await S.setMeta('sent-the-eye', ['pic']);
+    const emptied = repo();
+    expect(await D.syncNow(nb.source, NOW)).toMatchObject({ changedHere: false, sent: true });
+    expect(nb.data.shoots).toHaveLength(2);
+    expect(JSON.parse(emptied.text).data.shoots).toHaveLength(2);
+    expect(await S.getMeta('sent-the-eye')).toEqual([]);
+  });
+  it('another repository that has a file already: both are put together, nothing deleted on either side', async () => {
+    await withKey();
+    repo();
+    const nb = notebook({ shoots: [{ id: 'a' }, { id: 'b' }], settings: [] });
+    await D.syncNow(nb.source, NOW);
+    await S.setMeta('sent-the-eye', ['pic']);
+    const r = repo({ text: D.fileText('the-eye', { shoots: [{ id: 'c' }], settings: [] }, 'Mac', 'T') });
+    await S.setSyncKey('me/other', 'tok');
+    await D.syncNow(nb.source, NOW);
+    expect(nb.data.shoots.map((s) => s.id)).toEqual(['a', 'b', 'c']);
+    expect(JSON.parse(r.text).data.shoots).toHaveLength(3);
+    expect(await S.getMeta('sent-the-eye')).toEqual([]);
+  });
+  it('a notebook that could not be read takes the synced copy back, and is deleted nowhere', async () => {
+    await withKey();
+    const r = repo();
+    const nb = notebook({ shoots: [{ id: 'a' }, { id: 'b' }], settings: [] });
+    await D.syncNow(nb.source, NOW);
+    nb.data = { shoots: [], settings: [] };
+    let lost = true;
+    Object.assign(nb.source, { fresh: () => true, lost: () => lost, found: () => { lost = false; } });
+    await D.syncNow(nb.source, NOW);
+    expect(nb.data.shoots.map((s) => s.id)).toEqual(['a', 'b']);
+    expect([lost, r.writes.length]).toEqual([false, 1]);
+    nb.data = { shoots: [{ id: 'b' }], settings: [] }; // deleted by hand: that goes out
+    await D.syncNow(nb.source, NOW);
+    expect(JSON.parse(r.text).data.shoots.map((s) => s.id)).toEqual(['b']);
+  });
+  it.each([
+    ['before anything is taken in', (nb, restore) => { const { read } = nb.source; nb.source.read = async () => { await restore(); return read(); }; }],
+    ['while it is being taken in', (nb, restore) => { const { apply } = nb.source; nb.source.apply = async (d) => { apply(d); await restore(); }; }],
+  ])('a backup restored while a turn is out, %s: the turn writes and keeps nothing', async (_, when) => {
+    await withKey();
+    const r = repo({ text: D.fileText('the-eye', { shoots: [{ id: 'a' }], settings: [] }, 'Mac', 'T') });
+    const nb = notebook({ shoots: [{ id: 'b' }], settings: [] });
+    when(nb, () => S.setMeta('afresh-the-eye', 'a restore'));
+    await expect(D.syncNow(nb.source, NOW)).rejects.toMatchObject({ kind: 'busy' });
+    expect([r.writes, await S.getBase('the-eye')]).toEqual([[], null]);
+  });
+  it('a backup restored while the file is being written: what was agreed is not kept', async () => {
+    await withKey();
+    repo();
+    const nb = notebook({ shoots: [{ id: 'b' }], settings: [] });
+    const real = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url, opts) => { if (opts.method === 'PUT') await S.setMeta('afresh-the-eye', 'a restore'); return real(url, opts); });
+    await expect(D.syncNow(nb.source, NOW)).rejects.toMatchObject({ kind: 'busy' });
+    expect(await S.getBase('the-eye')).toBeNull();
+  });
   it('once joined, fresh() is no longer asked', async () => {
     await withKey();
     repo({ text: D.fileText('the-eye', { shoots: [{ id: 'a' }], settings: [] }, 'iPhone', 'T') });
