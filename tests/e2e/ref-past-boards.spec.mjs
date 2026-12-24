@@ -13,8 +13,8 @@ const SHOOTS = [
 ];
 const board = (id, name) => ({ id, name, shape: 'letter-portrait', style: 'four', createdAt: '2026-11-01T10:00:00.000Z', updatedAt: '2026-11-01T10:00:00.000Z', pages: [{ id: `${id}-1`, template: 'lp-text', title: name, text: '', images: [] }] });
 
-async function open(browser, testInfo) {
-  const { ctx, page, problems } = await freshPage(browser, testInfo, '/ref/#/boards', { returning: true });
+async function open(browser, testInfo, opts = {}) {
+  const { ctx, page, problems } = await freshPage(browser, testInfo, '/ref/#/boards', { returning: true, ...opts });
   await page.evaluate(async ({ shoots, boards }) => {
     localStorage.setItem('dailies_state_v1', JSON.stringify({ shoots, projects: [], journalEntries: [] }));
     await new Promise((ok) => {
@@ -120,10 +120,11 @@ test.describe("Ref: Past shoots", () => {
   // for them, since which board was on which shoot never left the phone.
   test('another device knows which boards are on captured shoots, before The Eye is opened there, and has their pictures', async ({ browser }, testInfo) => {
     test.setTimeout(120000);
-    const one = await open(browser, testInfo);
-    const gh = await fakeGitHub(one.ctx);
     // Service workers blocked: in WebKit their requests get past the fake GitHub.
-    const two = await freshPage(browser, testInfo, '/ref/#/boards', { returning: true, serviceWorkers: 'block' });
+    const alone = { serviceWorkers: 'block' };
+    const one = await open(browser, testInfo, alone);
+    const gh = await fakeGitHub(one.ctx);
+    const two = await freshPage(browser, testInfo, '/ref/#/boards', { returning: true, ...alone });
     await fakeGitHub(two.ctx, {}, gh);
     const withKey = (page) => page.evaluate((repo) => window.DFSync.setSyncKey(repo, 'test-key'), REPO);
     // The first device: a picture for the past board, then Ref and The Eye each sync.
