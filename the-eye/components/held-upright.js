@@ -115,8 +115,9 @@ window.EyeParts.addHeldUpright = function addHeldUpright(ed) {
   }
 
   const collapsedSections = loadCollapsedSections();
-  // The notebook's pages don't fold any more: forget what was folded on them.
-  [...collapsedSections].filter(k => /^(overview|shoots|archive|journal|shoot|stats):/.test(k)).forEach(k => collapsedSections.delete(k));
+  // Of the notebook's pages only Shoots' groups fold (pages/shoots/shoot-log.js):
+  // forget what was folded on the others.
+  [...collapsedSections].filter(k => /^(overview|archive|journal|shoot|stats):/.test(k)).forEach(k => collapsedSections.delete(k));
   saveCollapsedSections();
 
   function isSectionCollapsed(key) {
