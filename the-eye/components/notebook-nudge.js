@@ -16,11 +16,15 @@ window.EyeParts.addBookNudge = function addBookNudge(ed, notebook) {
     // screen is put right (:root.fitting in styles/new-shoot-guide-type.css),
     // so they never show high and then drop, and never for more than 1.5 s.
     // On a screen that's right they show from the first moment (Starky, 29 Nov).
+    // Asked again while they're out of sight, the first 1.5 s stand (as on the shelf).
     let fitTimer = 0;
+    let fitEnd = 0;
     const fitting = (on) => {
       clearTimeout(fitTimer);
       document.documentElement.classList.toggle('fitting', on);
-      if (on) fitTimer = setTimeout(() => document.documentElement.classList.remove('fitting'), 1500);
+      if (!on) { fitEnd = 0; return; }
+      fitEnd = fitEnd || performance.now() + 1500;
+      fitTimer = setTimeout(() => fitting(false), Math.max(0, fitEnd - performance.now()));
     };
     const settle = () => fitting(false);
     function nudgeShortScreen(tries = 3) {

@@ -142,3 +142,25 @@ export async function clickIdx(page, idx) {
   await page.locator(`[data-safety-idx="${idx}"]`).first().click({ timeout: 3000 });
   await page.waitForTimeout(cfg.settleMs);
 }
+
+// Clicks the thing found on an earlier visit ({ i: its place in the list, fp: what it is }).
+// A slow machine can list a page that is still opening, so its place may differ this time and the
+// page may redraw between the listing and the click: it's looked for by what it is, for up to 5
+// seconds, and listed again if its mark is gone. One that is there but can't be clicked still fails.
+export async function clickAgain(page, { i, fp }) {
+  const until = Date.now() + 5000;
+  for (;;) {
+    // (A page opening while it's being listed ends the listing: look again.)
+    const list = await markClickables(page).catch(() => []);
+    const at = list[i]?.fp === fp ? i : list.findIndex((c) => c.fp === fp);
+    const late = Date.now() > until;
+    if (at >= 0 || late) {
+      const idx = at >= 0 ? at : i;
+      try { return await clickIdx(page, idx); } catch (e) {
+        const gone = (await page.locator(`[data-safety-idx="${idx}"]`).count().catch(() => 0)) === 0;
+        if (late || !gone) throw e;
+      }
+    }
+    await page.waitForTimeout(100);
+  }
+}
