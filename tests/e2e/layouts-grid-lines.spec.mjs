@@ -17,9 +17,10 @@ test('Layouts: each empty box in a grid shows its edge on the slide', async ({ b
   await page.locator('[data-next]').click();
   await expect(page.locator('.tpl-pick-name').first()).toHaveText('Blank');
   await page.locator('[data-next]').click();
+  await page.locator('[data-skip-title]').click(); // Title: none
   await page.locator('[data-later]').click(); // Photos: none yet
   await expect(page).toHaveURL(/#\/edit\//);
-  // No Name step (21 Nov): it's named for the day, and renamed from its button.
+  // Its title was skipped: it's named for the day, and renamed from its button.
   await expect(page.locator('.ed-name-btn span')).toHaveText(/^Layout, \d{1,2} [A-Z][a-z]{2}$/);
 
   // The Grid button, then Grid of 4: four boxes with no space between them.
