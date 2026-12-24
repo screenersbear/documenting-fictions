@@ -2218,6 +2218,8 @@ button.front-card{cursor:pointer}
 .finals-ref-pick[aria-checked=true]{box-shadow:0 0 0 3px #0a4fd6}
 .finals-ref-tick{color:#fff;background:#ffffffd9;border-radius:50%;justify-content:center;align-items:center;width:24px;height:24px;display:flex;position:absolute;top:6px;right:6px;box-shadow:inset 0 0 0 1.5px #313d45}
 .finals-ref-pick[aria-checked=true] .finals-ref-tick{box-shadow:none;background:#0a4fd6}
+.finals-ref-pick:disabled img{opacity:.4}
+.finals-ref-sent{font:700 11px/14px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#313d45;background:#fff;border-radius:4px;padding:3px 7px;position:absolute;bottom:6px;left:6px}
 .finals-ref-label{font:500 11px/14px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#5c666d;margin:16px 0 8px}
 .finals-ref-tags{flex-wrap:wrap;gap:8px;display:flex}
 .finals-ref-tag{height:34px;font:400 14px/18px var(--ui);letter-spacing:0;color:#313d45;white-space:nowrap;background:#efefea;border:0;border-radius:17px;align-items:center;gap:4px;padding:0 12px;display:inline-flex}

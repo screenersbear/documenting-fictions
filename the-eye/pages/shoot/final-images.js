@@ -70,15 +70,15 @@ window.EyeParts.addShootFinalImages = function addShootFinalImages(ed) {
         renderFinalImages();
         return ed.passFinalsOn(ed.currentShootId).then(ed.renderPassedOn);
       })
-      // Then, in the suite: send any of the new ones to Ref? (finals-ref.js);
-      // once that's done, one of them as a person's new photo? (profile-photos.js);
+      // Then, in the suite: send any of the new ones to Ref, in batches? (finals-ref.js);
+      // once that's done, one of them as each person's new photo? (profile-photos.js);
       // then, were any an example of an idea tried here? (idea-examples.js)
       .then(() => {
         const imgs = added.map(src => ({ src }));
         // and last, compare them with the mood board? (board-compare.js)
         const examples = () => ed.offerIdeaExamples(shootId, added).catch(console.error)
           .then(() => ed.offerBoardCompare(shootId)).catch(console.error);
-        ed.offerFinalsToRef(shootId, imgs, tagsOn => ed.offerProfilePhotos(shootId, imgs, tagsOn, examples));
+        ed.offerFinalsToRef(shootId, imgs, () => ed.offerProfilePhotos(shootId, imgs, examples));
       })
       .catch(ed.noteStorageFull);
   });

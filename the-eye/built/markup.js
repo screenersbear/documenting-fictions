@@ -682,7 +682,7 @@
 </div>
 <div id="profilePhotosOverlay" class="modal-overlay" hidden>
   <div class="modal rounded-modal finals-ref opt-sheet" role="dialog" aria-modal="true" aria-labelledby="profilePhotosTitle">
-    <div class="finals-ref-head"><h2 class="finals-ref-title" id="profilePhotosTitle">New profile photo?</h2>
+    <div class="finals-ref-head"><h2 class="finals-ref-title" id="profilePhotosTitle">New profile picture?</h2>
       <button type="button" class="finals-ref-close" id="profilePhotosClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
     <div class="finals-ref-tags profile-photos-people" id="profilePhotosPeople"></div>
     <p class="finals-ref-line" id="profilePhotosLine"></p>

@@ -3,7 +3,8 @@
 // on, then up to two suggestions from the shoot's details (its framework
 // tags, its place, its lighting setups) off; + Tag adds your own. Ref files
 // each sent final under every tag that's on, using its own tag of that name
-// or making one (ref/data/finals-in.js).
+// or making one (ref/data/finals-in.js). Finals go in batches (Starky, 23
+// Dec), each with its own tags: nextBatchTags is what the next one starts with.
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addFinalsTags = function addFinalsTags(ed) {
@@ -36,8 +37,14 @@ window.EyeParts.addFinalsTags = function addFinalsTags(ed) {
     return tags.some(t => same(t.name, n)) ? tags.map(t => (same(t.name, n) ? { ...t, on: true } : t)) : [...tags, { name: n, on: true }];
   }
   const tagsOn = tags => tags.filter(t => t.on).map(t => t.name);
-  // "Tap the ones you want as references. 3 of 12 picked."
-  const finalsLine = (n, total) => `Tap the ones you want as references. ${n} of ${total} picked.`;
+  // The next batch's tags: the shoot's own as they started, then the ones
+  // typed for earlier batches, off, so they're a tap away but never carried over.
+  const nextBatchTags = (start, tags) => [...start, ...tags.filter(t => !start.some(x => same(x.name, t.name))).map(t => ({ ...t, on: false }))];
+  // "Tap the ones you want as references. 3 of 12 picked." Once some have
+  // gone: "4 sent. Tap the next ones and pick their tags. 0 of 8 picked."
+  const finalsLine = (n, total, sent = 0) => `${sent ? `${sent} sent. Tap the next ones and pick their tags.` : 'Tap the ones you want as references.'} ${n} of ${total - sent} picked.`;
+  // The quiet button: NOT NOW until a batch has gone, then DONE.
+  const finalsLaterWords = sent => (sent ? 'Done' : 'Not now');
   const sendFinalsWords = n => (n ? `Send ${n} to Ref` : 'Send to Ref');
-  Object.assign(ed, { finalsTags, withTag, tagsOn, finalsLine, sendFinalsWords }); // after the consts above
+  Object.assign(ed, { finalsTags, withTag, tagsOn, nextBatchTags, finalsLine, finalsLaterWords, sendFinalsWords }); // after the consts above
 };
