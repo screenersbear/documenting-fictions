@@ -8,11 +8,10 @@
 // a shoot is delivered, its people get A year since (data/year-since.js),
 // with one of its finals. Once it's delivered, its talent get Follow up on
 // the photos (data/after-delivery.js).
-import { bringIn } from './eye-people.js';
+import { bringIn, eyeId } from './eye-people.js';
 import { takeYears } from './year-since.js';
 import { takeDeliveries } from './after-delivery.js';
 import { listPeople, savePeople, getSetting, setSetting } from './db.js';
-import { uuid } from '../components/util.js';
 import { dayOf } from './dates.js';
 
 const EYE_STATE = 'dailies_state_v1';
@@ -34,7 +33,7 @@ export async function bringInFromEye() {
   const shoots = eyeShoots();
   if (!shoots.length) return 0;
   const [people, seen] = await Promise.all([listPeople(), getSetting('eyeSeen', [])]);
-  const { changed, seen: now, brought } = bringIn(people, shoots, seen, dayOf(), uuid);
+  const { changed, seen: now, brought } = bringIn(people, shoots, seen, dayOf(), eyeId);
   const on = !window.DFConnect || window.DFConnect.connectOn('people');
   if (on && changed.length) await savePeople(changed);
   if (now.length !== seen.length) await setSetting('eyeSeen', now);

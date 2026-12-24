@@ -2,7 +2,7 @@
 // talent and team come into Rounds on their own, with a ready Say thanks.
 // Rounds only reads The Eye; nothing here changes it.
 import { afterShoot, becomesRegular, madeRegular } from './plan.js';
-import { findMatch } from './match.js';
+import { findMatch, matchKey } from './match.js';
 import { newPerson } from './person.js';
 import { cleanHandle } from './contact.js';
 import { isDay, later } from './dates.js';
@@ -32,10 +32,24 @@ export function shootPeople(shoot) {
   return [...talent, ...team];
 }
 
+// The id of someone new from a shoot, worked out from the shoot and who they
+// are, so two devices that each bring them in make the same person, not two
+// (24 Dec).
+export function eyeId(shootId, key) {
+  let [a, b] = [0xdeadbeef, 0x41c6ce57];
+  for (const c of `${shootId}|${key}`) {
+    a = Math.imul(a ^ c.codePointAt(0), 2654435761);
+    b = Math.imul(b ^ c.codePointAt(0), 1597334677);
+  }
+  const hex = (n) => (n >>> 0).toString(16).padStart(8, '0');
+  return `eye-${hex(a ^ (b >>> 15))}${hex(b ^ (a >>> 13))}`;
+}
+
 // Brings in the people on shoots not seen before: new people, or more
 // shoots for people Rounds has. Returns { changed (people new or changed),
 // seen (every shoot looked at, for next time), brought (each shoot that
 // brought someone: { shootId, title, names }, for its record in The Eye) }.
+// makeId(shootId, key): a new person's id (eyeId).
 export function bringIn(people, shoots, seen, today, makeId) {
   const all = [...people];
   const changed = new Map();
@@ -49,8 +63,10 @@ export function bringIn(people, shoots, seen, today, makeId) {
     if (names.length) brought.push({ shootId: s.id, title: s.title || '', names });
     for (const sp of on) {
       let p = findMatch(all, sp);
+      const id = p ? p.id : makeId(s.id, matchKey(sp));
+      if (!p) p = all.find((x) => x.id === id); // brought in from this shoot before, and renamed since
       if (!p) {
-        p = newPerson({ ...sp, id: makeId(), where: `${sp.role} on ${s.title || 'a shoot'}`, source: 'eye', next: null }, today);
+        p = newPerson({ ...sp, id, where: `${sp.role} on ${s.title || 'a shoot'}`, source: 'eye', next: null }, today);
         all.push(p);
       }
       if (p.shoots.includes(s.id)) continue; // on the shoot twice

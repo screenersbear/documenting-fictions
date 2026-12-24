@@ -62,11 +62,13 @@
   window.EyeParts.addDefaultState(ed);
   window.EyeParts.addMigrate(ed);
   window.EyeParts.addLoad(ed);
+  window.EyeParts.addOtherWindow(ed);
   window.EyeParts.addSave(ed);
 
   ed.refreshStickers = () => {}; // set up with the sun menu
   ed.relayStickers = () => {}; // the same: the folds are worked out in pixels
   ed.state = ed.loadState();
+  ed.noteKept(localStorage.getItem(ed.STORAGE_KEY), JSON.stringify(ed.state, ed.stripPhotos));
   // Shoots already waiting on selects when this came in count from now
   // (saved once everything's set up, below).
   const selectsStamped = ed.stampWaiting(ed.state.shoots, new Date().toISOString());

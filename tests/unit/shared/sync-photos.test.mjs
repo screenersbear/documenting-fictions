@@ -149,6 +149,17 @@ describe('movePhotos', () => {
     expect(S.waitingAt(S.lookedFor('ref'), 10 * 1000)).toEqual([]);
     expect(S.lookedFor('ref')).toEqual({});
   });
+  it('a picture the notebook has no use for is not counted, and not fetched every turn (24 Dec)', async () => {
+    await key();
+    const repo = pictures({ 'ref/photos/v.jpg': new Uint8Array([9]) });
+    const n = notebook({ listed: ['v'] });
+    n.pics.keep = async () => false;
+    expect(await S.movePhotos(n.pics, () => 0)).toEqual({ sent: 0, got: 0, more: false });
+    expect(await S.movePhotos(n.pics, () => 60 * 1000)).toEqual({ sent: 0, got: 0, more: false });
+    expect(repo.f).toHaveBeenCalledTimes(1);
+    await S.movePhotos(n.pics, () => 5 * 60 * 1000); // looked at again after the longest wait
+    expect(repo.f).toHaveBeenCalledTimes(2);
+  });
   it('a send that clashed with another write is tried again next turn', async () => {
     await key();
     pictures({}, { put: 409 });

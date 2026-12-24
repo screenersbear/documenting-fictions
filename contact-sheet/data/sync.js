@@ -7,7 +7,7 @@
 // data/sync-shape.js). With no sync key (Rounds' Options) nothing happens.
 import * as db from './db.js';
 import { stillsFromBytes } from './photos.js';
-import { SYNC_STORES, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, touchesLayout, placedIds, photoToSynced, movingCounts } from './sync-shape.js';
+import { SYNC_STORES, syncLists, syncFresh, syncChanges, nothingToWrite, syncBusy, touchesLayout, travellingIds, photoToSynced, movingCounts } from './sync-shape.js';
 import { openLayout, comeBackTo } from './open-layout.js';
 import { toast } from '../components/toast.js';
 
@@ -55,18 +55,19 @@ const source = {
 const pics = {
   app: 'contact-sheet',
   folder: 'layouts/photos',
-  listed: async () => [...new Set((await db.listProjects()).flatMap(placedIds))],
+  listed: async () => { const { projects, photos } = await db.listForSync(); return [...new Set(projects.flatMap((p) => travellingIds(p, photos)))]; },
   here: () => db.previewIds(),
   read: (id) => db.getPreviewBytes(id),
-  // A picture from another device: its details (waiting) and pictures, kept together.
+  // A picture from another device: its details (waiting) and pictures, kept together. False: no details here, so it wasn't kept.
   keep: async (id, bytes) => {
     const waiting = await waitingList();
     const rec = waiting[id];
-    if (!rec) return;
+    if (!rec) return false;
     await db.keepFetched({ ...rec, ...(await stillsFromBytes(bytes)) });
     delete waiting[id];
     await parts().setMeta(WAITING, waiting);
     came.add(String(rec.projectId));
+    return true;
   },
 };
 
@@ -119,8 +120,8 @@ function sayMoved(p) {
 // layout id (data/sync-shape.js); nothing with no sync key.
 export async function movingNow() {
   if (!parts() || !parts().syncKey || !(await parts().syncKey())) return {};
-  const [projects, here, sent] = await Promise.all([db.listProjects(), db.previewIds(), parts().getMeta('sent-contact-sheet', [])]);
-  return movingCounts(projects, here, sent);
+  const [{ projects, photos }, here, sent] = await Promise.all([db.listForSync(), db.previewIds(), parts().getMeta('sent-contact-sheet', [])]);
+  return movingCounts(projects, here, sent, photos);
 }
 
 let auto = null;

@@ -3,9 +3,9 @@
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addLoad = function addLoad(ed) {
   Object.assign(ed, { loadState, stripPhotos });
-  function loadState() {
+  // raw: the saved notebook's text, when it isn't the one kept now (data/other-window.js).
+  function loadState(raw = localStorage.getItem(ed.STORAGE_KEY)) {
     try {
-      const raw = localStorage.getItem(ed.STORAGE_KEY);
       if (!raw) return ed.defaultState();
       const parsed = JSON.parse(raw);
       const rawFrameworks = (Array.isArray(parsed.frameworks) && parsed.frameworks.length) ? parsed.frameworks : ed.seedFrameworks();
