@@ -1,15 +1,17 @@
-// The new layout guide's three steps, drawn (round 2, 02-new-layout-size
+// The new layout guide's four steps, drawn (round 2, 02-new-layout-size
 // and 03-new-layout-template): Size (cards drawn at their true shape, in
-// three groups), Template (cards with a two-slide spread, Blank first) and
-// Photos (the template picked, and what it has room for; Starky, 24 Dec).
-// The Name step went on 21 Nov: a layout is named for the day it's made.
+// three groups), Template (cards with a two-slide spread, Blank first), Title
+// (typed or skipped; Starky, 24 Dec: "give the option to add a title or skip
+// that") and Photos (the template picked, and what it has room for; Starky, 24 Dec).
+// Without a title, a layout is named for the day it's made.
 // new-layout.js runs them.
 import { RATIOS, SLIDE_W } from '../data/formats.js';
+import { TITLE_MAX, dayName } from '../data/layout-name.js';
 import { roomWords } from '../data/photo-words.js';
 import { spreadSvg } from '../components/template-picture.js';
 import { esc } from '../components/util.js';
 
-export const MARKS = ['Size', 'Template', 'Photos'];
+export const MARKS = ['Size', 'Template', 'Title', 'Photos'];
 
 // The sizes as the guide shows them: a short name and what's under it.
 export const SIZE_GROUPS = [
@@ -55,6 +57,14 @@ export function templateStep(W, list, blank) {
     <p class="guide-small">Save any layout as a template from its More menu.</p>`;
 }
 
+// Next with nothing typed is the same as skipping.
+export function titleStep(W) {
+  return `${head('Title', 'What is this one called?')}
+    <input type="text" class="guide-input" data-title aria-label="Title" value="${esc(W.title)}" placeholder="Name this layout" maxlength="${TITLE_MAX}" autocomplete="off" enterkeyhint="next" />
+    <p class="guide-small">Skip it and it's called "${esc(dayName())}". You can rename it any time.</p>
+    <button type="button" class="btn secondary guide-past" data-skip-title>Skip the title</button>`;
+}
+
 // t: the template picked (or the blank layout); boxes: whether to draw its
 // boxes, as on its card.
 export function photosStep(t, boxes) {
@@ -65,5 +75,5 @@ export function photosStep(t, boxes) {
       <span class="size-sub">${esc(roomWords(t))}</span>
     </div>
     <p class="guide-small">They fill the boxes in order. With more photos than boxes, you choose where the rest go.</p>
-    <button type="button" class="btn secondary photos-later" data-later>Add photos later</button>`;
+    <button type="button" class="btn secondary guide-past" data-later>Add photos later</button>`;
 }
