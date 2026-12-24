@@ -113,7 +113,9 @@ to make when the public build is made, not now.
 not: "add it to the ref app here and have that sync to my phone as everything else does". Their pictures (960 px) come many to
 a pack, three packs a turn, from a tag instead of `main`, so the Mac's copy of the repository doesn't download them; they're
 kept in a database of their own (`ref-references`), out of the backup files, since they can always be fetched again. More
-references go in a new tag (`ref-library-2`), named in each photo's `pack`. Everything below is about every other photo.
+references go in a new tag (`ref-library-2`), named in each photo's `pack`. A device's own tag
+with the same name as one of theirs joins it (`ref/data/same-tags.js`); its own photos in it still stay on that device.
+Everything below is about every other photo.
 
 Starky's pick for Ref and Layouts (2026-12-03): **the boards and drafts with the photos in them, never the library.**
 A Ref photo travels only while it's on a board, without its folders or favorite; sync never takes a photo out of a

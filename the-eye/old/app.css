@@ -134,6 +134,7 @@
 @supports not (inset:0){.list-add-btn > * + *{margin-left:6px}}
 @supports not (inset:0){:-webkit-any(#view-shoots > * + *,#view-archive) .status-group-heading > * + *{margin-left:.4em}}
 @supports not (inset:0){#view-shoots .status-group-heading > * + *,#view-archive .status-group-heading > * + *{margin-left:.4em}}
+@supports not (inset:0){#view-shoots .group-fold > * + *{margin-left:8px}}
 @supports not (inset:0){#view-journal .journal-toolbar > * + *{margin-left:8px}}
 @supports not (inset:0){#view-archive #archiveFilters > * + *{margin-left:8px}}
 @supports not (inset:0){.archive-month > * + *{margin-left:12px}}
@@ -1737,6 +1738,10 @@ body{font-family:var(--ui)}
 #view-shoots .shoot-status-group:first-child .status-group-heading{margin-top:8px}
 :-webkit-any(#view-shoots,#view-archive) .status-group-heading>span{font:500 13px/16px var(--ui);letter-spacing:.12em;color:var(--dim);font-variant-numeric:tabular-nums}
 #view-shoots .status-group-heading>span,#view-archive .status-group-heading>span{font:500 13px/16px var(--ui);letter-spacing:.12em;color:var(--dim);font-variant-numeric:tabular-nums}
+#view-shoots .group-fold{min-height:44px;box-shadow:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer;background:0 0;border:0;border-radius:0;align-items:center;gap:8px;margin:0;padding:0;display:inline-flex}
+#view-shoots .group-fold>span{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500}
+#view-shoots .fold-chev{fill:none;width:14px;height:14px;stroke:var(--dim);stroke-width:2.4px;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .16s cubic-bezier(.4,0,.2,1);transform:rotate(90deg)}
+#view-shoots .group-fold[aria-expanded=false] .fold-chev{transform:none}
 #view-shoots .shoot-status-rows,#view-archive .shoot-status-rows{background:0 0;border:0;margin:0;padding:0}
 #view-journal .journal-toolbar{background:0 0;border:0;align-items:center;gap:8px;margin:4px 0 0 -8px;padding:0;display:flex}
 #view-journal .journal-toolbar .filter-toggle{height:44px;min-height:0;box-shadow:none;color:var(--text);font:700 11px/14px var(--ui);letter-spacing:.12em;text-transform:uppercase;background:0 0;border:0;border-radius:0;margin:0;padding:0 8px}
