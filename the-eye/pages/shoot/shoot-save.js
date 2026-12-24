@@ -3,6 +3,7 @@
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootSave = function addShootSave(ed) {
   Object.assign(ed, { gatherShootFormData, applyStatusTimestamps, autosaveShoot, scheduleShootAutosave, saveShootNow });
+  const halfHour = (id) => { const t = document.getElementById(id).value; return t && ed.roundToNearestHalfHour(t); }; // one still being typed
   function gatherShootFormData() {
     const frameworkTags = [...document.querySelectorAll(ed.FRAMEWORK_TAG_CHECKED_SELECTOR)]
       .map(cb => ({ frameworkId: cb.dataset.fw, tag: cb.value }));
@@ -18,10 +19,10 @@ window.EyeParts.addShootSave = function addShootSave(ed) {
       // left out of the JSON that's stored).
       offScheduleDate: ed.currentOffScheduleDate,
       deadline: document.getElementById('shootDeadline').value,
-      startTime: document.getElementById('shootStartTime').value,
-      endTime: document.getElementById('shootEndTime').value,
-      crewCallTime: document.getElementById('shootCrewCallTime').value,
-      talentCallTime: document.getElementById('shootTalentCallTime').value,
+      startTime: halfHour('shootStartTime'),
+      endTime: halfHour('shootEndTime'),
+      crewCallTime: halfHour('shootCrewCallTime'),
+      talentCallTime: halfHour('shootTalentCallTime'),
       location: { ...ed.currentShootLocation },
       // bookedMe: set in the talent popup (people/NOTES.md); left off for
       // someone saved before it, so their shoot reads as it always did.

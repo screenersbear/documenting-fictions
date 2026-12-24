@@ -119,33 +119,34 @@ export function touchesLayout(changes, id) {
 // (pictures come six at a time). The editor shows that frame empty until the
 // picture is here, but it must never save it empty, or the empty frame goes
 // back to every device and the photo is lost there too (Starky, 2026-12-10).
-// holdMissing takes those photos out of the frames (for drawing) and returns
-// them by frame id. has(id): this device has that photo.
+// holdMissing takes those photos out of the frames (for drawing) and notes each
+// on its own frame (coming), so it goes wherever the frame goes: a new grid, an
+// Undo, a swap (24 Dec: a list beside the frames lost them on every device).
+// How many. has(id): this device has that photo.
 export function holdMissing(frames, has) {
-  const held = {};
+  let held = 0;
   for (const f of Array.isArray(frames) ? frames : []) {
     if (f && f.photoId != null && !has(f.photoId)) {
-      held[f.id] = f.photoId;
+      f.coming = f.photoId;
+      held += 1;
       f.photoId = null;
     }
   }
   return held;
 }
 
-// The draft as it's saved: each held frame that's still there and still empty
-// gets its photo back. A held frame that's gone, or that was given a photo
-// here, lets go of its held one. Returns { project, held }.
-export function withHeld(project, held) {
+// The draft as it's saved: a frame still waiting for its photo gets it back.
+// One that was given another photo here lets go of it.
+export function withHeld(project) {
   const frames = Array.isArray(project && project.frames) ? project.frames : [];
-  const still = {};
-  const out = frames.map((f) => {
-    if (!f || !held || held[f.id] == null) return f;
-    if (f.photoId != null) return f;
-    still[f.id] = held[f.id];
-    return { ...f, photoId: held[f.id] };
-  });
-  return { project: { ...project, frames: out }, held: still };
+  return { ...project, frames: frames.map((f) => {
+    if (!f || f.coming == null) return f;
+    const { coming, ...rest } = f;
+    return f.photoId != null ? rest : { ...rest, photoId: coming };
+  }) };
 }
+// Whether a frame has nothing in it and nothing on its way.
+export const isEmpty = (f) => !f.photoId && f.coming == null;
 
 // How many of each layout's photos are still moving (Starky, 12 Dec), by
 // layout id, leaving out layouts with none: coming, placed in a box but not

@@ -81,7 +81,9 @@ together, nothing is deleted, and where both have something the synced copy stay
 
 - **A backup restored** (zip or .json, one notebook or all): `sync-afresh.js`, called by every restore. It also leaves a
   mark, so a turn that was already out when the restore happened writes and keeps nothing. With sync on, a restore
-  brings back what's missing; it doesn't take the other devices back in time.
+  brings back what's missing; it doesn't take the other devices back in time. The Eye's photos go out again whole,
+  and a set of photos (a mood board, the finals) that's on both sides is put together, not swapped. With only The Eye
+  put back, `df-links` gets back just the boards on its shoots; what's waiting for the other notebooks stays.
 - **Another repository, or the notebook's file gone from it**: everything on this device goes up again, pictures too.
 - **The Eye's saved notebook unreadable**: it opens empty and says so, the unread copy stays on the device
   (`dailies_state_v1_unread`), and the synced notebook comes back in its place.

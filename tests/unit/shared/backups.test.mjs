@@ -280,7 +280,7 @@ describe('restoreZip, just one notebook', () => {
     const files = [zip()];
     const onProgress = () => {};
     await B.restoreZip(files, onProgress, 'ref');
-    expect(D.restoreZip.mock.calls).toEqual([[files, { databases: ['ref-notebook'], onProgress, check: undefined }]]);
+    expect(D.restoreZip.mock.calls).toEqual([[files, { databases: ['ref-notebook'], onProgress, boardsOnly: true, check: undefined }]]);
   });
   it("puts its cover back: the backup's own colour, or its one in a backup of all four", async () => {
     zipHolding({ 'ref-notebook-book': 'from-all', 'contact-sheet-book': 'not-this' }, { book: 'own' });
@@ -311,7 +311,7 @@ describe('restoreZip, just one notebook', () => {
     const st = '{"shoots":[{"id":"a"}],"presentation":{"color":"#fff000"}}';
     const { checkLocal } = zipHolding({ [EYE]: st, 'ref-notebook-book': 'not-this' });
     await B.restoreZip([], undefined, 'the-eye');
-    expect(D.restoreZip.mock.calls[0][1]).toEqual({ databases: [EYE_DB, 'df-links'], onProgress: undefined, check: expect.any(Function) });
+    expect(D.restoreZip.mock.calls[0][1]).toEqual({ databases: [EYE_DB, 'df-links'], onProgress: undefined, boardsOnly: true, check: expect.any(Function) });
     expect(checkLocal.mock.calls.map(([k]) => k)).toEqual([EYE]);
     expect(localStorage.getItem(EYE)).toBe(st);
     expect(localStorage.getItem('df-app-color')).toBe('#fff000');

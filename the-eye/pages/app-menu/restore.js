@@ -52,32 +52,14 @@ window.EyeParts.addAppMenuRestore = function addAppMenuRestore(ed) {
 
   // The shoots, journal and the rest from a backup, in place of what's here.
   function adoptBackupState(saved) {
-    const importedShoots = Array.isArray(saved.shoots) ? saved.shoots : [];
-    // Import bypasses loadState's migrations, so the status-level fixes run
-    // here too. Otherwise an old backup's video shoot in "Editing" (or a
-    // retired idea_phase) sits in a status its category doesn't offer until
-    // the next reload.
-    ed.migrateIdeaPhaseStatus(importedShoots);
-    ed.normalizeShootStatuses(importedShoots);
-    // Same project clean-up as loadState. A backup from before projects
-    // existed has neither records nor projectIds, so this is just [].
-    const importedProjects = ed.normalizeProjects(saved.projects, importedShoots);
-    ed.state = {
-      shoots: importedShoots,
-      projects: importedProjects,
-      frameworks: (Array.isArray(saved.frameworks) && saved.frameworks.length) ? saved.frameworks : ed.seedFrameworks(),
-      journalEntries: Array.isArray(saved.journalEntries) ? saved.journalEntries : [],
-      titleDisplayMode: saved.titleDisplayMode === 'title' ? 'title' : 'talent',
-      // A backup from before the sun menu leaves the notebook as it is.
-      presentation: ed.normalizePresentation(saved.presentation || ed.state.presentation),
-      defaultCountry: typeof saved.defaultCountry === 'string' ? saved.defaultCountry : '',
-      dismissedLocationKeys: Array.isArray(saved.dismissedLocationKeys) ? saved.dismissedLocationKeys : [],
-      dismissedTeamMemberKeys: Array.isArray(saved.dismissedTeamMemberKeys) ? saved.dismissedTeamMemberKeys : [],
-      dismissedTalentKeys: Array.isArray(saved.dismissedTalentKeys) ? saved.dismissedTalentKeys : [],
-      dismissedLightingSetupKeys: Array.isArray(saved.dismissedLightingSetupKeys) ? saved.dismissedLightingSetupKeys : [],
-      photographer: ed.normalizePhotographer(saved.photographer),
-      ideaShoots: Array.isArray(saved.ideaShoots) ? saved.ideaShoots : [],
-    };
+    // Read as the kept notebook is (data/load.js), so there's one list of what
+    // a notebook holds: starter lists, the selects reminder and the prompts
+    // set aside used to be left out here, and then went on every device (24 Dec).
+    const restored = ed.loadState(JSON.stringify(saved));
+    if (ed.loadFailed) { ed.loadFailed = false; ed.showToast("Couldn't restore that backup"); return; }
+    // A backup from before the sun menu leaves the notebook as it is.
+    if (!saved.presentation) restored.presentation = ed.state.presentation;
+    ed.state = restored;
     ed.saveState();
     ed.notebookLost = false;
     // The shoots are in after everything else, so sync joins from here
@@ -146,6 +128,7 @@ window.EyeParts.addAppMenuRestore = function addAppMenuRestore(ed) {
     ed.showToast('Restoring the backup', 600000);
     window.DFData.restoreZip(files, {
       databases: ed.BACKUP_DBS,
+      boardsOnly: true, // what's waiting for the other notebooks stays as it is
       check: async (local) => {
         try { saved = JSON.parse(await local(ed.STORAGE_KEY)); } catch (e) { saved = null; }
         if (!saved || !Array.isArray(saved.shoots)) throw new Error(NOT_A_BACKUP);

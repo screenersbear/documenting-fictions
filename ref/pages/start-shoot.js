@@ -3,7 +3,7 @@
 // Mood boards switched on), and the asking: the board drawn as Send to shoot
 // draws it, then a link that has The Eye make the shoot the next time it
 // opens. Ref stays where it is. The rules are in data/start-shoot.js.
-import { drawBoard, boardKey } from '../data/sendshoot.js';
+import { drawBoard, boardKey, goAheadWith } from '../data/sendshoot.js';
 import { boardClient } from '../data/client-board.js';
 import { peopleOn, shootFor } from '../data/board-for.js';
 import { clientId } from '../data/next-time.js';
@@ -39,6 +39,7 @@ export async function startShootBoards(boards, onShoots) {
 
 // Draws the board and leaves the link. True once it's asked.
 export async function startShootFor(board) {
+  if (!(await goAheadWith(board))) return false;
   let drawn;
   try {
     drawn = await drawBoard(board, (i) => toast(`Getting page ${i + 1} of ${board.pages.length} ready`, { ms: 60000 }));

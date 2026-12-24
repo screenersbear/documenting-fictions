@@ -10,7 +10,7 @@
 // same way (24 Dec): whoever it's for is found by their name and handle, since
 // a person's id there is each device's own.
 import * as db from './db.js';
-import { drawBoard, boardKey } from './sendshoot.js';
+import { drawBoard, boardKey, notHereYet } from './sendshoot.js';
 import { boardClient } from './client-board.js';
 import { nextShootFor, clientId, waits, shotSince } from './next-time.js';
 import { eyeShoots } from './eye-shoots.js';
@@ -73,7 +73,7 @@ export async function attachWaiting() {
     const id = clientId(b.client, records, D().findPerson);
     if (!id || !waits(b, { linked: links.some((l) => l.fromId === b.id), shot: shotSince(eyeShoots().shoots, on, id, b.createdAt) })) continue;
     const shoot = shootFor(id, on);
-    if (!shoot) continue;
+    if (!shoot || (await notHereYet(b)).length) continue; // its photos are still coming: next time
     await attachTo(b, shoot);
     await markWaiting(b.id, false);
   }

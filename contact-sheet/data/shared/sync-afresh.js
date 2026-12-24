@@ -36,11 +36,18 @@
     }
   }
 
+  // The Eye's note of which rows of photos were written since they were last
+  // sent (the-eye/data/photo-sync.js): all of them, after a restore.
+  const PHOTO_NOTES = 'the-eye-sync-photos-dirty';
+
   // databases: the names of the ones being put back. Called before the
   // restore writes anything and again once it's all in.
   async function startAfresh(databases) {
     const apps = databases.flatMap((n) => APPS[n] || []);
     const mark = `${Date.now()}-${Math.random()}`;
+    if (databases.includes('starky-moodboards')) {
+      try { localStorage.setItem(PHOTO_NOTES, JSON.stringify({ all: mark, keys: {} })); } catch (e) { console.error(e); }
+    }
     if (apps.length) {
       await change('df-sync', async (meta) => {
         for (const app of apps) {

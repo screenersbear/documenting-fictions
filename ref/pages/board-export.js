@@ -11,7 +11,7 @@ import { choiceSheet } from '../components/dialogs.js';
 import { toast, hideToast } from '../components/toast.js';
 import { slug, canvasToBlob } from '../components/util.js';
 import { exportLine, tell } from '../data/brain-lines.js';
-import { sendToShoot } from '../data/sendshoot.js';
+import { sendToShoot, goAheadWith } from '../data/sendshoot.js';
 
 // Left out while Mood boards is switched off (the shelf's HOW THEY CONNECT).
 const sending = () => !window.DFConnect || window.DFConnect.connectOn('moodboards');
@@ -32,6 +32,7 @@ export function addExport(ed) {
     if (!key) return;
     await ed.persist.flush?.();
     if (key === 'send') { await sendToShoot(ed.board); return; }
+    if (!(await goAheadWith(ed.board))) return;
     const made = await drawPages(key === 'pdf' ? 0.88 : 0.92, key === 'pdf' ? 'PDF' : 'images');
     if (!made) return;
     tell(exportLine(key, n));

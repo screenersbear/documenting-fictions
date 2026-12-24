@@ -125,6 +125,7 @@ export async function movingNow() {
 }
 
 let auto = null;
+let owed = false; // something came in that the screen doesn't show yet
 let saidKey = false; // a key GitHub turned down is said once, not every turn
 
 // Starts sync; onCame() draws the screen again when anything came in
@@ -137,7 +138,10 @@ export function startSync(onCame) {
       if (r.error.kind === 'auth' && !saidKey) { saidKey = true; toast(`Sync: ${r.error.message}`, { ms: 6000 }); }
       return;
     }
-    if (r.came) onCame();
+    // Not over a sheet that's open or a box being typed in: Home is drawn
+    // again on the first turn after (24 Dec: it shut the sheet).
+    owed = owed || !!r.came;
+    if (owed && !syncBusy(document)) { owed = false; onCame(); }
   });
   // The Mac app's window closing while a layout is open: the layout is shut,
   // as the back button would, so its words go with its photos (14 Dec).

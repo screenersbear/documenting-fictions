@@ -272,7 +272,7 @@ describe('noting writes', () => {
     dev.ed.noteImageSync('__update_reload__');
     expect(localStorage.getItem('the-eye-sync-photos-dirty')).toBeNull();
     dev.ed.noteImageSync(null);
-    expect(JSON.parse(localStorage.getItem('the-eye-sync-photos-dirty')).all).toBe(true);
+    expect(JSON.parse(localStorage.getItem('the-eye-sync-photos-dirty')).all).toBeTruthy();
     await dev.ed.photoTurn();
     expect(JSON.parse(localStorage.getItem('the-eye-sync-photos-dirty'))).toEqual({ all: false, keys: {} });
   });
@@ -281,6 +281,42 @@ describe('noting writes', () => {
     use(dev);
     localStorage.setItem('the-eye-sync-photos-dirty', '{bad');
     dev.ed.noteImageSync('a');
-    expect(JSON.parse(localStorage.getItem('the-eye-sync-photos-dirty'))).toEqual({ all: false, keys: { a: 1 } });
+    expect(JSON.parse(localStorage.getItem('the-eye-sync-photos-dirty'))).toEqual({ all: false, keys: { a: expect.any(String) } });
+  });
+  it('a photo added while a turn is reading the rows still goes out, on the next (24 Dec)', async () => {
+    const repo = repository();
+    const pic = (t) => ({ src: jpg(btoa(t)), caption: t });
+    const phone = await device({ s1__final: [pic('one')] });
+    use(phone);
+    phone.ed.noteImageSync('s1__final');
+    const read = phone.ed.idbGetImages;
+    phone.ed.idbGetImages = async (k) => {
+      const was = await read(k);
+      phone.ed.idbGetImages = read;
+      await phone.ed.idbSetImages(k, [pic('one'), pic('two')]); // added just as it was read
+      return was;
+    };
+    await turns(phone, 2);
+    const row = JSON.parse(repo.files['the-eye/photos.json'].text).data.images.find((r) => r.id === 's1__final');
+    expect(row.items.map((x) => x.caption)).toEqual(['one', 'two']);
+  });
+  it('photos put back by a restore go out, beside the synced ones (24 Dec)', async () => {
+    const repo = repository();
+    const pic = (t) => ({ src: jpg(btoa(t)), caption: t });
+    const phone = await device({ s1__final: [pic('one'), pic('two')], s1__cover: [pic('old cover')] });
+    await turns(phone);
+    await phone.ed.idbSetImages('s1__final', [pic('one'), pic('since')]);
+    await phone.ed.idbSetImages('s1__cover', [pic('new cover')]);
+    await turns(phone);
+    // As restoreZip leaves it: the rows written past the notes, then sync afresh.
+    phone.rows.set('s1__final', [pic('one'), pic('two')]);
+    phone.rows.set('s1__cover', [pic('old cover')]);
+    localStorage.setItem('the-eye-sync-photos-dirty', '{"all":"a mark","keys":{}}');
+    await phone.S.setMeta('base-the-eye-photos', null);
+    await turns(phone, 2);
+    const row = (k) => JSON.parse(repo.files['the-eye/photos.json'].text).data.images.find((r) => r.id === k).items.map((x) => x.caption);
+    expect(row('s1__final').sort()).toEqual(['one', 'since', 'two']);
+    expect(phone.rows.get('s1__final').map((x) => x.caption).sort()).toEqual(['one', 'since', 'two']);
+    expect(row('s1__cover')).toEqual(['new cover']); // one photo: the synced one stays
   });
 });

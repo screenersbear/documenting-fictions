@@ -36,8 +36,9 @@
   // One record changed on both sides: field by field against the base. A
   // clash keeps this side's value, or the other side's when joining or when
   // later(field) says theirs was changed after. join(field, base, mine,
-  // theirs) may put the two together instead (undefined: it can't).
-  function mergeRecord(b, mine, theirs, joining = false, { later, join } = {}) {
+  // theirs) may put the two together instead (undefined: it can't); while
+  // joining only with joinFirst.
+  function mergeRecord(b, mine, theirs, joining = false, { later, join, joinFirst } = {}) {
     const record = {};
     let clash = false;
     for (const k of new Set([...Object.keys(b || {}), ...Object.keys(mine), ...Object.keys(theirs)])) {
@@ -47,7 +48,7 @@
         if (same(mv, bv)) v = tv;
         else {
           clash = true;
-          const both = join && !joining ? join(k, bv, mv, tv) : undefined;
+          const both = join && (!joining || joinFirst) ? join(k, bv, mv, tv) : undefined;
           if (both !== undefined) v = both;
           else if (joining || (later && later(k))) v = tv;
         }
@@ -73,7 +74,7 @@
   // One list. Mine's order first, then what's new from the other side in its
   // order. later(id, field) and join(id, field, ...): see mergeRecord.
   // { list, clashes }.
-  function mergeList(mineList, theirsList, baseMap, joining = false, { later, join } = {}) {
+  function mergeList(mineList, theirsList, baseMap, joining = false, { later, join, joinFirst } = {}) {
     const mine = byId(mineList);
     const theirs = byId(theirsList);
     const base = baseMap && typeof baseMap === 'object' ? baseMap : {};
@@ -83,6 +84,7 @@
       const r = mergeOne(base[id], mine.get(id), theirs.get(id), joining, {
         later: later && ((k) => later(id, k)),
         join: join && ((k, ...sides) => join(id, k, ...sides)),
+        joinFirst,
       });
       if (r.clash) clashes += 1;
       if (r.keep) list.push(r.keep);
@@ -104,13 +106,14 @@
   // (changedThere), the clashes, and the next base. later(store, id, field)
   // says whether the other side changed it last; join(store, id, field, base,
   // mine, theirs) may put a clash together.
-  function planSync(stores, mine, theirs, base, { later, join } = {}) {
+  function planSync(stores, mine, theirs, base, { later, join, joinFirst } = {}) {
     const data = {};
     let clashes = 0;
     for (const s of stores) {
       const r = mergeList((mine || {})[s], (theirs || {})[s], (base || {})[s], !base, {
         later: later && ((id, k) => later(s, id, k)),
         join: join && ((id, k, ...sides) => join(s, id, k, ...sides)),
+        joinFirst,
       });
       data[s] = r.list;
       clashes += r.clashes;

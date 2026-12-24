@@ -139,6 +139,25 @@ test.describe('The Eye on a wide window', () => {
     await expect(page.locator('#shootList .shoot-row.is-open .shoot-row-title')).toHaveText('Winter story');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('dailies_state_v1')).shoots.find((s) => s.id === 'w2').startTime);
     expect(saved).toBe('09:30');
+    // Typed a digit at a time, half past stays, and a shoot keeps its length
+    // when it moves (24 Dec: 9:30 to 5 became 10 to 12).
+    await page.locator('#shootDetailRows .detail-row[data-page="logisticsHeading"]').first().click();
+    const start = page.locator('#shootStartTime');
+    const end = page.locator('#shootEndTime');
+    await start.focus();
+    await page.keyboard.type('0930AM');
+    await end.focus();
+    await expect(start).toHaveValue('09:30');
+    await expect(end).toHaveValue('11:30');
+    await page.keyboard.type('0500PM');
+    await start.focus();
+    await expect(end).toHaveValue('17:00');
+    await page.keyboard.type('1014AM');
+    await end.focus();
+    await expect(start).toHaveValue('10:00');
+    await expect(end).toHaveValue('17:30');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#shootFront')).toBeVisible();
     // Being planned: the mood board starts the right column.
     await expect(page.locator('#shootFrontCards .col-two')).toContainText('Mood board');
     // A click on its own row changes nothing.

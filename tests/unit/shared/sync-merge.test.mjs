@@ -89,6 +89,7 @@ describe('a clash: the newest wins, or the two are put together', () => {
     const join = (k, bv, mv, tv) => (k === 'list' ? [bv.length, ...mv, ...tv] : undefined);
     expect(S.mergeRecord(b, mine, theirs, false, { join, later: () => true }).record).toEqual({ id: 1, a: 2, list: [1, 1, 2, 1, 3] });
     expect(S.mergeRecord(b, mine, theirs, true, { join }).record.list).toEqual([1, 3]); // a device joining takes the synced copy's
+    expect(S.mergeRecord(undefined, mine, theirs, true, { join: (k, bv, mv, tv) => (k === 'list' ? [...mv, ...tv] : undefined), joinFirst: true }).record).toEqual({ id: 1, a: 2, list: [1, 2, 1, 3] }); // unless it says to
   });
   it('planSync asks by list, record and field', () => {
     const asked = [];

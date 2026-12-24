@@ -904,6 +904,14 @@ describe('applySlideLayout', () => {
     expect(out.photoIds).toEqual(['a', 'b', 'c', 'x', 's']);
     expect(p.frames).toHaveLength(6);
   });
+  it('a photo still on its way from another device keeps its place in the new layout (24 Dec)', () => {
+    const p = make();
+    const b = p.frames.find((f) => f.photoId === 'b');
+    b.photoId = null;
+    b.coming = 'b';
+    const out = M.applySlideLayout(p, 0, L['three-across']);
+    expect(out.frames.slice(2).map((f) => [f.photoId, f.coming])).toEqual([['a', undefined], [null, 'b'], ['c', undefined]]);
+  });
   it('leaves new frames empty when there are fewer photos than frames', () => {
     const out = M.applySlideLayout(make(), 0, L['grid-4']);
     expect(out.frames.slice(2).map((f) => f.photoId)).toEqual(['a', 'b', 'c', null]);

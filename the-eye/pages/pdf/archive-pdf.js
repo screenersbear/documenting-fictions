@@ -13,7 +13,7 @@ window.EyeParts.addPdfArchivePdf = function addPdfArchivePdf(ed) {
   const pdf = {  }; // what the parts of buildArchivePdf share
   Object.assign(pdf, { ensureSpace, drawLabeledLine, sectionHeading, drawImageGrid });
     const { jsPDF } = await ed.loadLib('lib/jspdf.umd.min.js', 'jspdf');
-    const doc = new jsPDF({ unit: 'pt', format: 'letter' }); pdf.doc = doc;
+    const doc = ed.plainLetters(new jsPDF({ unit: 'pt', format: 'letter' })); pdf.doc = doc;
     const pageWidth = doc.internal.pageSize.getWidth(); pdf.pageWidth = pageWidth;
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 44; pdf.margin = margin;

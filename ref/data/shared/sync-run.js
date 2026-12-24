@@ -74,7 +74,7 @@
       const mine = takeWhole ? theirs : await source.read();
       await steady();
       await note(mine, S.fromFile(file));
-      const plan = S.planSync(stores, mine, theirs, base, { later: S.laterThere(edits, file), join: source.join });
+      const plan = S.planSync(stores, mine, theirs, base, { later: S.laterThere(edits, file), join: source.join, joinFirst: source.joinFirst });
       if (takeWhole) plan.changedHere = true;
       if (plan.changedHere) {
         if (!takeWhole && !S.same(await source.read(), mine)) continue; // saved here meanwhile

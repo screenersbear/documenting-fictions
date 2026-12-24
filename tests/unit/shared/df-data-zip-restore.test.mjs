@@ -104,6 +104,46 @@ describe('restoreZip: a whole backup back', () => {
     expect(await all('nb', 'later')).toEqual([[1, 'kept']]);
     expect((await rawOpen('nb')).version).toBe(4);
   });
+  it("with boardsOnly, of the links between notebooks only The Eye's boards are swapped (24 Dec)", async () => {
+    const link = (id, toApp, type, name) => ({ id, toApp, type, name });
+    const stores = (rows) => ({ links: { keyPath: 'id', rows }, pictures: { rows: rows.map((l) => [l.id, `${l.name} pictures`]) } });
+    (await makeDb('df-links', stores([link('b1', 'the-eye', 'moodboard', 'then'), link('h1', 'contact-sheet', 'photos', 'then'), link('gone', 'ref', 'idea', 'then')]), 1)).close();
+    const made = await D.zipBackup({ app: 'the-eye', databases: ['df-links'] });
+    newDevice();
+    (await makeDb('df-links', stores([link('b1', 'the-eye', 'moodboard', 'now'), link('b2', 'the-eye', 'moodboard', 'now'), link('h1', 'contact-sheet', 'photos', 'now'), link('h2', 'ref', 'idea', 'now')]), 1)).close();
+    const names = async () => [(await all('df-links', 'links')).map(([k, l]) => `${k} ${l.name}`), (await all('df-links', 'pictures')).map(([k, p]) => `${k} ${p}`)];
+    await D.restoreZip([made.parts[0]], { databases: ['df-links'], boardsOnly: true });
+    expect(await names()).toEqual([['b1 then', 'h1 now', 'h2 now'], ['b1 then pictures', 'h1 now pictures', 'h2 now pictures']]);
+    await D.restoreZip([made.parts[0]], { databases: ['df-links'] }); // a backup of all four: all of them
+    expect((await names())[0]).toEqual(['b1 then', 'gone then', 'h1 then']);
+  });
+  it('boardsOnly leaves a part with no links, and every other database, as they were', async () => {
+    (await makeDb('df-links', { links: { keyPath: 'id', rows: [{ id: 'b', toApp: 'the-eye', type: 'moodboard' }, { id: 'h', toApp: 'ref', type: 'idea' }] } }, 1)).close();
+    (await makeDb('odd', { kv: { rows: [['a', 1]] } }, 1)).close();
+    const zip = await backupZip(manifest({ 'df-links': { version: 1, stores: { pictures: store([]) } }, odd: { version: 1, stores: { kv: store([['b', 2]]) } } }));
+    await D.restoreZip([zip], { databases: ['df-links', 'odd'], boardsOnly: true });
+    expect((await all('df-links', 'links')).map(([k]) => k)).toEqual(['b', 'h']);
+    expect(await all('odd', 'kv')).toEqual([['b', 2]]);
+  });
+  it('a df-links without the links list is swapped as any other', async () => {
+    (await makeDb('df-links', { pictures: { rows: [['a', 1]] } }, 1)).close();
+    await D.restoreZip([await backupZip(manifest({ 'df-links': { version: 1, stores: { pictures: store([['b', 2]]) } } }))], { databases: ['df-links'], boardsOnly: true });
+    expect(await all('df-links', 'pictures')).toEqual([['b', 2]]);
+  });
+  it("notes that all The Eye's photos go out again after they're put back (24 Dec)", async () => {
+    const zip = async (name) => backupZip(manifest({ [name]: { version: 1, stores: { images: store([['a', []]]) } } }));
+    const note = () => JSON.parse(localStorage.getItem('the-eye-sync-photos-dirty'));
+    localStorage.removeItem('the-eye-sync-photos-dirty');
+    await D.restoreZip([await zip('nb')], { databases: ['nb'] });
+    expect(note()).toBe(null);
+    await D.restoreZip([await zip('starky-moodboards')], { databases: ['starky-moodboards'] });
+    expect(note()).toEqual({ all: expect.any(String), keys: {} });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    await D.restoreZip([await zip('starky-moodboards')], { databases: ['starky-moodboards'] }); // still put back
+    full.mockRestore();
+    expect(await all('starky-moodboards', 'images')).toEqual([['a', []]]);
+  });
   it('restores a backup made of several files, picked in any order', async () => {
     (await makeDb('nb', { s: { rows: [[1, [60, 40, 1, 150].map((n) => new Uint8Array(n).fill(n).buffer)]] } })).close();
     const made = await D.zipBackup({ app: 'x', databases: ['nb'], partSize: 100 });

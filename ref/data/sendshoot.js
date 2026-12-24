@@ -22,6 +22,7 @@ import { esc, canvasToBlob, shortDate } from '../components/util.js';
 import { boardClient } from './client-board.js';
 import { pastBoardIds } from './past-boards.js';
 import { eyeShoots } from './eye-shoots.js';
+import { stillComing, comingWords } from './still-coming.js';
 
 const D = window.DFData;
 const LONG_EDGE = 1600;      // each page picture, on its longer side
@@ -67,6 +68,13 @@ async function drawCover(board, firstPage) {
   else if (imgs.length === 3) { drawCrop(ctx, imgs[0], 0, 0, h - g / 2, COVER); drawCrop(ctx, imgs[1], h + g / 2, 0, h - g / 2, h - g / 2); drawCrop(ctx, imgs[2], h + g / 2, h + g / 2, h - g / 2, h - g / 2); }
   else imgs.forEach((im, i) => drawCrop(ctx, im, (i % 2) * (h + g / 2), Math.floor(i / 2) * (h + g / 2), h - g / 2, h - g / 2));
   return toPicture(c, 0.8);
+}
+// The board's photos whose files aren't on this device yet.
+export const notHereYet = (board) => stillComing(board, db.getFile);
+// Asked before a board goes out with blank places. True to go on.
+export async function goAheadWith(board) {
+  const n = (await notHereYet(board)).length;
+  return !n || confirmSheet({ title: 'Some photos are still coming', message: comingWords(n), confirmLabel: 'Go on without', cancelLabel: 'Wait' });
 }
 // Every page as a picture, plus the cover and what the shoot's page shows.
 export async function drawBoard(board, say) {
@@ -164,6 +172,7 @@ export async function sendToShoot(board) {
 // The board drawn and put on a shoot (key: the shoot's id, or '+new' for
 // a shoot The Eye makes from it). The link saved, or null if it couldn't be.
 export async function sendTo(board, key) {
+  if (!(await goAheadWith(board))) return null;
   let drawn;
   try {
     drawn = await drawBoard(board, (i) => toast(`Getting page ${i + 1} of ${board.pages.length} ready`, { ms: 60000 }));
@@ -206,6 +215,7 @@ export async function pickBoardFor(shootId) {
 
 // On its own: the board as a file for The Eye's FROM REF.
 async function sendAsFile(board) {
+  if (!(await goAheadWith(board))) return;
   let file;
   try {
     const drawn = await drawBoard(board, (i) => toast(`Getting page ${i + 1} of ${board.pages.length} ready`, { ms: 60000 }));
@@ -239,10 +249,6 @@ export function keepUp(boardId) {
   running = running.then(() => catchUp(boardId)).catch((e) => console.error(e));
   return running;
 }
-async function photosAreHere(board) {
-  for (const id of photoIds(board)) if (!(await db.getFile(id))) return false;
-  return true;
-}
 async function catchUp(boardId) {
   const live = (await D.linksWhere({ fromApp: 'ref', toApp: 'the-eye', type: 'moodboard' }))
     .filter((l) => !l.frozenAt && !l.importedAt && !l.pending && (!boardId || l.fromId === boardId));
@@ -251,7 +257,7 @@ async function catchUp(boardId) {
     const board = await db.getBoard(l.fromId);
     if (!board || !board.pages.length) continue; // deleted in Ref: the shoot keeps the last pictures
     if (l.drawnOf ? l.drawnOf === boardKey(board) : l.drawnAt && board.updatedAt <= l.drawnAt) continue;
-    if (!(await photosAreHere(board))) continue; // still coming from the other device, which drew it with them
+    if ((await notHereYet(board)).length) continue; // still coming from the other device, which drew it with them
     if (!drawnFor.has(board.id)) drawnFor.set(board.id, await drawBoard(board));
     const drawn = drawnFor.get(board.id);
     const now = await D.getLink(l.id); // The Eye may have frozen or dropped it meanwhile

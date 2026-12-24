@@ -74,3 +74,38 @@ test('on a phone, the one button opens the share sheet', async ({ browser }, tes
   expect(problems).toEqual([]);
   await ctx.close();
 });
+
+// 24 Dec: a photo still on its way from the other device was drawn as a blank
+// place, with no word.
+test('a board with a photo still coming asks before it is exported', async ({ browser }, testInfo) => {
+  const { page, problems, close } = await widePage(browser, testInfo, '/ref/#/boards', [canShare]);
+  await openBoard(page);
+  await page.evaluate(() => new Promise((ok) => {
+    const req = indexedDB.open('ref-notebook');
+    req.onsuccess = () => {
+      const t = req.result.transaction('boards', 'readwrite');
+      const s = t.objectStore('boards');
+      s.get('b1').onsuccess = (e) => { const b = e.target.result; b.pages[0].images = [{ id: 'on-its-way' }]; s.put(b); };
+      t.oncomplete = () => { req.result.close(); ok(); };
+    };
+  }));
+  await page.reload();
+  problems.length = 0; // reloading cuts off icons still on their way
+  await expect(page.locator('.editor .page')).toBeVisible();
+  const pick = async () => {
+    await page.locator('[data-t="export"]').click();
+    await settle(page);
+    await page.locator('.sheet .choice', { has: page.locator('.choice-label', { hasText: 'PDF' }) }).click();
+    const ask = page.locator('.sheet', { hasText: 'Some photos are still coming' });
+    await expect(ask).toContainText('One photo is still on its way from your other device.');
+    await settle(page);
+    return ask;
+  };
+  await (await pick()).locator('[data-no]').click();
+  await settle(page);
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  await (await pick()).locator('[data-yes]').click();
+  await expect(page.locator('.sheet h2', { hasText: /^Your PDF is ready$/ })).toBeVisible({ timeout: 15000 });
+  expect(problems).toEqual([]);
+  await close();
+});

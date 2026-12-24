@@ -1,4 +1,4 @@
-// The time range (the end time starts 2 hours after the start).
+// The time range (a new end time starts 2 hours after the start).
 // (Loaded before app.js, which runs it in its turn.)
 window.EyeParts = window.EyeParts || {};
 window.EyeParts.addShootTimeRange = function addShootTimeRange(ed) {
@@ -13,28 +13,42 @@ window.EyeParts.addShootTimeRange = function addShootTimeRange(ed) {
     return `${String(Math.floor(totalMinutes / 60)).padStart(2, '0')}:${String(totalMinutes % 60).padStart(2, '0')}`;
   }
 
-  document.getElementById('shootStartTime').addEventListener('change', () => {
-    const startInput = document.getElementById('shootStartTime');
-    const endInput = document.getElementById('shootEndTime');
-    if (!startInput.value) return;
-    startInput.value = roundToNearestHalfHour(startInput.value);
-    const [h, m] = startInput.value.split(':').map(Number);
-    const endH = (h + 2) % 24;
-    endInput.value = `${String(endH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  // The end that goes with a new start: 2 hours after it when there's none
+  // yet; otherwise the shoot keeps its length (24 Dec: 9 to 5 became 10 to 12).
+  const minutes = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const clock = n => { const t = ((n % 1440) + 1440) % 1440; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+  function endAfter(startWas, start, end) {
+    if (!end) return clock(minutes(start) + 120);
+    return startWas ? clock(minutes(end) + minutes(start) - minutes(startWas)) : end;
+  }
+  Object.assign(ed, { roundToNearestHalfHour, endAfter });
+
+  // Rounded once the box is left, not while it's typed in: a computer says
+  // "changed" after every digit, so half past could never be typed (24 Dec).
+  // (shoot-save.js rounds what it keeps meanwhile.)
+  const box = id => document.getElementById(id);
+  const say = input => input.dispatchEvent(new Event('change', { bubbles: true })); // saved as any change is
+  let startWas = '';
+  box('shootStartTime').addEventListener('focus', () => { startWas = box('shootStartTime').value; });
+  box('shootStartTime').addEventListener('blur', () => {
+    const start = box('shootStartTime');
+    const was = startWas && roundToNearestHalfHour(startWas);
+    if (!start.value) return;
+    const next = roundToNearestHalfHour(start.value);
+    if (next === was && next === start.value) return;
+    start.value = next;
+    if (next !== was) box('shootEndTime').value = endAfter(was, next, box('shootEndTime').value);
+    startWas = next;
+    say(start);
   });
 
-  document.getElementById('shootEndTime').addEventListener('change', () => {
-    const endInput = document.getElementById('shootEndTime');
-    if (!endInput.value) return;
-    endInput.value = roundToNearestHalfHour(endInput.value);
-  });
-
-  // Video-only call times (crew/talent) snap to :00/:30 the same way.
-  ['shootCrewCallTime', 'shootTalentCallTime'].forEach(id => {
-    document.getElementById(id).addEventListener('change', () => {
-      const input = document.getElementById(id);
-      if (!input.value) return;
+  // The end, and the video-only call times (crew/talent), snap to :00/:30 the same way.
+  ['shootEndTime', 'shootCrewCallTime', 'shootTalentCallTime'].forEach(id => {
+    box(id).addEventListener('blur', () => {
+      const input = box(id);
+      if (!input.value || roundToNearestHalfHour(input.value) === input.value) return;
       input.value = roundToNearestHalfHour(input.value);
+      say(input);
     });
   });
 };

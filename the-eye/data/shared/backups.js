@@ -96,7 +96,7 @@
   async function restoreZip(files, onProgress, only) {
     if (only) {
       const b = BOOKS[only];
-      const r = await D.restoreZip(files, { databases: b.dbs, onProgress, check: only === 'the-eye' ? eyeCheck(true, only) : undefined });
+      const r = await D.restoreZip(files, { databases: b.dbs, onProgress, boardsOnly: true, check: only === 'the-eye' ? eyeCheck(true, only) : undefined });
       const book = b.book && ((r.extra && r.extra.book) || (await r.local(b.book)));
       if (book) ls.set(b.book, book);
       if (only === 'the-eye') await putEyeState(r);

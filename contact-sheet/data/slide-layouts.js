@@ -49,11 +49,11 @@ export function framesWithinSlide(p, i) {
 // tray. Frames crossing a seam onto the slide are left as they are.
 export function applySlideLayout(p, i, layout) {
   const old = framesWithinSlide(p, i);
-  const photoIds = old
-    .filter((f) => f.photoId)
+  const had = old
+    .filter((f) => f.photoId || f.coming != null) // one on its way keeps its place too
     .sort((a, b) => a.y - b.y || a.x - b.x)
-    .map((f) => f.photoId);
-  const fresh = layoutRects(p, i, layout).map((r) => newFrame(r.x, r.y, r.w, r.h, photoIds.shift() || null));
+    .map((f) => (f.photoId ? { photoId: f.photoId } : { coming: f.coming }));
+  const fresh = layoutRects(p, i, layout).map((r) => ({ ...newFrame(r.x, r.y, r.w, r.h), ...had.shift() }));
   return { ...p, frames: [...p.frames.filter((f) => !old.includes(f)), ...fresh] };
 }
 
