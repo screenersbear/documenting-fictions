@@ -23,6 +23,7 @@ async function newLayout(browser, testInfo) {
   await page.locator('.size-card[aria-label="Feed post 3:4"]').click();
   await page.locator('[data-next]').click();
   await page.locator('[data-next]').click();
+  await page.locator('[data-later]').click(); // Photos: none yet
   await expect(page).toHaveURL(/#\/edit\//);
   await expect(page.locator('.strip-frames .fr')).toHaveCount(1);
   return { ctx, page, problems };

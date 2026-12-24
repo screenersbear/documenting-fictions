@@ -4,16 +4,19 @@ import { MAX_SLIDES, pageWord } from '../data/formats.js';
 import { newFrame, defaultCrop } from '../data/templates.js';
 import { anchorSlide, insertSlide } from '../data/slides.js';
 import { slideBox } from '../data/slide-layouts.js';
-import { askToPersist } from '../data/db.js';
-import { importFiles, pickFiles } from '../data/photos.js';
+import { askToPersist, getProject, saveProject } from '../data/db.js';
+import { importFiles } from '../data/photos.js';
+import { addedWords, failedWords } from '../data/photo-words.js';
+import { openLayout, photosToBring } from '../data/open-layout.js';
+import { pickPhotos, sayBringing } from '../components/pick-photos.js';
 import { openSheet } from '../components/sheet.js';
 import { choiceSheet } from '../components/dialogs.js';
-import { toast } from '../components/toast.js';
+import { toast, hideToast } from '../components/toast.js';
 import { ICONS } from '../components/icons.js';
 import { addAutoFill } from './editor-auto-fill.js';
 
 export function addPhotosInOut(ed) {
-  Object.assign(ed, { importInto, addPhotos, openSwap, trayTap });
+  Object.assign(ed, { importInto, addPhotos, openSwap, trayTap, takePhoto, bringFirst });
   addAutoFill(ed);
   // ---------- Photos in and out ----------
   // targetIds: the frames to fill first, in order (one id or a list).
@@ -24,18 +27,19 @@ export function addPhotosInOut(ed) {
   }
   async function bringIn(files, targetIds) {
     askToPersist();
-    // Progress shows on the + Photos button; render() puts its label back.
-    const addLabel = ed.trayEl.querySelector('.tray-add span');
-    const { photos: added, failed } = await importFiles(ed.p.id, files, (i, n) => {
-      if (addLabel) addLabel.textContent = n === 1 ? 'Adding' : `${i + 1} of ${n}`;
-    });
-    if (ed.destroyed) return;
-    added.forEach((r) => {
-      ed.photos[r.id] = r;
-      if (!ed.p.photoIds.includes(r.id)) ed.p.photoIds.push(r.id);
-    });
-    if (failed.length) toast(`${failed.length === 1 ? 'One file' : `${failed.length} files`} could not be opened. JPEG, PNG and MP4 work everywhere.`, { ms: 5000 });
-    const queue = added.map((r) => r.id);
+    // A count on screen, and each photo in the tray as it comes in.
+    const { photos: added, failed: unopened, skipped } = await importFiles(ed.p.id, files, sayBringing, (r) => (ed.destroyed ? listLate(r) : takePhoto(r)));
+    const failed = unopened.length + skipped;
+    const say = (placed) => {
+      const words = addedWords({ added: added.length, placed, failed });
+      if (words) toast(words, { ms: failed ? 6000 : 3200 });
+      else hideToast();
+    };
+    if (ed.destroyed) return say(0);
+    added.forEach(list); // an Undo meanwhile may have taken some out of the tray
+    const inBoxes = () => new Set(ed.p.frames.map((f) => f.photoId));
+    const already = inBoxes(); // put in a box by hand while the rest came in
+    const queue = added.map((r) => r.id).filter((id) => !already.has(id));
     const targets = [].concat(targetIds || []).map((id) => ed.frameById(id)).filter(Boolean);
     for (const f of targets) if (queue.length) ed.putPhoto(f, queue.shift());
     const fillEmpty = () => {
@@ -44,7 +48,10 @@ export function addPhotosInOut(ed) {
     const open = targets.length ? 0 : ed.emptyFrames().length;
     const extra = queue.length - open;
     ed.render();
+    let laidOut = false; // auto fill says its own words
     if (extra > 0 && ed.p.slides < MAX_SLIDES) {
+      if (failed) toast(failedWords(failed), { ms: 6000 });
+      else hideToast();
       // Nothing is placed until this is answered, so keeping them in the
       // tray leaves the pages exactly as they were.
       const room = Math.min(extra, MAX_SLIDES - ed.p.slides);
@@ -59,7 +66,7 @@ export function addPhotosInOut(ed) {
           { key: 'tray', label: 'Keep them in the tray', detail: 'Nothing goes on the pages yet.' },
         ].filter(Boolean),
       });
-      if (key === 'auto' && !ed.destroyed) ed.autoFill();
+      if (key === 'auto' && !ed.destroyed) laidOut = ed.autoFill();
       else if (key === 'slides' && !ed.destroyed) {
         fillEmpty();
         for (let n = 0; n < room && queue.length; n++) {
@@ -74,12 +81,45 @@ export function addPhotosInOut(ed) {
       fillEmpty();
       ed.render();
     }
+    if (ed.destroyed) return;
     ed.commit();
+    const boxed = inBoxes();
+    if (!laidOut) say(added.filter((r) => boxed.has(r.id)).length);
   }
 
-  async function addPhotos() {
-    const files = await pickFiles({ multiple: true });
-    if (files.length) await importInto(files);
+  function list(r) {
+    ed.photos[r.id] = r;
+    if (!ed.p.photoIds.includes(r.id)) ed.p.photoIds.push(r.id);
+  }
+  // One photo, in: into the tray and saved at once, so leaving the layout
+  // while the rest come in keeps it.
+  function takePhoto(r) {
+    list(r);
+    if (!ed.trayDrag.rec && !ed.trayDrag.ghost) ed.renderTray();
+    ed.saveSoon();
+  }
+  // One that came in after this layout was shut: into its tray all the same
+  // (on screen, if it has been opened again).
+  async function listLate(r) {
+    const open = openLayout();
+    if (open && open.id === ed.p.id) return open.take(r);
+    const p = await getProject(ed.p.id);
+    if (p) await saveProject({ ...p, photoIds: [...(p.photoIds || []), r.id] });
+  }
+
+  // From the phone's photos into the layout. Sync leaves the layout as it is
+  // from the moment the picker opens: drawing it again would lose them.
+  async function pickInto(targetIds, multiple = true) {
+    ed.importing += 1;
+    try {
+      const files = await pickPhotos({ multiple });
+      if (files.length) await importInto(files, targetIds);
+    } finally { ed.importing -= 1; }
+  }
+  function addPhotos() { return pickInto([]); }
+  function bringFirst() {
+    const files = photosToBring(ed.p.id);
+    if (files.length) importInto(files);
   }
 
   // The frames one pick fills: the tapped frame first, then the other empty
@@ -116,7 +156,7 @@ export function addPhotosInOut(ed) {
     // fills the other empty boxes on its slide too; photos already in the
     // draft go in from the tray. A box with a photo gets the swap sheet.
     if (!list.length || !f.photoId) {
-      pickFiles({ multiple: targets.length > 1 }).then((files) => files.length && importInto(files, targets));
+      pickInto(targets, targets.length > 1);
       return;
     }
     const s = openSheet({
@@ -137,10 +177,9 @@ export function addPhotosInOut(ed) {
         ed.commit();
       })
     );
-    s.body.querySelector('[data-new]').addEventListener('click', async () => {
+    s.body.querySelector('[data-new]').addEventListener('click', () => {
       s.close();
-      const files = await pickFiles({ multiple: false });
-      if (files.length) await importInto(files, targets);
+      pickInto(targets, false);
     });
     s.body.querySelector('[data-empty]').addEventListener('click', () => {
       const fr = ed.frameById(fid);
