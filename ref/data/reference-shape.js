@@ -33,6 +33,8 @@ export const referencesFresh = (lists) => !list(lists && lists.photos).some(isRe
 // What to write so this device holds `data`: { put, gone }, each { folders, photos }.
 // His own tags on a reference stay on it. A reference deleted on another
 // device goes here too, unless one of this device's boards or ideas uses it.
+// A tag deleted there that this device's own photos are still in stays, as a
+// tag of its own, so none of them loses its place.
 // lists: { folders, photos, boards, ideas } here now. same(a, b): equal data.
 export function referenceChanges(lists, data, same) {
   const here = referenceLists(lists);
@@ -52,9 +54,12 @@ export function referenceChanges(lists, data, same) {
     const had = photosHere.get(String(p.id));
     return { ...p, folderIds: [...idsOf(p), ...idsOf(had).filter((id) => ownTags.has(String(id)))] };
   });
+  const filed = new Set(list(lists.photos).filter((p) => !isReference(p)).flatMap((p) => idsOf(p).map(String)));
+  const leaving = left('folders');
+  const staying = here.folders.filter((f) => leaving.includes(String(f.id)) && filed.has(String(f.id))).map(({ from, ...f }) => f);
   return {
-    put: { folders: changed('folders'), photos },
-    gone: { folders: left('folders'), photos: left('photos').filter((id) => !used.has(id)) },
+    put: { folders: [...changed('folders'), ...staying], photos },
+    gone: { folders: leaving.filter((id) => !filed.has(id)), photos: left('photos').filter((id) => !used.has(id)) },
   };
 }
 

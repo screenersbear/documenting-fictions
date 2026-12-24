@@ -70,7 +70,7 @@ window.EyeParts.addScreenPages = function addScreenPages(ed) {
 
   const SCREEN_ATOMS = {
     overview: root => listAtoms(root, '#todayCard, .section-block:not([hidden]) :is(.next-shoot, .shoot-row)'),
-    shoots: root => listAtoms(root, '#shootSortToggle, #shootSortOptions, #shootList .shoot-row, #shootEmpty'),
+    shoots: root => listAtoms(root, '#shootSortToggle, #shootSortOptions, #shootList .shoot-status-rows:not([hidden]) > .shoot-row, #shootEmpty'),
     archive: root => listAtoms(root, '#archiveSlideshow, #archiveCaption, #archiveFilters, #archiveList .archive-month, #archiveList .shoot-status-rows:not([hidden]) > .shoot-row, #archiveEmpty'),
     journal: root => listAtoms(root, '#view-journal .list-intro, .journal-toolbar, #journalFilters, #journalList > .log-card, #journalEmpty'),
   };

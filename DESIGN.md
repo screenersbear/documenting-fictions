@@ -311,9 +311,12 @@ button. Used for a shoot's page, a guide, a board.
   OVER). Its active mark is berry blade black and the notebook's colour.
   Ref has three since 7 Dec (Starky): MOOD BOARDS, INCOMING (the same tray mark: boards the other notebooks ask for, a
   yes from Rounds as a slip, ones tucked away under SET ASIDE until started; Mood boards lists only boards) and TAGS. Tags'
-  parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS, FROM YOUR REFERENCES) fold shut with a tap on their heading, kept per device.
+  parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS) fold shut with a tap on their heading, kept per device.
   Mood boards ends with PAST SHOOTS (Starky, 23 Dec), the same fold, shut to start: boards whose shoots have all been captured.
   USE IT AGAIN on each opens a fresh copy; sending one to a new shoot brings it back up.
+- **The Eye's Shoots groups (Starky, 23 Dec):** every group (by status, shoot date or category) folds shut with a tap on its
+  heading, the same fold as Tags, all open to start, kept per device. By status, the Delivered group's heading reads DELIVERED BUT
+  MISSING REFLECTIONS; the status itself is still Delivered everywhere else.
 - **Ref's board editor (Starky, 7 Dec):** hold a photo and drag it onto another spot to swap them (the lifted copy has a
   lift shadow, the spot under the finger a mango ring); PAGES shows every page (a blank one as a paper tile) and a held
   page drags along the strip to move it; the board's tags (from New board's sections, then the last one used) lead the
@@ -404,8 +407,8 @@ Next-time notes show on New board's first step only: "They don't go on the board
 opened. Under Your tags, "Found in your photos N": what Ref found in the photos, as tags of their own, most photos first.
 Deleting a tag asks what goes: JUST THE TAG (its photos stay; a found tag is taken off them and not found again) or THE TAG
 AND ITS N PHOTOS (red). Both can be undone.
-Last, "From your references N" (23 Dec): the tags and folder names that came with Starky's reference folder. It folds like the
-other parts, and shows only once the references are in.
+The tags that came with Starky's reference folder are among Your tags, A to Z, with no part of their own (Starky, 23 Dec), and
+one with the same name as a tag already there is one tag.
 
 **Ref asks for new photos as it opens (Live, 4 Dec, Starky):** each time Ref opens (not on a first visit, nor when another
 notebook sends it to a board), a sheet: ANYTHING NEW?, a 64px strip of the newest photos already in, how many, OPEN YOUR
