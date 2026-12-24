@@ -32,27 +32,40 @@ test('the references come in with their tags, and only the ones on screen are he
   const gh = await fakeGitHub(ctx, { 'ref/library.json': library() });
   for (const n of [1, 2]) gh.files[`packs/000${n}.bin`] = { raw: pack(picture, n), text: '', sha: `p${n}` };
   await page.setViewportSize({ width: 390, height: 664 });
+  // Tags of his own here already: Beach, and a cats with one photo in it.
+  await page.evaluate((when) => new Promise((done, fail) => {
+    const req = indexedDB.open('ref-notebook');
+    req.onsuccess = () => {
+      const t = req.result.transaction(['folders', 'photos'], 'readwrite');
+      t.objectStore('folders').put({ id: 'mine-1', name: 'cats', createdAt: when, updatedAt: when });
+      t.objectStore('folders').put({ id: 'mine-2', name: 'Beach', createdAt: when, updatedAt: when });
+      t.objectStore('photos').put({ id: 'my-cat', name: 'my cat', width: 30, height: 40, shape: 'tall', palette: [], tone: 'warm', hue: 20, favorite: false, tagsEdited: true, tags: [], folderIds: ['mine-1'], createdAt: '2026-12-05T10:00:00.000Z', updatedAt: when });
+      t.oncomplete = () => { req.result.close(); done(); };
+      t.onerror = () => fail(t.error);
+    };
+    req.onerror = () => fail(req.error);
+  }), at);
   await page.evaluate((repo) => window.DFSync.setSyncKey(repo, 'test-key'), REPO);
   await page.reload();
   problems.length = 0; // reloading cuts off icons still on their way
 
-  // Tags: a part of their own, under his own tags.
-  await expect(page.locator('.tag-refs-head h2')).toHaveText('From your references 2', { timeout: 20000 });
-  await expect(page.locator('.tag-mine-head h2')).toHaveText('Your tags 0');
-  await page.locator('.tag-refs-head').evaluate((el) => el.scrollIntoView());
-  const cats = page.locator('.tag-row.refs', { hasText: 'Cats' });
-  await expect(cats.locator('.tag-count')).toHaveText('90');
+  // Tags: among his own, and one with the same name as his is one tag, his photo in it too.
+  await expect(page.locator('.tag-mine-head h2')).toHaveText('Your tags 3', { timeout: 20000 });
+  await expect(page.locator('.tag-row.mine .tag-name')).toHaveText(['Beach', 'Cats', 'Studio']);
+  await page.locator('.tag-mine-head').evaluate((el) => el.scrollIntoView());
+  const cats = page.locator('.tag-row.mine', { hasText: 'Cats' });
+  await expect(cats.locator('.tag-count')).toHaveText('91');
 
   // A tag: the pictures in view are real, the ones far down aren't read yet.
   await cats.click();
-  await expect(page.locator('.grid .tile[data-i]')).toHaveCount(HOW_MANY);
+  await expect(page.locator('.grid .tile[data-i]')).toHaveCount(HOW_MANY + 1);
   expect(await page.locator('.scroll.photos').evaluate((el) => el.scrollTop)).toBe(0); // from the top, however far down Tags was
   await expect.poll(() => shown(page), { timeout: 20000 }).toBeGreaterThan(5);
   const last = page.locator('.grid .tile[data-i] img').last();
   expect(await last.getAttribute('src')).toMatch(/^data:/);
   await last.scrollIntoViewIfNeeded();
   await expect(last).toHaveAttribute('src', /^blob:/);
-  await expect(page.locator('.grid .tile[data-i] img').first()).toHaveAttribute('src', /^data:/); // scrolled away: let go
+  await expect(page.locator('.grid .tile[data-i] img').nth(1)).toHaveAttribute('src', /^data:/); // scrolled away: let go
   await expect(page.locator('.scan')).toBeHidden(); // the tagger leaves them alone
 
   // One opened full, made a favorite here, goes out to the other devices.
@@ -61,6 +74,27 @@ test('the references come in with their tags, and only the ones on screen are he
   await page.locator('.viewer [data-v=fav]').click();
   await page.keyboard.press('Escape');
   await expect.poll(() => gh.json('ref/library.json').data.photos.filter((p) => p.favorite).length, { timeout: 20000 }).toBe(1);
+  // A new tag with a name that's there is that tag, and one renamed to it joins it.
+  const settled = () => page.waitForTimeout(500); // a sheet leaves taps alone for its first 450 ms (components/sheet.js)
+  await page.goto('/ref/#/folders');
+  await page.locator('[data-new]').click();
+  await page.locator('.sheet input[name=v]').fill('studio');
+  await settled();
+  await page.locator('.sheet .btn.primary').click();
+  await expect(page.locator('#toast, .toast').first()).toContainText('Studio is already one of your tags');
+  await expect(page.locator('.tag-row.mine')).toHaveCount(3);
+  await page.locator('.tag-row.mine', { hasText: 'Beach' }).click();
+  await page.locator('[data-band-more]').click();
+  await settled();
+  await page.locator('.sheet .choice-label', { hasText: 'Rename' }).click();
+  await page.locator('.sheet input[name=v]').fill('Studio');
+  await settled();
+  await page.locator('.sheet .btn.primary').click();
+  await expect(page).toHaveURL(/#\/folder\/t-studio$/);
+  await expect(page.locator('.grid .tile[data-i]')).toHaveCount(3);
+  // His own photo stays here, and his own tag isn't sent.
+  expect(gh.json('ref/library.json').data.photos).toHaveLength(HOW_MANY);
+  expect(gh.json('ref/library.json').data.folders.map((f) => f.id)).toEqual(['t-cats', 't-studio']);
   // Each pack was fetched once, and no reference was asked for on its own.
   expect(gh.reads['packs/0001.bin']).toBe(1);
   expect(gh.reads['packs/0002.bin']).toBe(1);

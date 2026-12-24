@@ -1,11 +1,10 @@
-// Tags: Incoming, Favorites and All photos, then your own tags, then the
-// tags that came with your references (Starky, 23 Dec), then what
+// Tags: Incoming, Favorites and All photos, then your tags (the ones
+// that came with your references among them: Starky, 23 Dec), then what
 // Ref found in the photos (Starky, 21 Nov), each with its newest photo and
 // how many it holds, on one page that scrolls. Add photos brings some in
 // from the phone without opening a tag first. Each part folds shut with a
 // tap on its heading, and stays so on this phone (Starky, 7 Dec: data/folds.js).
 import { lib, thumbUrl, photosIn, folderById, sortList } from '../data/library.js';
-import { isReference } from '../data/sync-shape.js';
 import { foundTags } from '../data/found-tags.js';
 import { pickFiles } from '../data/photos.js';
 import { newFolder } from '../components/filing.js';
@@ -35,8 +34,6 @@ export function foldersScreen(view) {
       </a>`;
   };
   const found = foundTags(lib.photos);
-  const mine = lib.folders.filter((f) => !isReference(f));
-  const refs = lib.folders.filter(isReference);
   const folds = readFolds();
   // A part's heading, as the switch that folds it, and its rows under it.
   const head = (key, name, n) => `<h2><button type="button" class="fold-head" data-fold="${key}" aria-expanded="${!folds.includes(key)}">${name} <span>${n}</span>${FOLD_CHEV}</button></h2>`;
@@ -49,12 +46,9 @@ export function foldersScreen(view) {
         <div class="list-head tag-photos-head">${head('photos', 'Your photos', lib.photos.length.toLocaleString())}<button type="button" class="list-act" data-add>${ICONS.plus}Add photos</button></div>
         <div class="list-rule tag-top"></div>
         ${body('photos', row(folderById('incoming'), 'special') + row(folderById('favorites'), 'special') + row(folderById('all'), 'special'))}
-        <div class="list-head tag-mine-head" data-mine>${head('mine', 'Your tags', mine.length)}<button type="button" class="list-act" data-new>${ICONS.plus}New tag</button></div>
+        <div class="list-head tag-mine-head" data-mine>${head('mine', 'Your tags', lib.folders.length)}<button type="button" class="list-act" data-new>${ICONS.plus}New tag</button></div>
         <div class="list-rule" data-mine></div>
-        ${body('mine', mine.map((f) => row(f, 'mine')).join(''))}
-        ${refs.length ? `<div class="list-head tag-refs-head" data-refs>${head('refs', 'From your references', refs.length)}</div>
-        <div class="list-rule" data-refs></div>
-        ${body('refs', refs.map((f) => row(f, 'refs')).join(''))}` : ''}
+        ${body('mine', lib.folders.map((f) => row(f, 'mine')).join(''))}
         ${found.length ? `<div class="list-head tag-found-head" data-found>${head('found', 'Found in your photos', found.length)}</div>
         <div class="list-rule" data-found></div>
         ${body('found', found.map((f) => row(f, 'found')).join(''))}` : ''}
