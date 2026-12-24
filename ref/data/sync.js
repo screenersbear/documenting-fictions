@@ -111,6 +111,7 @@ async function turn() {
     owed = owed || moved.got > 0;
     throw err;
   }
+  firstTurn();
   if (r.off) return r;
   await referenceTurn();
   // Which board is on which shoot, and how those shoots are doing.
@@ -132,11 +133,17 @@ function drawAgain() {
 }
 
 let auto = null;
+let first = null;
+function firstTurn() { const run = first; first = null; if (run) run(); }
 let told = false; // a key GitHub turned down is said once, not every turn
 
 // Starts sync; onCame() draws the screen again when anything came in.
-export function startSync(onCame) {
-  if (!window.DFSync || !window.DFSync.movePhotos || auto) return;
+// onFirst() runs once, when the first turn has the other devices' changes
+// in (or at once with no sync here).
+export function startSync(onCame, onFirst = () => {}) {
+  if (auto) return;
+  first = onFirst;
+  if (!window.DFSync || !window.DFSync.movePhotos) { firstTurn(); return; }
   onScreen = onCame;
   auto = window.DFSync.autoSync(turn, (r) => {
     if (r.error && r.error.kind === 'auth' && !told) { told = true; toast(`Sync: ${r.error.message}`, { ms: 6000 }); }

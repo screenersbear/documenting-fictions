@@ -50,6 +50,13 @@ export const withoutPhoto = (idea, id) => ({ ...idea, photoIds: list(idea.photoI
 // The idea, remembering a board started from it.
 export const withBoard = (idea, boardId) => ({ ...idea, boardIds: ids([...list(idea.boardIds), boardId]) });
 
+// An idea's own shoot in The Eye (Starky, 23 Dec: each idea is an Idea shoot
+// there), or null: the one made from it, or the one it was made from.
+export const ownShoot = (idea, shoots) => list(shoots).find((s) => s && text(s.id) && (s.refIdeaId === idea.id || s.id === idea.shootId)) || null;
+// Whether a shoot is this idea's own and has been shot, which is trying it.
+const NOT_SHOT = ['prospect', 'planning', 'waiting_to_shoot', 'rescheduled', 'canceled'];
+const shotAs = (s) => (text(s.refIdeaId) && text(s.status) && !NOT_SHOT.includes(s.status) ? s.refIdeaId : '');
+
 // The shoots in The Eye where it was tried, newest first: [{ shootId, name,
 // at, how }] (how: how it went, from The Eye's reflection, or '').
 // name(shoot): the shoot's name as The Eye says it.
@@ -59,6 +66,7 @@ export function triedOn(ideaId, shoots, name) {
     if (!s || !text(s.id)) continue;
     const t = list(s.triedIdeas).find((x) => x && x.id === ideaId);
     if (t) out.push({ shootId: s.id, name: name(s), at: text(t.at), how: text(t.how) });
+    else if (shotAs(s) === ideaId) out.push({ shootId: s.id, name: name(s), at: text(s.capturedAt), how: '' });
   }
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
@@ -67,7 +75,10 @@ export function triedOn(ideaId, shoots, name) {
 // (Starky, 18 Dec): { toTry, tried }, each in the order given.
 export function splitTried(ideas, shoots) {
   const done = new Set();
-  for (const s of list(shoots)) for (const t of list(s && s.triedIdeas)) if (t && text(t.id)) done.add(t.id);
+  for (const s of list(shoots)) {
+    for (const t of list(s && s.triedIdeas)) if (t && text(t.id)) done.add(t.id);
+    if (s) done.add(shotAs(s));
+  }
   const all = list(ideas);
   return { toTry: all.filter((i) => !done.has(i.id)), tried: all.filter((i) => done.has(i.id)) };
 }

@@ -72,6 +72,14 @@ device until it's made. Its pages travel as pictures named by what's in them, so
 Ref also looks at The Eye's synced file (`ref/data/eye-shoots.js`), so a shoot captured on the phone counts in Ref on
 the Mac before The Eye is opened there. It only looks; The Eye takes its own changes in.
 
+### Ideas in Ref are Idea shoots in The Eye (Starky, 2026-12-23)
+
+Each idea in Ref becomes one shoot with the Idea status the next time The Eye opens, after its first sync turn there (so a
+shoot another device already filled in is never written over). Its id is `idea-<idea id>` and it carries `refIdeaId`, so
+two devices make one shoot between them; the setting `ideaShoots` lists the ideas that have had theirs, so a deleted shoot
+stays deleted. After that each is edited on its own. The other way happened once: Idea shoots made before 24 December came
+into Ref as `shoot-<shoot id>`, with `shootId` naming the shoot, which stayed in The Eye.
+
 ### How fast, and GitHub's limits (Starky, 2026-12-10: "I want to speed up everything")
 
 | | Before | Now |
