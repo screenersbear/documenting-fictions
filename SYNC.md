@@ -61,6 +61,14 @@ Starky: "just load whenever either one is open? changes overriden by the most re
   again, not written over, and Ref's board is only saved on leaving when it was changed.
 - Each notebook loads its own things while it's the one open; the shelf itself doesn't sync.
 
+### Ideas in Ref are Idea shoots in The Eye (Starky, 2026-12-23)
+
+Each idea in Ref becomes one shoot with the Idea status the next time The Eye opens, after its first sync turn there (so a
+shoot another device already filled in is never written over). Its id is `idea-<idea id>` and it carries `refIdeaId`, so
+two devices make one shoot between them; the setting `ideaShoots` lists the ideas that have had theirs, so a deleted shoot
+stays deleted. After that each is edited on its own. The other way happened once: Idea shoots made before 24 December came
+into Ref as `shoot-<shoot id>`, with `shootId` naming the shoot, which stayed in The Eye.
+
 ### How fast, and GitHub's limits (Starky, 2026-12-10: "I want to speed up everything")
 
 | | Before | Now |

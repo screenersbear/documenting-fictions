@@ -17,7 +17,9 @@ window.EyeParts.addSync = function addSync(ed) {
     file: 'the-eye/the-eye.json',
     stores: ed.SYNC_STORES,
     read: () => { readLists = ed.syncLists(ed.state); return readLists; },
-    fresh: () => ed.syncFresh(ed.state),
+    // A new device takes the synced copy whole and read() isn't called, so
+    // what's here is noted now, or apply would wait for good (23 Dec).
+    fresh: () => { readLists = ed.syncLists(ed.state); return ed.syncFresh(ed.state); },
     // What came from the other side, taken in the way a pull to refresh does:
     // saved, read back (so every shoot is put in shape), photos carried over,
     // and every tab drawn again.
@@ -57,6 +59,7 @@ window.EyeParts.addSync = function addSync(ed) {
       if (err.kind !== 'busy') throw err;
       held = err; // the photos still move, so an open popup never holds them up
     }
+    if (r) ed.takeIdeaShoots(); // Ref's ideas, once what other devices made is here (data/idea-shoots-in.js)
     if (r && r.off) return r;
     // Notes from Claude, when they're turned on (data/claude-inbox-sync.js).
     if (r) await ed.claudeInboxTurn().catch(() => {});
@@ -66,7 +69,8 @@ window.EyeParts.addSync = function addSync(ed) {
   }
 
   function startSync() {
-    if (!window.DFSync || auto) return;
+    if (!window.DFSync) { ed.takeIdeaShoots(); return; }
+    if (auto) return;
     auto = window.DFSync.autoSync(runOnce, (r) => {
       if (r.error && r.error.kind === 'auth' && !told) { told = true; ed.showNoticeToast(`Sync: ${r.error.message}`, 6000); }
     });

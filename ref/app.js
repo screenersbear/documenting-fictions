@@ -33,6 +33,7 @@ import { tellPeople, tellPeopleFromNowOn } from './data/people-out.js';
 import { keepUp, pickBoardFor } from './data/sendshoot.js';
 import { attachWaiting } from './data/board-for.js';
 import { takeFinals } from './data/finals-in.js';
+import { takeEyeIdeas } from './data/eye-ideas-in.js';
 import { takePeopleEdits } from './data/people-in.js';
 import { toast } from './components/toast.js';
 import { noteReturn, keepReturn } from './data/eye-return.js';
@@ -144,7 +145,14 @@ route().then(() => {
   // Then boards waiting on someone go on, once that person has a shoot.
   setTimeout(() => attachWaiting().catch(console.error), 4500);
   // The boards, the same on the phone and the Mac (data/sync.js): drawn again when the other side's come in.
-  startSync(() => { stayOnPage(); refresh().then(route).catch(console.error); });
+  // Once that's settled, The Eye's own ideas, one time (data/eye-ideas-in.js).
+  startSync(() => { stayOnPage(); refresh().then(route).catch(console.error); }, () => takeEyeIdeas().then(async (n) => {
+    if (!n) return;
+    await refresh();
+    if (location.hash === '#/ideas' && !document.querySelector('.sheet-overlay')) route();
+    toast(`${n} ${n === 1 ? 'idea' : 'ideas'} from The Eye ${n === 1 ? 'is' : 'are'} in Ideas`);
+    carryOn();
+  }).catch(console.error));
 });
 // The first launch: the cards on how it works. Inside Documenting Fictions,
 // first how to get back to the shelf, and the cards only if they're wanted.
