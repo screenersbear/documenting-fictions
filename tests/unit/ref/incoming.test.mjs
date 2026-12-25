@@ -24,6 +24,9 @@ describe('incomingOf', () => {
     ]);
     expect(r).toEqual({ waiting: [], tucked: [] });
   });
+  it('leaves out one whose shoot was postponed or canceled', () => {
+    expect(incomingOf([ask('a1', { off: 'postponed', tuckedAt: 'x' }), ask('a2', { off: 'canceled' })])).toEqual({ waiting: [], tucked: [] });
+  });
   it('is empty for nothing, an empty list, or not a list', () => {
     expect(incomingOf()).toEqual({ waiting: [], tucked: [] });
     expect(incomingOf([])).toEqual({ waiting: [], tucked: [] });

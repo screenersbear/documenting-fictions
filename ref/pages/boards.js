@@ -12,6 +12,8 @@
 // bottom under Past shoots, folded shut (Starky, 23 Dec: data/past-boards.js);
 // they open as any board does, and Use it again starts a new one from them
 // (components/reuse-sheet.js says what it does, then asks its name and shoot).
+// A shoot postponed or canceled in The Eye says so on the board's flag
+// (Starky, 24 Dec: data/shoot-off.js).
 import * as db from '../data/db.js';
 import { lib, thumbUrl, photoById } from '../data/library.js';
 import { remember, undoLast } from '../components/undo.js';
@@ -26,6 +28,7 @@ import { watchTopEdge } from '../components/top-edge.js';
 import { importBoard } from './import.js';
 import { listName } from '../data/import-board.js';
 import { pastOpen, togglePast } from '../data/folds.js';
+import { shootFlag } from '../data/shoot-off.js';
 import { boardCopy, copyName } from '../data/past-boards.js';
 import { startShootBoards, startShootFor } from './start-shoot.js';
 
@@ -43,7 +46,7 @@ export async function boardsScreen(view) {
   const card = (b) => {
     const p = firstPhoto(b);
     const href = `#/board/${esc(b.id)}`;
-    const shoots = (onShoots[b.id] || []).map((s) => `<span class="flag">For ${esc(s)}</span>`).join('');
+    const shoots = (onShoots[b.id] || []).map((s) => `<span class="flag${s.off ? ' flag-off' : ''}">${esc(shootFlag(s))}</span>`).join('');
     const c = b.client || {};
     const who = c.handle ? `<span class="flag flag-handle">@${esc(c.handle)}</span>` : c.personId && c.name ? `<span class="flag">For ${esc(c.name)}</span>` : ''; // for someone, on no shoot yet
     const flags = shoots || (starts.waiting.has(b.id) ? '<span class="flag">Shoot waiting in The Eye</span>' : who);

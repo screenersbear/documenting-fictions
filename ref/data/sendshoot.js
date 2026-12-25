@@ -23,6 +23,7 @@ import { boardClient } from './client-board.js';
 import { pastBoardIds } from './past-boards.js';
 import { eyeShoots } from './eye-shoots.js';
 import { stillComing, comingWords } from './still-coming.js';
+import { shootOff } from './shoot-off.js';
 
 const D = window.DFData;
 const LONG_EDGE = 1600;      // each page picture, on its longer side
@@ -118,7 +119,8 @@ function upcomingShoots() {
 }
 // The same, as rows for a sheet; null when boards don't go to shoots here.
 export const shootRows = () => (D && D.inSuite() ? upcomingShoots().map((s) => ({ id: s.id, name: s.name, photo: s.photo, line: [shootDay(s.date), s.status].join(' · ') })) : null);
-// The shoots each board is on, by name: { boardId: ['Ana Rivera', ...] }. Shoots since deleted are left out.
+// The shoots each board is on: { boardId: [{ name: 'Ana Rivera', off: '' }, ...] }
+// (off: 'Postponed' or 'Canceled'). Shoots since deleted are left out.
 export async function boardShoots() {
   if (!D || !D.inSuite()) return {};
   const { shoots, mode } = eyeShoots();
@@ -126,7 +128,7 @@ export async function boardShoots() {
   const out = {};
   for (const l of await D.linksWhere({ fromApp: 'ref', toApp: 'the-eye', type: 'moodboard' })) {
     const s = byId.get(l.toId);
-    if (s) (out[l.fromId] = out[l.fromId] || []).push(D.eyeShootName(s, mode));
+    if (s) (out[l.fromId] = out[l.fromId] || []).push({ name: D.eyeShootName(s, mode), off: shootOff(s) });
   }
   return out;
 }

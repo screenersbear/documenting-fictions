@@ -13,7 +13,7 @@ const list = (v) => (Array.isArray(v) ? v : []);
 export const shootWaitingFor = (links, boardId) => list(links).some((l) => l && l.fromId === boardId && l.makeShoot === true && l.pending === true);
 
 // Whether the board can start one: it's for someone (a name) and has
-// pages, it's on no shoot (onShoots: the names of the shoots it's on), none
+// pages, it's on no shoot (onShoots: the shoots it's on), none
 // is waiting for it, and they have no shoot coming (coming).
 export function canStartShoot(board, { onShoots, waiting, coming } = {}) {
   const c = board && board.client;

@@ -7,7 +7,8 @@
 // and in Shoot mode (the-eye/data/ref-ideas.js).
 import * as db from '../data/db.js';
 import { photoById, thumbUrl } from '../data/library.js';
-import { ideaLists, kindName, newIdea, splitTried, triedOn } from '../data/ideas.js';
+import { ideaLists, kindName, newIdea, ownShoot, splitTried, triedOn } from '../data/ideas.js';
+import { shootOff } from '../data/shoot-off.js';
 import { readDream, whoFor, forLine, keepDreamIdeas } from '../data/dream-ideas.js';
 import { remember, undoLast } from '../components/undo.js';
 import { choiceSheet, confirmSheet, promptSheet } from '../components/dialogs.js';
@@ -45,6 +46,7 @@ export async function ideasScreen(view) {
     const href = `#/idea/${encodeURIComponent(i.id)}`;
     const tried = triedOn(i.id, shoots, name).length;
     const meta = [`${photos.length} ${photos.length === 1 ? 'photo' : 'photos'}`, tried ? `Tried on ${tried} ${tried === 1 ? 'shoot' : 'shoots'}` : ''].filter(Boolean).join(' · ');
+    const off = shootOff(ownShoot(i, shoots)); // its shoot in The Eye, postponed or canceled there
     const strip = photos.slice(0, 3).map((p) => `<img src="${thumbUrl(p)}" alt="" loading="lazy" />`).join('');
     return `
       <div class="idea-card${i.putAway ? ' is-away' : ''}" data-i>
@@ -54,7 +56,7 @@ export async function ideasScreen(view) {
             <span class="card-name">${esc(i.name)}</span>
             ${forWho ? `<span class="card-for">${esc(forWho)}</span>` : ''}
             <span class="card-meta">${esc(meta)}</span>
-            ${i.kind ? `<span class="flags"><span class="flag">${esc(kindName(i.kind))}</span></span>` : ''}
+            ${i.kind || off ? `<span class="flags">${i.kind ? `<span class="flag">${esc(kindName(i.kind))}</span>` : ''}${off ? `<span class="flag flag-off">Shoot ${off.toLowerCase()}</span>` : ''}</span>` : ''}
           </a>
           <button type="button" class="icon-btn card-more" data-more="${esc(i.id)}" aria-label="More for ${esc(i.name)}">${ICONS.more}</button>
         </div>

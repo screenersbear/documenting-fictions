@@ -9,4 +9,6 @@
 .ref-slip-words { display: flex; flex-direction: column; min-width: 0; }
 .ref-slip-handle { font-size: 16px; line-height: 21px; overflow-wrap: anywhere; }
 .ref-slip-when { font-size: 14px; line-height: 19px; color: #5C666D; }
+.ref-slip-off { display: block; padding: 0; } /* POSTPONE OR CANCEL, under the slip's buttons */
+.flag.flag-off { box-shadow: inset 0 0 0 1px #A1062A; color: #A1062A; } /* a shoot postponed or canceled (data/shoot-off.js) */
 .flag.flag-handle { text-transform: none; letter-spacing: .02em; }
