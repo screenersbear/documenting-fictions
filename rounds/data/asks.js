@@ -8,12 +8,15 @@
 // deleted (a reminder was a note then too). The shelf's Met someone new
 // (18 Dec): someone new, with what they do and, if one was taken, their photo
 // (the link's picture). Someone new from an idea in Ref (23 Dec): the same,
-// and, marked a dream person, on the Dream list too. Each ask is taken once.
+// and, marked a dream person, on the Dream list too. A shoot canceled
+// in Ref's Incoming (24 Dec) takes their yes back, and one on again there
+// gives it back. Each ask is taken once.
 import { listPeople, savePerson, listMoves, logMove, dropMove, savePhoto } from './db.js';
 import { markDone, newPerson } from './person.js';
 import { cleanHandle } from './contact.js';
 import { withHowNote, noteLine, NOTE_HOWS_KEPT, HOWS, NOTE_KIND } from './done-notes.js';
 import { momentLine, afterMoment } from './moments.js';
+import { answerNotNow, answerYesOn, saidYes } from './shoot-yes.js';
 import { dayOf, isDay, shortDay } from './dates.js';
 import { putEntry } from './dream.js';
 import { getDream, saveDream } from './dream-store.js';
@@ -76,6 +79,8 @@ export function askResult(ask, people, lines, today, makeId, now) {
     const dream = dreamLine(a, people);
     return { ...none, ...(met ? { person: met.person, photo: met.photo } : {}), ...(dream ? { dream } : {}) };
   }
+  if (a.do === 'shoot-off') return person && saidYes(person) ? { ...none, person: answerNotNow(person, today) } : none;
+  if (a.do === 'shoot-on') return person && !saidYes(person) ? { ...none, person: answerYesOn(person, a.day, today) } : none;
   if (a.do === 'edit' && line) return { ...none, put: withHowNote(line, { how: a.how, note: a.note, said: line.said }, line.kind === NOTE_KIND ? NOTE_HOWS_KEPT : HOWS) };
   if (a.do === 'drop' && line && line.kind === NOTE_KIND) return { ...none, drop: line.id };
   return none;

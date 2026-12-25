@@ -32,13 +32,18 @@ export function toggleFold(key, store = globalThis.localStorage) {
 // Past shoots on Mood boards (data/past-boards.js) starts folded shut, so
 // what's kept is that it's open.
 export const PAST_KEY = 'ref-past-open';
-export function pastOpen(store = globalThis.localStorage) {
-  try { return store.getItem(PAST_KEY) === '1'; } catch { return false; }
-}
+const isOpen = (key, store) => { try { return store.getItem(key) === '1'; } catch { return false; } };
+export const pastOpen = (store = globalThis.localStorage) => isOpen(PAST_KEY, store);
 
 // Opens or folds Past shoots and keeps it; true when it's open now.
-export function togglePast(store = globalThis.localStorage) {
-  const open = !pastOpen(store);
-  try { store.setItem(PAST_KEY, open ? '1' : '0'); } catch {}
+function flip(key, store) {
+  const open = !isOpen(key, store);
+  try { store.setItem(key, open ? '1' : '0'); } catch {}
   return open;
 }
+export const togglePast = (store = globalThis.localStorage) => flip(PAST_KEY, store);
+
+// Canceled in Incoming (data/shoot-off.js) starts folded shut too.
+export const CANCELED_KEY = 'ref-canceled-open';
+export const canceledOpen = (store = globalThis.localStorage) => isOpen(CANCELED_KEY, store);
+export const toggleCanceled = (store = globalThis.localStorage) => flip(CANCELED_KEY, store);

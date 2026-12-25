@@ -12,6 +12,8 @@
 //        { do: 'drop', personId, lineId }            a note on its own taken out
 //        { do: 'add', personId, name, handle }       someone new (from: 'ref', an idea there;
 //                                                    dreamId: on the Dream list too, by that id)
+//        { do: 'shoot-off', personId }               the shoot they said yes to is canceled (Ref's Incoming)
+//        { do: 'shoot-on', personId, day }           it's on again; day: when they said yes
 // Part of window.DFData.
 (function () {
   'use strict';

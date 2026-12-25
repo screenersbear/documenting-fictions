@@ -7,6 +7,7 @@
 import * as db from '../data/db.js';
 import { photoById, thumbUrl } from '../data/library.js';
 import { KINDS, cleanIdea, withPhotos, withoutPhoto, withBoard, ownShoot, triedOn, finalsKey, examplesOf } from '../data/ideas.js';
+import { shootOff } from '../data/shoot-off.js';
 import { readEyePhotos, wholeList } from '../data/eye-faces.js';
 import { paginate } from '../data/templates.js';
 import { withNewFonts } from '../data/board-fonts.js';
@@ -39,7 +40,7 @@ export async function ideaScreen(view, id) {
     const d = window.DFData;
     if (!d || !d.inSuite()) return '';
     const s = ownShoot(idea, shoots);
-    if (s) return `<p class="idea-boards idea-shoot">Its shoot in The Eye: <a href="${esc(d.notebookUrl('the-eye', { shoot: s.id }))}">${esc(name(s))}</a></p>`;
+    if (s) return `<p class="idea-boards idea-shoot">Its shoot in The Eye: <a href="${esc(d.notebookUrl('the-eye', { shoot: s.id }))}">${esc(name(s))}</a>${shootOff(s) ? ` <span class="flag flag-off">${shootOff(s)}</span>` : ''}</p>`;
     const had = idea.shootId || (d.eyeState()?.ideaShoots || []).includes(idea.id);
     return idea.putAway || had || tried.length ? '' : '<p class="idea-boards idea-shoot">It becomes an Idea shoot in The Eye the next time you open it.</p>';
   };

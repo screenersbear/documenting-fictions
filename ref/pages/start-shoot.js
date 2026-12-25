@@ -14,7 +14,7 @@ const D = () => window.DFData;
 const on = () => !!(D() && D().inSuite() && (!window.DFConnect || window.DFConnect.connectOn('moodboards')));
 
 // { can, waiting }: the ids of the boards that can start a shoot, and of
-// those with one already asked for. onShoots: { boardId: [shoot names] }.
+// those with one already asked for. onShoots: { boardId: [its shoots] }.
 export async function startShootBoards(boards, onShoots) {
   const can = new Set();
   const waiting = new Set();

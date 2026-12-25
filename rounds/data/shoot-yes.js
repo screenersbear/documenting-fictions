@@ -51,6 +51,13 @@ export function answerYes(person, today) {
   return { ...madeCollaborator(person), groupPicked: true, next: { ...move('yes', today), ...(owed ? { then: owed } : {}) }, pitch: { answer: 'yes', on: today, before: beforeOf(person), ...(person.lastShot ? { shot: person.lastShot } : {}), ...earlierOf(person) } };
 }
 
+// A canceled shoot that's on again (Ref's Incoming): the yes as it was, from
+// the day it was said, so its link to Ref (yesKey) is still theirs.
+export function answerYesOn(person, day, today) {
+  const after = answerYes(person, today);
+  return isDay(day) ? { ...after, pitch: { ...after.pitch, on: day } } : after;
+}
+
 // Not now: back to how they were (their groups and next move), nothing more planned.
 export function answerNotNow(person, today) {
   const before = beforeOf(person);
