@@ -315,6 +315,10 @@ button. Used for a shoot's page, a guide, a board.
   parts (YOUR PHOTOS, YOUR TAGS, FOUND IN YOUR PHOTOS) fold shut with a tap on their heading, kept per device.
   Mood boards ends with PAST SHOOTS (Starky, 23 Dec), the same fold, shut to start: boards whose shoots have all been captured.
   USE IT AGAIN on each says what it does on a card, asks the copy's name and shoot, then opens it; sending one to a new shoot brings it back up.
+- **A shoot that falls through, in Ref (Starky, 24 Dec):** a yes in INCOMING has POSTPONE OR CANCEL under START THE BOARD and NOT NOW (and
+  in the ... menu of a row under SET ASIDE). Postponed ones wait under POSTPONED with BACK ON; canceled ones under CANCELED at the foot,
+  the same fold, shut to start, with BRING BACK. A shoot marked in The Eye shows on its mood board's flag, in crimson: CANCELED: ANA or
+  POSTPONED: ANA in place of FOR ANA; an idea's card says SHOOT CANCELED. The board stays where it is.
 - **The Eye's Shoots groups (Starky, 23 Dec):** every group (by status, shoot date or category) folds shut with a tap on its
   heading, the same fold as Tags, all open to start, kept per device. By status, the Delivered group's heading reads DELIVERED BUT
   MISSING REFLECTIONS; the status itself is still Delivered everywhere else.

@@ -3,7 +3,7 @@
 // the mood board to plan next, Not now puts back what they had, and what a
 // yes passes to Ref.
 import { describe, it, expect } from 'vitest';
-import { saidYes, boardToPlan, offersYes, answerYes, answerNotNow, yesLine, clientFor, cameTrue, answersOf, yesKey } from '../../../rounds/data/shoot-yes.js';
+import { saidYes, boardToPlan, offersYes, answerYes, answerNotNow, yesLine, clientFor, cameTrue, answersOf, yesKey, answerYesOn } from '../../../rounds/data/shoot-yes.js';
 import { newPerson } from '../../../rounds/data/person.js';
 import { move } from '../../../rounds/data/plan.js';
 
@@ -81,6 +81,20 @@ describe('answerNotNow', () => {
     const yes = answerYes(dana, T);
     const old = { ...yes, pitch: { ...yes.pitch, before: { group: 'prospect', groupPicked: false, next: null } } };
     expect(answerNotNow(old, T)).toMatchObject({ group: 'prospect', groups: ['prospect'], groupPicked: false, next: null });
+  });
+});
+
+describe('answerYesOn', () => {
+  it('is a yes from the day it was said, the mood board to plan today', () => {
+    const on = answerYesOn(dana, '2026-11-01', T);
+    expect(on).toEqual({ ...answerYes(dana, T), pitch: { ...answerYes(dana, T).pitch, on: '2026-11-01' } });
+    expect(yesKey(on)).toBe('2026-11-01');
+  });
+  it('is one from today with no day, or one that is not a day', () => {
+    for (const day of [undefined, '', 'soon']) expect(answerYesOn(dana, day, T)).toEqual(answerYes(dana, T));
+  });
+  it('still stands when they were shot since: that shoot was another one', () => {
+    expect(saidYes(answerYesOn({ ...dana, lastShot: '2026-11-10' }, '2026-11-01', T))).toBe(true);
   });
 });
 

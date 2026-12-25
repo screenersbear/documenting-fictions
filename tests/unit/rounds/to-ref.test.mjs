@@ -77,6 +77,18 @@ describe('passToRef', () => {
     await R.passToRef(person({ photoKey: 'nothing-there' }));
     expect(await linkOf(person())).toMatchObject({ type: 'new-client' });
   });
+  it('puts one Ref had as postponed or canceled back on; one only tucked away stays so', async () => {
+    await R.passToRef(person());
+    const l = await linkOf(person());
+    await D.saveLink({ ...l, off: 'canceled', offAt: 'x', tuckedAt: 'x' });
+    await R.passToRef(person());
+    const again = await linkOf(person());
+    expect(again.id).toBe(l.id);
+    for (const k of ['off', 'offAt', 'tuckedAt']) expect(again).not.toHaveProperty(k);
+    await D.saveLink({ ...again, tuckedAt: 'x' });
+    await R.passToRef(person());
+    expect((await linkOf(person())).tuckedAt).toBe('x');
+  });
   it("brings their link up to date, keeping it and the board Ref started; a pitch day from before 18 Dec goes", async () => {
     const first = await R.passToRef(person());
     expect(first.idea).toBe('');

@@ -1,6 +1,6 @@
 // ref/data/folds.js: Tags' parts folded shut for a while (Starky, 7 Dec), kept on this phone.
 import { describe, it, expect, beforeEach } from 'vitest';
-import { FOLDS_KEY, PARTS, readFolds, toggled, toggleFold, PAST_KEY, pastOpen, togglePast } from '../../../ref/data/folds.js';
+import { FOLDS_KEY, PARTS, readFolds, toggled, toggleFold, PAST_KEY, CANCELED_KEY, canceledOpen, toggleCanceled, pastOpen, togglePast } from '../../../ref/data/folds.js';
 
 beforeEach(() => localStorage.clear());
 
@@ -95,5 +95,26 @@ describe('togglePast', () => {
   });
   it('still opens when the phone won\'t keep it', () => {
     expect(togglePast({ getItem: () => null, setItem: () => { throw new Error('full'); } })).toBe(true);
+  });
+});
+
+// Canceled in Ref's Incoming (Starky, 24 Dec) starts folded shut.
+describe('canceledOpen and toggleCanceled', () => {
+  it('is shut to start, opens, then folds, and keeps each', () => {
+    expect(canceledOpen()).toBe(false);
+    expect(toggleCanceled()).toBe(true);
+    expect(canceledOpen()).toBe(true);
+    expect(localStorage.getItem(CANCELED_KEY)).toBe('1');
+    expect(toggleCanceled()).toBe(false);
+    expect(canceledOpen()).toBe(false);
+  });
+  it('leaves Past shoots alone', () => {
+    toggleCanceled();
+    expect(pastOpen()).toBe(false);
+    expect(CANCELED_KEY).toBe('ref-canceled-open');
+  });
+  it('is shut when it can\'t be read, and still opens when it can\'t be kept', () => {
+    expect(canceledOpen({ getItem: () => { throw new Error('no'); } })).toBe(false);
+    expect(toggleCanceled({ getItem: () => null, setItem: () => { throw new Error('full'); } })).toBe(true);
   });
 });
