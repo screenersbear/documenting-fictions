@@ -109,7 +109,7 @@
    page and Add a page, and the tools bar, step aside so the page and the
    panel get the room; Done sits on top of the panel, sticky as it scrolls
    so the keyboard never hides it. */
-.editor.text-mode .board-head, .editor.text-mode .board-pitch, .editor.text-mode .tools { display: none; }
+.editor.text-mode .board-head, .editor.text-mode .board-pitch, .editor.text-mode .board-off, .editor.text-mode .tools { display: none; }
 .editor .tpanel > .tp-actions:first-child { position: sticky; top: -10px; z-index: 1; padding: 0 0 6px; background: var(--paper); }
 /* New page: what it's for, as chips above the layouts (pages/board-tools.js). */
 .page-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }

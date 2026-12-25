@@ -4,44 +4,22 @@
 // it. A shoot asked for from it that The Eye hasn't made yet is called back.
 // Canceling one that came from a yes in Rounds takes the yes back there.
 import * as db from '../data/db.js';
-import { offOf, boardOff, boardOn, roundsIdOf } from '../data/shoot-off.js';
-import { clientId } from '../data/next-time.js';
+import { offOf, boardOffFlag, shootFlag } from '../data/shoot-off.js';
+import { keepOff } from '../data/off-store.js';
+import { boardShoots } from '../data/sendshoot.js';
 import { attachWaiting } from '../data/board-for.js';
 import { offSheet } from '../components/off-sheet.js';
 import { toast } from '../components/toast.js';
-import { tellRounds } from './client-slip.js';
+import { esc } from '../components/util.js';
 
 const D = () => window.DFData;
 const shootLinks = (id) => D().linksWhere({ fromApp: 'ref', fromId: id, toApp: 'the-eye', type: 'moodboard' });
 
-// Whether the board can be postponed or canceled here: on no shoot, and not canceled already.
-export async function canCallOff(board) {
-  if (!D() || !D().inSuite() || offOf(board) === 'canceled') return false;
-  return !(await shootLinks(board.id)).some((l) => l.toId);
+// Whether it's on no shoot in The Eye, and whether it can be postponed or canceled here (not canceled already).
+export async function onNoShoot(board) {
+  return !!D() && D().inSuite() && !(await shootLinks(board.id)).some((l) => l.toId);
 }
-
-// The yes it came from, as its link. Links stay on the device that made
-// them, so on another one it's found by who the board is for.
-async function yesOf(board) {
-  const c = board.client;
-  if (!c || !c.from) return null;
-  const link = await D().getLink(c.from);
-  if (link) return link;
-  const records = await D().peopleAll();
-  const id = clientId(c, records, D().findPerson);
-  return { fromApp: 'rounds', fromId: roundsIdOf(records.find((r) => r.id === id)) };
-}
-
-// Saves how the board's shoot stands ('' for on again) and tells Rounds. Gives the board as saved.
-async function keep(id, off) {
-  const board = await db.getBoard(id);
-  if (!board) return null;
-  const now = off ? boardOff(board, off, D().nowIso()) : boardOn(board);
-  await db.keepBoard(now);
-  const yes = await yesOf(board);
-  if (yes) await tellRounds({ ...yes, off: offOf(board) }, off);
-  return now;
-}
+export const canCallOff = async (board) => offOf(board) !== 'canceled' && onNoShoot(board);
 
 // POSTPONE OR CANCEL: which, then it's kept. The board as saved, or null when nothing was picked.
 export async function askBoardOff(board) {
@@ -55,13 +33,27 @@ export async function askBoardOff(board) {
   if (!pick) return null;
   const asked = (await shootLinks(board.id)).filter((l) => l.pending && l.makeShoot);
   if (asked.length) await D().dropLinks(asked.map((l) => l.id));
-  const now = await keep(board.id, pick);
+  const now = await keepOff(board.id, pick);
   toast(pick === 'canceled' ? 'Shoot canceled' : 'Shoot postponed');
   return now;
 }
 
-// The shoot's back on: the board as it was, and onto their shoot if they have one coming.
+// The shoot's back on: the board as it was, and onto their shoot if they have
+// one coming. Gives the board as it is now.
 export async function putBoardBackOn(id) {
-  await keep(id, '');
+  await keepOff(id, '');
   await attachWaiting().catch(console.error);
+  return db.getBoard(id);
+}
+
+// The button's words for a board whose shoot is off.
+export const backOnWords = (board) => (offOf(board) === 'canceled' ? 'Bring back' : 'Back on');
+
+// The open board says it too, under its name: its own shoot, or the ones in
+// The Eye that are postponed or canceled there.
+export async function showBoardOff(box, board) {
+  const shoots = (await boardShoots().catch(() => ({})))[board.id] || [];
+  const flags = shoots.length ? shoots.filter((s) => s.off).map(shootFlag) : [boardOffFlag(board)].filter(Boolean);
+  box.innerHTML = flags.map((f) => `<span class="flag flag-off">${esc(f)}</span>`).join('');
+  box.hidden = !flags.length;
 }

@@ -320,7 +320,8 @@ button. Used for a shoot's page, a guide, a board.
   the same fold, shut to start, with BRING BACK. A shoot marked in The Eye shows on its mood board's flag, in crimson: CANCELED: ANA or
   POSTPONED: ANA in place of FOR ANA; an idea's card says SHOOT CANCELED. The board stays where it is.
   A board on no shoot yet has POSTPONE OR CANCEL in its ... menu and in the open board's More (25 Dec): the same crimson flag, SHOOT
-  CANCELED or SHOOT POSTPONED, with BRING BACK or BACK ON under it in place of START A SHOOT FOR THEM.
+  CANCELED or SHOOT POSTPONED, with BRING BACK or BACK ON under it in place of START A SHOOT FOR THEM. The open board shows the flag under
+  its name, and has BRING BACK or BACK ON in More.
 - **The Eye's Shoots groups (Starky, 23 Dec):** every group (by status, shoot date or category) folds shut with a tap on its
   heading, the same fold as Tags, all open to start, kept per device. By status, the Delivered group's heading reads DELIVERED BUT
   MISSING REFLECTIONS; the status itself is still Delivered everywhere else.

@@ -23,7 +23,8 @@ import { boardClient } from './client-board.js';
 import { pastBoardIds } from './past-boards.js';
 import { eyeShoots } from './eye-shoots.js';
 import { stillComing, comingWords } from './still-coming.js';
-import { offOf, boardOn, shootOff } from './shoot-off.js';
+import { shootOff } from './shoot-off.js';
+import { keepOff } from './off-store.js';
 
 const D = window.DFData;
 const LONG_EDGE = 1600;      // each page picture, on its longer side
@@ -191,8 +192,7 @@ export async function sendTo(board, key) {
     client: boardClient(board),
   };
   const saved = await D.saveLink(link, drawn.pictures);
-  const now = await db.getBoard(board.id);
-  if (offOf(now)) await db.keepBoard(boardOn(now));
+  await keepOff(board.id, '');
   return saved;
 }
 

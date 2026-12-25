@@ -121,6 +121,7 @@ test.describe('Ref: a shoot that falls through', () => {
     await pick('Postpone or cancel');
     await pick('Canceled');
     await expect(page.locator('.toast')).toHaveText('Shoot canceled');
+    await expect(page.locator('.board-off .flag')).toHaveText('Shoot canceled');
     expect(await asks(page)).toEqual([{ do: 'shoot-off', personId: 'p1' }]);
     expect(await page.evaluate(async () => (await window.DFData.linksWhere({ fromApp: 'ref', toApp: 'the-eye' })).length)).toBe(0);
     await page.goto('/ref/#/boards');
@@ -135,6 +136,46 @@ test.describe('Ref: a shoot that falls through', () => {
     await card.locator('[data-on]').click();
     await expect(card.locator('.flag')).toHaveText(['@dana']);
     expect((await asks(page)).at(-1)).toEqual({ do: 'shoot-on', personId: 'p1', day: '2026-12-07' });
+    expect(problems).toEqual([]);
+    await ctx.close();
+  });
+
+  test('a canceled board can be brought back while open; sent to a shoot it is on again, and Rounds hears', async ({ browser }, testInfo) => {
+    const { ctx, page, problems } = await freshPage(browser, testInfo, '/ref/#/boards', { returning: true });
+    await page.evaluate(async () => {
+      localStorage.setItem('dailies_state_v1', JSON.stringify({ projects: [], journalEntries: [], shoots: [{ id: 's1', title: 'Winter portraits', status: 'planning', category: 'portfolio_building', references: [], frameworkTags: [], talents: [], teamMembers: [], shotList: [], lightingSetups: [], archived: false }] }));
+      const yes = await window.DFData.saveLink({ fromApp: 'rounds', fromId: 'p1', toApp: 'ref', toId: 'b1', type: 'new-client', name: 'Dana Ortiz', handle: 'dana', said: '2026-12-07', openedAt: 'x' });
+      const at = '2026-12-01T10:00:00.000Z';
+      const b = { id: 'b1', name: 'Dana Ortiz', off: 'canceled', offAt: at, shape: 'letter-portrait', style: 'four', createdAt: at, updatedAt: at, client: { name: 'Dana Ortiz', handle: 'dana', from: yes.id, waiting: true }, pages: [{ id: 'p1', template: 'lp-text', title: 'Dana', text: '', images: [] }] };
+      await new Promise((ok) => { const r = indexedDB.open('ref-notebook'); r.onsuccess = () => { const t = r.result.transaction('boards', 'readwrite'); t.objectStore('boards').put(b); t.oncomplete = () => { r.result.close(); ok(); }; }; });
+    });
+    await page.goto('/ref/#/board/b1');
+    const choice = (name) => page.locator('.sheet-overlay .sheet .choice', { hasText: name });
+    const pick = async (name) => { await expect(choice(name)).toBeVisible(); await tapReady(page); await choice(name).click(); };
+    const flag = page.locator('.board-off .flag');
+    const on = { do: 'shoot-on', personId: 'p1', day: '2026-12-07' };
+    await expect(flag).toHaveText('Shoot canceled');
+    await page.locator('.tools [data-t="more"]').click();
+    await pick('Bring back');
+    await expect(flag).toHaveCount(0);
+    expect(await asks(page)).toEqual([on]);
+    await page.locator('.tools [data-t="more"]').click();
+    await pick('Postpone or cancel');
+    await pick('Canceled');
+    await expect(flag).toHaveText('Shoot canceled');
+
+    await page.goto('/ref/#/boards');
+    await page.locator('.board-card [data-more]').click();
+    await pick('Send to shoot');
+    const sheet = page.locator('.sheet-overlay .sheet');
+    await tapReady(page);
+    await sheet.getByRole('radio', { name: /Winter portraits/ }).click();
+    await sheet.getByRole('button', { name: /^Send/ }).click();
+    await expect(sheet.locator('.sheet-message')).toContainText('Winter portraits');
+    await tapReady(page);
+    await sheet.locator('[data-done]').click();
+    await expect(page.locator('.board-card .flag')).toHaveText('For Winter portraits');
+    expect(await asks(page)).toEqual([on, { do: 'shoot-off', personId: 'p1' }, on]);
     expect(problems).toEqual([]);
     await ctx.close();
   });

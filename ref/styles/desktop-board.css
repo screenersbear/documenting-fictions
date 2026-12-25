@@ -41,6 +41,9 @@
   .editor .tools .tool { flex: none; width: 60px; height: 48px; }
   .editor .stage { grid-column: 2 / -1; grid-row: 3; margin: 12px 48px 28px; }
   /* Editing words: the name row and the tools step aside as on the phone, the page keeps its place. */
+  /* A shoot postponed or canceled: its flag under the board's name, the page starting below it. */
+  .editor .board-off:not([hidden]) { grid-column: 2 / -1; grid-row: 3; align-self: start; margin: 0 0 0 48px; }
+  .editor .board-off:not([hidden]) ~ .stage { margin-top: 32px; }
   .editor.text-mode .board-head, .editor.text-mode .tools { display: flex; visibility: hidden; }
 
   /* An empty box points at the tray where it is now. */
