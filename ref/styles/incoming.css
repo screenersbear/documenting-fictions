@@ -4,9 +4,11 @@
    one line under it (DESIGN.md 7), as Layouts' Incoming. */
 .in-ask { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 0; border-bottom: 1px solid #E1E1DC; }
 .in-ask-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.in-ask-name { font: 500 17px/22px var(--ui); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.in-ask-name { font: 500 17px/22px var(--ui); color: var(--text); overflow-wrap: anywhere; }
 .in-ask-meta { font: 400 15px/20px var(--ui); color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .in-ask-start { flex: none; min-height: 44px; padding: 0 8px; margin-right: -8px; font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--band-on-paper, var(--ink)); }
+.in-ask-more { flex: none; width: 44px; height: 44px; margin: 0 -10px 0 -10px; color: var(--text); }
+.in-ask-more svg { width: 22px; height: 22px; }
 .in-empty { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 48px 24px 0; text-align: center; }
 .in-empty-mark { --mk-1: var(--text); --mk-2: var(--band); width: 96px; height: 96px; }
 .in-empty p { margin: 0; max-width: 300px; font: 400 17px/24px var(--ui); color: var(--dim); }

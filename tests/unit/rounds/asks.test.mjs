@@ -5,6 +5,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { loadDFData } from '../shared/_env.mjs';
 import { askResult } from '../../../rounds/data/asks.js';
+import { answerYes, answerNotNow } from '../../../rounds/data/shoot-yes.js';
 import { markDone } from '../../../rounds/data/person.js';
 
 const T = '2026-11-15';
@@ -110,6 +111,23 @@ describe('askResult', () => {
     expect(askResult({ do: 'add', name: 'Noor' }, [], [], T, ids(), 1)).toEqual(none);
     expect(askResult({ do: 'add', personId: 'p', name: 'Noor' }, [person('p')], [], T, ids(), 1)).toEqual(none);
     expect(askResult({ do: 'add', personId: 'n', name: 7 }, [], [], T, ids(), 1)).toEqual(none);
+  });
+  it("shoot-off: a yes whose shoot is canceled in Ref is taken back; shoot-on gives it back, on its day", () => {
+    const p = person('p');
+    const yes = answerYes(p, '2026-11-10');
+    const off = askResult({ do: 'shoot-off', personId: 'p' }, [yes], [], T, ids(), 1);
+    expect(off).toEqual({ ...none, person: answerNotNow(yes, T) });
+    expect(off.person.next).toEqual(p.next);
+    const on = askResult({ do: 'shoot-on', personId: 'p', day: '2026-11-10' }, [off.person], [], T, ids(), 1);
+    expect(on.person.pitch).toMatchObject({ answer: 'yes', on: '2026-11-10' });
+    expect(on.person.next).toMatchObject({ kind: 'yes', due: T });
+  });
+  it('shoot-off and shoot-on: nothing when it is so already, or for no such person', () => {
+    const yes = answerYes(person('p'), T);
+    expect(askResult({ do: 'shoot-off', personId: 'p' }, [person('p')], [], T, ids(), 1)).toEqual(none);
+    expect(askResult({ do: 'shoot-on', personId: 'p', day: T }, [yes], [], T, ids(), 1)).toEqual(none);
+    expect(askResult({ do: 'shoot-off', personId: 'x' }, [yes], [], T, ids(), 1)).toEqual(none);
+    expect(askResult({ do: 'shoot-on', personId: 'p' }, [person('p', { letGo: true })], [], T, ids(), 1)).toEqual(none);
   });
   it('anything else, or no ask at all: nothing', () => {
     const none = { person: null, put: null, drop: '' };

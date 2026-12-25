@@ -36,13 +36,15 @@ async function photoOf(person) {
   return { type: b.type || 'image/jpeg', bytes: await b.arrayBuffer() };
 }
 
-// A yes: the link made (or brought up to date), with their photo.
+// A yes: the link made (or brought up to date), with their photo. One Ref
+// had as postponed or canceled is on again (ref/data/shoot-off.js).
 export async function passToRef(person) {
   if (!ready() || !C().connectOn('clients')) return null;
   const had = await refLinkFor(person);
   const photo = await photoOf(person).catch(() => null);
   const idea = ideaFor(await getDream(), person);
-  const { pitched, ...rest } = had || {};
+  const { pitched, off, offAt, ...rest } = had || {};
+  if (off) delete rest.tuckedAt; // a slip in Incoming again
   const link = { ...rest, fromApp: 'rounds', fromId: person.id, toApp: 'ref', toId: (had && had.toId) || '', type: 'new-client', said: yesKey(person), ...clientFor(person, idea) };
   return D().saveLink(link, photo ? { cover: photo } : undefined);
 }
