@@ -168,6 +168,10 @@ describe('waits', () => {
     expect(waits(board({ from: 'l1' }), { linked: true, shot: false })).toBe(false);
     expect(waits(board({ from: 'l1' }), { linked: false, shot: true })).toBe(false);
   });
+  it('is not one whose shoot was canceled; a postponed one still waits', () => {
+    expect(waits({ ...board({ waiting: true }), off: 'canceled' }, free)).toBe(false);
+    expect(waits({ ...board({ waiting: true }), off: 'postponed' }, free)).toBe(true);
+  });
   it('is never one of your own, or one with no pages', () => {
     expect(waits(board(null), free)).toBe(false);
     expect(waits(board({ name: 'June' }), free)).toBe(false);

@@ -90,6 +90,55 @@ test.describe('Ref: a shoot that falls through', () => {
     await ctx.close();
   });
 
+  test('a board on no shoot yet can be postponed or canceled, from its menu or open, and brought back', async ({ browser }, testInfo) => {
+    const { ctx, page, problems } = await freshPage(browser, testInfo, '/ref/#/boards', { returning: true });
+    await page.evaluate(async () => {
+      const yes = await window.DFData.saveLink({ fromApp: 'rounds', fromId: 'p1', toApp: 'ref', toId: 'b1', type: 'new-client', name: 'Dana Ortiz', handle: 'dana', said: '2026-12-07', openedAt: 'x' });
+      const at = '2026-12-01T10:00:00.000Z';
+      const b = { id: 'b1', name: 'Dana Ortiz', shape: 'letter-portrait', style: 'four', createdAt: at, updatedAt: at, client: { name: 'Dana Ortiz', handle: 'dana', from: yes.id, waiting: true }, pages: [{ id: 'p1', template: 'lp-text', title: 'Dana', text: '', images: [] }] };
+      await new Promise((ok) => { const r = indexedDB.open('ref-notebook'); r.onsuccess = () => { const t = r.result.transaction('boards', 'readwrite'); t.objectStore('boards').put(b); t.oncomplete = () => { r.result.close(); ok(); }; }; });
+    });
+    await page.reload();
+    const card = page.locator('.board-card');
+    const choice = (name) => page.locator('.sheet-overlay .sheet .choice', { hasText: name });
+    const pick = async (name) => { await expect(choice(name)).toBeVisible(); await tapReady(page); await choice(name).click(); };
+    await expect(card.locator('[data-start]')).toBeVisible();
+    await card.locator('[data-more]').click();
+    await pick('Postpone or cancel');
+    await pick('Postponed');
+    await expect(card.locator('.flag')).toHaveText(['Shoot postponed', '@dana']);
+    await expect(card.locator('[data-start]')).toHaveCount(0);
+    expect(await asks(page)).toEqual([]);
+    await card.locator('[data-on]').click();
+    await expect(card.locator('.flag')).toHaveText(['@dana']);
+    await expect(card.locator('[data-start]')).toBeVisible();
+
+    // A shoot asked for from it is called back; from the open board this time.
+    await card.locator('[data-start]').click();
+    await expect(card.locator('.flag')).toHaveText('Shoot waiting in The Eye');
+    await card.locator('.card-words').click();
+    await page.locator('.tools [data-t="more"]').click();
+    await pick('Postpone or cancel');
+    await pick('Canceled');
+    await expect(page.locator('.toast')).toHaveText('Shoot canceled');
+    expect(await asks(page)).toEqual([{ do: 'shoot-off', personId: 'p1' }]);
+    expect(await page.evaluate(async () => (await window.DFData.linksWhere({ fromApp: 'ref', toApp: 'the-eye' })).length)).toBe(0);
+    await page.goto('/ref/#/boards');
+    await expect(card.locator('.flag')).toHaveText(['Shoot canceled', '@dana']);
+    await page.reload();
+    await card.locator('[data-more]').click();
+    await expect(page.locator('.sheet .choice-label').filter({ hasText: 'Rename' })).toBeVisible();
+    await expect(choice('Postpone or cancel')).toHaveCount(0);
+    await tapReady(page);
+    await page.keyboard.press('Escape');
+    await page.reload();
+    await card.locator('[data-on]').click();
+    await expect(card.locator('.flag')).toHaveText(['@dana']);
+    expect((await asks(page)).at(-1)).toEqual({ do: 'shoot-on', personId: 'p1', day: '2026-12-07' });
+    expect(problems).toEqual([]);
+    await ctx.close();
+  });
+
   test('Rounds takes back the yes of a canceled shoot, and gives it back when it is on again', async ({ browser }, testInfo) => {
     const { ctx, page, problems } = await freshPage(browser, testInfo, '/rounds/', { returning: true });
     const yes = { id: 'p1', name: 'Dana Ortiz', group: 'regular', groups: ['regular'], groupPicked: true, added: '2026-12-01', letGo: false, shoots: [], lastMove: '', instagram: '', note: '', next: { kind: 'yes', due: '2026-12-07', step: 0 },

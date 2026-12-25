@@ -57,6 +57,9 @@ describe('boardCopy', () => {
   it('has the same pages and look, as a new board for nobody yet', () => {
     expect(boardCopy(board, ['Red'])).toEqual({ name: 'Red copy', shape: 'wide-16x9', style: 'four', pages: board.pages });
   });
+  it('is not canceled or postponed, whatever the original was', () => {
+    expect(boardCopy({ ...board, off: 'canceled', offAt: 'x' }, ['Red'])).toEqual(boardCopy(board, ['Red']));
+  });
   it('shares nothing with the original, so changing it leaves that alone', () => {
     const copy = boardCopy(board, []);
     copy.pages[0].images[0].id = 'other';

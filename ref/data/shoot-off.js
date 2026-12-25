@@ -1,7 +1,9 @@
-// A shoot that's postponed or canceled (Starky, 24 Dec). Two places:
+// A shoot that's postponed or canceled (Starky, 24 Dec). Three places:
 //   Incoming: a yes from Rounds whose shoot fell through before its board was
 //     started. You say so in Ref, and it's kept on the link (off, offAt).
 //     Postponed ones wait under their own heading, canceled ones at the foot.
+//   A mood board on no shoot in The Eye yet (25 Dec): said on the board, and
+//     kept on it (off, offAt), so it syncs. The board stays, marked.
 //   Mood boards and Ideas: a shoot marked so in The Eye. Ref only reads its
 //     status and says it on the board's or the idea's flag.
 // Only lists and words (unit tested: tests/unit/ref/shoot-off.test.mjs).
@@ -42,6 +44,25 @@ export function askFor(link, off) {
   if (!link || !link.fromId || link.fromApp !== 'rounds') return null;
   if (off === 'canceled') return { do: 'shoot-off', personId: link.fromId };
   return offOf(link) === 'canceled' ? { do: 'shoot-on', personId: link.fromId, day: String(link.said || '').slice(0, 10) } : null;
+}
+
+// ---------- A mood board on no shoot yet ----------
+// The board, its shoot called off at a time.
+export const boardOff = (board, off, now) => ({ ...board, off, offAt: now });
+
+// The board, its shoot on: as it was.
+export function boardOn(board) {
+  const { off, offAt, ...rest } = board;
+  return rest;
+}
+
+// Its flag: "Shoot postponed", "Shoot canceled", or '' for one that's on.
+export const boardOffFlag = (board) => (offOf(board) ? `Shoot ${offOf(board)}` : '');
+
+// Someone's id in Rounds, from the one list of people (shared/data/people.js), or ''.
+export function roundsIdOf(record) {
+  const sig = ((record && record.sigs) || []).find((s) => String(s).startsWith('rounds:'));
+  return sig ? sig.slice('rounds:'.length) : '';
 }
 
 // ---------- A shoot in The Eye ----------

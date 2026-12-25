@@ -40,6 +40,6 @@ export function copyName(name, taken) {
 // A fresh board with the same pages, for a new shoot: a board of its own
 // (no id or days yet), and not for the person the last one was for.
 export function boardCopy(board, taken) {
-  const { id, createdAt, updatedAt, client, fromPdf, ...rest } = board;
+  const { id, createdAt, updatedAt, client, fromPdf, off, offAt, ...rest } = board;
   return { ...JSON.parse(JSON.stringify(rest)), name: copyName(board.name, taken) };
 }

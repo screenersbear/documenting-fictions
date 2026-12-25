@@ -23,7 +23,7 @@ import { boardClient } from './client-board.js';
 import { pastBoardIds } from './past-boards.js';
 import { eyeShoots } from './eye-shoots.js';
 import { stillComing, comingWords } from './still-coming.js';
-import { shootOff } from './shoot-off.js';
+import { offOf, boardOn, shootOff } from './shoot-off.js';
 
 const D = window.DFData;
 const LONG_EDGE = 1600;      // each page picture, on its longer side
@@ -172,7 +172,7 @@ export async function sendToShoot(board) {
 }
 
 // The board drawn and put on a shoot (key: the shoot's id, or '+new' for
-// a shoot The Eye makes from it). The link saved, or null if it couldn't be.
+// a shoot The Eye makes from it); one postponed or canceled is on again. The link saved, or null if it couldn't be.
 export async function sendTo(board, key) {
   if (!(await goAheadWith(board))) return null;
   let drawn;
@@ -190,7 +190,10 @@ export async function sendTo(board, key) {
     drawnAt: D.nowIso(), drawnOf: boardKey(board), frozenAt: null, importedAt: null, pending: key === '+new',
     client: boardClient(board),
   };
-  return D.saveLink(link, drawn.pictures);
+  const saved = await D.saveLink(link, drawn.pictures);
+  const now = await db.getBoard(board.id);
+  if (offOf(now)) await db.keepBoard(boardOn(now));
+  return saved;
 }
 
 // ---------- FROM REF, from a shoot in The Eye ----------
