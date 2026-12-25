@@ -3,6 +3,7 @@
 // moves or covers a photo already in a box. A layout with no photos in its
 // boxes yet is laid out from the start; any other gets new pages after its
 // last one, and its own pages stay exactly as they were.
+import { isEmpty } from './sync-shape.js';
 import { MAX_SLIDES, pageWord } from './formats.js';
 import { isTall, planBeats, framesFor, autoLayout } from './auto-layout.js';
 
@@ -12,8 +13,8 @@ export function trayIds(p) {
   return [...new Set((p && p.photoIds) || [])].filter((id) => id && !used.has(id));
 }
 
-// Whether no box has a photo in it yet.
-export const nothingPlaced = (p) => !((p && p.frames) || []).some((f) => f && f.photoId);
+// Whether no box has a photo in it yet, or one on its way.
+export const nothingPlaced = (p) => !((p && p.frames) || []).some((f) => f && !isEmpty(f));
 
 // The layout with its tray laid out: { project, placed, left }. placed:
 // how many photos went into boxes; left: the ids still in the tray (more

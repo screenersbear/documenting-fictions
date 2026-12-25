@@ -8,7 +8,7 @@ window.EyeParts.addJournalEntryPdf = function addJournalEntryPdf(ed) {
   // journal entry is just title/date/tags/body/photos, one flat page.
   async function buildJournalEntryPdf(entry) {
     const { jsPDF } = await ed.loadLib('lib/jspdf.umd.min.js', 'jspdf');
-    const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+    const doc = ed.plainLetters(new jsPDF({ unit: 'pt', format: 'letter' }));
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 44;

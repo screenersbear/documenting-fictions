@@ -4,6 +4,7 @@ import { MAX_SLIDES, pageWord } from '../data/formats.js';
 import { newFrame, defaultCrop } from '../data/templates.js';
 import { anchorSlide, insertSlide } from '../data/slides.js';
 import { slideBox } from '../data/slide-layouts.js';
+import { isEmpty } from '../data/sync-shape.js';
 import { askToPersist, getProject, saveProject } from '../data/db.js';
 import { importFiles } from '../data/photos.js';
 import { addedWords, failedWords } from '../data/photo-words.js';
@@ -128,7 +129,7 @@ export function addPhotosInOut(ed) {
     if (f.photoId) return [f.id];
     const k = anchorSlide(f, ed.p.slides);
     const rest = ed.p.frames
-      .filter((o) => o !== f && !o.photoId && anchorSlide(o, ed.p.slides) === k)
+      .filter((o) => o !== f && isEmpty(o) && anchorSlide(o, ed.p.slides) === k)
       .sort((a, b) => a.y - b.y || a.x - b.x);
     return [f.id, ...rest.map((o) => o.id)];
   }

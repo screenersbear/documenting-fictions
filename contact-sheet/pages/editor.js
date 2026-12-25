@@ -54,9 +54,8 @@ export async function mountEditor(view, id) {
   p.photoIds = (p.photoIds || []).filter((x) => photos[x]);
   // A photo whose picture is still coming from another device shows empty
   // here but is saved in its frame (data/sync-shape.js).
-  ed.held = holdMissing(p.frames, (pid) => !!photos[pid]);
+  const coming = holdMissing(p.frames, (pid) => !!photos[pid]);
   p.frames.forEach((f) => { if (!f.crop) f.crop = defaultCrop(); });
-  const coming = Object.keys(ed.held).length;
   if (coming) toast(`${coming} photo${coming === 1 ? ' is' : 's are'} still coming from your other device.`, { ms: 6000 });
   // Photos taken out of the tray last time are gone for good now.
   const keep = new Set([...p.photoIds, ...p.frames.map((f) => f.photoId).filter(Boolean)]);
@@ -123,12 +122,7 @@ export async function mountEditor(view, id) {
   ed.hist = [snapshot()];
   ed.hi = 0;
 
-  const saveSoon = debounce(() => ed.gone || saveHeld().then((r) => (p.updatedAt = r.updatedAt)).catch(() => toast('Could not save. Is your storage full?')), 400); ed.saveSoon = saveSoon;
-  function saveHeld() {
-    const r = withHeld(p, ed.held);
-    ed.held = r.held;
-    return saveProject(r.project);
-  }
+  const saveSoon = debounce(() => ed.gone || saveProject(withHeld(p)).then((r) => (p.updatedAt = r.updatedAt)).catch(() => toast('Could not save. Is your storage full?')), 400); ed.saveSoon = saveSoon;
   const thumbSoon = debounce(makeThumb, 1500); ed.thumbSoon = thumbSoon;
   function commit() {
     const s = snapshot();

@@ -60,6 +60,7 @@ export function addGestures(ed) {
     a.crop = { ...defaultCrop(), rot: pb ? rb : 0 };
     b.photoId = pa;
     b.crop = { ...defaultCrop(), rot: ra };
+    if (b.coming != null) { a.coming = b.coming; delete b.coming; } // one still on its way swaps places too
     ed.sel = b.id;
     ed.photoMode = false;
     ed.render();

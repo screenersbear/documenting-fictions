@@ -19,6 +19,7 @@ async function pdfOf(browser, testInfo, shoot, photos, boards) {
       state: { frameworks: [] }, CATEGORY_LABELS: {}, STATUS_LABELS: {}, TEAM_ROLE_OPTIONS: [], SOCIAL_PLATFORM_OPTIONS: [],
       hasText: (v) => typeof v === 'string' && v.trim() !== '', prettyDate: (d) => d, prettyTime: (t) => t, formatDateDots: (d) => d,
       primaryTalentName: () => '', isOriginalPlanDate: () => false, formatLocationDisplayNoCountry: () => '', videoDeliverableFields: () => [],
+      showToast: () => {},
       storyBoxLabel: (c, k) => k, moodboardTerm: () => 'Mood board', isVideoCategory: () => false,
       projectPhotoKey: (id) => `${id}__cover`, finalImagesKey: (id) => `${id}__final`, talentPhotoKey: (id, t) => `${id}__talent_${t}`,
       photoFromEntries: (e) => (e[0] ? e[0].src : null),
@@ -41,7 +42,7 @@ async function pdfOf(browser, testInfo, shoot, photos, boards) {
       linkPictures: async (id) => { const b = boards.find((x) => x.name === id); return b.gone ? null : { cover: { bytes }, pages: Array.from({ length: b.pages }, () => ({ bytes, type: 'image/png' })) }; },
       pictureUrl: window.DFData.pictureUrl,
     };
-    for (const part of ['addPdfHelpers', 'addPdfArchiveImages', 'addPdfArchivePdf', 'addBoardCompare']) EyeParts[part](ed);
+    for (const part of ['addPdfLetters', 'addPdfHelpers', 'addPdfArchiveImages', 'addPdfArchivePdf', 'addBoardCompare']) EyeParts[part](ed);
     try { await ed.buildArchivePdf([shoot]); } catch (e) { return { error: e.message }; }
     return { wrote, text: wrote.map((w) => w.words).join('\n'), pictures: pictures - 1 }; // less the logo
   }, { PIC, shoot, photos, boards });
@@ -60,6 +61,11 @@ test('the archive PDF has the answers, the Ref boards, the captions and the name
   expect(text).toMatch(/Mood board:\nWindow light/);
   expect(text).toMatch(/Final images:\nThe one/);
   expect(pictures).toBe(1 + 2 + 1 + 1 + 2);
+});
+
+test("names with letters the PDF's typeface lacks are written plain, not as nonsense", async ({ browser }, testInfo) => {
+  const { text } = await pdfOf(browser, testInfo, { ...SHOOT, talents: [{ id: 't', name: 'Łukasz Yıldız' }] }, { s__talent_t: [''] });
+  expect(text).toMatch(/Talent photos:\nLukasz Yildiz/);
 });
 
 test('a board that cannot be read stops the PDF, so nothing is offered for deletion', async ({ browser }, testInfo) => {

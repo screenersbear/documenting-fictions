@@ -4,6 +4,7 @@ import { newFrame, defaultCrop } from '../data/templates.js';
 import { clampedCrop, rotatedCrop } from '../components/placement.js';
 import { anchorSlide, removeSlide } from '../data/slides.js';
 import { slideBox } from '../data/slide-layouts.js';
+import { isEmpty } from '../data/sync-shape.js';
 import { choiceSheet } from '../components/dialogs.js';
 import { clamp } from '../components/util.js';
 
@@ -28,6 +29,7 @@ export function addFrameActions(ed) {
   }
 
   function putPhoto(f, pid) {
+    delete f.coming;
     f.photoId = pid;
     f.crop = defaultCrop();
     if (!ed.p.photoIds.includes(pid)) ed.p.photoIds.push(pid);
@@ -36,7 +38,7 @@ export function addFrameActions(ed) {
   // Empty frames in reading order: slide by slide, top to bottom.
   function emptyFrames() {
     return ed.p.frames
-      .filter((f) => !f.photoId)
+      .filter(isEmpty)
       .sort((a, b) => anchorSlide(a, ed.p.slides) - anchorSlide(b, ed.p.slides) || a.y - b.y || a.x - b.x);
   }
 

@@ -4,6 +4,19 @@
   const parts = window.DFDataParts;
   const { ask, finish, open, ZIP, MANIFEST, CHUNK, BATCH, PART_NAME, dbNames, readZip } = parts;
 
+  // The hand-overs between notebooks (df-links) hold The Eye's boards from
+  // Ref and what's waiting for the others. With only The Eye put back, just
+  // its boards are swapped (24 Dec). Which rows are left alone, here and in the
+  // backup, by key (a link's pictures have its key); null for every other one.
+  async function leftAlone(db, part, b, boardsOnly) {
+    if (!boardsOnly || db.name !== 'df-links' || !db.objectStoreNames.contains('links')) return null;
+    const boards = new Set();
+    const note = (l) => { if (l && l.toApp === 'the-eye' && l.type === 'moodboard') boards.add(keyText(l.id)); };
+    for (const [, v] of (part.stores.links || {}).rows || []) note(await unzipValue(v, b.zip, { n: 0 }));
+    (await ask(db.transaction('links').objectStore('links').getAll())).forEach(note);
+    return (key) => !boards.has(keyText(key));
+  }
+
   // A backup opened (its one zip, or all the files it was saved as), and
   // checked before anything is changed: what kind it is, and every file it
   // names there.
@@ -87,7 +100,7 @@
   // time over what's there; once they're all in, whatever the backup doesn't
   // have is taken out. A database this device doesn't have yet is made as
   // the backup says it was.
-  async function unzipDb(b, dbName, onRow) {
+  async function unzipDb(b, dbName, onRow, boardsOnly) {
     const part = b.manifest.databases[dbName];
     const have = await dbNames();
     const fresh = have ? !have.has(dbName) : false;
@@ -101,6 +114,7 @@
     } : null);
     try {
       const names = Object.keys(part.stores).filter((n) => db.objectStoreNames.contains(n));
+      const leave = await leftAlone(db, part, b, boardsOnly);
       const keep = {};
       for (const n of names) {
         keep[n] = new Set();
@@ -122,6 +136,7 @@
         };
         for (const [pk, pv] of part.stores[n].rows || []) {
           const k = await unzipValue(pk, b.zip, sizes);
+          if (leave && leave(k)) { onRow(); continue; }
           const v = await unzipValue(pv, b.zip, sizes);
           batch.push([k, v]);
           if (sizes.n >= BATCH || batch.length >= 40) await write();
@@ -131,7 +146,7 @@
       }
       for (const n of names) {
         const keys = await ask(db.transaction(n).objectStore(n).getAllKeys());
-        const gone = keys.filter((k) => !keep[n].has(keyText(k)));
+        const gone = keys.filter((k) => !keep[n].has(keyText(k)) && !(leave && leave(k)));
         if (!gone.length) continue;
         const tx = db.transaction(n, 'readwrite');
         gone.forEach((k) => tx.objectStore(n).delete(k));
@@ -148,8 +163,9 @@
   // with { manifest, extra, counts, local(key) }, local(key) the text kept
   // for that localStorage key, or null. check(local), when given, runs
   // before anything is changed and throws if the file won't do. If it stops
-  // partway, restoring again finishes it.
-  async function restoreZip(file, { databases = [], kind, check, onProgress = () => {} } = {}) {
+  // partway, restoring again finishes it. boardsOnly: of the hand-overs
+  // between notebooks, only The Eye's boards.
+  async function restoreZip(file, { databases = [], kind, check, boardsOnly = false, onProgress = () => {} } = {}) {
     const b = await openBackupZip(file);
     if (kind && b.manifest.kind !== kind) throw new Error(kind === 'suite' ? "That file isn't a backup of all four. A single notebook's backup goes back in from that notebook's options." : 'That file is a backup of a different notebook.');
     const want = databases.filter((n) => b.manifest.databases[n]);
@@ -165,7 +181,7 @@
     const counts = {};
     try {
       await parts.startAfresh(want); // so sync never takes what the backup doesn't have as deleted
-      for (const n of want) counts[n] = await unzipDb(b, n, () => onProgress(++did / total));
+      for (const n of want) counts[n] = await unzipDb(b, n, () => onProgress(++did / total), boardsOnly);
       await parts.startAfresh(want);
     } catch (err) {
       console.error(err);

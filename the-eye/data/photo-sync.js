@@ -28,11 +28,16 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
   }
 
   // Called for every write to the photo database (data/image-store.js);
-  // null: everything changed.
+  // null: everything changed. Each note is its own, so a turn takes off only
+  // the ones it read: a photo added while it was reading keeps its note
+  // (24 Dec: it was missed, then lost).
+  let notes = 0;
   function noteImageSync(key) {
     const d = loadDirty();
-    if (key === null) d.all = true;
-    else if (ed.syncableKey(key)) d.keys[key] = 1;
+    notes += 1;
+    const note = `${Date.now()}-${notes}`;
+    if (key === null) d.all = note;
+    else if (ed.syncableKey(key)) d.keys[key] = note;
     else return;
     saveDirty(d);
   }
@@ -74,8 +79,8 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
     if (joined) await P().setMeta(WAITING, waiting);
     await P().setMeta(INDEX, index);
     const after = loadDirty();
-    for (const k of todo) delete after.keys[k];
-    after.all = after.all && !d.all;
+    for (const k of todo) if (after.keys[k] === d.keys[k]) delete after.keys[k];
+    if (after.all === d.all) after.all = false;
     saveDirty(after);
   }
 
@@ -131,7 +136,9 @@ window.EyeParts.addPhotoSync = function addPhotoSync(ed) {
     read: async () => ({ images: ed.imageRecords(index, await P().getMeta(WAITING, {})) }),
     fresh: () => !Object.keys(index).length,
     // A row changed on both devices: photo by photo (a cover or a talent's
-    // photo is one photo, so the newest takes its place).
+    // photo is one photo, so the newest takes its place). Joining too, after
+    // a restore: the photos put back stay beside the synced ones (24 Dec).
+    joinFirst: true,
     join: (store, key, field, b, mine, theirs) => (field === 'items' && !ed.onePhotoKey(key) ? ed.joinItems(b, mine, theirs, P().same) : undefined),
     apply: async (data) => {
       const waiting = (await P().getMeta(WAITING, {})) || {};

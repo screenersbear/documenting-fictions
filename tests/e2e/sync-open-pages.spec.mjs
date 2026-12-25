@@ -89,3 +89,31 @@ test('Ref: a board open on screen shows a change made on the other device, and a
   expect(problems).toEqual([]);
   await ctx.close();
 });
+
+test("Layouts: the contents page doesn't shut an open sheet when something comes in, and shows it after", async ({ browser }, testInfo) => {
+  test.setTimeout(120000);
+  const { ctx, page, problems, gh } = await start(browser, testInfo, '/contact-sheet/#/contents');
+  await page.locator('.list-head .list-act', { hasText: 'New layout' }).click();
+  await expect(page.locator('.sheet-guide')).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.locator('.size-card[aria-label="Feed post 3:4"]').click();
+  await page.locator('[data-next]').click();
+  await page.locator('[data-next]').click();
+  await page.locator('[data-skip-title]').click(); // Title: none
+  await page.locator('[data-later]').click();
+  await expect(page).toHaveURL(/#\/edit\//);
+  await page.goto('/contact-sheet/#/contents');
+  await withKey(page, problems);
+  const file = 'layouts/layouts.json';
+  await expect.poll(() => !!gh.json(file)?.data?.projects?.[0], { timeout: 20000 }).toBe(true);
+  await page.locator('.list-head .list-act', { hasText: 'New layout' }).click();
+  await expect(page.locator('.sheet-overlay')).toBeVisible();
+  change(gh, file, 'projects', () => ({ name: 'Named on the Mac' }));
+  await page.waitForTimeout(7000);
+  await expect(page.locator('.sheet-overlay')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sheet-overlay')).toHaveCount(0);
+  await expect(page.getByText('Named on the Mac').first()).toBeVisible({ timeout: 20000 });
+  expect(problems).toEqual([]);
+  await ctx.close();
+});

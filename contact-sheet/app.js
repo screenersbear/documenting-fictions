@@ -76,7 +76,7 @@ tellPeopleFromNowOn();
 tellPeople(3000);
 // The drafts, the same on the phone and the Mac (data/sync.js): the home page
 // drawn again when the other side's come in, and a layout open when it's the one that changed.
-startSync((openToo) => { if (openToo || view.dataset.route !== 'edit') { if (book) book.destroy(); book = null; route(); } });
+startSync((openToo) => { if (openToo || view.dataset.route !== 'edit') { const at = window.scrollY; if (book) book.destroy(); book = null; route().then(() => window.scrollTo(0, at)); } });
 // From The Eye's record of a shoot (?posts=<the hand-off>): its posts, once made.
 if (suite && suite.get('posts')) makePostsFromEye().catch(() => 0).then(() => openPosts(suite.get('posts')));
 else if (suite && suite.at === 'new') setTimeout(newLayout, 400);
