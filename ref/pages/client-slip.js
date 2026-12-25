@@ -7,7 +7,8 @@
 // starts it too, or opens it once it's there.
 import * as db from '../data/db.js';
 import { clientSlip, clientBoard, offersOf } from '../data/client-board.js';
-import { offOf, calledOff, backOn, askFor } from '../data/shoot-off.js';
+import { offOf, calledOff, backOn } from '../data/shoot-off.js';
+import { tellRounds } from '../data/off-store.js';
 import { offSheet } from '../components/off-sheet.js';
 import { toast } from '../components/toast.js';
 import { esc } from '../components/util.js';
@@ -64,12 +65,6 @@ export async function startClientBoard(linkId, shape) {
   location.hash = `#/board/${encodeURIComponent(board.id)}`;
   if (!had) attachWaiting().catch(console.error); // on their shoot now, if one's planned
   return board;
-}
-
-// Rounds hears of a canceled shoot, or one that's on again, the next time it opens.
-export async function tellRounds(link, off) {
-  const ask = askFor(link, off);
-  if (ask) await D().askRounds('ref', ask).catch(console.error);
 }
 
 // POSTPONE OR CANCEL: which, then it's kept. True once one was picked.

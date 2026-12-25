@@ -31,7 +31,7 @@ import { listName } from '../data/import-board.js';
 import { pastOpen, togglePast } from '../data/folds.js';
 import { offOf, boardOffFlag, shootFlag } from '../data/shoot-off.js';
 import { boardCopy, copyName } from '../data/past-boards.js';
-import { canCallOff, askBoardOff, putBoardBackOn } from './board-off.js';
+import { canCallOff, askBoardOff, putBoardBackOn, backOnWords } from './board-off.js';
 import { startShootBoards, startShootFor } from './start-shoot.js';
 
 const FOLD_CHEV = '<svg class="fold-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
@@ -65,7 +65,7 @@ export async function boardsScreen(view) {
           <button type="button" class="icon-btn card-more" data-more="${esc(b.id)}" aria-label="More for ${esc(b.name)}">${ICONS.more}</button>
         </div>
         ${starts.can.has(b.id) ? `<button type="button" class="board-start-shoot" data-start="${esc(b.id)}">Start a shoot for them</button>` : ''}
-        ${off ? `<button type="button" class="board-start-shoot" data-on="${esc(b.id)}">${off === 'canceled' ? 'Bring back' : 'Back on'}</button>` : ''}
+        ${off ? `<button type="button" class="board-start-shoot" data-on="${esc(b.id)}">${backOnWords(b)}</button>` : ''}
         ${pastIds.has(b.id) ? `<button type="button" class="board-start-shoot" data-again="${esc(b.id)}">Use it again</button>` : ''}
       </div>`;
   };

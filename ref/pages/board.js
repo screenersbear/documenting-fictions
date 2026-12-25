@@ -26,6 +26,7 @@ import { addExport } from './board-export.js';
 import { addFromPhone, BOARD_TRAY } from './board-phone.js';
 import { addPageDrag } from './board-pages-drag.js';
 import { showBoardPitch } from '../components/board-pitch.js';
+import { showBoardOff } from './board-off.js';
 import { addReady } from './board-ready.js';
 import { labelOf } from '../data/page-labels.js';
 
@@ -70,6 +71,7 @@ export async function boardScreen(view, id) {
         <span class="count" data-at></span>
         <button type="button" class="ed-add" data-add>${ICONS.plus}Add a page</button>
       </div>
+      <p class="board-off" data-off hidden></p>
       <p class="board-pitch" data-pitch hidden></p>
       <div class="stage" data-stage></div>
       <div class="tpanel" data-tpanel hidden></div>
@@ -223,8 +225,10 @@ export async function boardScreen(view, id) {
   const onResize = () => { const el = stage.querySelector('.page'); if (el) fit(el); };
   window.addEventListener('ref-layout', onResize);
 
+  const showOff = () => showBoardOff(view.querySelector('[data-off]'), board).then(() => { if (!destroyed) onResize(); }); ed.showOff = showOff;
   paintUndo();
   await drawPage();
+  showOff();
   drawTray();
   showBoardPitch(view.querySelector('[data-pitch]'), board.id, eyeShoot).then(() => { if (!destroyed) onResize(); });
   // Leaving a board that changed: a shoot it was sent to gets its pages drawn again.
