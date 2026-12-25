@@ -6,6 +6,8 @@
 // for the board, with them as its talent. Plain lists and words, no
 // storage (unit tested: tests/unit/ref/start-shoot.test.mjs);
 // pages/start-shoot.js does the drawing and saving.
+import { offOf } from './shoot-off.js';
+
 const text = (v) => (typeof v === 'string' ? v.trim() : '');
 const list = (v) => (Array.isArray(v) ? v : []);
 
@@ -14,10 +16,11 @@ export const shootWaitingFor = (links, boardId) => list(links).some((l) => l && 
 
 // Whether the board can start one: it's for someone (a name) and has
 // pages, it's on no shoot (onShoots: the shoots it's on), none
-// is waiting for it, and they have no shoot coming (coming).
+// is waiting for it, they have no shoot coming (coming), and it wasn't
+// postponed or canceled (data/shoot-off.js).
 export function canStartShoot(board, { onShoots, waiting, coming } = {}) {
   const c = board && board.client;
-  return !!(c && text(c.name) && list(board.pages).length && !list(onShoots).length && !waiting && !coming);
+  return !!(c && text(c.name) && list(board.pages).length && !list(onShoots).length && !waiting && !coming && !offOf(board));
 }
 
 // The link: as Send to shoot's (data/sendshoot.js), but waiting for The Eye

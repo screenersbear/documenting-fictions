@@ -1,6 +1,6 @@
 // ref/data/shoot-off.js: shoots postponed or canceled, in Incoming and as The Eye says (Starky, 24 Dec).
 import { describe, it, expect } from 'vitest';
-import { offOf, calledOff, backOn, offAsks, offLine, askFor, shootOff, shootFlag } from '../../../ref/data/shoot-off.js';
+import { offOf, calledOff, backOn, offAsks, offLine, askFor, shootOff, shootFlag, boardOff, boardOn, boardOffFlag, roundsIdOf } from '../../../ref/data/shoot-off.js';
 
 const AT = '2026-12-24T15:00:00.000Z';
 const yes = { id: 'l1', type: 'new-client', fromApp: 'rounds', fromId: 'p1', toApp: 'ref', toId: '', name: 'Dana Ortiz', said: '2026-12-07', createdAt: '2026-12-07T15:00:00.000Z' };
@@ -87,6 +87,47 @@ describe('askFor', () => {
     expect(askFor({ ...yes, fromId: '' }, 'canceled')).toBeNull();
     expect(askFor({ ...yes, fromApp: 'the-eye' }, 'canceled')).toBeNull();
     expect(askFor(null, 'canceled')).toBeNull();
+  });
+});
+
+describe('boardOff and boardOn', () => {
+  const board = { id: 'b1', name: 'Red', pages: [{}], updatedAt: '2026-12-01' };
+  it('keeps how and when on the board, its own day left alone', () => {
+    expect(boardOff(board, 'canceled', AT)).toEqual({ ...board, off: 'canceled', offAt: AT });
+    expect(boardOff(boardOff(board, 'postponed', 'x'), 'canceled', AT)).toEqual({ ...board, off: 'canceled', offAt: AT });
+  });
+  it('is the board as it was once it is on again', () => {
+    expect(boardOn(boardOff(board, 'postponed', AT))).toEqual(board);
+    expect(boardOn(board)).toEqual(board);
+  });
+  it('leaves the one given alone', () => {
+    const off = boardOff(board, 'postponed', AT);
+    boardOn(off);
+    expect(off.off).toBe('postponed');
+    expect(board).not.toHaveProperty('off');
+  });
+});
+
+describe('boardOffFlag', () => {
+  it('says how', () => {
+    expect(boardOffFlag({ off: 'canceled' })).toBe('Shoot canceled');
+    expect(boardOffFlag({ off: 'postponed' })).toBe('Shoot postponed');
+  });
+  it('is nothing for one that is on', () => { expect(boardOffFlag({ name: 'Red' })).toBe(''); });
+  it('is nothing for no board or an odd word', () => {
+    expect(boardOffFlag(null)).toBe('');
+    expect(boardOffFlag({ off: 'later' })).toBe('');
+  });
+});
+
+describe('roundsIdOf', () => {
+  it('is their id in Rounds', () => { expect(roundsIdOf({ sigs: ['ig:dana', 'rounds:p1', 'rounds:p2'] })).toBe('p1'); });
+  it('is nothing for someone Rounds does not have', () => {
+    expect(roundsIdOf({ sigs: ['ig:rounds:x'] })).toBe('');
+    expect(roundsIdOf({ sigs: [] })).toBe('');
+  });
+  it('is nothing for no one, or odd records', () => {
+    for (const r of [undefined, null, {}, { sigs: [null, 7] }]) expect(roundsIdOf(r)).toBe('');
   });
 });
 

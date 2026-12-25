@@ -13,7 +13,8 @@
 // they open as any board does, and Use it again starts a new one from them
 // (components/reuse-sheet.js says what it does, then asks its name and shoot).
 // A shoot postponed or canceled in The Eye says so on the board's flag
-// (Starky, 24 Dec: data/shoot-off.js).
+// (Starky, 24 Dec: data/shoot-off.js); a board on no shoot yet is postponed or
+// canceled from its ... menu, and gets a button to bring it back (board-off.js).
 import * as db from '../data/db.js';
 import { lib, thumbUrl, photoById } from '../data/library.js';
 import { remember, undoLast } from '../components/undo.js';
@@ -28,8 +29,9 @@ import { watchTopEdge } from '../components/top-edge.js';
 import { importBoard } from './import.js';
 import { listName } from '../data/import-board.js';
 import { pastOpen, togglePast } from '../data/folds.js';
-import { shootFlag } from '../data/shoot-off.js';
+import { offOf, boardOffFlag, shootFlag } from '../data/shoot-off.js';
 import { boardCopy, copyName } from '../data/past-boards.js';
+import { canCallOff, askBoardOff, putBoardBackOn } from './board-off.js';
 import { startShootBoards, startShootFor } from './start-shoot.js';
 
 const FOLD_CHEV = '<svg class="fold-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
@@ -49,7 +51,8 @@ export async function boardsScreen(view) {
     const shoots = (onShoots[b.id] || []).map((s) => `<span class="flag${s.off ? ' flag-off' : ''}">${esc(shootFlag(s))}</span>`).join('');
     const c = b.client || {};
     const who = c.handle ? `<span class="flag flag-handle">@${esc(c.handle)}</span>` : c.personId && c.name ? `<span class="flag">For ${esc(c.name)}</span>` : ''; // for someone, on no shoot yet
-    const flags = shoots || (starts.waiting.has(b.id) ? '<span class="flag">Shoot waiting in The Eye</span>' : who);
+    const off = shoots ? '' : offOf(b); // on a shoot, The Eye says how it stands
+    const flags = off ? `<span class="flag flag-off">${boardOffFlag(b)}</span>${who}` : shoots || (starts.waiting.has(b.id) ? '<span class="flag">Shoot waiting in The Eye</span>' : who);
     return `
       <div class="board-card" data-b>
         <a class="card-cover" href="${href}" aria-label="Open ${esc(b.name)}">${p ? `<img src="${thumbUrl(p)}" alt="" />` : ''}</a>
@@ -62,6 +65,7 @@ export async function boardsScreen(view) {
           <button type="button" class="icon-btn card-more" data-more="${esc(b.id)}" aria-label="More for ${esc(b.name)}">${ICONS.more}</button>
         </div>
         ${starts.can.has(b.id) ? `<button type="button" class="board-start-shoot" data-start="${esc(b.id)}">Start a shoot for them</button>` : ''}
+        ${off ? `<button type="button" class="board-start-shoot" data-on="${esc(b.id)}">${off === 'canceled' ? 'Bring back' : 'Back on'}</button>` : ''}
         ${pastIds.has(b.id) ? `<button type="button" class="board-start-shoot" data-again="${esc(b.id)}">Use it again</button>` : ''}
       </div>`;
   };
@@ -89,6 +93,8 @@ export async function boardsScreen(view) {
     const b = boards.find((x) => x.id === btn.dataset.start);
     if (await startShootFor(b).catch(() => false)) { if ((location.hash || '') === '#/boards') boardsScreen(view); } else btn.disabled = false;
   }));
+  const again = () => { if ((location.hash || '') === '#/boards') boardsScreen(view); };
+  view.querySelectorAll('[data-on]').forEach((btn) => btn.addEventListener('click', () => { putBoardBackOn(btn.dataset.on).then(again).catch(console.error); }));
   view.querySelector('[data-past]')?.addEventListener('click', (e) => {
     const open = togglePast();
     e.currentTarget.setAttribute('aria-expanded', String(open));
@@ -109,10 +115,12 @@ export async function boardsScreen(view) {
   }));
   view.querySelectorAll('[data-more]').forEach((btn) => btn.addEventListener('click', async () => {
     const b = boards.find((x) => x.id === btn.dataset.more);
-    const key = await choiceSheet({ title: b.name, options: [...(sending() ? [{ key: 'send', label: 'Send to shoot' }] : []), { key: 'rename', label: 'Rename' }, { key: 'delete', label: 'Delete', danger: true }] });
+    const key = await choiceSheet({ title: b.name, options: [...(sending() ? [{ key: 'send', label: 'Send to shoot' }] : []), ...((await canCallOff(b)) ? [{ key: 'off', label: 'Postpone or cancel', detail: 'The shoot this board is for' }] : []), { key: 'rename', label: 'Rename' }, { key: 'delete', label: 'Delete', danger: true }] });
     if (key === 'send') {
       await sendToShoot(b);
       if ((location.hash || '') === '#/boards') boardsScreen(view);
+    } else if (key === 'off') {
+      if (await askBoardOff(b)) again();
     } else if (key === 'rename') {
       const name = await promptSheet({ title: 'Rename board', value: b.name });
       if (name) { await db.saveBoard({ ...b, name, fromPdf: false }); boardsScreen(view); keepUp(b.id); }

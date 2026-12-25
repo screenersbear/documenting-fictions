@@ -8,6 +8,7 @@
 // waits on them (data/board-for.js). Plain functions, no storage: The Eye's
 // shoots as it keeps them, and on(shoot), the ids of the people on it.
 import { dayWords } from './client-board.js';
+import { offOf } from './shoot-off.js';
 
 const UPCOMING = ['prospect', 'planning', 'waiting_to_shoot', 'rescheduled'];
 export const SHOT = ['captured', 'waiting_for_selects', 'editing', 'rough_cut', 'client_review', 'revisions', 'delivered'];
@@ -37,10 +38,11 @@ export const shotSince = (shoots, on, personId, at) => (shoots || []).some((s) =
 
 // Whether a board waits on a shoot. One from a yes made before 24 Dec never
 // said so: it waits too, unless it's been on a shoot, or they've been shot
-// since it was made (that shoot was the one it was for).
+// since it was made (that shoot was the one it was for). One whose shoot was
+// canceled doesn't; a postponed one does: their next shoot is it, back on.
 export function waits(board, { linked, shot }) {
   const c = board.client;
-  if (!c || !board.pages.length) return false;
+  if (!c || !board.pages.length || offOf(board) === 'canceled') return false;
   if (c.waiting !== undefined) return !!c.waiting && !(c.from && linked);
   return !!c.from && !linked && !shot;
 }

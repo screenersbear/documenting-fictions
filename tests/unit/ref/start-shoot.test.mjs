@@ -26,6 +26,10 @@ describe('canStartShoot', () => {
     expect(canStartShoot(board, { waiting: true })).toBe(false);
     expect(canStartShoot(board, { coming: true })).toBe(false);
   });
+  it('is false while its shoot is postponed or canceled', () => {
+    expect(canStartShoot({ ...board, off: 'postponed' })).toBe(false);
+    expect(canStartShoot({ ...board, off: 'canceled' })).toBe(false);
+  });
   it('is false with nobody on it, no pages or no board', () => {
     expect(canStartShoot({ client: { name: ' ' }, pages: [{}] })).toBe(false);
     expect(canStartShoot({ pages: [{}] })).toBe(false);

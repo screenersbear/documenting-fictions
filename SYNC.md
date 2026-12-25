@@ -104,6 +104,7 @@ person, not stay in a list on one device:
 - **A shoot canceled in Ref's Incoming** (24 Dec) takes the person's yes back in Rounds the next time Rounds opens on that device,
   and one brought back gives it back (`shoot-off` and `shoot-on` in `shared/data/asks.js`); the person then syncs as always. The
   yes waiting in Incoming, and whether it's postponed, stays on its device, as those links always have.
+  Said on a mood board instead (25 Dec), it's kept on the board and syncs with it.
 
 ### Ideas in Ref are Idea shoots in The Eye (Starky, 2026-12-23)
 

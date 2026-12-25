@@ -8,7 +8,7 @@
 import * as db from '../data/db.js';
 import { clientSlip, clientBoard, offersOf } from '../data/client-board.js';
 import { offOf, calledOff, backOn, askFor } from '../data/shoot-off.js';
-import { choiceSheet } from '../components/dialogs.js';
+import { offSheet } from '../components/off-sheet.js';
 import { toast } from '../components/toast.js';
 import { esc } from '../components/util.js';
 import { withNewFonts } from '../data/board-fonts.js';
@@ -67,7 +67,7 @@ export async function startClientBoard(linkId, shape) {
 }
 
 // Rounds hears of a canceled shoot, or one that's on again, the next time it opens.
-async function tellRounds(link, off) {
+export async function tellRounds(link, off) {
   const ask = askFor(link, off);
   if (ask) await D().askRounds('ref', ask).catch(console.error);
 }
@@ -77,11 +77,11 @@ export async function askCallOff(linkId) {
   const link = await D().getLink(linkId);
   if (!link) return false;
   const name = String(link.name || '').trim() || 'them';
-  const now = offOf(link);
-  const pick = await choiceSheet({ title: `The shoot with ${name}`, options: [
-    ...(now === 'postponed' ? [] : [{ key: 'postponed', label: 'Postponed', detail: 'It waits here in Incoming until it\'s back on.' }]),
-    { key: 'canceled', label: 'Canceled', detail: 'Kept at the bottom of Incoming. Rounds stops planning for it.' },
-  ] });
+  const pick = await offSheet({
+    title: `The shoot with ${name}`, now: offOf(link),
+    postponed: 'It waits here in Incoming until it\'s back on.',
+    canceled: 'Kept at the bottom of Incoming. Rounds stops planning for it.',
+  });
   if (!pick) return false;
   await D().saveLink(calledOff(link, pick, D().nowIso()));
   await tellRounds(link, pick);

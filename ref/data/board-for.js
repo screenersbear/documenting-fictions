@@ -13,6 +13,7 @@ import * as db from './db.js';
 import { drawBoard, boardKey, notHereYet } from './sendshoot.js';
 import { boardClient } from './client-board.js';
 import { nextShootFor, clientId, waits, shotSince } from './next-time.js';
+import { boardOn } from './shoot-off.js';
 import { eyeShoots } from './eye-shoots.js';
 
 const D = () => window.DFData;
@@ -40,10 +41,11 @@ export async function attachTo(board, shoot) {
 }
 
 // Notes on the board, as it is now (it may have been changed meanwhile),
-// whether it's waiting; a board since deleted is left gone.
+// whether it's waiting (on a shoot now, one postponed is on again); a board
+// since deleted is left gone.
 async function markWaiting(id, waiting) {
   const now = await db.getBoard(id);
-  if (now && now.client) await db.keepBoard({ ...now, client: { ...now.client, waiting } });
+  if (now && now.client) await db.keepBoard({ ...(waiting ? now : boardOn(now)), client: { ...now.client, waiting } });
 }
 
 // A new board for someone, just saved (waiting when they had no shoot): on

@@ -11,6 +11,7 @@ import { choiceSheet, confirmSheet } from '../components/dialogs.js';
 import { esc, clone } from '../components/util.js';
 import { cardHtml } from '../components/option-card.js';
 import { layoutLine, tell } from '../data/brain-lines.js';
+import { canCallOff, askBoardOff } from './board-off.js';
 import { PAGE_LABELS, labelOf, withLabel } from '../data/page-labels.js';
 
 
@@ -105,12 +106,18 @@ export function addTools(ed) {
         { key: 'dup', label: 'Duplicate page' },
         { key: 'label', label: "What it's for", detail: labelOf(ed.page())?.name || 'Nothing picked' },
         { key: 'ready', label: 'Ready to send?', detail: 'What the board covers so far' },
+        ...((await canCallOff(ed.board)) ? [{ key: 'off', label: 'Postpone or cancel', detail: 'The shoot this board is for' }] : []),
         ...(ed.board.pages.length > 1 ? [{ key: 'delete', label: 'Delete page', danger: true }] : []),
       ],
     });
     if (!key) return;
     if (key === 'delete') { await deletePage(); return; }
     if (key === 'ready') { await ed.readyCheck(false); return; }
+    if (key === 'off') {
+      const now = await askBoardOff(ed.board);
+      if (now) Object.assign(ed.board, { off: now.off, offAt: now.offAt }); // so the board's next save keeps it
+      return;
+    }
     if (key === 'label') { await labelSheet(); return; }
     ed.snapshot();
     if (key === 'up' || key === 'down') {
