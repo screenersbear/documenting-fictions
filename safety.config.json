@@ -20,7 +20,7 @@
     "contact-sheet/components/placement.js",
     "contact-sheet/data/slides.js",
     "contact-sheet/data/spreads.js",
-    "contact-sheet/data/slide-layouts.js",
+    "contact-sheet/data/slide-layouts.js", "contact-sheet/data/gaps.js",
     "contact-sheet/components/snapping.js", "contact-sheet/components/box-move.js", "contact-sheet/components/tray-move.js",
     "contact-sheet/data/db.js",
     "contact-sheet/components/util.js",

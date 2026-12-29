@@ -4,8 +4,10 @@ import { SLIDE_W, slideH, isStory, isPrint, pageWord } from '../data/formats.js'
 import { insertSlide } from '../data/slides.js';
 import { templateFromProject } from '../data/templates.js';
 import { SLIDE_LAYOUTS, layoutRects, applySlideLayout, layoutOfSlide, framesWithinSlide } from '../data/slide-layouts.js';
+import { gapOf, keepGap, lastGap } from '../data/gaps.js';
 import { deleteProject, listTemplates, saveTemplate } from '../data/db.js';
 import { previewCanvas } from '../components/render.js';
+import { gapClass, gapPickerHtml } from '../components/gap-picker.js';
 import { openSheet } from '../components/sheet.js';
 import { choiceSheet, promptSheet, confirmSheet } from '../components/dialogs.js';
 import { esc } from '../components/util.js';
@@ -15,13 +17,13 @@ export function addSlideLayouts(ed) {
   Object.assign(ed, { pickLayout, addSlideWith, layoutThisSlide, topMore, rename, leave });
   // ---------- Layouts for one slide ----------
 
-  // A drawing of what `layout` would make on slide k of q.
-  function layoutSvg(q, k, layout) {
+  // A drawing of what `layout` would make on slide k of q, with the gap picked.
+  function layoutSvg(q, k, layout, gap) {
     const Hh = slideH(q);
     const rects = layoutRects(q, k, layout)
-      .map((r) => `<rect x="${r.x - k * SLIDE_W}" y="${r.y}" width="${r.w}" height="${r.h}" class="lay-frame"/>`)
+      .map((r, n) => `<rect x="${r.x - k * SLIDE_W}" y="${r.y}" width="${r.w}" height="${r.h}" class="lay-frame${layout.exact ? '' : gapClass(gap, n)}"/>`)
       .join('');
-    return `<svg class="lay-svg" width="${Math.round((84 * SLIDE_W) / Hh)}" height="84" viewBox="0 0 ${SLIDE_W} ${Hh}" aria-hidden="true"><rect width="${SLIDE_W}" height="${Hh}" fill="${esc(q.background)}" class="lay-slide"/>${rects}<rect width="${SLIDE_W}" height="${Hh}" class="lay-edge"/></svg>`;
+    return `<svg class="lay-svg" style="--slide:${esc(q.background)}" width="${Math.round((84 * SLIDE_W) / Hh)}" height="84" viewBox="0 0 ${SLIDE_W} ${Hh}" aria-hidden="true"><rect width="${SLIDE_W}" height="${Hh}" fill="${esc(q.background)}" class="lay-slide"/>${rects}<rect width="${SLIDE_W}" height="${Hh}" class="lay-edge"/></svg>`;
   }
 
   // Resolves with the chosen layout, or null. k is the slide to change, or
@@ -33,9 +35,12 @@ export function addSlideLayouts(ed) {
     const word = pageWord(ed.p);
     const q = isNew ? insertSlide(ed.p, newAt) : ed.p;
     const at = isNew ? newAt : k;
+    let gap = lastGap();
     const options = [];
     if (isNew && newAt > 0 && framesWithinSlide(ed.p, newAt - 1).length) options.push(layoutOfSlide(ed.p, newAt - 1));
     options.push(...SLIDE_LAYOUTS);
+    const withGap = (o) => (o.exact ? o : { ...o, gap: gapOf(gap).size });
+    const cards = () => options.map((o, n) => `<button type="button" class="layout-opt" data-n="${n}">${layoutSvg(q, at, withGap(o), gap)}<span>${esc(o.name)}</span></button>`).join('');
     const hasPhotos = !isNew && framesWithinSlide(ed.p, k).some((f) => f.photoId);
     const auto = withAuto && !isNew ? ed.autoFillOption() : null;
     return new Promise((resolve) => {
@@ -46,10 +51,9 @@ export function addSlideLayouts(ed) {
         body: `
           ${auto ? `<div class="layout-auto"><button type="button" class="btn secondary" data-auto>${esc(auto.label)}</button><p class="field-hint">${esc(auto.detail)}</p></div>` : ''}
           ${hasPhotos ? `<p class="sheet-message">Its photos move into the new boxes, in order.</p>` : ''}
-          <div class="layout-grid">
-            ${options.map((o, n) => `<button type="button" class="layout-opt" data-n="${n}">${layoutSvg(q, at, o)}<span>${esc(o.name)}</span></button>`).join('')}
-          </div>
-          <p class="field-hint">For space around and between the photos: the three dots at the top, then Background and borders.</p>`,
+          <div data-gaps>${gapPickerHtml(gap)}</div>
+          <div class="layout-grid">${cards()}</div>
+          <p class="field-hint">For space around the photos: the three dots at the top, then Background and borders.</p>`,
         onClose: () => resolve(chosen),
       });
       s.body.addEventListener('click', (e) => {
@@ -58,9 +62,17 @@ export function addSlideLayouts(ed) {
           s.close();
           return;
         }
+        const g = e.target.closest('[data-gap]');
+        if (g) {
+          gap = g.dataset.gap;
+          keepGap(gap);
+          s.body.querySelector('[data-gaps]').innerHTML = gapPickerHtml(gap);
+          s.body.querySelector('.layout-grid').innerHTML = cards();
+          return;
+        }
         const b = e.target.closest('[data-n]');
         if (!b) return;
-        chosen = options[Number(b.dataset.n)];
+        chosen = withGap(options[Number(b.dataset.n)]);
         s.close();
       });
     });

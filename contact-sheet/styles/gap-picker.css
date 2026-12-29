@@ -1,0 +1,13 @@
+/* "Space between photos" above the templates and grids (its track is Options'
+   .opt-seg), and how a small drawing shows the gap: a fine line for Thin,
+   neighbours in different shades for None. components/gap-picker.js. */
+.gap-pick { margin: 0 0 14px; }
+.gap-pick .opt-seg { border: 0; }
+.gap-pick .opt-seg button { min-height: 0; }
+.gap-pick .field-label { display: block; margin: 0 0 8px; }
+.gap-thin { stroke: var(--slide, #FFFFFF); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.gap-none { stroke: none; }
+.spread-box.tint-1 { fill-opacity: .7; }
+.spread-box.tint-2 { fill-opacity: .45; }
+.lay-frame.tint-1 { fill-opacity: .5; }
+.lay-frame.tint-2 { fill-opacity: .16; }

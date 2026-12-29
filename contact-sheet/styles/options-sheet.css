@@ -28,9 +28,9 @@
 [data-swatch="ink"] { --sw: #313D45; --sw-p: #FFD100; }
 
 /* Always start: a track, the picked part in the notebook colour. */
-.opt-sheet .opt-seg { display: flex; height: 44px; margin: 0; padding: 3px; box-sizing: border-box; border-radius: 10px; background: #EFEFEA; }
-.opt-sheet .opt-seg button { flex: 1 1 0; min-width: 0; height: auto; padding: 0 6px; border: 0; border-radius: 8px; background: none; font: 400 15px/18px var(--ui); color: var(--dim); white-space: nowrap; }
-.opt-sheet .opt-seg button.on { background: var(--band); color: var(--band-small); font-weight: 500; }
+:is(.opt-sheet, .gap-pick) .opt-seg { display: flex; height: 44px; margin: 0; padding: 3px; box-sizing: border-box; border-radius: 10px; background: #EFEFEA; }
+:is(.opt-sheet, .gap-pick) .opt-seg button { flex: 1 1 0; min-width: 0; height: auto; padding: 0 6px; border: 0; border-radius: 8px; background: none; font: 400 15px/18px var(--ui); color: var(--dim); white-space: nowrap; }
+:is(.opt-sheet, .gap-pick) .opt-seg button.on { background: var(--band); color: var(--band-small); font-weight: 500; }
 
 /* Rows: a name, a quiet line under it, a chevron (or a switch). */
 .opt-rows { margin: 0; }

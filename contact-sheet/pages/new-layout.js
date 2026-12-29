@@ -8,6 +8,7 @@
 import { saveProject, listTemplates } from '../data/db.js';
 import { blankLayout, layoutFromTemplate } from '../data/templates.js';
 import { templateChoices } from '../data/story-templates.js';
+import { keepGap, lastGap } from '../data/gaps.js';
 import { DEFAULT_RATIO } from '../data/formats.js';
 import { layoutName } from '../data/layout-name.js';
 import { newLayoutLine, tell } from '../data/brain-lines.js';
@@ -29,7 +30,7 @@ export async function newLayout() {
   await seedStarters();
   return new Promise((resolve) => {
     let made = false;
-    const W = { step: 0, ratio: DEFAULT_RATIO, template: '', title: '' };
+    const W = { step: 0, ratio: DEFAULT_RATIO, template: '', title: '', gap: lastGap() };
     let list = [];
     const s = openSheet({ title: 'New layout', className: 'sheet-page sheet-guide', onClose: () => { if (!made) hideToast(); resolve(made); } });
     s.body.innerHTML = `
@@ -46,7 +47,7 @@ export async function newLayout() {
       // Any template fits any size (boxes keep their place relative to the
       // slide); Stories get their own set. A pick not on the list goes back to Blank.
       if (W.step === TEMPLATE) {
-        list = templateChoices(await listTemplates(), W.ratio);
+        list = templateChoices(await listTemplates(), W.ratio, W.gap);
         if (W.template && !list.some((t) => t.id === W.template)) W.template = '';
       }
       if (!s.overlay.isConnected) return;
@@ -107,6 +108,12 @@ export async function newLayout() {
       const size = e.target.closest('[data-ratio]');
       if (size) {
         W.ratio = size.dataset.ratio;
+        return draw(true);
+      }
+      const gap = e.target.closest('[data-gap]');
+      if (gap) {
+        W.gap = gap.dataset.gap;
+        keepGap(W.gap);
         return draw(true);
       }
       const more = e.target.closest('[data-tmore]');

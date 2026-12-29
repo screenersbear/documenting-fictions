@@ -1,7 +1,7 @@
 // Drawing the strip: every frame and its photo (videos play on the open
 // pages), the spine, a frame's x and the lines a moving photo snaps to.
 import { SLIDE_W, pageTitle } from '../data/formats.js';
-import { cssTransform } from '../components/placement.js';
+import { cssTransform, wholePixels } from '../components/placement.js';
 import { anchorSlide } from '../data/slides.js';
 import { borderBands } from '../data/slide-layouts.js';
 import { spreadOf } from '../data/spreads.js';
@@ -59,10 +59,11 @@ export function addStrip(ed) {
     const o = frameEls.get(f.id);
     if (!o) return;
     const s = o.el.style;
-    s.left = `${f.x * ed.z}px`;
-    s.top = `${f.y * ed.z}px`;
-    s.width = `${f.w * ed.z}px`;
-    s.height = `${f.h * ed.z}px`;
+    const r = wholePixels(f, ed.z * (window.devicePixelRatio || 1));
+    s.left = `${r.x * ed.z}px`;
+    s.top = `${r.y * ed.z}px`;
+    s.width = `${r.w * ed.z}px`;
+    s.height = `${r.h * ed.z}px`;
     const ph = f.photoId && ed.photos[f.photoId];
     if (ph) {
       if (o.img.dataset.pid !== f.photoId) {
@@ -72,7 +73,7 @@ export function addStrip(ed) {
         o.img.style.height = `${ph.previewH}px`;
       }
       o.img.hidden = false;
-      o.img.style.transform = cssTransform(f, ph, ph.previewW, ed.z);
+      o.img.style.transform = cssTransform(r, ph, ph.previewW, ed.z);
       showVideo(f, o, ph);
     } else {
       dropVideo(o);
