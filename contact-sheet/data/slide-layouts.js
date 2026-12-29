@@ -5,8 +5,8 @@ import { newFrame } from './templates.js';
 // ---------- Layouts for one slide ----------
 
 // Each cell is [x, y, w, h] as fractions of the space inside the slide's
-// border. The gap between photos is the slide border too, so the spacing
-// around and between them matches.
+// border. The gap between photos is the layout's own (`gap`, from
+// data/gaps.js) or, without one, the slide border.
 const third = 1 / 3;
 export const SLIDE_LAYOUTS = [
   { key: 'full', name: 'Full', cells: [[0, 0, 1, 1]] },
@@ -26,14 +26,16 @@ export const SLIDE_LAYOUTS = [
 export function layoutRects(p, i, layout) {
   if (layout.exact) return layout.exact.map((r) => ({ ...r, x: r.x + i * SLIDE_W }));
   const box = slideBox(p, i);
-  const gap = p.padding || 0;
+  const gap = layout.gap ?? (p.padding || 0);
   const at = (f, start, size, inner) => start + f * size + (inner ? gap / 2 : 0);
   return layout.cells.map(([cx, cy, cw, ch]) => {
     const l = at(cx, box.x, box.w, cx > 0.001);
     const r = at(cx + cw, box.x, box.w, false) - (cx + cw < 0.999 ? gap / 2 : 0);
     const t = at(cy, box.y, box.h, cy > 0.001);
     const b = at(cy + ch, box.y, box.h, false) - (cy + ch < 0.999 ? gap / 2 : 0);
-    return { x: Math.round(l), y: Math.round(t), w: Math.round(r - l), h: Math.round(b - t) };
+    // Each edge is rounded, not each size, so boxes that touch still do.
+    const [x, y] = [Math.round(l), Math.round(t)];
+    return { x, y, w: Math.round(r) - x, h: Math.round(b) - y };
   });
 }
 

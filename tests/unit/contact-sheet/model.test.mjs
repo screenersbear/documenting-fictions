@@ -816,6 +816,30 @@ describe('SLIDE_LAYOUTS', () => {
   });
 });
 
+describe('wholePixels', () => {
+  it('moves each edge to the nearest pixel at that scale, keeping the rest of the frame', () => {
+    expect(M.wholePixels(fr(1, 3, 6, 4, { id: 'a' }), 0.5)).toEqual({ x: 2, y: 4, w: 6, h: 4, id: 'a' });
+  });
+  it('leaves a frame already on whole pixels, or empty, as it is', () => {
+    expect(M.wholePixels(fr(1080, 0, 540, 675), 1)).toEqual(fr(1080, 0, 540, 675));
+    expect(M.wholePixels(fr(0, 0, 0, 0), 0.3)).toEqual(fr(0, 0, 0, 0));
+  });
+  it('counts x from the slide being drawn', () => {
+    const r = M.wholePixels(fr(1081, 0, 9, 10), 0.1, 1080);
+    expect(r).toEqual(fr(1080, 0, 10, 10));
+  });
+  it('keeps neighbours touching at any scale', () => {
+    for (const k of [0.137, 0.29, 1.5]) {
+      const a = M.wholePixels(fr(0, 0, 540, 675), k), b = M.wholePixels(fr(540, 675, 540, 675), k);
+      expect(a.x + a.w).toBeCloseTo(b.x, 9);
+      expect(a.y + a.h).toBeCloseTo(b.y, 9);
+    }
+  });
+  it('fails without a frame', () => {
+    expect(() => M.wholePixels(undefined, 1)).toThrow(TypeError);
+  });
+});
+
 describe('layoutRects', () => {
   const L = Object.fromEntries(M.SLIDE_LAYOUTS.map((l) => [l.key, l]));
   const bordered = proj({ padding: 60 });
@@ -841,7 +865,17 @@ describe('layoutRects', () => {
   });
   it('counts a cell edge at 0.001 or 0.999 as the slide edge', () => {
     const edge = { cells: [[0.001, 0.001, 0.998, 0.998]] };
-    expect(M.layoutRects(bordered, 0, edge)).toEqual([{ x: 61, y: 61, w: 958, h: 1317 }]);
+    expect(M.layoutRects(bordered, 0, edge)).toEqual([{ x: 61, y: 61, w: 958, h: 1318 }]);
+  });
+  it('uses the gap a layout asks for instead of the border, even none', () => {
+    expect(M.layoutRects(bordered, 0, { ...L['side-by-side'], gap: 0 })).toEqual([{ x: 60, y: 60, w: 480, h: 1320 }, { x: 540, y: 60, w: 480, h: 1320 }]);
+    expect(M.layoutRects(proj(), 0, { ...L['two-stacked'], gap: 12 })).toEqual([{ x: 0, y: 0, w: 1080, h: 714 }, { x: 0, y: 726, w: 1080, h: 714 }]);
+  });
+  it('never opens a one pixel line between boxes with no gap', () => {
+    for (let padding = 0; padding <= 200; padding += 2) {
+      const [a, b, c] = M.layoutRects(proj({ padding }), 0, { ...L['three-stacked'], gap: 0 });
+      expect([a.y + a.h, b.y + b.h, c.y + c.h]).toEqual([b.y, c.y, 1440 - padding]);
+    }
   });
   it('uses the open-seam space of a middle slide', () => {
     expect(M.layoutRects(proj({ padding: 60, seamsOpen: true }), 1, L.full)).toEqual([{ x: 1080, y: 60, w: 1080, h: 1320 }]);

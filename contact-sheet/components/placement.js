@@ -65,6 +65,15 @@ export function drawPhoto(ctx, frame, photo, src) {
   ctx.drawImage(src, -photo.width / 2, -photo.height / 2, photo.width, photo.height);
 }
 
+// A frame with its edges moved to whole pixels at `scale` pixels per unit
+// (counted from x = `from`), so photos that touch leave no pale hairline.
+export function wholePixels(f, scale, from = 0) {
+  const px = (v) => Math.round(v * scale) / scale;
+  const x = from + px(f.x - from);
+  const y = px(f.y);
+  return { ...f, x, y, w: from + px(f.x + f.w - from) - x, h: px(f.y + f.h) - y };
+}
+
 // The same placement as a CSS transform, for an <img> of size sw x sh
 // inside a frame drawn at z screen pixels per export pixel.
 export function cssTransform(frame, photo, sw, z) {

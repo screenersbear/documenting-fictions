@@ -80,6 +80,7 @@ built/app.css smaller
   styles/options-sheet.css
   styles/sheet-page.css
   styles/new-layout-guide.css
+  styles/gap-picker.css
   styles/editor-look.css
   styles/export.css
   styles/posts.css

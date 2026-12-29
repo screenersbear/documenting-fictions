@@ -380,6 +380,10 @@ button. Used for a shoot's page, a guide, a board.
 - **New layout has four steps (24 Dec):** Size, Template, Title, Photos. Title is optional: SKIP THE TITLE, or Next with
   nothing typed, names it for the day ("Layout, 24 Dec"). Photos ends in CHOOSE PHOTOS, with ADD PHOTOS LATER in the
   page. While photos come in, a toast counts them ("Bringing in 3 of 8") and then says they're added.
+- **Layouts' grids come in three spacings (29 Dec, Starky):** SPACE BETWEEN PHOTOS, a segmented control (None, Thin, Wide)
+  above the Template step's cards and the editor's Grid sheet, for every size. Thin (12 of the slide's 1080) unless another
+  was picked last on that device. None and Thin templates run to the slide's edges; Wide (60) has a border to match. In the small
+  drawings Thin is a fine line and None shades neighbouring boxes apart.
 
 ### 9.7 Dark surfaces
 

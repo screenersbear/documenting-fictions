@@ -27,12 +27,12 @@ test('Layouts: a Story offers story versions of the post layouts and no panorama
   // The Story set is built in: nothing to rename or delete.
   await expect(page.locator('.tpl-pick-more')).toHaveCount(0);
 
-  // Back to a feed post: the panoramas are still there.
+  // Back to a feed post: the grids, and the panoramas are still there.
   await page.locator('.page-foot [data-back]').click();
   await page.locator('.size-card[aria-label="Feed post 3:4"]').click();
   await page.locator('[data-next]').click();
   // The Template step draws once the saved templates are read: wait for it.
-  await expect(page.locator('.tpl-pick-name')).toHaveText(['Blank', 'White border', 'Two-slide panorama', 'Panorama plus singles']);
+  await expect(page.locator('.tpl-pick-name')).toHaveText(['Blank', 'Two stacked', 'Side by side', 'Three stacked', 'Three across', 'Big top, two below', 'Big left, two right', 'Grid of 4', 'Grid of 6', 'White border', 'Two-slide panorama', 'Panorama plus singles']);
 
   // Made as a Story from Grid of 4: four boxes, and no Instagram safe zone.
   await page.locator('.page-foot [data-back]').click();

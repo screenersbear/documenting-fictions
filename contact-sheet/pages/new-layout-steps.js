@@ -8,6 +8,7 @@
 import { RATIOS, SLIDE_W } from '../data/formats.js';
 import { TITLE_MAX, dayName } from '../data/layout-name.js';
 import { roomWords } from '../data/photo-words.js';
+import { gapPickerHtml } from '../components/gap-picker.js';
 import { spreadSvg } from '../components/template-picture.js';
 import { esc } from '../components/util.js';
 
@@ -40,7 +41,8 @@ export function sizeStep(W) {
     ${SIZE_GROUPS.map(([group, sizes]) => `<p class="guide-group">${esc(group)}</p><div class="size-cards" role="radiogroup" aria-label="${esc(group)}">${sizes.map(card).join('')}</div>`).join('')}`;
 }
 
-// list: the templates for this size, each already in it. Built-in ones (the
+// list: the templates for this size, each already in it, their grids with the
+// space between photos picked above them. Built-in ones (the grids and the
 // Story set) have no More menu: there's nothing to rename or delete.
 export function templateStep(W, list, blank) {
   const card = (t, id) => `
@@ -51,8 +53,9 @@ export function templateStep(W, list, blank) {
       </button>
       ${id && !t.builtIn ? `<button type="button" class="tpl-pick-more" data-tmore="${esc(id)}" aria-label="More for ${esc(t.name)}">${MORE}</button>` : ''}
     </div>`;
-  const ask = RATIOS[W.ratio]?.story ? 'Start from a story layout, or blank.' : 'Start from a layout you\'ve saved, or blank.';
+  const ask = RATIOS[W.ratio]?.story ? 'Start from a story layout, or blank.' : 'Start from a grid, a layout you\'ve saved, or blank.';
   return `${head('Template', ask)}
+    ${gapPickerHtml(W.gap)}
     <div class="tpl-picks" role="radiogroup" aria-label="Template">${card(blank, '')}${list.map((t) => card(t, t.id)).join('')}</div>
     <p class="guide-small">Save any layout as a template from its More menu.</p>`;
 }

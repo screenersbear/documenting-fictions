@@ -1873,9 +1873,9 @@ font: 700 13px/16px var(--ui); letter-spacing: .12em; text-transform: uppercase;
 [data-swatch="ocean"] { --sw: #0A4FD6; --sw-p: #FFAFAB; }
 [data-swatch="leaf"] { --sw: #14BFA0; --sw-p: #A1062A; }
 [data-swatch="ink"] { --sw: #313D45; --sw-p: #FFD100; }
-.opt-sheet .opt-seg { display: flex; height: 44px; margin: 0; padding: 3px; box-sizing: border-box; border-radius: 10px; background: #EFEFEA; }
-.opt-sheet .opt-seg button { flex: 1 1 0; min-width: 0; height: auto; padding: 0 6px; border: 0; border-radius: 8px; background: none; font: 400 15px/18px var(--ui); color: var(--dim); white-space: nowrap; }
-.opt-sheet .opt-seg button.on { background: var(--band); color: var(--band-small); font-weight: 500; }
+:is(.opt-sheet, .gap-pick) .opt-seg { display: flex; height: 44px; margin: 0; padding: 3px; box-sizing: border-box; border-radius: 10px; background: #EFEFEA; }
+:is(.opt-sheet, .gap-pick) .opt-seg button { flex: 1 1 0; min-width: 0; height: auto; padding: 0 6px; border: 0; border-radius: 8px; background: none; font: 400 15px/18px var(--ui); color: var(--dim); white-space: nowrap; }
+:is(.opt-sheet, .gap-pick) .opt-seg button.on { background: var(--band); color: var(--band-small); font-weight: 500; }
 .opt-rows { margin: 0; }
 .opt-row {
 display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 6px 0;
@@ -1943,6 +1943,18 @@ box-sizing: border-box; border: 0; border-bottom: 1px solid #E1E1DC; background:
 .guide-past { margin-top: 16px; }
 .guide-foot .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 .guide-foot .btn.primary { flex-grow: 1.3; }
+
+/* ---- styles/gap-picker.css ---- */
+.gap-pick { margin: 0 0 14px; }
+.gap-pick .opt-seg { border: 0; }
+.gap-pick .opt-seg button { min-height: 0; }
+.gap-pick .field-label { display: block; margin: 0 0 8px; }
+.gap-thin { stroke: var(--slide, #FFFFFF); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.gap-none { stroke: none; }
+.spread-box.tint-1 { fill-opacity: .7; }
+.spread-box.tint-2 { fill-opacity: .45; }
+.lay-frame.tint-1 { fill-opacity: .5; }
+.lay-frame.tint-2 { fill-opacity: .16; }
 
 /* ---- styles/editor-look.css ---- */
 .editor { background: var(--paper); }

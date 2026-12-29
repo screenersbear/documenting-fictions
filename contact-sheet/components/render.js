@@ -4,7 +4,7 @@
 // only the parts of frames that fall inside it; the whole carousel is never
 // drawn as one canvas, which iOS Safari would refuse past a certain size.
 import { SLIDE_W, slideH } from '../data/formats.js';
-import { drawPhoto } from './placement.js';
+import { drawPhoto, wholePixels } from './placement.js';
 import { borderBands } from '../data/slide-layouts.js';
 
 // getSrc(photoId) returns { photo, src } or null. emptyFill, for previews
@@ -25,8 +25,9 @@ export function drawSlide(ctx, p, i, getSrc, { scale = 1, dx = 0, dy = 0, emptyF
   ctx.imageSmoothingQuality = smooth;
   ctx.translate(-a, 0);
   const bw = p.borderWidth || 0;
-  for (const f of p.frames) {
-    if (f.x >= b || f.x + f.w <= a || f.y >= H || f.y + f.h <= 0) continue;
+  for (const o of p.frames) {
+    if (o.x >= b || o.x + o.w <= a || o.y >= H || o.y + o.h <= 0) continue;
+    const f = wholePixels(o, scale, a);
     const got = f.photoId ? getSrc(f.photoId) : null;
     if (!got) {
       if (emptyFill) {
