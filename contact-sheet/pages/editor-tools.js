@@ -3,6 +3,7 @@ import { pageTitle } from '../data/formats.js';
 import { ICONS } from '../components/icons.js';
 import { esc } from '../components/util.js';
 import { minZoom } from '../components/placement.js';
+import { tiltOf } from '../components/turning.js';
 
 export function addTools(ed) {
   Object.assign(ed, { renderTools, renderAdjust, usedIds, renderTray });
@@ -47,6 +48,10 @@ export function addTools(ed) {
     // The slider goes down past covering the box, to leave space around.
     ed.zoomInput.min = String(minZoom(f, ed.photos[f.photoId]));
     ed.zoomInput.value = String(f.crop.zoom || 1);
+    const tilt = tiltOf(f.crop.rot || 0);
+    ed.tiltInput.value = String(tilt);
+    ed.tiltInput.setAttribute('aria-valuetext', `${tilt} degrees`);
+    ed.adjustEl.querySelector('[data-tilt-at]').textContent = `${tilt}°`;
   }
 
   // ---------- Tray ----------

@@ -394,6 +394,24 @@ describe('minZoom and clampZoom', () => {
   });
 });
 
+describe('slideMeant', () => {
+  const at = (x, w = 1080) => ({ x, y: 0, w, h: 1440 });
+  const p = { ratio: '3:4', slides: 3, frames: [at(0), at(1080), at(1080, 2160)] };
+  it('is the slide on screen when nothing is picked', () => {
+    expect(M.slideMeant(p, null, 2)).toBe(2);
+    expect(M.slideMeant({ ...p, frames: [] }, undefined, 0)).toBe(0);
+  });
+  it('is the slide on screen when the picked frame is on it, across a seam too', () => {
+    expect(M.slideMeant(p, p.frames[1], 1)).toBe(1);
+    expect(M.slideMeant(p, p.frames[2], 2)).toBe(2);
+  });
+  it('is where the picked frame starts when it is on another slide', () => {
+    expect(M.slideMeant(p, p.frames[0], 1)).toBe(0);
+    expect(M.slideMeant(p, p.frames[2], 0)).toBe(1);
+  });
+  it('fails without a layout', () => expect(() => M.slideMeant(undefined, at(0), 0)).toThrow(TypeError));
+});
+
 describe('clampedCrop', () => {
   const f = (c) => ({ x: 0, y: 0, w: 1000, h: 1000, crop: crop(c) });
   it('pulls the centre back inside and keeps the rest of the crop', () => {

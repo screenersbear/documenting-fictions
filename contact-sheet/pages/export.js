@@ -2,7 +2,8 @@
 // Every slide is drawn on its own at full size from the original photos;
 // then they show numbered in posting order, to leave out or move, and one
 // button saves them to Photos (phones) or downloads them (a ZIP for several).
-import { SLIDE_W, slideH, pageWord, isPrint } from '../data/formats.js';
+import { SLIDE_W, slideH, pageWord, pageTitle, isPrint } from '../data/formats.js';
+import { framesOnSlide } from '../data/slides.js';
 import { makeZip } from '../data/zip.js';
 import { MAX_VIDEO_S, canRecordVideo, hasVideo, recordSlide, startSound } from '../data/videoexport.js';
 import { ICONS } from '../components/icons.js';
@@ -19,11 +20,15 @@ const PDF_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" st
 const GO_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
 // Export goes straight to making the images (JPEG, best for Instagram).
-export function openExport(p, photos) {
+// `only` is the slides to make, for one slide on its own (Starky, 30 Dec).
+export function openExport(p, photos, { only = null } = {}) {
   const H = slideH(p);
-  const empty = p.frames.filter((f) => !f.photoId).length;
+  const list = only || Array.from({ length: p.slides }, (_, i) => i);
+  const made = only ? list.flatMap((i) => framesOnSlide(p, i)) : p.frames;
+  const empty = made.filter((f) => !f.photoId).length;
   let urls = [];
-  const slidesWithVideo = Array.from({ length: p.slides }, (_, i) => i).filter((i) => hasVideo(p, photos, i));
+  // Where in `list` they are.
+  const slidesWithVideo = list.map((_, n) => n).filter((n) => hasVideo(p, photos, list[n]));
   const record = slidesWithVideo.length > 0 && canRecordVideo();
   // Started here, on the tap, or an iPhone keeps the sound off.
   const audio = record ? startSound() : null;
@@ -46,16 +51,16 @@ export function openExport(p, photos) {
     foot.hidden = true;
     scroll.innerHTML = `
       <h1 class="page-title" data-msg>Getting ready</h1>
-      <p class="page-ask" data-hint>${p.slides} ${esc(pageWord(p, p.slides !== 1))}, each ${Math.round(SLIDE_W * exportScale(p))} × ${Math.round(H * exportScale(p))}. Keep this screen open while it works.</p>
+      <p class="page-ask" data-hint>${only ? `${esc(pageTitle(p))} ${list[0] + 1}` : `${list.length} ${esc(pageWord(p, list.length !== 1))}, each`} ${Math.round(SLIDE_W * exportScale(p))} × ${Math.round(H * exportScale(p))}. Keep this screen open while it works.</p>
       <div class="progress"><div class="progress-bar" data-bar></div></div>`;
     const msg = scroll.querySelector('[data-msg]');
     const bar = scroll.querySelector('[data-bar]');
     let files;
     try {
       files = await renderSlides(p, photos, 'jpeg', (i, n) => {
-        msg.textContent = `Making ${pageWord(p)} ${i + 1} of ${n}`;
+        msg.textContent = only ? `Making ${pageWord(p)} ${list[i] + 1}` : `Making ${pageWord(p)} ${i + 1} of ${n}`;
         bar.style.width = `${Math.round((i / n) * 100)}%`;
-      });
+      }, { only });
       if (record) {
         scroll.querySelector('[data-hint]').textContent = `Videos are made as they play, up to ${MAX_VIDEO_S} seconds each. Keep this screen open while it works.`;
         const live = document.createElement('div');
@@ -63,9 +68,9 @@ export function openExport(p, photos) {
         scroll.appendChild(live);
         for (const i of slidesWithVideo) {
           if (!s.overlay.isConnected) return;
-          msg.textContent = `Making the video on ${pageWord(p)} ${i + 1}`;
+          msg.textContent = `Making the video on ${pageWord(p)} ${list[i] + 1}`;
           bar.style.width = '0%';
-          const made = await recordSlide(p, photos, i, {
+          const made = await recordSlide(p, photos, list[i], {
             audio,
             host: live,
             openSource,
@@ -92,7 +97,9 @@ export function openExport(p, photos) {
 
   function finished(files) {
     urls = files.map((f) => URL.createObjectURL(f.thumb));
-    const base = slug(p.name);
+    const num = (i) => String(i + 1).padStart(2, '0');
+    // One slide on its own keeps its number in the layout.
+    const base = only ? `${slug(p.name)}-${num(list[0])}` : slug(p.name);
     const n = files.length;
     let order = files.map((_, i) => i);
     const off = new Set();
@@ -107,7 +114,7 @@ export function openExport(p, photos) {
            <p class="page-ask">Tap a ${esc(word)} to leave it out. Hold and drag to change the order.</p>`
         : `<h1 class="page-title">Ready</h1><p class="page-ask">Your ${esc(word)}, made at full size.</p>`}
       <ol class="order-grid${n > 1 ? ' is-pick' : ''}" data-grid>
-        ${files.map((f, i) => `<li data-i="${i}"><img style="aspect-ratio:${f.width}/${f.height}" src="${urls[i]}" alt="${esc(word)} ${i + 1}" draggable="false" /><span class="order-num"></span>${f.isVideo ? `<span class="order-vid">${ICONS.play}</span>` : ''}<span class="order-off">Left out</span></li>`).join('')}
+        ${files.map((f, i) => `<li data-i="${i}"><img style="aspect-ratio:${f.width}/${f.height}" src="${urls[i]}" alt="${esc(word)} ${list[i] + 1}" draggable="false" /><span class="order-num"></span>${f.isVideo ? `<span class="order-vid">${ICONS.play}</span>` : ''}<span class="order-off">Left out</span></li>`).join('')}
       </ol>
       ${n > 1 ? '<p class="order-count" data-count></p>' : ''}
       ${empty ? `<p class="tip">${empty === 1 ? '1 box is empty and shows' : `${empty} boxes are empty and show`} the background color.</p>` : ''}
@@ -129,7 +136,7 @@ export function openExport(p, photos) {
 
     // The chosen images, in the chosen order, named 01, 02... in that order.
     const chosen = () =>
-      order.filter((i) => !off.has(i)).map((i, k) => ({ ...files[i], name: `${base}-${String(k + 1).padStart(2, '0')}.${files[i].ext || 'jpg'}` }));
+      order.filter((i) => !off.has(i)).map((i, k) => ({ ...files[i], name: `${only ? base : `${base}-${num(k)}`}.${files[i].ext || 'jpg'}` }));
 
     function draw() {
       let k = 0;
@@ -137,7 +144,7 @@ export function openExport(p, photos) {
         const li = items.get(i);
         grid.appendChild(li);
         li.classList.toggle('is-off', off.has(i));
-        li.querySelector('.order-num').textContent = off.has(i) ? '' : String(++k);
+        li.querySelector('.order-num').textContent = off.has(i) ? '' : String(only ? list[k++] + 1 : ++k);
       }
       const c = k;
       save.disabled = !c;
@@ -152,12 +159,12 @@ export function openExport(p, photos) {
     }
 
     save.addEventListener('click', async () => {
-      const list = chosen();
-      if (!list.length) return;
-      const saved = (shared) => tell(exportLine({ ratio: p.ratio, slides: list.length, videos: list.filter((f) => String(f.mime).startsWith('video/')).length, shared }));
+      const picks = chosen();
+      if (!picks.length) return;
+      const saved = (shared) => tell(exportLine({ ratio: p.ratio, slides: picks.length, videos: picks.filter((f) => String(f.mime).startsWith('video/')).length, shared }));
       if (canShare) {
         try {
-          await navigator.share({ files: list.map((f) => new File([f.blob], f.name, { type: f.mime })) });
+          await navigator.share({ files: picks.map((f) => new File([f.blob], f.name, { type: f.mime })) });
           saved(true);
           s.close();
         } catch (e) {
@@ -166,14 +173,14 @@ export function openExport(p, photos) {
         }
         return;
       }
-      if (list.length === 1) downloadBlob(list[0].blob, list[0].name);
-      else downloadBlob(await makeZip(list), `${base}.zip`);
+      if (picks.length === 1) downloadBlob(picks[0].blob, picks[0].name);
+      else downloadBlob(await makeZip(picks), `${base}.zip`);
       saved(false);
       s.close();
     });
 
     scroll.querySelector('[data-pdf]').addEventListener('click', () => {
-      const picked = order.filter((i) => !off.has(i));
+      const picked = order.filter((i) => !off.has(i)).map((i) => list[i]);
       if (picked.length) openLayoutPdf(p, photos, picked, base, s);
     });
 

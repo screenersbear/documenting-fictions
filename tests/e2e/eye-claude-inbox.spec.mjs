@@ -11,19 +11,24 @@ const INBOX = 'the-eye/inbox.json';
 // A 1x1 PNG, for a board file Claude put in the repository.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
-function seed() {
+// Both shoots are always still to come: one gone by asks "did it happen?" on
+// the Today card, ahead of Claude's notes.
+const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
+const DAYS = { sara: inDays(20), meg: inDays(21) };
+
+function seed(days) {
   if (sessionStorage.getItem('eye-inbox-seeded')) return;
   sessionStorage.setItem('eye-inbox-seeded', '1');
   localStorage.setItem('ref-notebook-tags', 'off');
   const shoot = (id, title, date) => ({ id, title, category: 'editorial', status: 'planning', date, startTime: '', endTime: '',
     location: { name: '' }, references: [], frameworkTags: [], moodboardComplete: false, teamRequired: 'no', teamMembers: [],
     shotList: [{ text: 'Opening frame', checked: false }], lightingSetups: [], shootingNotes: '', lessonsLearned: '', archived: false, talents: [] });
-  localStorage.setItem('dailies_state_v1', JSON.stringify({ shoots: [shoot('sara', 'Sara DeCresce', '2026-12-28'), shoot('meg', 'Meg studio', '2026-12-29')], projects: [], journalEntries: [] }));
+  localStorage.setItem('dailies_state_v1', JSON.stringify({ shoots: [shoot('sara', 'Sara DeCresce', days.sara), shoot('meg', 'Meg studio', days.meg)], projects: [], journalEntries: [] }));
 }
 
 const ENTRIES = [
   { id: 'm1', added: '2026-12-07', from: 'Moebius', shoot: { id: 'sara' }, type: 'shots', shots: ["Jo Ellen's list: hands on the rail", '* The coat, full length'] },
-  { id: 'm2', added: '2026-12-07', from: 'Moebius', shoot: { title: 'Sara DeCresce', date: '2026-12-28' }, type: 'talent', name: 'Jo Ellen', instagram: '@joellen' },
+  { id: 'm2', added: '2026-12-07', from: 'Moebius', shoot: { title: 'Sara DeCresce', date: DAYS.sara }, type: 'talent', name: 'Jo Ellen', instagram: '@joellen' },
   { id: 'm3', added: '2026-12-07', from: 'Moebius', shoot: { id: 'meg' }, type: 'deadline', date: '2027-01-04' },
   { id: 'm4', added: '2026-12-07', from: 'Moebius', shoot: { id: 'sara' }, type: 'board', files: ['the-eye/inbox/board.png'], link: 'https://example.com/board' },
 ];
@@ -34,7 +39,7 @@ test('turned on, the notes come in, ticked ones go on their shoots, the rest are
   const { ctx, page, problems } = await freshPage(browser, testInfo, '/the-eye/', { returning: true, serviceWorkers: 'block' });
   const gh = await fakeGitHub(ctx, { [INBOX]: JSON.stringify(ENTRIES) });
   gh.files['the-eye/inbox/board.png'] = { raw: PNG, text: '', sha: 'png-0' };
-  await ctx.addInitScript(seed);
+  await ctx.addInitScript(seed, DAYS);
   await page.goto('/the-eye/');
   await page.evaluate((repo) => window.DFSync.setSyncKey(repo, 'test-key'), REPO);
   await page.goto('/the-eye/');

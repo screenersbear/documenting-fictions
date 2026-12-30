@@ -18,6 +18,12 @@ export function framesOnSlide(p, i) {
   return p.frames.filter((f) => f.x < b && f.x + f.w > a && f.y < H && f.y + f.h > 0);
 }
 
+// The slide that's meant while slide k is on screen: k, unless a frame is
+// picked that isn't on it, then the slide that frame starts on.
+export function slideMeant(p, picked, k) {
+  return !picked || framesOnSlide(p, k).includes(picked) ? k : anchorSlide(picked, p.slides);
+}
+
 // A new slide at index k. Frames on later slides move along with their
 // slides; a frame crossing that seam stays put and now runs onto the new one.
 export function insertSlide(p, k) {
