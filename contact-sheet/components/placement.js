@@ -11,18 +11,47 @@ import { clamp } from './util.js';
 export const MIN_FIT = 0.5;
 export const MAX_ZOOM = 8;
 
-// The turned photo's width and height.
-function turnedSize(frame, photo) {
-  const turned = (frame.crop.rot || 0) % 180 !== 0;
-  return turned ? [photo.height, photo.width] : [photo.width, photo.height];
+// A turn's cosine and sine, exact for the quarter turns.
+export function turnOf(rot) {
+  const quarter = (((rot / 90) % 4) + 4) % 4;
+  if (Number.isInteger(quarter)) return { c: [1, 0, -1, 0][quarter], s: [0, 1, 0, -1][quarter] };
+  return { c: Math.cos((rot * Math.PI) / 180), s: Math.sin((rot * Math.PI) / 180) };
+}
+
+// How much room a w x h box takes, across and down, once it's turned.
+function roomFor(w, h, rot) {
+  const { c, s } = turnOf(rot);
+  return [w * Math.abs(c) + h * Math.abs(s), w * Math.abs(s) + h * Math.abs(c)];
+}
+
+// The smallest scale (frame units per photo pixel) that covers the frame,
+// corners too when the photo is tilted.
+export function coverScale(frame, photo) {
+  const [fw, fh] = roomFor(frame.w, frame.h, frame.crop.rot || 0);
+  return Math.max(fw / photo.width, fh / photo.height);
 }
 
 // The smallest zoom the photo can have in this frame.
 export function minZoom(frame, photo) {
-  const [rw, rh] = turnedSize(frame, photo);
-  const cover = Math.max(frame.w / rw, frame.h / rh);
+  const [rw, rh] = roomFor(photo.width, photo.height, frame.crop.rot || 0);
   const inside = Math.min(frame.w / rw, frame.h / rh);
-  return (inside / cover) * MIN_FIT;
+  return (inside / coverScale(frame, photo)) * MIN_FIT;
+}
+
+// A tilted photo's cx, cy, held so its slanted edges stay out of the frame
+// (or, on a side smaller than the frame, near it).
+function heldTilted(frame, photo, scale, [rw, rh]) {
+  const rot = frame.crop.rot;
+  const { c, s } = turnOf(rot);
+  const [fw, fh] = roomFor(frame.w, frame.h, rot);
+  const px = (frame.crop.cx - 0.5) * rw;
+  const py = (frame.crop.cy - 0.5) * rh;
+  // The same point along the photo's own sides, where its edges are straight.
+  const lx = Math.abs(photo.width - fw / scale) / 2;
+  const ly = Math.abs(photo.height - fh / scale) / 2;
+  const x = clamp(c * px + s * py, -lx, lx);
+  const y = clamp(c * py - s * px, -ly, ly);
+  return { cx: (c * x - s * y) / rw + 0.5, cy: (s * x + c * y) / rh + 0.5 };
 }
 
 // A zoom kept between minZoom and MAX_ZOOM.
@@ -31,19 +60,21 @@ export function clampZoom(frame, photo, zoom) {
 }
 
 // How a photo sits in its frame. cx, cy is the point of the turned photo
-// that sits at the frame's centre, as fractions of its width and height.
+// that sits at the frame's centre, as fractions of the width and height it
+// takes up (tilted, that's more than its own).
 // Bigger than the frame, the photo can't show an edge inside it; smaller,
 // it can't go past the frame's edge.
 // Returns s (frame units per photo pixel) and px, py (that point, in photo
 // pixels from the photo's centre).
 export function placement(frame, photo) {
   const rot = frame.crop.rot || 0;
-  const [rw, rh] = turnedSize(frame, photo);
-  const s = Math.max(frame.w / rw, frame.h / rh) * Math.max(minZoom(frame, photo), frame.crop.zoom || 1);
+  const [rw, rh] = roomFor(photo.width, photo.height, rot);
+  const s = coverScale(frame, photo) * Math.max(minZoom(frame, photo), frame.crop.zoom || 1);
   const hx = frame.w / (2 * s) / rw;
   const hy = frame.h / (2 * s) / rh;
-  const cx = clamp(frame.crop.cx, Math.min(hx, 1 - hx), Math.max(hx, 1 - hx));
-  const cy = clamp(frame.crop.cy, Math.min(hy, 1 - hy), Math.max(hy, 1 - hy));
+  const at = rot % 90 ? heldTilted(frame, photo, s, [rw, rh]) : frame.crop;
+  const cx = clamp(at.cx, Math.min(hx, 1 - hx), Math.max(hx, 1 - hx));
+  const cy = clamp(at.cy, Math.min(hy, 1 - hy), Math.max(hy, 1 - hy));
   return { s, rw, rh, cx, cy, rot, px: (cx - 0.5) * rw, py: (cy - 0.5) * rh };
 }
 

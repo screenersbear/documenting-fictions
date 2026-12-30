@@ -2,6 +2,7 @@
 import { pageWord, MAX_SLIDES } from '../data/formats.js';
 import { newFrame, defaultCrop } from '../data/templates.js';
 import { clampedCrop, rotatedCrop } from '../components/placement.js';
+import { withTilt } from '../components/turning.js';
 import { anchorSlide, removeSlide } from '../data/slides.js';
 import { slideBox } from '../data/slide-layouts.js';
 import { isEmpty } from '../data/sync-shape.js';
@@ -65,12 +66,14 @@ export function addFrameActions(ed) {
     ed.commit();
   }
 
-  // The frame takes the photo's shape, so all of the photo shows.
+  // The frame takes the photo's shape, so all of the photo shows; a tilted
+  // one goes back to straight for it.
   function fitSel() {
     const f = ed.selFrame();
     if (!f || !f.photoId) return;
     const ph = ed.photos[f.photoId];
-    const turned = (f.crop.rot || 0) % 180 !== 0;
+    const rot = withTilt(f.crop.rot || 0, 0);
+    const turned = rot % 180 !== 0;
     const ar = turned ? ph.height / ph.width : ph.width / ph.height;
     const cx = f.x + f.w / 2;
     const cy = f.y + f.h / 2;
@@ -84,7 +87,7 @@ export function addFrameActions(ed) {
     f.h = Math.round(h);
     f.x = Math.round(cx - f.w / 2);
     f.y = Math.round(clamp(cy - f.h / 2, Math.min(0, ed.H() - f.h), Math.max(0, ed.H() - f.h)));
-    f.crop = { ...defaultCrop(), rot: f.crop.rot || 0 };
+    f.crop = { ...defaultCrop(), rot };
     ed.render();
     ed.commit();
   }
@@ -140,9 +143,11 @@ export function addFrameActions(ed) {
         { key: 'front', label: 'Bring to front', detail: 'Over the boxes it overlaps.' },
         { key: 'back', label: 'Send to back', detail: 'Under the boxes it overlaps.' },
         ...(f.photoId ? [{ key: 'empty', label: 'Empty this box', detail: 'The photo stays in the tray.' }] : []),
+        ed.exportOneOption(),
       ].filter((o) => !(o.key === 'front' && idx === ed.p.frames.length - 1) && !(o.key === 'back' && idx === 0)),
     });
-    if (!key || !ed.frameById(f.id)) return;
+    if (key === 'export-one') ed.exportOne();
+    if (!key || key === 'export-one' || !ed.frameById(f.id)) return;
     if (key === 'fill') {
       Object.assign(f, slideBox(ed.p, anchorSlide(f, ed.p.slides)));
       if (f.photoId) f.crop = clampedCrop(f, ed.photos[f.photoId]);

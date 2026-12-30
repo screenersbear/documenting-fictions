@@ -1,7 +1,8 @@
-// Fingers on the strip: tap, pan, pinch, and holding a photo to drag it
+// Fingers on the strip: tap, pan, pinch, twist, and holding a photo to drag it
 // onto another frame (they swap).
 import { defaultCrop } from '../data/templates.js';
-import { placement, clampedCrop, clampZoom } from '../components/placement.js';
+import { placement, clampedCrop } from '../components/placement.js';
+import { pinchedCrop, tiltOf, twistBetween, twistedTurn } from '../components/turning.js';
 import { clamp } from '../components/util.js';
 import { SNAP_PX } from './editor-sizes.js';
 
@@ -72,14 +73,25 @@ export function addGestures(ed) {
     ed.inertia = 0;
   }
 
+  // The picked box, when two fingers are on its photo: the first one is, or
+  // the middle between them is (a small box has no room for both).
+  function pinched(mid) {
+    const f = ed.selFrame();
+    if (!f || !f.photoId) return null;
+    if (ed.g && ed.g.type === 'photo') return f;
+    if (ed.g && ed.g.moved) return null; // the strip is already scrolling
+    const u = ed.toUnits(mid.x, mid.y);
+    return u.x >= f.x && u.x <= f.x + f.w && u.y >= f.y && u.y <= f.y + f.h ? f : null;
+  }
+
   function startPinch() {
     const [a, b] = [...pts.values()];
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-    const f = ed.g && ed.g.id && ed.frameById(ed.g.id);
-    if (f && f.photoId && ed.sel === f.id && ed.g.type === 'photo') {
+    const f = pinched(mid);
+    if (f) {
       const pl = placement(f, ed.photos[f.photoId]);
-      ed.g = { type: 'ppinch', id: f.id, d0, zoom0: f.crop.zoom || 1, crop0: { ...f.crop, cx: pl.cx, cy: pl.cy }, mid0: mid };
+      ed.g = { type: 'ppinch', id: f.id, d0, crop0: { ...f.crop, cx: pl.cx, cy: pl.cy }, mid0: mid, a, b, twist: 0 };
     } else {
       ed.showGuides(null, null);
       ed.g = { type: 'zpinch', d0, z0: ed.z, u: ed.toUnits(mid.x, mid.y) };
@@ -103,19 +115,19 @@ export function addGestures(ed) {
     const f = ed.frameById(ed.g.id);
     if (!f) return;
     const ph = ed.photos[f.photoId];
-    // Keep the point of the photo under the fingers where it was.
+    // The point of the photo under the fingers stays under them as it turns
+    // and grows.
     const r = ed.strip.getBoundingClientRect();
-    const fc = { x: r.left + (f.x + f.w / 2) * ed.z, y: r.top + (f.y + f.h / 2) * ed.z };
-    const pl0 = placement({ ...f, crop: ed.g.crop0 }, ph);
-    const q = { x: pl0.px + (ed.g.mid0.x - fc.x) / ed.z / pl0.s, y: pl0.py + (ed.g.mid0.y - fc.y) / ed.z / pl0.s };
-    const zoom = clampZoom(f, ph, ed.g.zoom0 * (d / ed.g.d0));
-    const pl1 = placement({ ...f, crop: { ...ed.g.crop0, zoom } }, ph);
-    const px = q.x - (mid.x - fc.x) / ed.z / pl1.s;
-    const py = q.y - (mid.y - fc.y) / ed.z / pl1.s;
-    f.crop = { ...ed.g.crop0, zoom, cx: px / pl1.rw + 0.5, cy: py / pl1.rh + 0.5 };
-    f.crop = clampedCrop(f, ph);
+    const at = (m) => ({ x: (m.x - r.left) / ed.z - f.x - f.w / 2, y: (m.y - r.top) / ed.z - f.y - f.h / 2 });
+    ed.g.twist += twistBetween(ed.g.a, ed.g.b, a, b);
+    Object.assign(ed.g, { a, b });
+    const rot = twistedTurn(ed.g.crop0.rot || 0, ed.g.twist);
+    f.crop = pinchedCrop(f, ph, ed.g.crop0, { rot, grow: d / ed.g.d0, from: at(ed.g.mid0), to: at(mid) });
     ed.placeFrame(f);
-    if (ed.photoMode) ed.zoomInput.value = String(zoom);
+    // Its middle lines show when a twist lands it straight.
+    const straight = rot !== (ed.g.crop0.rot || 0) && tiltOf(rot) === 0;
+    ed.showFrameGuides(f, straight, straight);
+    if (ed.photoMode) ed.renderAdjust();
   }
 
   // A box moves with the finger; its size stays (Starky, 1 Dec).

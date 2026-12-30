@@ -33,7 +33,6 @@
 @supports not (inset:0){.slide-acts > * + *{margin-left:3px}}
 @supports not (inset:0){.layout-opt > * + *{margin-top:6px}}
 @supports not (inset:0){.ws-label.has-del > * + *{margin-left:4px}}
-@supports not (inset:0){.ed-adjust > * + *{margin-left:12px}}
 @supports not (inset:0){.tray > * + *{margin-left:8px}}
 @supports not (inset:0){.tray-add > * + *{margin-top:2px}}
 @supports not (inset:0){.tray-list > * + *{margin-left:6px}}
@@ -376,10 +375,11 @@ body[data-route=edit] #app{max-width:none;padding:0}
 .ws-label.has-del{justify-content:center;align-items:center;gap:4px;padding-left:30px;display:flex;overflow:visible}
 .sel{pointer-events:none;outline:2px solid #fff;position:absolute;box-shadow:0 0 0 3px #00000073}
 .sel.is-photo{outline-style:dashed}
-.ed-adjust{background:var(--surface);border-top:3px solid var(--ink);flex-shrink:0;align-items:center;gap:12px;padding:6px 12px 6px 16px;display:flex}
-.ed-adjust input[type=range]{min-width:0;accent-color:var(--magenta);flex:1}
+.ed-adjust{background:var(--surface);border-top:3px solid var(--ink);flex-shrink:0;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:6px 12px 6px 16px;display:grid}
+.ed-adjust input[type=range]{width:100%;min-width:0;min-height:32px;accent-color:var(--magenta);margin:0}
 .ed-adjust-label{text-transform:uppercase;letter-spacing:1px;font-size:13px;font-weight:700}
-.ed-adjust .small-btn{text-transform:uppercase;align-self:center;padding:7px 12px;font-size:13px}
+.ed-adjust-label b{letter-spacing:0;font-weight:500}
+.ed-adjust .small-btn{text-transform:uppercase;grid-area:1/3/span 2;padding:7px 12px;font-size:13px}
 .tray{z-index:3;touch-action:none;background:var(--surface);border-top:3px solid var(--ink);flex-shrink:0;align-items:center;gap:8px;padding:8px;display:flex;position:relative}
 .tray-add{touch-action:manipulation;background:var(--accent);width:72px;height:72px;color:var(--on-accent);border:2px solid var(--magenta);font-family:var(--font-title);text-transform:uppercase;letter-spacing:.3px;flex-direction:column;flex-shrink:0;justify-content:center;align-items:center;gap:2px;padding:0;font-size:10px;display:flex}
 .tray-list{touch-action:none;scrollbar-width:none;pointer-events:none;flex:1;align-items:flex-end;gap:6px;min-width:0;margin-top:-36px;padding:36px 2px 0;display:flex;position:relative;overflow-x:auto;overflow-y:hidden}

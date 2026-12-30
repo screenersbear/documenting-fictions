@@ -190,6 +190,7 @@ export function addSlideLayouts(ed) {
     const key = await choiceSheet({
       title: 'Layout',
       options: [
+        ed.exportOneOption(),
         { key: 'rename', label: 'Rename', detail: 'Also names the exported files.' },
         { key: 'zoom', label: both ? `See one ${pageWord(ed.p)}` : `See two ${pageWord(ed.p, true)}`, detail: both ? 'Closer in, one at a time.' : 'Side by side, two at a time.' },
         { key: 'borders', label: 'Background and borders', detail: 'The background color, and space around the photos.' },
@@ -200,7 +201,8 @@ export function addSlideLayouts(ed) {
         { key: 'delete', label: 'Delete layout', detail: 'It and its photos go from this device.', danger: true },
       ],
     });
-    if (key === 'rename') rename();
+    if (key === 'export-one') ed.exportOne();
+    else if (key === 'rename') rename();
     else if (key === 'zoom') ed.fitTo(both ? 'one' : 'all');
     else if (key === 'borders') openBorders();
     else if (key === 'template') saveAsTemplate();

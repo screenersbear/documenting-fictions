@@ -965,16 +965,18 @@ color: var(--canvas-label);
 .sel.is-photo { outline-style: dashed; }
 .ed-adjust {
 flex-shrink: 0;
-display: flex;
+display: grid;
+grid-template-columns: 76px minmax(0, 1fr) auto;
 align-items: center;
-gap: 12px;
+gap: 6px 12px;
 padding: 6px 12px 6px 16px;
 background: var(--surface);
 border-top: 3px solid var(--ink);
 }
-.ed-adjust input[type="range"] { flex: 1; min-width: 0; accent-color: var(--magenta); }
+.ed-adjust input[type="range"] { width: 100%; min-width: 0; min-height: 32px; margin: 0; accent-color: var(--magenta); }
 .ed-adjust-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-.ed-adjust .small-btn { align-self: center; padding: 7px 12px; font-size: 13px; text-transform: uppercase; }
+.ed-adjust-label b { font-weight: 500; letter-spacing: 0; }
+.ed-adjust .small-btn { grid-column: 3; grid-row: 1 / span 2; padding: 7px 12px; font-size: 13px; text-transform: uppercase; }
 .tray {
 flex-shrink: 0;
 position: relative;

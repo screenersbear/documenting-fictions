@@ -57,6 +57,7 @@ export function addDragEnd(ed) {
       return;
     }
     if (ed.g.type === 'zpinch' || ed.g.type === 'ppinch') {
+      ed.showGuides(null, null);
       if (ed.g.type === 'ppinch') ed.commit();
       else ed.renderTools();
       // The finger left behind starts nothing until it lifts too.

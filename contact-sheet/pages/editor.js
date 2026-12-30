@@ -197,6 +197,8 @@ export async function mountEditor(view, id) {
       <div class="ed-adjust" data-adjust hidden>
         <span class="ed-adjust-label">Zoom</span>
         <input type="range" min="0.5" max="5" step="0.01" value="1" data-zoom aria-label="Photo zoom" />
+        <span class="ed-adjust-label">Tilt <b data-tilt-at></b></span>
+        <input type="range" min="-44" max="44" step="0.5" value="0" data-tilt aria-label="Photo tilt" />
         <button type="button" class="small-btn primary" data-act="adjust-done">Done</button>
       </div>
       <div class="tray" data-tray></div>
@@ -218,6 +220,7 @@ export async function mountEditor(view, id) {
   const selEl = $('[data-sel]'); ed.selEl = selEl;
   const adjustEl = $('[data-adjust]'); ed.adjustEl = adjustEl;
   const zoomInput = $('[data-zoom]'); ed.zoomInput = zoomInput;
+  ed.tiltInput = $('[data-tilt]');
   ed.whereEl = $('[data-where]');
   ed.dotsEl = $('[data-dots]');
   ed.addSlideEl = $('[data-act="add-slide"]');
